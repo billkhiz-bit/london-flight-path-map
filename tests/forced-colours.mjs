@@ -21,7 +21,7 @@ import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { stubLiveApi } from './stub-live-api.mjs';
 
-/* global switchTab -- a page function, called inside page.evaluate */
+/* global switchTab, scoreColor -- page functions, called inside page.evaluate */
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const PORT = 8944;
@@ -128,15 +128,36 @@ console.log('The full map');
       activeBg: bg(active), otherBg: bg(other),
       persona: onOff('#persona-bar .persona-btn', 'active'),
       card: onOff('#fc-probe-card .ac-prof', 'on'),
+      tiles: (() => {
+        const box = document.getElementById('fc-probe-tiles');
+        const q = (s) => box?.querySelector(s);
+        const score = box?.lastElementChild; // the score's own .t-bar, outside any .t-bars
+        return {
+          stripOn: bg(q('.t-strip span.on')), stripOff: bg(q('.t-strip span:not(.on)')),
+          squareOn: bg(q('.t-squares i.on')), squareOff: bg(q('.t-squares i:not(.on)')),
+          here: bg(q('.t-bars i.here')), yard: bg(q('.t-bars i.yard')), track: bg(q('.t-bars .t-track')),
+          score: bg(score?.querySelector('.t-track i')), scoreTrack: bg(score?.querySelector('.t-track')),
+        };
+      })(),
     };
   }, {
     // Rankings' profile chips are the page's own; the answer card's are drawn only after a search, so one card is added
     // in the markup its builder writes (index.html, `.ac-profs` / `.ac-prof`): the rule under test is the CSS.
-    setup: (page) => page.evaluate(() => {
+    // The tiles' pictures (audit M-11, 2026-11-27) are drawn by THEIR builder, pictureHtml() in js/panel-findings.mjs,
+    // one of each kind that paints a fill, the score's bar coloured by the page's own scoreColor() as the panel does.
+    setup: (page) => page.evaluate(async () => {
       switchTab('ranking');
       document.getElementById('sidebar-content')?.insertAdjacentHTML('beforeend', '<div class="answer-card" id="fc-probe-card"><div class="ac-profs">'
         + '<button type="button" class="ac-prof on" aria-pressed="true">Family</button>'
         + '<button type="button" class="ac-prof" aria-pressed="false">Commuter</button></div></div>');
+      const { pictureHtml } = await import('/js/panel-findings.mjs');
+      const tiles = [
+        pictureHtml({ kind: 'strip', scale: 'road', current: 'high', tone: 'bad' }),
+        pictureHtml({ kind: 'share', pct: 40, of: 'postcodes in this district' }),
+        pictureHtml({ kind: 'bars', rows: [{ label: 'This postcode', value: 58, text: '58 dB', here: true }, { label: 'WHO guideline', value: 53, text: '53 dB' }] }),
+        pictureHtml({ kind: 'score', name: 'Quiet Skies', value: 6.4 }, { scoreColour: scoreColor }),
+      ].join('');
+      document.getElementById('sidebar-content')?.insertAdjacentHTML('beforeend', `<div id="fc-probe-tiles">${tiles}</div>`);
     }),
   });
   for (const [theme, forced] of Object.entries(themes)) {
@@ -151,6 +172,18 @@ console.log('The full map');
       `active ${forced.activeBg}, other ${forced.otherBg}, ${contrast(forced.activeBg, forced.otherBg).toFixed(2)}:1`);
     for (const [name, p] of [["Rankings' chosen profile", forced.persona], ["the answer card's chosen profile", forced.card]]) {
       check(`${t} ${name} stands 3:1 apart from the others`, p.found && apart(p.on, p.off), `${JSON.stringify(p)} ${contrast(p.on, p.off).toFixed(2)}:1`);
+    }
+    // M-11: forced colours paint every background the theme's Canvas, so a bar sat invisible on its track and the
+    // strip's choice was bold alone. Each picture's mark must stand 3:1 from what it is read against, as painted.
+    const k = forced.tiles;
+    for (const [name, a, b] of [
+      ["a tile's rating strip: the chosen word against the others", k.stripOn, k.stripOff],
+      ["a tile's 100 squares: a counted square against an empty one", k.squareOn, k.squareOff],
+      ["a tile's bar for this postcode against its track", k.here, k.track],
+      ["a tile's yardstick bar against its track", k.yard, k.track],
+      ["a tile's score bar against its track", k.score, k.scoreTrack],
+    ]) {
+      check(`${t} ${name} stands 3:1 apart`, !!a && !!b && apart(a, b), `${a} on ${b}, ${contrast(a, b).toFixed(2)}:1`);
     }
   }
 }
@@ -191,6 +224,16 @@ console.log('The front page');
       tabs: pair('.tabs [role="tab"]'), walk: pair('.walk-steps button'), code: pair('.code-tabs button'),
       pick: pair('#pc-list [role="option"]'),
       check: edge(document.querySelector('form.check button')), news: edge(document.querySelector('.news-row button')),
+      bar: (() => {
+        // A bar's mark may be seen by its fill or by its edge (an outline), so each is read.
+        const seen = (el) => {
+          if (!el) return null;
+          const s = getComputedStyle(el);
+          return { core: window.__painted(s.backgroundColor), edge: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 ? window.__painted(s.outlineColor) : null };
+        };
+        const bar = document.querySelector('#fc-probe-bars .bar');
+        return { track: seen(bar), fill: seen(bar?.querySelector('i')), mark: seen(bar?.querySelector('b')) };
+      })(),
     };
   }, {
     // The postcode box's suggestions, reached as a visitor reaches them: "man" offers Manchester and Greater Manchester
@@ -200,6 +243,11 @@ console.log('The front page');
       await page.keyboard.type('man');
       await page.waitForFunction(() => document.querySelectorAll('#pc-list [role="option"]').length > 1, null, { timeout: 15000 }).catch(() => {});
       await page.keyboard.press('ArrowDown');
+      // A Bay Area city's bars against California (audit M-11): drawn only for a Bay Area answer, so one row is placed in
+      // the markup bayCompareHtml() in js/home-engine.mjs writes; the rule under test is the CSS.
+      await page.evaluate(() => document.querySelector('main')?.insertAdjacentHTML('beforeend', '<div id="fc-probe-bars"><div class="row"><span>Crime, per 1,000 a year</span>'
+        + '<span class="bar" role="img" aria-label="Palo Alto 18.2; California as a whole 21.4"><i style="width:43%"></i><b style="left:50%"></b></span>'
+        + '<span class="val">18.2<small>California 21.4</small></span></div></div>'));
     },
   });
   for (const [theme, forced] of Object.entries(themes)) {
@@ -213,6 +261,13 @@ console.log('The front page');
     for (const [name, e] of [['"Check my area"', forced.check], ['"Sign me up"', forced.news]]) {
       check(`${t} ${name} has a visible edge`, !!e && e.s !== 'none' && parseFloat(e.w) >= 1, JSON.stringify(e));
     }
+    // M-11: the bar against California vanished (fill and track both Canvas). The fill must stand 3:1 from the track,
+    // and California's mark from BOTH, by its fill or its edge, since it sits on the fill or the track by the figure.
+    const { track, fill, mark } = forced.bar;
+    const best = (m, against) => Math.max(...[m?.core, m?.edge].filter(Boolean).map((c) => contrast(c, against)), 0);
+    check(`${t} a Bay Area bar's fill stands 3:1 from its track`, !!fill && !!track && apart(fill.core, track.core), JSON.stringify(forced.bar));
+    check(`${t} California's mark stands 3:1 from the fill and from the track`, !!mark && best(mark, fill?.core) >= 3 && best(mark, track?.core) >= 3,
+      `${best(mark, fill?.core).toFixed(2)}:1 on the fill, ${best(mark, track?.core).toFixed(2)}:1 on the track; ${JSON.stringify(mark)}`);
   }
 }
 

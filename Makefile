@@ -291,6 +291,12 @@ fonts-deploy:
 		s3://$(S3_BUCKET)/fonts/fonts.css \
 		--content-type "text/css" \
 		--cache-control "public,max-age=86400" --region $(AWS_REGION)
+	# The OFL 1.1 asks every copy of a font to carry its notice and the licence (LICENSING.md, 2026-11-28):
+	# the files carry the notice, OFL.txt the licence. tests/test_fonts_licence.py holds this line.
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp fonts/OFL.txt \
+		s3://$(S3_BUCKET)/fonts/OFL.txt \
+		--content-type "text/plain; charset=utf-8" \
+		--cache-control "public,max-age=86400" --region $(AWS_REGION)
 	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
 		--distribution-id $(CF_DISTRIBUTION) --paths '/fonts/*'
 

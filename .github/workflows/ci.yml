@@ -99,7 +99,9 @@ jobs:
       # Pinned to the version the suite passes with locally. tzdata (same day): the plane counter's 18 tests read
       # Europe/London through zoneinfo; Ubuntu ships the system database, but a runner or image without it would fail
       # them as a Windows venv with CI's packages did (measured 19 Nov), so the suite no longer depends on the image.
-      - run: pip install pytest pytest-mock boto3 numpy pillow pyproj pyyaml mcp==1.23.3 pypdf==6.7.0 pypdfium2==5.5.0 scipy==1.16.3 tzdata==2025.2
+      # fonttools + brotli (2026-11-28): tests/test_fonts_licence.py reads each served font's copyright field (woff2
+      # tables are brotli-compressed); pinned to the versions it passes with locally.
+      - run: pip install pytest pytest-mock boto3 numpy pillow pyproj pyyaml mcp==1.23.3 pypdf==6.7.0 pypdfium2==5.5.0 scipy==1.16.3 tzdata==2025.2 fonttools==4.61.0 brotli==1.2.0
       # backend/tests — the maintained suite (the same one /preflight runs).
       - run: python -m pytest tests/ -v --tb=short
         working-directory: backend

@@ -1410,6 +1410,24 @@ ok(inside.every(Boolean), 'layer and zoom controls are inside a phone viewport')
   });
   ok(f.seen && /postcode/i.test(f.label), 'the search box has a visible label (audit I-6)', JSON.stringify(f));
   ok(f.need <= f.room, 'its placeholder fits the box at 320 wide', `${f.need}px of text in ${f.room}px`);
+
+  // WCAG 1.4.12 TEXT SPACING at 320 wide (audit M-10, 2026-11-27): the developers' nowrap pill set the width of the
+  // "Beyond one street" band's grid track, so the band's rows and the developers' section ran to 348 px. Nothing may
+  // pass the screen's right edge outside a box that scrolls or clips it; the spacing is WCAG's own four values.
+  const spacing = await page.addStyleTag({ content: '*, *::before, *::after { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }' });
+  await page.waitForTimeout(300);
+  const spilled = await page.evaluate(() => {
+    const W = document.documentElement.clientWidth;
+    const held = (el) => { for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) if (getComputedStyle(a).overflowX !== 'visible') return true; return false; };
+    const past = [...document.querySelectorAll('body *')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && r.right > W + 0.5 && !held(el);
+    });
+    return past.filter((el) => !past.some((o) => o !== el && el.contains(o)))
+      .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).trim().split(/\s+/).join('.')} "${el.textContent.trim().slice(0, 30)}" to ${Math.round(el.getBoundingClientRect().right)}px`);
+  });
+  await spacing.evaluate((s) => s.remove());
+  ok(spilled.length === 0, 'with WCAG 1.4.12 text spacing at 320 wide, nothing runs past the screen edge (audit M-10)', `${spilled.length} past it: ${spilled.slice(0, 4).join('; ')}`);
 }
 
 // 14a. Tablets and landscape phones stack the panel above the map (audit I-4): the

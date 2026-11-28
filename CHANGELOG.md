@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-11-28 - Pictures in contrast themes, room for wider text, and a sign-up that keeps its list to itself
+
+- **The map's tile pictures show in a Windows contrast theme.** The rating strip marks its choice, the 100 squares,
+  the bars and the yardstick draw in the theme's own colours, and so do the front page's bars against California.
+  Before, a contrast theme painted each bar the colour of its track, so the pictures vanished.
+- **The front page fits a 320 px phone when someone widens the text spacing.** The developers' button may now wrap,
+  so the "Beyond one street" band no longer runs off the screen.
+- **A sign-up's reply takes the same time whoever asks.** An address that had unsubscribed was answered a little
+  sooner than anyone else, which could have told a stranger that it was on our do-not-email list.
+- **Sign-up, chat and saved places stop well inside their time limit** (went live this morning), Bay Area prices on
+  the front page read as the map writes them, and the privacy and terms pages draw the site's own focus ring.
+- **The four self-hosted fonts now ship with their licence** (`/fonts/OFL.txt`), each with its own copyright notice.
+
 ## 2026-11-27 - Saying stop means stop, and the Bay Area cards are heard
 
 - **An unsubscribe now covers every form of the address.** Someone who stops our emails is no longer written to from a

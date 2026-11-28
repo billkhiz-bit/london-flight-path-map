@@ -26,6 +26,19 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-11-28)
+>
+> **The 27 Nov audit is closed but for Bill's two.** Morning: the light batch LIVE `51403ebf` (preflight PASS after a ruff
+> import-order fix the shutdown had hidden; changeset read; live code == commit; drift PASS). Then Bill's "go with
+> recommended" (claude.ai/artifact/Lxok2y5Lx2bF2Au99prc9e): **M-10** (the Beyond band's track `minmax(0, 1fr)`, its
+> developers' pill alone wraps; WCAG 1.4.12 spacing at 320 now fits, normal spacing unchanged on 58 boxes at 5 widths),
+> **M-11** (the tiles' pictures and the front page's bars drawn in system colours in forced colours, 1:1 -> 14:1 to 21:1,
+> the 100 squares included), **M-5** (every sign-up reply leaves at a 1.5 s floor plus up to 0.3 s, Bill's pick A of
+> three), and `fonts/OFL.txt` (each font's own notice, then the OFL 1.1; `fonts-deploy` uploads it; CI installs
+> fonttools + brotli for its test). Each gate proven red. **Deploy on Bill's yes, given:** SAM changeset (SignupFunction),
+> then web-deploy, home-deploy, fonts-deploy. Still open: M-3 (his console), M-4's SES condition (his first preview).
+> N65: the hybrid bracket ran 23 Nov (the state file said otherwise); a +1 dB diagnostic split by substitution runs now.
+>
 > ## START HERE (2026-11-27)
 >
 > **LIVE `b4dca850`, 27 Nov: the weekly audit's fixes** (`AUDIT_REPORT_2026-11-27.md`; Bill's "yes" to its order and "deploy
@@ -41,8 +54,9 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > (`8e122fb7`: a test had read gitignored data at import, so nothing ran from 26 Nov), LICENSING.md's full review
 > (`cf940015`), the extension's DEFRA credit and the one-pager's "measured" (`b74d2458`). Found while fixing: **M-12**,
 > botocore reads `max_attempts` as retries, so the call-budget test has under-counted every Lambda. **Then, the later
-> pass's light batch (Bill's pick), UNCOMMITTED in the working tree (18 files, with this block; preflight was cut off by
-> the shutdown at 22:55: run it, commit, push), NOT YET DEPLOYED (his yes first):** M-12 (sign-up, chat and saved places
+> pass's light batch (Bill's pick), LIVE 28 Nov `51403ebf` (preflight PASS after a ruff import-order fix; his "yes, deploy";
+> changeset read: three Lambdas' code, NewsFunctionRole's policy, two re-evaluations; live app.py == committed for all
+> three; drift PASS):** M-12 (sign-up, chat and saved places
 > could run 54, 42 and 33 s against 28: now 24, 20 and 13, sign-up never retrying a key or an email, its token clean-up
 > asking the clock), M-6 (Bay Area prices as the map writes them), M-9 (the legal pages' focus ring), M-4's table half.
 > Deploy: SAM changeset (three Lambdas + NewsFunction's policy), then `data-deploy` and `web-deploy`. **Next:** Bill's iOS

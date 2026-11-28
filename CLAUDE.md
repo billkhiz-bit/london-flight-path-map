@@ -246,6 +246,9 @@ Or just describe what you need, I have full context of this project.
   dark theme, each selection 3:1 apart as painted (raw values "differed" by alpha alone on master). Since the code review
   of 2026-11-24 it also reads the chosen profile (Rankings, the answer card), the postcode suggestions on `/` and `/api/`
   (`/api/` had no rule at all) and the legend at 400 px, where the dark legend's light key edge beat the forced one.
+  **The tiles' pictures too** (audit M-11, 2026-11-28): tracks and squares edged in CanvasText, the marks CanvasText,
+  the yardstick GrayText, the strip's choice Highlight; the front page's bars against California likewise. The test
+  draws each through `pictureHtml()`, never typed markup; a new picture kind joins it.
 - **A postcode with no map reference has ONE sentence, `noPointSaid()` (js/place-box.mjs)** for `/` and `/api/` (M-18): never
   pass a null latitude to the API. **An area page's tied price rank says "joint"**, the tie counted from the API's own ranks
   (`price_ranks()`, M-23); /open-data/'s CAA year is read from `data/covid-understatement.json` (M-20), never typed.
@@ -437,7 +440,10 @@ Or just describe what you need, I have full context of this project.
   Its list lives in its own table (`london-flight-map-mail`), never the signups table; the address only in a POST body, ALONE:
   **news only since news-v2** (Bill, 2026-11-22: the postcode box was "confusing", the page opens on an example), the Lambda
   drops any postcode for news, consent words `news-v2`; following a place may return later from the full map's result only.
-  At most one email a month, only after the emailed link is confirmed. **One click confirms news** (`_AUTO_CONFIRM_JS`: the
+  At most one email a month, only after the emailed link is confirmed. **Every reply to a sign-up leaves at the same
+  floor** (`REPLY_FLOOR_S` 1.5 s plus up to 0.3 s, `_pace()`; audit M-5, Bill's pick A, 2026-11-28): a listed address was
+  answered ~300 ms sooner, so the list could be read off the clock. Never give one path its own early return around it.
+  **One click confirms news** (`_AUTO_CONFIRM_JS`: the
   page posts its own form, the CSP allowing that ONE script by its hash; API keys and the map's list keep their button, a key
   being shown once). The email is Bill's S2 (blue-grey band, `confirmation_html()`: tables, no images, nothing remote) beside
   the unchanged plain text, with `Reply-To: support@`; after pressing, "Check your inbox" names the address masked and offers
@@ -542,6 +548,9 @@ Or just describe what you need, I have full context of this project.
   outlines, closing a result on a phone, which restored London's boot-time copy in every city). The chips match the rows:
   rounded, a light edge, the sans. The disclaimer keeps every word, dark on the map's grey (it was white on black).
 - **Never `text-transform: uppercase` on a unit** (2026-11-04): it turns the micro sign into a capital mu, so µg/m³ read MG/M³.
+- **A grid that stacks to one column takes `minmax(0, 1fr)`, never a bare track** (audit M-10, 2026-11-28): a `nowrap` pill
+  set the "Beyond one street" band's auto track, 348 px at 320 under WCAG 1.4.12 text spacing. `tests/front-page.mjs` 14
+  applies WCAG's four spacing values at 320 and lets nothing pass the edge.
 - **The front page counts its controls by name** (Bill, 2026-11-04, for the read that starts from the new page): `front-place-pick`,
   `front-fold-<which>`, `front-walk-<step>`, `front-dev-play`, `front-dev-lang`, `front-full-map`, through `engaged()`, once per
   page view. Never a postcode or anything typed; `tests/front-page.mjs` holds the shape of every counted path.
@@ -606,6 +615,8 @@ Or just describe what you need, I have full context of this project.
   the deploy it waits for; a check of an undeployed change goes in a local test (2026-11-11: the map heading's
   name reddened preflight; `docs/lessons/quality-gates.md`).
 - **Prove every new gate red on the defect itself** before trusting it green. Assert SETS, not counts.
+- **A test needing a package CI lacks imports it INSIDE the test, behind a skip that names it, and the package goes pinned
+  into ci.yml's pip line** (fonttools + brotli for `test_fonts_licence.py`, 2026-11-28).
 - **A test reads gitignored data (`data/planes/`, `data/adsb/`, `data/caa/` ...) only behind a skip that names it, never at
   import**: a missing file stops pytest's collection of the WHOLE root suite on GitHub, where CI ran none of its 1,886 root
   tests from 26 to 27 Nov (`test_planes_open_data.py`, the third such outage). Prove a CI fix in a fresh clone

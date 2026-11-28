@@ -89,7 +89,7 @@ card's accessibility); the rest in a later pass.
   the live map and front page, drift PASS 56/42/153.
 - **Not changed, for Bill:** SUBPROCESSORS.md row 1 is stale ("one plain-text confirmation email", "the postcode only if
   its box was ticked"): a legal register, so its wording waits for his review.
-- **Later pass, part 1 (Bill's pick "the light batch", M-12 "per service"), fixed 2026-11-27, to deploy on his yes:**
+- **Later pass, part 1 (Bill's pick "the light batch", M-12 "per service"), fixed 2026-11-27, LIVE 2026-11-28 (`51403ebf`, drift PASS):**
   - **M-12:** the budget test now counts botocore as botocore does (`max_attempts: N` is N retries; a timed-out call is
     retried after waiting up to 1 s, then 2 s), held to `botocore.args` itself, and reads EVERY Config a module builds.
     Red on master for all three: sign-up 54 s, chat 42 s, saved places 33 s, each against 28. Now: sign-up's DynamoDB
@@ -108,4 +108,18 @@ card's accessibility); the rest in a later pass.
     `test_news_sender.py`. The SES `ses:FromAddress` condition is HELD for Bill's first preview: the sender has a
     display name ("Sky Score <noreply@...>"), so a condition on the parameter would refuse every send, and nothing can
     try one before his run.
-- **Later pass, still open:** M-3 (the deploy user's rights: Bill's console), M-4's SES condition, M-5, M-10, M-11.
+- **Later pass, part 2 (Bill: "go with recommended", 2026-11-28; page claude.ai/artifact/Lxok2y5Lx2bF2Au99prc9e), fixed 2026-11-28:**
+  - **M-10:** the "Beyond one street" band's grid takes `minmax(0, 1fr)` below 900 px, and its developers' pill alone may
+    wrap (allowed to, "Book a 30-minute demo" broke at its hyphen at 320 with 50 px to spare). With WCAG 1.4.12 spacing
+    at 320 nothing passes the edge (was 17 elements to 348 px); with normal spacing all 58 boxes measured identical at
+    320/390/768/1024/1366. `tests/front-page.mjs` 14 applies WCAG's four values at 320: red without the fix (457/458).
+  - **M-11:** a forced-colours block after the tile rules (index.html): tracks and squares edged in CanvasText, this
+    postcode's, the score's bar and counted squares CanvasText, the yardstick GrayText, the strip's choice Highlight;
+    the front page's bars against California likewise, California's mark a Canvas line edged in CanvasText. The 100
+    squares had vanished too (not in the finding). `tests/forced-colours.mjs` draws each through `pictureHtml()`: 14
+    checks red on master at 1:1, now 14:1 to 21:1 in a light and a dark theme.
+  - **M-5:** every reply to a sign-up leaves at the same floor, 1.5 s after it began plus up to 0.3 s (Bill's pick A of
+    three: equal work would count sends that never happened; a queue loses "try again"). The logs had the work at
+    350-400 ms warm, 736 ms cold, the quick answers at 1-60 ms. Inside Lambda only (`_deadline`), never into the last
+    second, and only while under the floor, so the 24 s budget stands. `ReplyFloorTests`: 5 tests, red on 4 mutants.
+- **Later pass, still open:** M-3 (the deploy user's rights: Bill's console), M-4's SES condition (Bill's first preview).

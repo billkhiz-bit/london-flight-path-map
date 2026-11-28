@@ -623,7 +623,7 @@
       @media (min-width: 900px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
       /* The bands' buttons: a pill with its arrow in a disc (the mock's), orange or ink. */
       .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 18px; border-radius: 999px; font: 600 15px var(--font-body); text-decoration: none; white-space: nowrap; background: var(--orange); color: var(--dark); }
-      .pill i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-style: normal; background: var(--dark); color: #fff; }
+      .pill i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-style: normal; background: var(--dark); color: #fff; }
       /* The arrow is drawn, not written: a glyph in the disc is text with no contrast an audit can judge (axe: incomplete). */
       .pill i::before { content: '\2192' / ''; }
       .pill.dark { background: var(--dark); color: #fff; }
@@ -707,7 +707,12 @@
 
       /* Beyond one street as ONE band (Bill's pick A, 2026-11-25): the rows and the developers' request side by side from
          900 px, the page's one breakpoint, each row then compact (number, then its words) as the rows are on a phone. */
-      .beyond { display: grid; gap: 40px 56px; margin-top: 36px; }
+      /* One track no wider than the band below 900 px, and the developers' pill may wrap (audit M-10, 2026-11-27): under
+         WCAG 1.4.12 text spacing its nowrap "Get a key and read the docs" set the bare grid's auto track, 348 px at 320.
+         Only THIS pill wraps: allowed to, "Book a 30-minute demo" broke at its hyphen at 320 with 50 px to spare, and it
+         and "Find your council" fit with the spacing anyway. Normal spacing renders the same at every width measured. */
+      .beyond { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px 56px; margin-top: 36px; }
+      .beyond .pill { white-space: normal; max-width: 100%; padding-block: 6px; }
       .beyond .ways { margin: 0; }
       @media (min-width: 900px) {
         .beyond { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: start; }
@@ -748,6 +753,12 @@
         .tabs [role="tab"][aria-selected="true"], .walk-steps button[aria-selected='true'] {
           forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
         form.check button, .news-row button { border: 1px solid ButtonText; }
+        /* The bars against California (audit M-11, 2026-11-27): fill and track were both Canvas, so the bar vanished. The
+           fill is CanvasText on a track edged in CanvasText; California's mark a Canvas line edged in CanvasText, so it
+           shows on the fill and on the track alike. A bar with its own colour keeps it, as the legend keys do. */
+        .row .bar { forced-color-adjust: none; background: Canvas; outline: 1px solid CanvasText; }
+        .row .bar i { background: CanvasText; }
+        .row .bar b { background: Canvas; outline: 1px solid CanvasText; }
         /* The code tabs and the suggestion picked with the arrow keys are /api/'s too, so these two rules are written word
            for word on both pages (tests/test_dev_band_parity.py). The suggestion was a tint alone (code review 2026-11-24);
            its small print and match take the highlight's text colour, or they keep their grey and orange on it. */

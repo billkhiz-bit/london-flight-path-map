@@ -2972,6 +2972,42 @@
         fill: currentColor;
         font-family: var(--font-sans);
       }
+      /* THE TILES' PICTURES IN A WINDOWS CONTRAST THEME (audit M-11, 2026-11-27): forced colours paint every background the
+         theme's Canvas, so a bar sat invisible on its track (black on black on a dark theme), the 100 squares were one blank
+         block and the strip's choice was bold alone. Each keeps its drawing in the theme's own colours: a track or square
+         edged in CanvasText, this postcode's bar, a score's bar and the counted squares CanvasText, the yardstick GrayText,
+         the chosen word Highlight as every selection is (I-5). A score's own colour gives way (!important beats its inline
+         style; the score is in words beside it); a bar with a colour and no class, the planes steps, keeps it as the legend
+         keys do. Placed after the rules it overrides; tests/forced-colours.mjs reads a light and a dark theme, 3:1 as painted. */
+      @media (forced-colors: active) {
+        .t-track,
+        .t-squares i,
+        .t-strip span.on {
+          forced-color-adjust: none;
+        }
+        .t-track {
+          background: Canvas;
+          outline: 1px solid CanvasText;
+        }
+        .t-track i.here {
+          background: CanvasText !important;
+        }
+        .t-track i.yard {
+          background: GrayText;
+        }
+        .t-squares i {
+          background: Canvas;
+          outline: 1px solid CanvasText;
+          outline-offset: -1px;
+        }
+        .t-squares i.on {
+          background: CanvasText;
+        }
+        .t-strip span.on {
+          background: Highlight;
+          color: HighlightText;
+        }
+      }
       @media (max-width: 900px), (max-height: 500px) {
         /* On a phone the sheet's sticky close button takes its first 36 px band (.result-close): a full-width card under
            it lost its corner and its Save button to the button, so the card starts below the band. */

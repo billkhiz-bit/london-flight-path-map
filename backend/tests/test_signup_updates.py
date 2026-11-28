@@ -514,6 +514,78 @@ class DoNotEmailTests(UpdatesBase):
         self.assertLessEqual(len(confirm_calls), 5, confirm_calls)
 
 
+class ReplyFloorTests(UpdatesBase):
+    """Audit M-5, 2026-11-27 (Bill's pick A, 2026-11-28): a listed address was answered after two reads, anyone else after
+    three writes and an SES send, so the do-not-email list could be read off the clock. Every reply now leaves at the same
+    floor. The wait is recorded, not slept: when a reply WOULD leave is the time the call took plus the wait it asked for."""
+
+    def setUp(self):
+        super().setUp()
+        self.slept = []
+        sleeper = patch.object(self.app, '_sleep', side_effect=self.slept.append)
+        sleeper.start()
+        self.patches.append(sleeper)
+
+    def listed(self, email='a@example.com'):
+        self.db.tables[self.app.MAIL_TABLE][f'suppress#{email}'] = {'pk': {'S': f'suppress#{email}'}, 'email': {'S': email}}
+
+    def leaves_at(self, body, ms_left=27000):
+        """The reply and when it would leave, in seconds after the call began, inside Lambda with `ms_left` to go."""
+        self.slept.clear()
+        start = time.monotonic()
+        r = self.app.handler(post(body), MagicMock(get_remaining_time_in_millis=lambda: ms_left))
+        return r, time.monotonic() - start + sum(self.slept)
+
+    def assert_floor(self, at, why):
+        top = self.app.REPLY_FLOOR_S + self.app.REPLY_JITTER_MS / 1000 + 0.25  # the 0.25 s is this machine's own time
+        self.assertGreaterEqual(at, self.app.REPLY_FLOOR_S, why)
+        self.assertLessEqual(at, top, why)
+
+    def test_a_listed_address_and_a_stranger_leave_at_the_same_floor(self):
+        self.listed()
+        for email in ('a@example.com', 'new@example.com'):
+            with self.subTest(email=email):
+                r, at = self.leaves_at({'email': email, 'source': 'updates'})
+                self.assertEqual(r['statusCode'], 201, r['body'])
+                self.assert_floor(at, f'{email} left at {at:.3f} s')
+        self.assertEqual(self.ses.send_email.call_count, 1, 'the stranger was sent a link, the listed address was not')
+
+    def test_every_ending_is_paced(self):
+        # The inbox's own cap ('skip', a 201), a full day (503), a failed send (503) and a listed address on a full day.
+        endings = {
+            'capped inbox': lambda: patch.object(self.app, 'send_decision', return_value='skip'),
+            'full day': lambda: patch.object(self.app, 'send_decision', return_value='full'),
+            'failed send': lambda: patch.object(self.ses, 'send_email', side_effect=ClientError({'Error': {'Code': 'Throttling'}}, 'SendEmail')),
+        }
+        for name, make in endings.items():
+            with self.subTest(ending=name), make():
+                _, at = self.leaves_at({'email': 'new@example.com', 'source': 'updates'})
+                self.assert_floor(at, f'{name} left at {at:.3f} s')
+        self.listed()
+        with patch.object(self.app, '_count_now', return_value=self.app.SEND_CEILING_PER_DAY):
+            r, at = self.leaves_at({'email': 'a@example.com', 'source': 'updates'})
+        self.assertEqual(r['statusCode'], 503, r['body'])
+        self.assert_floor(at, f'a listed address on a full day left at {at:.3f} s')
+
+    def test_a_reply_already_past_the_floor_does_not_wait(self):
+        with patch.object(self.app, 'REPLY_FLOOR_S', 0.05), patch.object(self.app, 'REPLY_JITTER_MS', 0), \
+                patch.object(self.ses, 'send_email', side_effect=lambda **_: time.sleep(0.12)):
+            r, _ = self.leaves_at({'email': 'new@example.com', 'source': 'updates'})
+        self.assertEqual(r['statusCode'], 201, r['body'])
+        self.assertEqual(self.slept, [], 'a send slower than the floor already left after it')
+
+    def test_the_wait_never_reaches_the_requests_last_second(self):
+        r, _ = self.leaves_at({'email': 'new@example.com', 'source': 'updates'}, ms_left=1400)
+        self.assertEqual(r['statusCode'], 201, r['body'])
+        self.assertLessEqual(sum(self.slept), 0.4, f'waited {self.slept} with 1.4 s left')
+
+    def test_outside_lambda_nothing_waits(self):
+        # handler() always gets a context in Lambda; a test passing none (every other test here) waits for nothing.
+        r = self.app.handler(post({'email': 'new@example.com', 'source': 'updates'}), None)
+        self.assertEqual(r['statusCode'], 201, r['body'])
+        self.assertEqual(self.slept, [])
+
+
 class UnsubscribeTests(UpdatesBase):
     def setUp(self):
         super().setUp()

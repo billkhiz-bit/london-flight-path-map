@@ -445,3 +445,16 @@ look the `suppress#<address in lower case>` item up, delete it only if it is the
 `tests/test_news_flags.py` holds the sentence, the notice, and the runbook's table and key against the Lambda's own
 (five mutants red: each of the three holders at HEAD, the wrong table, the delete without its condition). Lesson: when
 a fix makes something refuse silently, as a privacy rule must, ask where a person who is refused can find out why.
+
+## A sign-up's reply leaves at one floor (audit M-5, 2026-11-28)
+
+23 Nov's M-1 made a listed address hear the same 503 on a full day, but it was still answered SOONER: two reads, where
+anyone else waits for three writes and an SES send. Sixty days of the function's REPORT lines put the work at 350-400 ms
+warm (736 ms cold) and the quick answers at 1-60 ms, a gap a few timed tries from outside could see. Bill's pick A of
+three (claude.ai/artifact/Lxok2y5Lx2bF2Au99prc9e): `start_verification()` wraps the old body (`_start_verification`) and
+`_pace()` waits until `REPLY_FLOOR_S` (1.5 s) plus up to `REPLY_JITTER_MS` (0.3 s) after the start. B (equal work: the
+same writes and a send to SES's simulator) would have counted sends that never went, against 25 Nov's "count only when
+they go"; C (answer first, send from a queue) loses "please try again" on a failed send. The wait runs only inside
+Lambda (`_deadline`, stamped by `handler()` from the context, which Lambda always passes), never into the request's last
+second, and only while under the floor, so the six hops' 24 s budget stands. `ReplyFloorTests` records the wait rather
+than sleeping it: red on no pacing, no cap, a negative wait slept, and the floor measured from the end.

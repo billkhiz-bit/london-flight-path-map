@@ -281,6 +281,29 @@ def _has_room(calls):
     return _deadline is None or time.monotonic() + calls * _HOP_S < _deadline
 
 
+# Every reply to a sign-up leaves at the same floor (audit M-5, 2026-11-27; Bill's pick A, 2026-11-28). An address on the
+# do-not-email list was answered after two reads, anyone else after three writes and an SES send: 60 days of this
+# function's logs had the work at 350-400 ms warm and 736 ms cold, the quick answers at 1-60 ms, so the list could be
+# read off the clock. Each reply now waits until REPLY_FLOOR_S after its start, plus up to REPLY_JITTER_MS, about twice
+# the slowest send seen. Only inside Lambda, where handler() always stamps _deadline from the context; a test passing no
+# context waits for nothing, and ReplyFloorTests passes one. The wait never reaches the request's last second, and the
+# budget is unchanged: a reply waits only while it is under the floor, so the worst case stays the six hops' 24 s.
+REPLY_FLOOR_S = 1.5
+REPLY_JITTER_MS = 300
+_sleep = time.sleep
+
+
+def _pace(started):
+    """Wait until this reply is REPLY_FLOOR_S (plus jitter) past `started`, never into the deadline's last second."""
+    if _deadline is None:
+        return
+    now = time.monotonic()
+    wait = REPLY_FLOOR_S + secrets.randbelow(REPLY_JITTER_MS + 1) / 1000 - (now - started)
+    wait = min(wait, _deadline - now - 1)
+    if wait > 0:
+        _sleep(wait)
+
+
 # --- Helpers ------------------------------------------------------------
 
 
@@ -825,6 +848,14 @@ def confirm_url_base(event):
 
 
 def start_verification(email, name, source, postcode, event):
+    """SIGNUP_VERIFY=on: the sign-up below, its reply paced to the same floor whatever path answered it (audit M-5)."""
+    started = time.monotonic()
+    reply = _start_verification(email, name, source, postcode, event)
+    _pace(started)
+    return reply
+
+
+def _start_verification(email, name, source, postcode, event):
     """SIGNUP_VERIFY=on: write a pending row, send the link, answer 201.
 
     THE 201 IS IDENTICAL FOR EVERY ADDRESS. The register is not consulted

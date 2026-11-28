@@ -1424,3 +1424,14 @@ data preload, each proven red on its own defect.
   without one still shrinks the heading to 22 px (`.panel:has(#borough.is-open) h1:not(.has-lead)`), and closing the card gives
   the heading back to the question. Held by `tests/front-page.mjs` (Palo Alto). The story: `docs/lessons/us-cities.md`, "The Bay
   Area answers first".
+
+
+## WCAG 1.4.12 text spacing at 320 px (audit M-10, 2026-11-28)
+
+The "Beyond one street" band is a bare grid below 900 px, so its one track is `auto`: its widest content sets it. Under
+WCAG's four spacing values the developers' `nowrap` pill "Get a key and read the docs" needed 348 px at 320, and every
+row of the band ran 28 px off the screen. Fixed with `minmax(0, 1fr)` and a wrap for THAT pill only. Letting every pill
+wrap was tried first and measured: "Book a 30-minute demo" then broke at its hyphen at 320 with 50 px of row to spare
+(a sub-pixel rounding at a break point that `nowrap` had hidden), so the other two keep `nowrap`; with the spacing they
+fit anyway (about 283 of 288 px). Measured before and after on 58 boxes at five widths with normal spacing: identical.
+`tests/front-page.mjs` 14 lists anything past the edge outside a box that scrolls or clips; red without the fix (17).
