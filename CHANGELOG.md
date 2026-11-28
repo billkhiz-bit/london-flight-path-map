@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-11-27 - Saying stop means stop, and the Bay Area cards are heard
+
+- **An unsubscribe now covers every form of the address.** Someone who stops our emails is no longer written to from a
+  sign-up typed as `name+tag@` or, at Gmail, with dots in a different place: the do-not-email list is read by the
+  address and by the inbox it reaches. An unsubscribe also deletes every unsubscribe link we ever made for the address,
+  and the news sender's record of who has an issue holds no address and expires a week after the issue's month.
+- **News by email sends each copy once.** Each member's copy is recorded before it is sent, so a second run, or two at
+  once, can never send it twice.
+- **"Score where I am" in the app finds a postcode up to 2 km away**, so someone in a park or at an airfield in the UK
+  is no longer told the button only works in the UK.
+- **Delete all saved places tells the truth in a browser that blocks site storage**: it now deletes what was saved,
+  instead of saying "Deleted" while the places stayed stored.
+- **The Bay Area cards for screen readers**: the "At a glance" verdicts ("Poor", "Low") are read out, the card's
+  headline is said when it opens, and its "Change profile" and Bay Area page links show the site's focus ring.
+- **A Bay Area price reads the same on the front page as on the map** ("$605k", not "$0.60M").
+- **The privacy and terms pages show the site's focus ring** on every link, not the browser's faint amber one.
+- **Sign-up, the chat and saved places always answer in time**: on a slow day at AWS they could run past their
+  time limit and fail without a readable reply; each now waits less, and sign-up no longer retries creating a key
+  or sending an email, so a slow moment can never make two.
+
 ## 2026-11-26 - The Bay Area's cities answer first
 
 - **Every Bay Area city opens on its answer**, as a UK postcode does: a headline saying how its road noise, crime and

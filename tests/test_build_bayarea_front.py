@@ -56,3 +56,25 @@ def test_the_check_reds_an_edited_score(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, 'argv', ['build_bayarea_front.py', '--check'])
     assert front.main() == 1
     assert 'stale against the engine' in capsys.readouterr().out
+
+
+def test_a_price_reads_as_the_map_writes_it():
+    # Audit M-6, 2026-11-27: the "Home value" tile wrote Emeryville's $604,800 "$0.60M" and Albany's "$1.20M" where the
+    # map's formatPriceCompact says "$605k" and "$1.2M". The map's OWN function, cut out of index.html and run in node,
+    # on every Bay Area price and on the halves the two languages round apart ($2,500, $1,125,000).
+    import re
+    import subprocess
+    page = (REPO_ROOT / 'index.html').read_text(encoding='utf-8')
+    fn = re.search(r'\n( +)function formatPriceCompact\(rawPrice, city\) \{\n.*?\n\1\}\n', page, re.S).group(0)
+    prices = sorted({r['avgPrice'] for r in app.CITIES['bayarea']['boroughs'].values() if r.get('avgPrice')}
+                    | {500, 1500, 2500, 604_800, 999_499, 999_500, 1_000_000, 1_005_000, 1_125_000, 1_202_200, 2_000_000})
+    js = f"const cityOf = () => ({{ currency: '$' }});{fn}console.log(JSON.stringify({json.dumps(prices)}.map((p) => formatPriceCompact(p, 'bayarea'))));"
+    site = json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True,  # noqa: S603, S607
+                                     encoding='utf-8').stdout)
+    assert len(prices) > 40
+    assert [front.price_compact(p) for p in prices] == site
+    assert front.price_compact(604_800) == '$605k' and front.price_compact(1_202_200) == '$1.2M'
+    for row in committed()['rows']:
+        rec = app.CITIES['bayarea']['boroughs'][row['borough']]
+        want = site[prices.index(app.US_PRICE_TOP_CODE)] + '+' if rec['priceTopCoded'] else site[prices.index(rec['avgPrice'])]
+        assert row['glance']['price'] == want, row['borough']

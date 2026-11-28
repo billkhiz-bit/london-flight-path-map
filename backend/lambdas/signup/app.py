@@ -229,11 +229,26 @@ def cors_headers(event):
 # makes up to FOUR sequential calls (GetItem, CreateApiKey, CreateUsagePlanKey,
 # PutItem), so the budget is per hop and the function Timeout is 28 to hold
 # four of them; InnerClientBudgetTests asserts hops x budget < Timeout.
-_BOTO_CONFIG = Config(
-    connect_timeout=2,
-    read_timeout=2,
-    retries={'max_attempts': 1, 'mode': 'standard'},
+#
+# TWO settings since audit M-12 (2026-11-27, Bill's pick "per service"). The one setting read `max_attempts: 1` as one
+# attempt, but botocore reads it as one RETRY (two attempts), and a retry first waits up to 1 s: 9 s a call, 54 s for
+# six, against the 28 s Timeout. And it retried everything, though a timed-out CreateApiKey or SendEmail may already
+# have been done: a retry could make a second key or send a second email.
+#   DynamoDB: answers in milliseconds, and its calls here are safe to repeat, so a blip gets ONE retry on short waits:
+#     (0.5 connect + 1 read) x 2 attempts + 1 s backoff = 4 s.
+#   API Gateway (keys) and SES (email): never retried, a longer read: 1 + 3 = 4 s.
+# Both are 4 s a call (_HOP_S), so six hops are 24 s, under 28; InnerClientBudgetTests reads both Configs.
+_DB_CONFIG = Config(
+    connect_timeout=0.5,
+    read_timeout=1,
+    retries={'total_max_attempts': 2, 'mode': 'standard'},
 )
+_ONCE_CONFIG = Config(
+    connect_timeout=1,
+    read_timeout=3,
+    retries={'total_max_attempts': 1, 'mode': 'standard'},
+)
+_HOP_S = 4
 # 5 since I17 (2026-09-15): the confirm path CONSUMES the pending row with one
 # DeleteItem(ReturnValues=ALL_OLD) - read and burn in a single call - and then
 # runs the four the key path always made.
@@ -246,12 +261,24 @@ _BOTO_CONFIG = Config(
 # Still 6 after audit I-2/I-3 (2026-11-27): the POST reads the address AND its inbox in ONE BatchGetItem; the
 # unsubscribe is the token's GetItem, one BatchWriteItem for both do-not-email entries, the member's DeleteItem, a Scan
 # for the address's older tokens, one BatchWriteItem deleting them, and the presented token's DeleteItem last.
+# That Scan and BatchWriteItem are one call each only while the address has under 25 older tokens and the table fits
+# one Scan page; any further page or batch runs only while the request's clock has room (_has_room, M-12).
 _SEQUENTIAL_HOPS = 6
-apigw = boto3.client('apigateway', region_name=AWS_REGION, config=_BOTO_CONFIG)
-ddb = boto3.client('dynamodb', region_name=AWS_REGION, config=_BOTO_CONFIG)
+apigw = boto3.client('apigateway', region_name=AWS_REGION, config=_ONCE_CONFIG)
+ddb = boto3.client('dynamodb', region_name=AWS_REGION, config=_DB_CONFIG)
 # SES in the home region. The identity (skyscore.co.uk) is verified there;
 # SUBPROCESSORS.md row 1 names it. Built at import like its two siblings.
-ses = boto3.client('sesv2', region_name=AWS_REGION, config=_BOTO_CONFIG)
+ses = boto3.client('sesv2', region_name=AWS_REGION, config=_ONCE_CONFIG)
+
+# When this request must be finished by (time.monotonic() seconds), stamped by handler() from the Lambda context; None
+# outside Lambda. Audit M-12: the unsubscribe's token clean-up loops over Scan pages and delete batches, so its hops are
+# not fixed; it asks for room before each call, leaving room for the presented token's own delete after it.
+_deadline = None
+
+
+def _has_room(calls):
+    """True when `calls` more calls, each at its worst (_HOP_S), still end before this request's deadline."""
+    return _deadline is None or time.monotonic() + calls * _HOP_S < _deadline
 
 
 # --- Helpers ------------------------------------------------------------
@@ -911,6 +938,10 @@ def _forget_tokens(email, keep):
     try:
         pks, kw = [], {}
         while True:
+            # Room for this call AND the caller's last DeleteItem, or stop here (M-12): a token left can only stop mail.
+            if not _has_room(2):
+                logger.error('[UPDATES_UNSUB_TOKENS_STOPPED] at=scan found=%d', len(pks))
+                return
             page = ddb.scan(TableName=MAIL_TABLE, ProjectionExpression='pk',
                             FilterExpression='begins_with(pk, :p) AND email = :e',
                             ExpressionAttributeValues={':p': {'S': 'unsub#'}, ':e': {'S': email}}, ConsistentRead=True, **kw)
@@ -919,6 +950,9 @@ def _forget_tokens(email, keep):
                 break
             kw = {'ExclusiveStartKey': page['LastEvaluatedKey']}
         for at in range(0, len(pks), 25):
+            if not _has_room(2):
+                logger.error('[UPDATES_UNSUB_TOKENS_STOPPED] at=delete left=%d', len(pks) - at)
+                return
             batch = [{'DeleteRequest': {'Key': {'pk': {'S': pk}}}} for pk in pks[at:at + 25]]
             left = ddb.batch_write_item(RequestItems={MAIL_TABLE: batch}).get('UnprocessedItems') or {}
             if left.get(MAIL_TABLE):
@@ -1504,6 +1538,9 @@ def handle_unsubscribe(event):
 
 
 def handler(event, context):
+    global _deadline
+    ms_left = getattr(context, 'get_remaining_time_in_millis', None)
+    _deadline = time.monotonic() + ms_left() / 1000 if callable(ms_left) else None
     method = (event.get('httpMethod') or 'POST').upper()
     try:
         path = (event.get('path') or '').rstrip('/')

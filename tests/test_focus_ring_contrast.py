@@ -95,9 +95,12 @@ def test_the_scan_reaches_the_pages_that_count():
         'api/index.html',
         '404.html',
         'open-data/index.html',
+        'privacy.html',
+        'terms.html',
     ):
         assert rel in FOCUS_PAGES, f'{rel} has no focus rule any more, or the scan cannot see it'
-    for rel in ('index.html', 'home/index.html', 'pricing.html', 'api/index.html'):
+    # privacy and terms since audit M-9 (2026-11-27): with no --focus, their links fell back to the browser's ring.
+    for rel in ('index.html', 'home/index.html', 'pricing.html', 'api/index.html', 'privacy.html', 'terms.html'):
         assert rel in FOCUS_TOKEN_PAGES, f'{rel} no longer defines --focus'
 
 

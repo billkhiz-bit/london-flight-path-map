@@ -110,10 +110,13 @@ def _bedrock_client():
     return _CLIENTS['bedrock']
 
 
+# ONE attempt (audit M-12, 2026-11-27, Bill's pick "per service"): `max_attempts: 1` was one RETRY to botocore (it
+# reads N as retries), so each call could take (2 + 8) x 2 + a 1 s backoff = 21 s, 42 s for the two, against the 28 s
+# Timeout. A model that has hung for 8 s rarely answers a second ask in time; the 503 below is the better answer.
 _BOTO_CONFIG = Config(
     connect_timeout=2,
     read_timeout=8,
-    retries={'max_attempts': 1, 'mode': 'standard'},
+    retries={'total_max_attempts': 1, 'mode': 'standard'},
 )
 _SEQUENTIAL_HOPS = 2
 logger.setLevel(logging.INFO)

@@ -223,7 +223,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low",
-    "price": "$1.20M"
+    "price": "$1.2M"
    },
    "area_page": "/area/bayarea/albany/"
   },
@@ -1366,7 +1366,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low",
-    "price": "$1.10M"
+    "price": "$1.1M"
    },
    "area_page": "/area/bayarea/east-palo-alto/"
   },
@@ -1467,7 +1467,7 @@
    "glance": {
     "transport": null,
     "impact": "low-moderate",
-    "price": "$0.60M"
+    "price": "$605k"
    },
    "area_page": "/area/bayarea/emeryville/"
   },
@@ -1670,7 +1670,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low-moderate",
-    "price": "$1.40M"
+    "price": "$1.4M"
    },
    "area_page": "/area/bayarea/fremont/"
   },
@@ -1966,7 +1966,7 @@
    "glance": {
     "transport": "poor",
     "impact": "moderate",
-    "price": "$0.85M"
+    "price": "$854k"
    },
    "area_page": "/area/bayarea/hayward/"
   },
@@ -3320,7 +3320,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low-moderate",
-    "price": "$0.93M"
+    "price": "$930k"
    },
    "area_page": "/area/bayarea/oakland/"
   },
@@ -3961,7 +3961,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low-moderate",
-    "price": "$1.80M"
+    "price": "$1.8M"
    },
    "area_page": "/area/bayarea/redwood-city/"
   },
@@ -4490,7 +4490,7 @@
    "glance": {
     "transport": "poor",
     "impact": "high",
-    "price": "$0.84M"
+    "price": "$844k"
    },
    "area_page": "/area/bayarea/san-leandro/"
   },
@@ -5025,7 +5025,7 @@
    "glance": {
     "transport": "poor",
     "impact": "low-moderate",
-    "price": "$1.80M"
+    "price": "$1.8M"
    },
    "area_page": "/area/bayarea/sunnyvale/"
   },
@@ -5119,7 +5119,7 @@
    "glance": {
     "transport": "poor",
     "impact": "moderate",
-    "price": "$1.10M"
+    "price": "$1.1M"
    },
    "area_page": "/area/bayarea/union-city/"
   },

@@ -45,10 +45,13 @@ TABLE_NAME = os.environ.get('FAVOURITES_TABLE', 'london-flight-map-favourites')
 # See signup/app.py _BOTO_CONFIG (audit I14): botocore's 60s defaults inside
 # a 28s function meant the 503 "storage temporarily unavailable" branch could
 # never run for a hung call. One DynamoDB hop per request.
+# Audit M-12, 2026-11-27 (Bill's pick "per service"): `max_attempts: 2` is two RETRIES to botocore, three attempts in
+# all, (2 + 8) x 3 + 1 + 2 s of backoff = 33 s against the 28 s Timeout. DynamoDB answers in milliseconds, so ONE retry
+# on a 4 s read: (2 + 4) x 2 + 1 = 13 s.
 _BOTO_CONFIG = Config(
     connect_timeout=2,
-    read_timeout=8,
-    retries={'max_attempts': 2, 'mode': 'standard'},
+    read_timeout=4,
+    retries={'total_max_attempts': 2, 'mode': 'standard'},
 )
 _SEQUENTIAL_HOPS = 1
 dynamodb = boto3.resource('dynamodb', region_name='eu-west-2', config=_BOTO_CONFIG)

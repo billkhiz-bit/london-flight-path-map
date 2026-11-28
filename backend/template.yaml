@@ -1148,8 +1148,21 @@ Resources:
           SES_FROM: !Ref SignupSenderAddress
           CONFIRM_URL_BASE: !Ref ConfirmUrlBase
       Policies:
-        - DynamoDBCrudPolicy:
-            TableName: !Ref MailTable
+        # Exactly the four calls app.py makes on the mail list (audit M-4, 2026-11-27): Scan (the members), GetItem (the
+        # do-not-email list, a token, a sent# claim), PutItem (the claim, conditional) and DeleteItem (a failed send gives
+        # its claim back). DynamoDBCrudPolicy also gave Query, UpdateItem, the batch calls and DescribeTable on it;
+        # backend/tests/test_news_sender.py reads the calls from the code and holds this list to them.
+        - Statement:
+            - Effect: Allow
+              Action:
+                - dynamodb:Scan
+                - dynamodb:GetItem
+                - dynamodb:PutItem
+                - dynamodb:DeleteItem
+              Resource: !GetAtt MailTable.Arn
+        # SES's From-address condition waits for Bill's first preview, which tests it live (M-4): the sender is
+        # "Sky Score <noreply@skyscore.co.uk>", so a condition on that whole parameter would refuse every send, and
+        # the deploy user cannot invoke this function to try one first. skyscore.co.uk is the account's only identity.
         - Statement:
             - Effect: Allow
               Action:

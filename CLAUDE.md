@@ -610,6 +610,10 @@ Or just describe what you need, I have full context of this project.
   import**: a missing file stops pytest's collection of the WHOLE root suite on GitHub, where CI ran none of its 1,886 root
   tests from 26 to 27 Nov (`test_planes_open_data.py`, the third such outage). Prove a CI fix in a fresh clone
   (`git clone --depth 1 file://...`), and read a red `gh run list` at session start: it can mean nothing ran.
+- **A boto3 retry count is `total_max_attempts`** (audit M-12, 2026-11-27): botocore reads `max_attempts: N` as N RETRIES,
+  and standard mode retries a TIMED-OUT call after a backoff wait (up to 1 s, then 2 s), so `InnerClientBudgetTests`
+  counts both, over every Config a module builds; it had passed sign-up at 24 s where it could take 54. Never retry a call
+  that may already have been done (CreateApiKey, SendEmail): give it its own one-try Config (`docs/lessons/architecture.md`).
 - **The App Store text is read by the wording gate** (`store_texts()`, 2026-11-26: the iOS listing and Apple's review notes,
   which no gate read). Adding a file to a gate is not holding it: the old listing PASSED every existing rule, so it got its
   own (the description says THE coverage sentence; no "any/every UK postcode"; "liveability" British everywhere).

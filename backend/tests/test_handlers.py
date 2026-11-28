@@ -883,12 +883,47 @@ class InnerClientBudgetTests(unittest.TestCase):
     # I14). This asserted chat alone, with one-hop arithmetic, while chat
     # makes two sequential calls and signup and favourites built their
     # clients on botocore's 60-second defaults inside 10s and 28s functions.
-    # Each module declares _SEQUENTIAL_HOPS beside its _BOTO_CONFIG, so the
+    # Each module declares _SEQUENTIAL_HOPS beside its client Configs, so the
     # budget compared here is the one the code actually spends.
     BUDGETED = (('chat', 'ChatFunction'), ('signup', 'SignupFunction'), ('favourites', 'FavouritesFunction'))
 
+    @staticmethod
+    def hop_budget(cfg):
+        """One call's worst case under `cfg`, in seconds: every attempt runs to its connect AND read timeouts, and
+        each retry first waits its longest backoff. Audit M-12, 2026-11-27: this read `retries['max_attempts']` as
+        the TOTAL, but botocore reads `max_attempts: N` as N RETRIES and stores N + 1 (botocore/args.py), and
+        standard mode retries a timed-out call (ReadTimeoutError is an HTTPClientError) after waiting
+        rand(0, 1) x min(2 ** (n - 1), 20) s before retry n (botocore/retries/standard.py). So the test said 24, 20
+        and 10 s where sign-up, chat and favourites could really take 48, 40 and 30 s, each against a 28 s Timeout."""
+        retries = cfg.retries or {}
+        assert retries.get('mode') == 'standard', 'the backoff below is standard mode\'s: state the mode'
+        if 'total_max_attempts' in retries:
+            attempts = retries['total_max_attempts']
+        elif 'max_attempts' in retries:
+            attempts = retries['max_attempts'] + 1
+        else:
+            attempts = 3  # standard mode's default total
+        waits = sum(min(2 ** (n - 1), 20) for n in range(1, attempts))
+        return (cfg.connect_timeout + cfg.read_timeout) * attempts + waits
+
+    def test_the_budget_reads_botocore_as_botocore_does(self):
+        # Held to the library itself, so the arithmetic cannot drift from what boto3 does with a Config.
+        from botocore.args import ClientArgsCreator
+        from botocore.config import Config
+        for retries, total in (({'max_attempts': 1}, 2), ({'max_attempts': 2}, 3), ({'total_max_attempts': 1}, 1)):
+            with self.subTest(retries=retries):
+                merged = {'retries': dict(retries, mode='standard')}
+                ClientArgsCreator._compute_retry_max_attempts(None, merged)
+                self.assertEqual(merged['retries']['total_max_attempts'], total)
+        self.assertEqual(self.hop_budget(Config(connect_timeout=2, read_timeout=2,
+                                                retries={'max_attempts': 1, 'mode': 'standard'})), 9)
+        self.assertEqual(self.hop_budget(Config(connect_timeout=2, read_timeout=8,
+                                                retries={'total_max_attempts': 1, 'mode': 'standard'})), 10)
+
     def test_every_client_budget_fits_inside_its_function_timeout(self):
         import importlib.util
+
+        from botocore.config import Config
 
         template = os.path.abspath(os.path.join(
             os.path.dirname(__file__), '..', 'template.yaml'))
@@ -901,10 +936,15 @@ class InnerClientBudgetTests(unittest.TestCase):
                 spec = importlib.util.spec_from_file_location(f'{module}_budget_probe', path)
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)
-                cfg = mod._BOTO_CONFIG
+                # EVERY Config the module builds, so a second client setting cannot slip past (sign-up has two since
+                # M-12): a path's hops are taken at the slowest of them.
+                configs = [v for v in vars(mod).values() if isinstance(v, Config)]
+                self.assertTrue(configs, f'{module} builds no botocore Config: its clients run on 60 s defaults')
+                per_hop = max(self.hop_budget(c) for c in configs)
                 hops = mod._SEQUENTIAL_HOPS
-                attempts = (cfg.retries or {}).get('max_attempts', 1)
-                worst_case = (cfg.connect_timeout + cfg.read_timeout) * attempts * hops
+                worst_case = per_hop * hops
+                if hasattr(mod, '_HOP_S'):
+                    self.assertEqual(mod._HOP_S, per_hop, f'{module}._HOP_S must be one call\'s worst case')
                 # Read the function's own timeout rather than hardcoding it,
                 # so the two cannot drift apart the way client and function did.
                 block = text[text.index(f'  {resource}:'):]
@@ -912,8 +952,8 @@ class InnerClientBudgetTests(unittest.TestCase):
                 function_timeout = int(match.group(1)) if match else 28
                 self.assertLess(
                     worst_case, function_timeout,
-                    f'{module} boto3 budget is {worst_case}s (connect+read x {attempts} '
-                    f'attempts x {hops} sequential hops) against a function Timeout of '
+                    f'{module} boto3 budget is {worst_case}s ({per_hop}s a call at worst, retries and their waits '
+                    f'included, x {hops} sequential hops) against a function Timeout of '
                     f'{function_timeout}s - the degraded-response branch cannot run',
                 )
 

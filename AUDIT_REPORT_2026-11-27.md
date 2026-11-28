@@ -82,6 +82,30 @@ card's accessibility); the rest in a later pass.
   - **I-5 and M-7:** the Bay Area glance verdicts are in the words (visually hidden), and the card's headline is said in
     `#lead-said`; `tests/front-page.mjs`.
   - **M-8:** `.bay-change-profile` and `.bay-page-link` take the site's ring; `tests/map-focus-rings.mjs` (phone, 390).
+- **ALL LIVE 2026-11-27** (`b4dca850`, Bill's "deploy when preflight passes"): one reviewed SAM changeset (the two
+  Lambdas, MailTable's TTL, NewsLogGroup; the API's new deployment checked: 19 throttles and every open route's answer
+  identical before and after), then web and home. Verified from AWS and the origin: TTL ENABLED on `expiresAt`, the news
+  log group at 30 days (retention 9/9), both Lambdas' live `app.py` byte-identical to the build, each fix read back from
+  the live map and front page, drift PASS 56/42/153.
 - **Not changed, for Bill:** SUBPROCESSORS.md row 1 is stale ("one plain-text confirmation email", "the postcode only if
   its box was ticked"): a legal register, so its wording waits for his review.
-- **Later pass:** M-3 to M-6, M-9 to M-12.
+- **Later pass, part 1 (Bill's pick "the light batch", M-12 "per service"), fixed 2026-11-27, to deploy on his yes:**
+  - **M-12:** the budget test now counts botocore as botocore does (`max_attempts: N` is N retries; a timed-out call is
+    retried after waiting up to 1 s, then 2 s), held to `botocore.args` itself, and reads EVERY Config a module builds.
+    Red on master for all three: sign-up 54 s, chat 42 s, saved places 33 s, each against 28. Now: sign-up's DynamoDB
+    calls 0.5 + 1 s with one retry, its API Gateway and SES calls one try at 1 + 3 s (a retried CreateApiKey or
+    SendEmail could make a second key or send a second email), 4 s a call, 24 s; chat one try, 20 s; saved places one
+    retry at 2 + 4 s, 13 s. Sign-up's token clean-up asks the request's clock for room before each Scan page and delete
+    batch (`_has_room`, stamped by `handler()`), so a grown table can no longer run it past 28 s; red without the guard.
+    The news sender is not in this budget (no route, at most once whatever the cut-off).
+  - **M-6:** the front page's Bay Area price is the map's `formatPriceCompact` line for line (`price_compact()`, halves
+    taken up as JavaScript does), held to the map's own function run in node on all 50 prices and the ties; 10 cities'
+    tiles change ("$0.60M" to "$605k", "$1.20M" to "$1.2M").
+  - **M-9:** /privacy and /terms define `--focus` and draw every ring in it; `tests/test_focus_ring_contrast.py` must
+    reach both. Measured at 390: master drew the browser's amber ring on 31 of 32 and 17 of 18 controls; now all 50 the
+    site's.
+  - **M-4, half:** NewsFunction's table rights are the four calls it makes (no `DynamoDBCrudPolicy`), read from the code by
+    `test_news_sender.py`. The SES `ses:FromAddress` condition is HELD for Bill's first preview: the sender has a
+    display name ("Sky Score <noreply@...>"), so a condition on the parameter would refuse every send, and nothing can
+    try one before his run.
+- **Later pass, still open:** M-3 (the deploy user's rights: Bill's console), M-4's SES condition, M-5, M-10, M-11.

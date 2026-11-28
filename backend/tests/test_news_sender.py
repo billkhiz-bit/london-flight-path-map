@@ -362,9 +362,20 @@ class TemplateTests(unittest.TestCase):
         self.assertNotIn('Events:', b, 'the sender has no route: Bill triggers it from the console')
         self.assertIn('MAIL_TABLE: !Ref MailTable', b)
         self.assertIn('ses:SendEmail', b)
-        self.assertIn('TableName: !Ref MailTable', b)
+        self.assertIn('Resource: !GetAtt MailTable.Arn', b)
         for other in ('SignupsTable', 'SignupPendingTable', 'apigateway:', 'bedrock:', 'lambda:InvokeFunction'):
             self.assertNotIn(other, b, other)
+
+    def test_its_table_rights_are_the_calls_it_makes(self):
+        # Audit M-4, 2026-11-27: DynamoDBCrudPolicy also gave Query, UpdateItem, the batch calls and DescribeTable on
+        # the mail list. The statement names exactly the calls app.py makes, read from the code, so a new call needs
+        # its right here (a missing right is an AccessDenied on Bill's run, which no other test would see).
+        code = (LAMBDAS / 'news' / 'app.py').read_text(encoding='utf-8')
+        calls = {''.join(w.title() for w in m.split('_')) for m in re.findall(r'\bddb\.([a-z_]+)\(', code)}
+        b = self.block()
+        self.assertNotRegex(b, r'\n +- DynamoDB[A-Za-z]*Policy:', 'a SAM policy template grants more than the calls made')
+        self.assertEqual(set(re.findall(r'- dynamodb:([A-Za-z]+)', b)), calls)
+        self.assertEqual(calls, {'Scan', 'GetItem', 'PutItem', 'DeleteItem'})
 
     def test_its_logs_expire_as_privacy_says_and_its_records_expire(self):
         # Audit M-1, 2026-11-27: made by the template with 30 days BEFORE the first run (Lambda's own group never

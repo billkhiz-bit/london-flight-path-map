@@ -553,6 +553,34 @@ class UnsubscribeTests(UpdatesBase):
         self.assertEqual(self.rows_naming('a@example.com'), [], 'only the do-not-email entry may name the address')
         self.assertIsNotNone(self.mail('suppress', 'a@example.com'))
 
+    def clock(self, ms):
+        """A Lambda context with `ms` left, as handler() reads it."""
+        return MagicMock(get_remaining_time_in_millis=lambda: ms)
+
+    def test_the_token_clean_up_stops_before_the_requests_clock_runs_out(self):
+        # Audit M-12, 2026-11-27: the clean-up's Scan pages and delete batches are not a fixed number of calls, so each
+        # asks for room first: its own call and the presented token's delete after it, 4 s each at worst (_HOP_S). With
+        # too little left it stops and says so, and the presented token is still deleted, so the link is used up.
+        old = self.token
+        self.join()
+        new = self.mail('updates', 'a@example.com')['unsubToken']['S']
+        with self.assertLogs(level='ERROR') as said:
+            page = self.app.handler(form_post('/v1/signup/unsubscribe', new), self.clock(2 * self.app._HOP_S * 1000 - 500))
+        self.assertEqual(page['statusCode'], 200, page['body'])
+        self.assertIn('[UPDATES_UNSUB_TOKENS_STOPPED] at=scan', '\n'.join(said.output))
+        self.assertIsNone(self.mail('unsub', new), 'the presented token is still deleted')
+        self.assertIsNone(self.mail('updates', 'a@example.com'))
+        self.assertIsNotNone(self.mail('unsub', old), 'what the clock could not reach is left, and logged')
+
+    def test_with_the_clock_to_spare_the_clean_up_runs_whole(self):
+        old = self.token
+        self.join()
+        new = self.mail('updates', 'a@example.com')['unsubToken']['S']
+        page = self.app.handler(form_post('/v1/signup/unsubscribe', new), self.clock(27000))
+        self.assertEqual(page['statusCode'], 200, page['body'])
+        self.assertIsNone(self.mail('unsub', old))
+        self.assertEqual(self.rows_naming('a@example.com'), [])
+
     def test_an_unsubscribe_lists_the_inbox_too(self):
         # Audit I-2, 2026-11-27: so the plain address, or any other alias of that inbox, hears nothing either.
         self.join(email='a.lice+news@gmail.com')

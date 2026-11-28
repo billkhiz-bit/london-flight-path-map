@@ -26,6 +26,29 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-11-27)
+>
+> **LIVE `b4dca850`, 27 Nov: the weekly audit's fixes** (`AUDIT_REPORT_2026-11-27.md`; Bill's "yes" to its order and "deploy
+> when preflight passes"). One reviewed SAM changeset: SignupFunction and NewsFunction code, MailTable's TTL on `expiresAt`,
+> `NewsLogGroup` at 30 days (a new API deployment came with it, from CloudFormation's SAM transform: the stage's 19 throttles
+> and every open route's answer were compared before and after, identical). Then web and home; drift PASS 56/42/153; each
+> fix read back from the origin, both Lambdas' live code byte-identical to the build, log retention 9/9 at 30 days. What
+> changed: the do-not-email list is read by the address AND its inbox (I-2); an unsubscribe deletes every token of the
+> address, and the news sender's records are hashed and expire after their month (I-3); each copy is claimed before SES,
+> which is never retried (M-2); the saved-places token lasts the page's life (I-4); the Bay Area glance verdicts and the
+> card's headline reach screen readers, and two of its controls take the site's ring (I-5, M-7, M-8). Earlier the same day:
+> **iOS 1.0.22's "Score where I am" reaches 2 km** (`344ff142`, I-1, held the build), **CI runs its root suite again**
+> (`8e122fb7`: a test had read gitignored data at import, so nothing ran from 26 Nov), LICENSING.md's full review
+> (`cf940015`), the extension's DEFRA credit and the one-pager's "measured" (`b74d2458`). Found while fixing: **M-12**,
+> botocore reads `max_attempts` as retries, so the call-budget test has under-counted every Lambda. **Then, the later
+> pass's light batch (Bill's pick), UNCOMMITTED in the working tree (18 files, with this block; preflight was cut off by
+> the shutdown at 22:55: run it, commit, push), NOT YET DEPLOYED (his yes first):** M-12 (sign-up, chat and saved places
+> could run 54, 42 and 33 s against 28: now 24, 20 and 13, sign-up never retrying a key or an email, its token clean-up
+> asking the clock), M-6 (Bay Area prices as the map writes them), M-9 (the legal pages' focus ring), M-4's table half.
+> Deploy: SAM changeset (three Lambdas + NewsFunction's policy), then `data-deploy` and `web-deploy`. **Next:** Bill's iOS
+> build; the Bay Area planes plan's four picks (claude.ai/artifact/5kDyJYYfdPVemuCjZiMBas); M-4's SES condition with
+> Bill's first news preview; M-3, M-5, M-10, M-11; SUBPROCESSORS row 1 is stale, for Bill's review.
+>
 > ## START HERE (2026-11-26, evening)
 >
 > **LIVE `be25b5fd`, 26 Nov night: the Bay Area answers first** (Bill's "go"; preflight PASS 44 min; fast-forward to master,

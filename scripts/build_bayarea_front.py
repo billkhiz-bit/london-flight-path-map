@@ -19,7 +19,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +32,20 @@ import build_bayarea_records as records  # noqa: E402
 
 OUT = ROOT / 'data' / 'us-bayarea-front.json'
 CITY = 'bayarea'
+
+
+def price_compact(price, symbol: str = '$') -> str:
+    """index.html's formatPriceCompact, line for line, so a price reads the same on the front page as on the map
+    (audit M-6, 2026-11-27: this wrote Emeryville's $604,800 "$0.60M" where the map says "$605k"). JavaScript's
+    toFixed and Math.round take a half UP, from the double's exact value; Python's round() takes it to even, so this
+    rounds the same double with ROUND_HALF_UP ($2,500 is "$3k" in both). tests/test_build_bayarea_front.py runs the
+    map's own function in node on every price here and on the ties."""
+    if not price:
+        return 'N/A'
+    if price >= 1_000_000:
+        fixed = str(Decimal(price / 1_000_000).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+        return symbol + re.sub(r'\.?0+$', '', fixed) + 'M'
+    return f'{symbol}{int(Decimal(price / 1000).quantize(Decimal("1"), rounding=ROUND_HALF_UP)):,}k'
 
 
 def slug(name: str) -> str:
@@ -80,8 +96,9 @@ def document() -> dict:
             'answer': records.answer(name, rec, anchors),
             # The record's own values the front page's tiles show as their big figure (each tile's words are the facts').
             'glance': {'transport': rec['transport'], 'impact': rec['impact'],
-                       'price': (f'${app.US_PRICE_TOP_CODE / 1_000_000:g}M+' if rec['priceTopCoded']
-                                 else f"${rec['avgPrice'] / 1_000_000:.2f}M")},
+                       # The map says a top-coded price as "$2M or more"; the tile's short form is "$2M+".
+                       'price': (price_compact(app.US_PRICE_TOP_CODE) + '+' if rec['priceTopCoded']
+                                 else price_compact(rec['avgPrice']))},
             'area_page': f'/area/{CITY}/{slug(name)}/',
         })
     return {

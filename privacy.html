@@ -41,6 +41,9 @@
            light background (fails WCAG AA); #a04d00 is ~4.7:1. The brand
            orange stays for decorative uses (borders). */
         --orange-text: #a04d00;
+        /* Focus rings (audit 2026-11-27 M-9): with no colour of its own, a phone drew the browser's amber ring
+           (1.87:1). #d35a12 is the site's --focus, as on /pricing: 3:1 on this background. */
+        --focus: #d35a12;
         --font-mono: 'JetBrains Mono', monospace;
         --font-sans: 'Inter', sans-serif;
       }
@@ -130,8 +133,8 @@
         -webkit-overflow-scrolling: touch;
         margin-bottom: 14px;
       }
-      .table-scroll:focus-visible {
-        outline: 2px solid var(--orange-text);
+      :focus-visible {
+        outline: 3px solid var(--focus);
         outline-offset: 2px;
       }
       .table-scroll table {
@@ -206,7 +209,7 @@
       @supports selector(:popover-open) {
         @media (max-width: 680px) {
           .menu-btn, .menu-close { display: inline-block; font: 600 14px/1.5 'Inter', system-ui, sans-serif; color: inherit; background: none; border: 0; border-radius: 8px; padding: 8px 12px; box-shadow: inset 0 0 0 1.5px currentColor; cursor: pointer; }
-          .menu-btn:focus-visible, .menu-close:focus-visible { outline: 3px solid #d35a12; outline-offset: 2px; }
+          .menu-btn:focus-visible, .menu-close:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
           nav.top-nav[popover]:not(:popover-open) { display: none; }
           nav.top-nav:popover-open { position: fixed; inset: 0 0 auto 0; display: grid; gap: 2px; padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2); }
           nav.top-nav:popover-open .menu-close { justify-self: end; }
