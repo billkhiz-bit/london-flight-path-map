@@ -130,7 +130,7 @@ export function routesNear(proc, pl, scopeKm) {
       const length = (FINAL_TOP_FT * FT_KM) / Math.tan(rad(NOMINAL_GLIDE_DEG));
       const along = dot(sub(ORIGIN, thr), back);
       const c = closest(ORIGIN, thr, add(thr, mul(back, length)));
-      unglided.push({ code, rwy, dist: c.d, beside: along > 0 && along < length, along });
+      unglided.push({ code, rwy, dist: c.d, beside: along > 0 && along < length, beyond: along >= length, along, length });
     }
     if (!ap.cities.length) continue; // runways-only record: nothing is drawn for it
     airports.push({ code, dist, thresholds, runways: ap.runways });
@@ -149,7 +149,12 @@ export function routesNear(proc, pl, scopeKm) {
         dist: c.d,
         q: c.q,
         beside: along > 0 && along < length,
+        // Not beside is TWO places (2026-11-30): behind the threshold (along <= 0), where the line's nearest point is
+        // the runway end, or PAST the line's far end, the FINAL_TOP_FT point (along >= length), where it is that end.
+        // Central London is the second: Heathrow's lines stop 17.4 km out, short of Chelsea and Westminster.
+        beyond: along >= length,
         along,
+        length,
         glide: r.glide_deg,
         heightFt: (along * Math.tan(rad(r.glide_deg))) / FT_KM,
         towards: towards(r.true_brg),

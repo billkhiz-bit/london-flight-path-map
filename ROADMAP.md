@@ -26,6 +26,20 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-11-30)
+>
+> **LIVE `1fbfe52c`** (30 Nov): the AIRAC 2026-11-26 roll (Bill's "Deploy on PASS"): preflight PASS; the changeset was
+> ScoreFunction code only (ChatFunctionRole, ChatFunction and the API re-evaluated by ARN, nothing replaced: the chat
+> role's policy names ScoreFunction.Arn, so every score change shows chat); data + home deploys; drift PASS; live
+> procedures say 2026-11-26. Then **the street report's routes table** (found making three King's Road reports for a
+> Chelsea estate): a postcode PAST a final approach line's far end (the 3,000 ft point, 17.4 km at Heathrow's 3 degrees)
+> read "at the runway", and the line under the table "level with the runway", naming the nearest airport beside another
+> airport's rows. Central London (Chelsea, SW1P 3JA) all did; Kew, TW8, UB7 and W14 were right. Bill's pick A
+> (claude.ai/artifact/HoX1pvYqbnbWrp8x7FV9uY): `routesNear()` gains `beyond`, `finalHeightCell()` says "past its far
+> end" with no height, and one sentence per airport says where its lines stop (`tests/street-report.mjs` 10, red on three
+> mutants). This commit; `home-deploy` ships js/. Then rebuild the three reports (Desktop `Sky Score
+> Marketing\reports\cadogan-2026-11-30\`). N65 as below.
+>
 > ## START HERE (2026-11-28)
 >
 > **The 27 Nov audit is closed but for Bill's two.** Morning: the light batch LIVE `51403ebf` (preflight PASS after a ruff

@@ -399,7 +399,7 @@ Or just describe what you need, I have full context of this project.
   ONE measure, `scripts/report_text_floor.py`: the script refuses a report under it, `tests/test_report_text_floor.py` holds the sample; M-6);
   `address_noise_report.mjs` refuses a fourth page and leaves the last good file. Check a layout change on TW9 3PZ, SW1P 3JA,
   E16 2PX, TW6 2GA (16 routes; page 3 is the tight one), NW1 4RY, M22 5RX, LS1 4DY and N3 1JN (three airports; page 2 95%).
-  A neighbour's road reading (`resolvedAs`) is never this postcode's, as on the map; "Under 1 a day" carries the planes' rules
+  A route row past a final's far end says "past its far end", no height, and the line under the table says where that airport's lines stop (`finalHeightCell()`, `routesNear()`'s `beyond`: not beside is TWO places; until 2026-11-30 central London read "at the runway", 18 km from Heathrow). A neighbour's road reading (`resolvedAs`) is never this postcode's, as on the map; "Under 1 a day" carries the planes' rules
   and credit like a chart; no "Have your say" label without verified links (audit I-4 to I-6, 2026-11-12, `tests/street-report.mjs` 6).
 - **A built page's title fits 60 characters and its description 160, with share tags** (the SEO audit, 2026-11-11):
   `build_area_pages.page_title()` keeps " | Sky Score" only where it fits, `fit()` takes the longest of a description's

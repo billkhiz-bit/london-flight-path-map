@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-11-30 - The street report knows a street past the end of an approach line
+
+- **The street report no longer says "at the runway" in central London.** The map draws each final approach from the
+  runway out to where landing aircraft are at 3,000 ft, 17.4 km out at Heathrow. A postcode past that point, as most of
+  Chelsea and Westminster are, was told its nearest point of Heathrow's approach was "at the runway", and that it sat
+  "level with the runway". The routes table now says "past its far end", gives no height there, and the line under it
+  says where that airport's approach lines stop.
+- **The UK flight routes from the 26 November cycle went live** (no route moved).
+
 ## 2026-11-28 - Pictures in contrast themes, room for wider text, and a sign-up that keeps its list to itself
 
 - **The map's tile pictures show in a Windows contrast theme.** The rating strip marks its choice, the 100 squares,

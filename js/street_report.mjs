@@ -19,7 +19,7 @@
  * Runs in the browser and in Node alike: no imports from either.
  */
 
-import { AIRPORT_NAME, ORIGIN, add, compass, mul, reciprocal } from './flight_geometry.mjs';
+import { AIRPORT_NAME, FINAL_TOP_FT, ORIGIN, add, compass, mul, reciprocal } from './flight_geometry.mjs';
 // The report's headline, planes chart and road bars are the site's own (Bill's pick C, 2026-11-11). planes.mjs imports
 // esc from here: a cycle ES modules allow, as nothing in either runs the other at load (tests/street-report.mjs).
 import { answerLead } from './answer-lead.mjs';
@@ -505,6 +505,18 @@ export const LONDON_RASTER = {
 export const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const km = (x) => x.toFixed(1);
+
+/**
+ * The routes table's height for one final approach (Bill's pick A, 2026-11-30, claude.ai/artifact/HoX1pvYqbnbWrp8x7FV9uY).
+ * Beside the drawn line: the glide path's height there. PAST its far end (routesNear()'s `beyond`, the FINAL_TOP_FT
+ * point): no height, since one there would be an extrapolation. Otherwise the postcode is level with the runway and the
+ * line's nearest point is the runway end. Until then every row not beside read "at the runway", so central London
+ * (Chelsea, SW1P), 18 km from Heathrow, was told its nearest point of Heathrow's approach was the runway.
+ */
+export function finalHeightCell(x) {
+  if (x.beside) return `about ${(Math.round(x.heightFt / 100) * 100).toLocaleString('en-GB')} ft`;
+  return x.beyond ? 'past its far end' : 'at the runway';
+}
 const r1 = (x) => Math.round(x * 10) / 10;
 
 const where = (d, q) => (d < 0.05 ? 'directly overhead' : `${km(d)} km to the ${compass(q)}`);
@@ -657,8 +669,9 @@ export function reportParts(spec, f) {
   const name = (code) => AIRPORT_NAME[code] || code;
 
   // Every approach line whose nearest point is within range. `beside` separates
-  // a postcode UNDER or alongside the approach from one level with the runway,
-  // where the line's nearest point is its end, on the ground.
+  // a postcode UNDER or alongside the approach from one that is not: level with
+  // the runway (the line's nearest point is the runway end, on the ground), or
+  // `beyond` it, past the line's far end at FINAL_TOP_FT (2026-11-30).
   const finals = routes.finals.filter((x) => x.dist <= ROUTE_RADIUS_KM).sort((a, b) => a.dist - b.dist);
   const deps = routes.departures.filter((x) => x.dist <= ROUTE_RADIUS_KM).sort((a, b) => a.dist - b.dist);
   const top = finals.find((x) => x.beside);
@@ -704,7 +717,7 @@ export function reportParts(spec, f) {
         `Landings, ${esc(name(x.code))} runway ${esc(x.rwy)}`,
         `landing towards the ${x.towards}`,
         where(x.dist, x.q),
-        x.beside ? `about ${ft(x)}` : 'at the runway',
+        finalHeightCell(x),
       ],
     })),
     ...deps.map((x) => ({
@@ -729,13 +742,25 @@ export function reportParts(spec, f) {
   // at all); do not paraphrase it. Chosen by content, not position: the same array carries road notices.
   const aircraftNotice = (f.notices || []).find((n) => /aircraft/i.test(n));
   const whyNone = measured ? '' : `<p class="cap moved why">${esc(aircraftNotice || "DEFRA's map gives no aircraft noise level for this postcode.")}</p>`;
-  const runwaySide = !top && near
-    ? `<p class="cap moved">${esc(name(near.code))} Airport's runway is <strong>${km(near.dist)} km to the ${compass(near.q)}</strong>. ${
-        finals.length
-          ? 'This postcode is level with the runway, to its side, not under an approach line: the nearest point of each approach is the runway end.'
-          : `No published approach line passes within ${ROUTE_RADIUS_KM} km of this postcode.`
-      }</p>`
-    : '';
+  // Under no approach line, a postcode is level with a runway or PAST a line's far end (Bill's pick A, 2026-11-30): each
+  // airport whose lines it is past gets one sentence saying where they stop, the distance from the line's own glide angle
+  // (17.4 km at Heathrow's 3 degrees, 9.5 km at London City's 5.5), and that no height is given past it. The level and
+  // no-line sentences are unchanged. Past-only names no nearest runway here: page 1's tile already does.
+  const past = top ? [] : finals.filter((x) => x.beyond);
+  const level = top ? [] : finals.filter((x) => !x.beyond);
+  const runwayIs = near ? `${esc(name(near.code))} Airport's runway is <strong>${km(near.dist)} km to the ${compass(near.q)}</strong>. ` : '';
+  const pastSaid = [...new Set(past.map((x) => x.code))].map((code) => {
+    const lines = past.filter((x) => x.code === code);
+    const one = lines.length === 1;
+    const kms = [...new Set(lines.map((x) => x.length).sort((a, b) => a - b).map(km))].join(' to ');
+    return `${esc(name(code))}'s approach ${one ? 'line' : 'lines'} on the map ${one ? 'runs' : 'run'} from the runway out to where landing aircraft are at ${FINAL_TOP_FT.toLocaleString('en-GB')} ft, <strong>${kms} km away</strong>. This postcode is past ${one ? 'its' : 'their'} far end, so this report gives no height for aircraft over it.`;
+  });
+  const sideSaid = [
+    level.length && near ? `${runwayIs}This postcode is level with the runway, to its side, not under an approach line: the nearest point of each approach is the runway end.` : '',
+    ...pastSaid,
+    !top && near && !finals.length ? `${runwayIs}No published approach line passes within ${ROUTE_RADIUS_KM} km of this postcode.` : '',
+  ].filter(Boolean);
+  const runwaySide = sideSaid.length ? `<p class="cap moved">${sideSaid.join(' ')}</p>` : '';
   // The district's shares, word for word as the bullet said them, now under its chart.
   const districtFact = district
     ? `Of the ${district.n.toLocaleString('en-GB')} postcodes in ${esc(district.outcode)} on DEFRA's map, <strong>${district.quieterPct}% are quieter</strong> than this one and ${district.louderPct}% are louder.`

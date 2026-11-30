@@ -281,5 +281,37 @@ for (const f of [base(), base({ planes: { model: planesModel(twoFile, info, 'TW9
     'the page heads are the only h2s and the sections under them are h3', JSON.stringify({ h2, h3: count(body, '<h3>') }));
 }
 
+// ---- 10. Past an approach line's far end (Bill's pick A, 2026-11-30, claude.ai/artifact/HoX1pvYqbnbWrp8x7FV9uY). Central
+// London lies beyond the FINAL_TOP_FT end of Heathrow's (and London City's) final approach lines, where every row read "at
+// the runway" and the sentence "level with the runway", naming London City beside Heathrow's rows. Real routes at real
+// points (postcodes.io, 30 Nov 2026). UB7 0FG's table never reaches its 27L/27R rows (departures are nearer), so the
+// behind-the-runway case is held on the cell function itself, from that point's own geometry.
+{
+  const at = (lat, lon) => routesNear(proc, plane(lat, lon), m.SCOPE_KM);
+  const near5 = (r) => r.finals.filter((x) => x.dist <= m.ROUTE_RADIUS_KM);
+  const cells = (r) => Object.fromEntries(near5(r).map((x) => [`${x.code} ${x.rwy}`, m.finalHeightCell(x)]));
+  const chelsea = at(51.487112, -0.168704); // SW3 5EB, King's Road
+  const westminster = at(51.496817, -0.126159); // SW1P 3JA
+  const drayton = at(51.479593, -0.497614); // UB7 0FG, beside 09L/09R, behind the 27s
+  const c = cells(chelsea);
+  ok(c['LHR 27L'] === 'past its far end' && c['LHR 27R'] === 'past its far end', 'King\'s Road is past both Heathrow lines\' far ends, never "at the runway"', JSON.stringify(c));
+  const w = cells(westminster);
+  ok(w['LHR 27R'] === 'past its far end' && w['LCY 09'] === 'past its far end', 'Westminster is past Heathrow\'s 27R and London City\'s 09 lines', JSON.stringify(w));
+  const d = cells(drayton);
+  ok(d['LHR 27L'] === 'at the runway' && d['LHR 27R'] === 'at the runway' && /^about \d/.test(d['LHR 09L']) && /^about \d/.test(d['LHR 09R']),
+    'West Drayton keeps "at the runway" behind the 27s and its heights beside the 09s', JSON.stringify(d));
+  ok(near5(chelsea).concat(near5(westminster), near5(drayton)).every((x) => [x.beside, x.beyond, !x.beside && !x.beyond && x.along <= 0].filter(Boolean).length === 1),
+    'every line is exactly one of beside, beyond or behind its threshold');
+
+  const k = doc(base({ postcode: 'SW3 5EB', routes: chelsea })).body;
+  const lhrSaid = "Heathrow's approach lines on the map run from the runway out to where landing aircraft are at 3,000 ft, <strong>17.4 km away</strong>. This postcode is past their far end, so this report gives no height for aircraft over it.";
+  ok(k.includes(lhrSaid), "the King's Road report says where Heathrow's lines stop, the distance from their glide angle", k.match(/<p class="cap moved">[^]*?<\/p>/)?.[0]);
+  ok(count(k, '<td>past its far end</td>') === 2 && !k.includes('<td>at the runway</td>') && !k.includes('level with the runway'),
+    "and its two rows say past its far end, with no runway sentence");
+  const s = doc(base({ postcode: 'SW1P 3JA', routes: westminster })).body;
+  ok(s.includes("Heathrow's approach line on the map runs") && s.includes("London City's approach line on the map runs") && s.includes('<strong>9.5 km away</strong>') && !s.includes('level with the runway'),
+    'Westminster names each airport whose line it is past, one line each, London City at its own 9.5 km', s.match(/<p class="cap moved">[^]*?<\/p>/)?.[0]);
+}
+
 console.log(`street report: ${passed} checks passed${failed ? `, ${failed} FAILED` : ''}`);
 process.exit(failed ? 1 : 0);

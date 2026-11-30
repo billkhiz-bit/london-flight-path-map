@@ -1168,6 +1168,33 @@ the other at load (checked by importing each of the four modules first). "What t
 says: why DEFRA gives no figure, and a postcode beside a runway rather than under its approach. The road block is the
 postcode's own figure against the WHO's; the council's rating, which the map shows, stays off a report about one postcode.
 
+### Past an approach line's far end (2026-11-30, Bill's pick A)
+
+Found while making three King's Road reports for a Chelsea estate (SW3 4LY, SW3 5EB, SW10 0LR): page 2's routes table
+said both Heathrow landing rows were "at the runway", 1.3 and 2.6 km away, and the line under it said the postcode was
+"level with the runway, to its side", naming London City's runway beside Heathrow's rows. Heathrow is 18 km west.
+
+The cause was a two-way test standing for a three-way case. `routesNear()` set `beside = along > 0 && along < length`,
+and the report read every `!beside` row as "behind the threshold", where the line's nearest point really is the runway
+end. A postcode can also be PAST the line's far end (`along >= length`): the map draws a final only to FINAL_TOP_FT
+(3,000 ft, 17.4 km at 3 degrees, 9.5 km at London City's 5.5), and most of central London lies just past Heathrow's.
+Measured on 30 Nov: SW3 5EB at 18.3 and 18.4 km along lines of 17.4; SW1P 3JA at 21.3 (LHR 27R) and 11.8 (LCY 09 of
+9.5). Kew (10.2), TW8 8JE (8.4), W14 9NF (16.1) are beside; UB7 0FG is beside the 09s and truly behind the 27s
+(-4.4). So every report sent or drafted before was right; every central London one was wrong, on the public
+`/reports/street/` page too, since the module is shared.
+
+The fix (mock-up claude.ai/artifact/HoX1pvYqbnbWrp8x7FV9uY, A of two): `routesNear()` gains `beyond` (and `length`);
+`finalHeightCell()` is the one rule for the cell, "past its far end" with NO height (option B, "3,000 ft, at its far
+end", was true of the line but read as the height over the street; past FINAL_TOP_FT a height is an extrapolation);
+the line under the table gives one sentence per airport whose lines the postcode is past, the distance from the line's
+own glide angle, never typed. The level and no-line sentences are unchanged, word for word. `tests/street-report.mjs`
+10 holds the three places at real points and was red on three mutants (the old cell, a two-way `beside`, no sentence);
+the second printed exactly what the live page said. UB7 0FG's six-row table never reaches its 27s (departures are
+nearer), so the behind case is held on `finalHeightCell()` from its geometry, not on the table.
+
+A wider lesson: when a boolean is named for one region (`beside`), its negation is not a region; list every place a
+point can be before wording the "else".
+
 ## The audit's full-map faults and the sample's figures (2026-11-12, I-10, I-13 to I-17)
 
 Reviewer C read the full map's state handling and found five faults, each a value captured at one moment and used at
