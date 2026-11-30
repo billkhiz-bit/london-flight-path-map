@@ -108,7 +108,7 @@ card's accessibility); the rest in a later pass.
     `test_news_sender.py`. The SES `ses:FromAddress` condition is HELD for Bill's first preview: the sender has a
     display name ("Sky Score <noreply@...>"), so a condition on the parameter would refuse every send, and nothing can
     try one before his run.
-- **Later pass, part 2 (Bill: "go with recommended", 2026-11-28; page claude.ai/artifact/Lxok2y5Lx2bF2Au99prc9e), fixed 2026-11-28:**
+- **Later pass, part 2 (Bill: "go with recommended", 2026-11-28; page claude.ai/artifact/Lxok2y5Lx2bF2Au99prc9e), fixed 2026-11-28, LIVE 2026-11-28 (`43becea7`, drift PASS):**
   - **M-10:** the "Beyond one street" band's grid takes `minmax(0, 1fr)` below 900 px, and its developers' pill alone may
     wrap (allowed to, "Book a 30-minute demo" broke at its hyphen at 320 with 50 px to spare). With WCAG 1.4.12 spacing
     at 320 nothing passes the edge (was 17 elements to 348 px); with normal spacing all 58 boxes measured identical at

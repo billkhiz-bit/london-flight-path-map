@@ -536,9 +536,13 @@ class ReplyFloorTests(UpdatesBase):
         r = self.app.handler(post(body), MagicMock(get_remaining_time_in_millis=lambda: ms_left))
         return r, time.monotonic() - start + sum(self.slept)
 
+    # Clock sums carry float rounding: preflight on 2026-11-29 read a wait capped at 0.4 s as 0.4000000000014552. Every
+    # bound here allows CLOCK_EPS, a microsecond, far under any defect the class is proven red on (0.4 s or more).
+    CLOCK_EPS = 1e-6
+
     def assert_floor(self, at, why):
         top = self.app.REPLY_FLOOR_S + self.app.REPLY_JITTER_MS / 1000 + 0.25  # the 0.25 s is this machine's own time
-        self.assertGreaterEqual(at, self.app.REPLY_FLOOR_S, why)
+        self.assertGreaterEqual(at, self.app.REPLY_FLOOR_S - self.CLOCK_EPS, why)
         self.assertLessEqual(at, top, why)
 
     def test_a_listed_address_and_a_stranger_leave_at_the_same_floor(self):
@@ -577,7 +581,7 @@ class ReplyFloorTests(UpdatesBase):
     def test_the_wait_never_reaches_the_requests_last_second(self):
         r, _ = self.leaves_at({'email': 'new@example.com', 'source': 'updates'}, ms_left=1400)
         self.assertEqual(r['statusCode'], 201, r['body'])
-        self.assertLessEqual(sum(self.slept), 0.4, f'waited {self.slept} with 1.4 s left')
+        self.assertLessEqual(sum(self.slept), 0.4 + self.CLOCK_EPS, f'waited {self.slept} with 1.4 s left')
 
     def test_outside_lambda_nothing_waits(self):
         # handler() always gets a context in Lambda; a test passing none (every other test here) waits for nothing.

@@ -12,6 +12,9 @@
 - **Sign-up, chat and saved places stop well inside their time limit** (went live this morning), Bay Area prices on
   the front page read as the map writes them, and the privacy and terms pages draw the site's own focus ring.
 - **The four self-hosted fonts now ship with their licence** (`/fonts/OFL.txt`), each with its own copyright notice.
+- **Flight routes from the UK AIP's 26 November cycle** (AIRAC 2026-11-26): no route or procedure moved. London
+  City's four departure coding tables were reissued under new chart numbers, so their links changed; the waypoints
+  read from them are the same. The sample street report was made again, since its reference names the cycle.
 
 ## 2026-11-27 - Saying stop means stop, and the Bay Area cards are heard
 

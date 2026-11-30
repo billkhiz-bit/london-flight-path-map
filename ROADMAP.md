@@ -35,9 +35,16 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > **M-11** (the tiles' pictures and the front page's bars drawn in system colours in forced colours, 1:1 -> 14:1 to 21:1,
 > the 100 squares included), **M-5** (every sign-up reply leaves at a 1.5 s floor plus up to 0.3 s, Bill's pick A of
 > three), and `fonts/OFL.txt` (each font's own notice, then the OFL 1.1; `fonts-deploy` uploads it; CI installs
-> fonttools + brotli for its test). Each gate proven red. **Deploy on Bill's yes, given:** SAM changeset (SignupFunction),
-> then web-deploy, home-deploy, fonts-deploy. Still open: M-3 (his console), M-4's SES condition (his first preview).
-> N65: the hybrid bracket ran 23 Nov (the state file said otherwise); a +1 dB diagnostic split by substitution runs now.
+> fonttools + brotli for its test). Each gate proven red. **LIVE `43becea7`, 28 Nov evening** (changeset: SignupFunction
+> code only; live app.py == commit; fonts, web, home deployed; drift PASS; CI ran the licence tests). Still open: M-3
+> (his console), M-4's SES condition (his first preview). Then the **AIRAC 2026-11-26 roll** (Bill's pick, deploy on
+> PASS): no geometry moved, only LCY's four SID coding-table links (reissued PDFs); `PROVENANCE_PERIODS['uk-aip']`,
+> `data/area-route-crossings.json` and the sample street report (its reference names the cycle) moved with it.
+> N65: the hybrid bracket ran 23 Nov; the **+1 dB diagnostic ran 28 Nov on 12 days: substituted types are NOT the
+> cause** (each group moves the contours by its share of events; no one offset closes heavy 50/100/200 together). Test
+> (b), 29 Nov: nor a level gap near the runways (+3.7 to +5.4 dB within 6 km would be needed; the 500 contour reaches
+> x1.8-2.1 the CAA's). The shape points at events missing in the 100-200 band away from the runways; next, check the
+> x1.2 count factor against the 500 contour (outputs in the n65 worktree's `data/n65/diag-2026-11-28/`).
 >
 > ## START HERE (2026-11-27)
 >
