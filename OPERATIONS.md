@@ -965,7 +965,10 @@ full-width button. It replaced layout A, the letter.
    data only (the strip's promise); a month with nothing new sends nothing. `tests/test_public_wording.py` reads it like a
    page. Commit, preflight, deploy the backend (reviewed changeset): the issue ships inside the function.
 2. **Preview:** Test event `{"issue": "YYYY-MM", "mode": "preview", "to": "<your address>"}`. One copy, "[Preview]" in
-   the subject, a dummy unsubscribe link; the list is never read. Check it in Gmail AND Outlook (Junk too).
+   the subject, a dummy unsubscribe link; the list is never read. Check it in Gmail AND Outlook (Junk too). The first
+   one (2026-12-01) found the role lacked `ses:SendRawEmail` (the sender passes its own MIME); nothing was sent, and
+   `test_a_raw_send_has_the_raw_right` now holds the right to the call. The console's JSON editor auto-closes braces:
+   read the event back before pressing Test.
 3. **Approve:** set `"approved": true` in the file; commit, preflight, deploy again.
 4. **Send:** Test event `{"issue": "YYYY-MM", "mode": "send", "confirm": "send YYYY-MM"}`, in that calendar month only.
    It answers with counts: `sent`, `already` (had it), `do_not_email`, `no_token` (never sent: no working unsubscribe

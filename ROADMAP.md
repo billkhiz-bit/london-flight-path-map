@@ -44,6 +44,9 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > orange on the dark masthead only (`test_news_sender.py`, red on four mutants). The December issue has four items (the
 > planes download added) and stays `"approved": false` until Bill's preview. Found the same day: DEFRA's 2025 air maps
 > have been on GOV.UK since 9 Oct as shapefiles (uk-air still 404s), so the PCM roll can run on Bill's yes.
+> **LIVE `85b6c9db`** (layout D; changeset = NewsFunction code, Bill's "go"; live app.py and issue == commit). The FIRST
+> PREVIEW (Bill's console, 17:00) was refused `ses:SendRawEmail`: the role granted only `ses:SendEmail`, and the sender
+> passes its own MIME. Nothing was sent. This commit adds the right (`test_a_raw_send_has_the_raw_right`, red first).
 >
 > ## START HERE (2026-11-30)
 >

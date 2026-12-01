@@ -392,6 +392,14 @@ class TemplateTests(unittest.TestCase):
         for other in ('SignupsTable', 'SignupPendingTable', 'apigateway:', 'bedrock:', 'lambda:InvokeFunction'):
             self.assertNotIn(other, b, other)
 
+    def test_a_raw_send_has_the_raw_right(self):
+        # 2026-12-01, Bill's first preview: AccessDenied on ses:SendRawEmail. The sender passes Content={'Raw': ...} (its
+        # own MIME, for the RFC 8058 unsubscribe headers), and SES checks SendRawEmail for that, not SendEmail. Read from
+        # the code, so the right follows the call.
+        code = (LAMBDAS / 'news' / 'app.py').read_text(encoding='utf-8')
+        self.assertRegex(code, r"ses\.send_email\([^)]*Content=\{'Raw'", 'the sender sends its own MIME')
+        self.assertIn('- ses:SendRawEmail', self.block())
+
     def test_its_table_rights_are_the_calls_it_makes(self):
         # Audit M-4, 2026-11-27: DynamoDBCrudPolicy also gave Query, UpdateItem, the batch calls and DescribeTable on
         # the mail list. The statement names exactly the calls app.py makes, read from the code, so a new call needs
