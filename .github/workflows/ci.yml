@@ -19,7 +19,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20
+          # 24, as preflight runs locally (2026-12-01): node 20 reached end of life in April 2026, and html-validate 11
+          # (devDependencies) needs 22.22+ or 24.8+.
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
@@ -121,7 +123,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 20
+          node-version: 24  # as the lint job and local preflight (2026-12-01)
           cache: npm
       - run: npm ci
       - run: npx playwright install chromium --with-deps
