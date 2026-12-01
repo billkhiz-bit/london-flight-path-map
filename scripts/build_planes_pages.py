@@ -722,6 +722,8 @@ STYLE = """
   h1 {{ font-family:var(--font-display); font-weight:700; font-size:clamp(30px, 4.4vw, 44px); line-height:1.12; letter-spacing:-0.02em; margin:0 0 10px; }}
   .sub {{ color:var(--mid); font-size:16px; margin:0 0 20px; max-width:66ch; }}
   .check {{ margin:0 0 28px; padding:16px 20px; background:var(--paper); border:1px solid var(--line); border-radius:18px; }}
+  /* The news line under the card (Bill's pick A, 2026-12-01): a link to the front page's strip, no script here. */
+  .newsline {{ margin:-14px 0 28px; font-size:15px; max-width:66ch; }}
   .check label {{ display:block; font-weight:600; font-size:14px; margin-bottom:6px; }}
   .check .row {{ display:flex; gap:8px; flex-wrap:wrap; }}
   .check input {{ font:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--mid); border-radius:6px; width:12em; max-width:100%; background:Canvas; color:CanvasText; }}
@@ -882,6 +884,7 @@ PAGE = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Sco
 <label for="postcode">See the figures for one postcode in {district}</label>
 <div class="row"><input id="postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" maxlength="8" required placeholder="{example}" /><button type="submit">Check</button></div>
 </form>
+<p class="newsline"><b>News by email:</b> new cities and new data, at most one email a month. <a href="/#news">Sign up on the front page</a></p>
 
 {sections}
 

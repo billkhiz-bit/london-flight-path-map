@@ -259,6 +259,9 @@ const WATCHED_LINKS = {
   'https://youtu.be/xbR9cP4Ad4A': 'film',
   '/prototype/': 'prototype',
   [LINKEDIN_URL]: 'linkedin',
+  // The planes district pages' news line (Bill's pick A, 2026-12-01): `planes-overhead-news`, so the read says whether
+  // anyone follows it to the front page's strip before a strip on every page is worth building.
+  '/#news': 'news',
 };
 
 /** A watched link's counted name ('film', 'prototype'); '' for any other link. */
