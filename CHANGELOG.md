@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-01 - The API page explains a 404
+
+- **The API page now says what each "not found" answer means.** A fold under the sample request, "Got a 404? It always
+  says why", lists each message the score API sends when it cannot give a score, and what to send instead: a postcode
+  outside the places we cover, one we do not recognise, a city it is not in, or a US ZIP outside New York City and the
+  Bay Area.
+
 ## 2026-11-30 - The street report knows a street past the end of an approach line
 
 - **The street report no longer says "at the runway" in central London.** The map draws each final approach from the

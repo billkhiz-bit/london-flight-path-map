@@ -26,6 +26,18 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-01)
+>
+> **LIVE `029d346b`** (1 Dec, Bill's "run the above"): the 404 reason code below, with the preflight port fix
+> `c5fa6e66`. The reviewed changeset was ScoreFunction code only (chat role, chat function and API re-evaluated by ARN);
+> live app.py == commit; a live `/badge` call for EX1 1HS logged `"reason": "not-covered"`; privacy s2d and /changes
+> deployed; drift PASS. Then, in this commit: **"Got a 404?" on /api/** (Bill's pick A,
+> claude.ai/artifact/ScqveiZ67nuEn7A3jnDGjQ): a closed fold under the 30-second sample, the page's own `details.limits`,
+> six rows covering all eight kinds, each quoting the message the API sends (`tests/test_why_404.py` reads both holders
+> and reds on five drifts); and **html-validate 11.21.0** (it drops glob, whose security update Dependabot could not
+> make under 10.11.1's `glob@^13`; it needs node 22.22+ or 24.8+, CI's node 20 only installs it). Pre-existing and
+> open: `npm audit` reports cross-spawn 7.0.6 (via eslint) critical, the Windows batch-file advisory of 29 Nov.
+>
 > ## START HERE (2026-11-30)
 >
 > **LIVE `1fbfe52c`** (30 Nov): the AIRAC 2026-11-26 roll (Bill's "Deploy on PASS"): preflight PASS; the changeset was

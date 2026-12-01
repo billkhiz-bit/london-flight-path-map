@@ -165,6 +165,13 @@
   section.sample pre { border: 1px solid #333; background: #000; }
   section.sample p.note { color: var(--on-dark); }
   section.sample a { color: #fff; }
+  /* "Got a 404?" (Bill's pick A, 2026-12-01, claude.ai/artifact/ScqveiZ67nuEn7A3jnDGjQ): the page's limits fold, in the
+     dark band. It sets its own ink, or its summary takes the band's white on its paper. tests/test_why_404.py holds its
+     rows to the score Lambda's 404 messages and NOT_FOUND_REASONS. */
+  section.sample details.limits { color: var(--dark); }
+  .why404 h3 { margin: 6px 0 6px; font: 600 12px/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--mid); }
+  .why404 dl { margin: 0 0 14px; display: grid; gap: 12px; }
+  .why404 dd { margin: 3px 0 0; color: var(--mid); font-size: 15px; max-width: 72ch; }
   section.cool { background: var(--water); }
   section.rule { border-top: 1px solid var(--line); padding-top: 20px; }
 
@@ -419,6 +426,23 @@ console.log(environment.no2AnnualMeanUgm3, environment.roadNoiseLdenDb);</pre></
 #   "sources": [...]
 # }</pre>
     <p class="note">More examples in the <a href="/score-demo/api-docs.html">API reference</a>.</p>
+    <!-- Each row's data-kinds are NOT_FOUND_REASONS in backend/lambdas/score/app.py, and its <code> is (part of) the
+         `error` those 404s send: tests/test_why_404.py reads both, so a new kind or a reworded message reds it. -->
+    <details class="limits why404" id="why-404">
+      <summary>Got a 404? It always says why</summary>
+      <h3>A UK postcode</h3>
+      <dl>
+        <div data-kinds="postcode-malformed postcode-unknown"><dt><code>Postcode not recognised</code></dt><dd>It isn't a postcode, or it's one no longer in use. Check it's a full, current postcode, such as SW1A 1AA.</dd></div>
+        <div data-kinds="not-covered"><dt><code>Not covered yet</code></dt><dd>A real postcode outside the places we score. <code>/v1/regions</code> lists every place the API covers.</dd></div>
+        <div data-kinds="postcode-other-city borough-unknown"><dt><code>Borough not currently supported</code></dt><dd>A postcode sent with a <code>city</code> it isn't in (leave <code>city</code> off: the postcode decides), or a borough name that city doesn't hold (the same answer lists the names it does).</dd></div>
+      </dl>
+      <h3>A US ZIP</h3>
+      <dl>
+        <div data-kinds="zip-not-covered"><dt><code>ZIP not currently supported</code></dt><dd>A ZIP outside New York City and the four Bay Area counties we cover.</dd></div>
+        <div data-kinds="zip-other-city"><dt><code>&hellip; is a New York City ZIP, not in &hellip;</code></dt><dd>A New York or Bay Area ZIP sent with the other US city. Leave <code>city</code> off, or send the matching one.</dd></div>
+        <div data-kinds="zip-no-city"><dt><code>&hellip; has no city where half or more of its residents live</code></dt><dd>A Bay Area ZIP split between cities. Ask for the city by name: <code>borough=&lt;city&gt;&amp;city=bayarea</code>.</dd></div>
+      </dl>
+    </details>
   </section>
 
   <section class="band cool" aria-labelledby="for-heading">
