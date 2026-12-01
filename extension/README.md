@@ -224,7 +224,7 @@ geocode server-side, which is the one thing the extension cannot do for itself.
   surveyed and found under its lowest mapped level renders as `< 40 dB Lden` with
   the dot at the bound - the endpoint publishes that as `roadNoiseBelowDb`, a
   bound, never as `roadNoiseLdenDb`. Quiet and known to be, not missing.
-- **NO2 and PM2.5** - DEFRA PCM background maps, annual mean, each shown against
+- **NO2 and PM2.5** - DEFRA background maps (the CMAQ-Urban model since 2025; PCM until 2024), annual mean, each shown against
   its WHO guideline, because a bare concentration means nothing without one.
   **Being loaded as of 2026-08-07 22:09 and not yet complete**: the loader had
   never been run, so these two rows have never rendered for anyone. The load

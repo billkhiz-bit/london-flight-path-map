@@ -58,8 +58,10 @@ if hasattr(sys.stdout, 'reconfigure'):
 # and tests/test_script_mirrors.py fails if any of them names another year.
 # scripts/check_air_quality_vintage.py (advisory preflight) reports when DEFRA
 # publishes a newer one - 2023 and 2024 both came out unnoticed while this said
-# 2022, because nothing asked.
-PCM_YEAR = 2024
+# 2022, because nothing asked. 2025 (rolled 2026-12-01) is DEFRA's NEW model, CMAQ-Urban, not PCM: published on GOV.UK
+# as shapefiles and converted by scripts/convert_defra_air_gis.py into these same CSV names (the name PCM_YEAR stays:
+# every reader and the mirrors test key on it).
+PCM_YEAR = 2025
 NO2_CSV = Path(f'data/defra_mapno2{PCM_YEAR}.csv')
 PM25_CSV = Path(f'data/defra_mappm25{PCM_YEAR}g.csv')
 NSPL_CSV = Path('data/nspl.csv')

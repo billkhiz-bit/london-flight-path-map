@@ -37,17 +37,19 @@ def london(field):
 def test_a_borough_level_with_another_is_joint():
     no2 = london('no2AnnualMeanUgm3')
     assert len(no2) == 33
-    hf = no2['Hammersmith and Fulham']
-    level = sorted(b for b, v in no2.items() if v == hf)
-    assert level == ['Hammersmith and Fulham', 'Newham'], level  # the case found; if the data moves, re-read the sheet
-    p = place(list(no2.values()), hf)
-    assert (p['rank'], p['tied'], p['words']) == (10, True, 'joint 10th')
+    # Re-read on the air roll to DEFRA's CMAQ-Urban 2025 (2026-12-01): Hammersmith and Fulham and Newham are no longer
+    # level; Hounslow and Waltham Forest are, at 15.1 ug/m3 (Enfield/Redbridge and Barnet/Richmond tie too).
+    hounslow = no2['Hounslow']
+    level = sorted(b for b, v in no2.items() if v == hounslow)
+    assert level == ['Hounslow', 'Waltham Forest'], level  # the case found; if the data moves, re-read the sheet
+    p = place(list(no2.values()), hounslow)
+    assert (p['rank'], p['tied'], p['words']) == (15, True, 'joint 15th')
 
 
 def test_a_borough_with_no_equal_keeps_a_plain_place():
     no2 = london('no2AnnualMeanUgm3')
     p = place(list(no2.values()), no2['Kensington and Chelsea'])
-    assert (p['rank'], p['tied'], p['words']) == (6, False, '6th')
+    assert (p['rank'], p['tied'], p['words']) == (5, False, '5th')  # 6th under PCM 2024
 
 
 def test_rank_counts_only_what_is_strictly_higher():

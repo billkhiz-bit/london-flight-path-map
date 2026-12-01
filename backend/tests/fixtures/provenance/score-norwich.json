@@ -40,7 +40,7 @@
   "no2WhoGuidelineUgm3": 10,
   "pm25AnnualMeanUgm3": 7.6,
   "pm25WhoGuidelineUgm3": 5,
-  "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid"
+  "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid"
  },
  "coverage": {
   "quiet": {
@@ -77,7 +77,7 @@
   "Aviation noise context: Estimated from Norwich International Airport (NWI) runway 09/27 final approaches as published in the UK AIP, with the distance ladder floored at the smallest published DEFRA Round 4 footprint because this airport is below the threshold DEFRA maps at all; not sampled from DEFRA's map at any one address",
   "Crime: ONS Crime in England and Wales, Police Force Area data tables, year ending March 2026, Open Government Licence v3.0. Norfolk force, one Community Safety Partnership row per authority",
   "Liveability (3 of 4 inputs): ONS Crime in England and Wales, Table C4; NaPTAN rail, metro and tram access within 800 m; NHS Organisation Data Service GP practices within 500 m. Any absent input has its weight redistributed, not defaulted",
-  "Air quality: DEFRA background pollution maps (PCM), Open Government Licence v3.0",
+  "Air quality: DEFRA background pollution maps (CMAQ-Urban), Open Government Licence v3.0",
   "Road noise: DEFRA Strategic Noise Mapping Round 4 road Lden, Open Government Licence v3.0",
   "Flood risk: Environment Agency Risk of Flooding from Rivers and Sea, Open Government Licence v3.0",
   "Inflation: ONS CPIH 12-month rate, all items (series L55O, dataset MM23), August 2026, Open Government Licence v3.0",

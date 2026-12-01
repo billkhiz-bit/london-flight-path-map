@@ -212,7 +212,9 @@ class TheBlock(unittest.TestCase):
         self.assertEqual(notices, [])
 
     def test_with_nothing_within_5_km_there_is_no_block_and_nothing_said(self):
-        block, notices = self.nearby(50.722209, -3.530574)  # EX1 1HS
+        # Princetown on Dartmoor: the nearest monitor 17.8 km, the nearest sensor 268 km. (EX1 1HS served here until the
+        # 2025 monitors, 2026-12-01: Exeter Roadside, 0.35 km away, has a full 2025 year.)
+        block, notices = self.nearby(50.5446, -3.9905)
         self.assertIsNone(block)
         self.assertEqual(notices, [])
 
@@ -529,7 +531,7 @@ class ItsProvenance(unittest.TestCase):
         block, _ = TheBlock.nearby(TheBlock(), 51.464444, -0.164298)
         return {'location': {'lat': 51.464444, 'lon': -0.164298, 'postcode': 'SW11 9DX'},
                 'environment': {'no2AnnualMeanUgm3': 20.0, 'airQualitySource': 'DEFRA background pollution maps '
-                                '(PCM), annual mean 2024, 1 km grid', 'airMeasuredNearby': block}}
+                                '(CMAQ-Urban), annual mean 2025, 1 km grid', 'airMeasuredNearby': block}}
 
     def test_the_means_are_measured_and_the_distance_derived(self):
         prov, index = app.build_provenance(self.body())

@@ -12,7 +12,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 9.2,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftNoiseLdenDb": 51.4,
     "aircraftQuiet": 6.4,
     "aircraftQuietCoverage": "modelled",

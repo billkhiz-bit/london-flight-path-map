@@ -1433,7 +1433,7 @@ p8:                   0.49        # DfE Key Stage 4 Progress 8, 2023/24 Revised
 crimeRate:            76.6        # ONS Table C4, offences per 1,000 (year ending June 2026)
 transport:            'good'      # NaPTAN, share of postcodes within 800 m
 healthcare:           'excellent' # NHS ODS, GP practices within 500 m
-airQualityWhoRatio:   1.89        # DEFRA PCM 2024, worse of NO2/PM2.5 vs WHO 2021
+airQualityWhoRatio:   1.76        # DEFRA CMAQ-Urban 2025, worse of NO2/PM2.5 vs WHO 2021
 roadNoiseAboveWhoPct: 58.3        # DEFRA Round 4 road Lden, share over 53 dB
 floodMediumOrHighPct: 2.08        # EA RoFRS, share at Medium-or-High
 impact:               'moderate'  # borough aircraft band, reported not scored here
@@ -1536,19 +1536,23 @@ live = 7.45 x 0.35 + 8.23 x 0.30 + 7 x 0.25 + 10 x 0.10
      -> 7.8
 ```
 
-**Environment = 6.2.** Air quality 0.45 / road noise 0.35 / flood 0.20 (§4.7),
+**Environment = 6.4.** Air quality 0.45 / road noise 0.35 / flood 0.20 (§4.7),
 each anchored on a published threshold:
 
 ```
-air quality  ratio 1.89 vs WHO 2021    -> 7.033
+air quality  ratio 1.76 vs WHO 2021    -> 7.467
 road noise   58.3% over WHO 53 dB Lden -> 4.170
 flood        2.08% at Medium-or-High   -> 7.920
 
-env = 7.033 x 0.45 + 4.170 x 0.35 + 7.920 x 0.20
-    = 3.165 + 1.460 + 1.584
-    = 6.209
-    -> 6.2
+env = 7.467 x 0.45 + 4.170 x 0.35 + 7.920 x 0.20
+    = 3.360 + 1.460 + 1.584
+    = 6.404
+    -> 6.4
 ```
+
+> Air quality moved again on the **roll to DEFRA's CMAQ-Urban 2025** (2026-12-01): DEFRA replaced its PCM model with
+> CMAQ-Urban for the 2025 year (§20). Wandsworth's ratio fell 1.89 -> 1.76 (NO2 18.9 -> 15.8 ug/m3, PM2.5 8.9 -> 8.8),
+> so `env` rose 6.209 -> 6.404 and the score 5.0 -> 5.1. The method did not change; the model behind the input did.
 
 > Air quality moved on the **DEFRA PCM 2022 -> 2024 roll** (2026-10-01): the
 > ratio fell 2.27 -> 1.89 as background NO2 and PM2.5 fell, so `env` rose
@@ -1571,10 +1575,10 @@ Balanced weights are `quiet 0.32 / afford 0.27 / growth 0.00 / live 0.27 /
 env 0.14`:
 
 ```
-score = 6.4 x 0.32 + 0.1 x 0.27 + 3.0 x 0.00 + 7.8 x 0.27 + 6.2 x 0.14
-      = 2.048 + 0.027 + 0.000 + 2.106 + 0.868
-      = 5.049
-      -> 5.0
+score = 6.4 x 0.32 + 0.1 x 0.27 + 3.0 x 0.00 + 7.8 x 0.27 + 6.4 x 0.14
+      = 2.048 + 0.027 + 0.000 + 2.106 + 0.896
+      = 5.077
+      -> 5.1
 ```
 
 Since v4.0's 6.7, affordability has taken 1.7 points (6.5 -> 0.1): Wandsworth
@@ -1585,16 +1589,17 @@ no weight here and 0.027 of affordability did not cross a rounding boundary.
 The August 2026 roll moved growth 3.2 -> 2.6 and the total not at all. The October 2026 crime roll, ONS
 year ending June 2026, moved Wandsworth's rate 76.4 -> 76.6 and its crime sub-score 8.24 -> 8.23;
 liveability stayed 7.8. The September 2026 roll moved affordability 0.3 -> 0.1 and the total
-5.1 -> 5.0: the engine weights the unrounded 0.079, so the total is 5.043.)
+5.1 -> 5.0: the engine weights the unrounded 0.079, so the total is 5.043. The December 2026 air roll, to DEFRA's
+CMAQ-Urban 2025, moved `env` 6.209 -> 6.404, and the engine's unrounded total 5.043 -> 5.070: 5.1 again.)
 
 ### Step 5, Verification against the live API
 
 ```
 GET /v1/score?postcode=SW11+1AA
 -> {
-     "score": 5.0,
+     "score": 5.1,
      "components": { "quiet": 6.4, "afford": 0.1, "growth": 3.0,
-                     "live": 7.8, "env": 6.2 },
+                     "live": 7.8, "env": 6.4 },
      "weights":    { "quiet": 0.32, "afford": 0.27, "growth": 0.00,
                      "live": 0.27, "env": 0.14 },
      "context": {
@@ -1672,7 +1677,7 @@ always published alongside the weights that produced it.
 | Source | Purpose | Licence | Refresh cadence |
 |---|---|---|---|
 | **DEFRA Strategic Noise Mapping (Round 4, 2022)** | **Aircraft** Lden contours for England, scored in `quiet`. The **road** Lden surface is published in the same round; it drives the consumer-site road-noise overlay, the `roadNoise` borough band, and — since methodology v4.0 (2026-08-29) — **0.35 of the `environment` component**, via the share of postcodes over the WHO 53 dB Lden guideline. It does not enter `quiet`. See §4.7 and §7.1 | Open Government Licence v3.0 | 5-yearly (next: 2027) |
-| **DEFRA background pollution maps (2024 annual mean, 1 km grid)** | NO₂ and PM2.5 concentrations behind the `airQuality` borough band and the `/v1/environment` measurements. **Not** the Daily Air Quality Index, which is a daily station reading and describes today's weather as much as the place | Open Government Licence v3.0 | Annual |
+| **DEFRA background pollution maps (CMAQ-Urban model, 2025 annual mean, 1 km grid; PCM until 2024)** | NO₂ and PM2.5 concentrations behind the `airQuality` borough band and the `/v1/environment` measurements. **Not** the Daily Air Quality Index, which is a daily station reading and describes today's weather as much as the place | Open Government Licence v3.0 | Annual |
 | **HM Land Registry Price Paid Data** | Historic sold prices at postcode resolution | Open Government Licence v3.0 | Monthly |
 | **ONS CPIH, 12-month rate, all items** (series L55O, dataset MM23) | Deflates the HPI trend to real terms for the `growth` component, since v5.1. One value per vintage month, held in the engine (`CPIH_12M_PCT`) and compared against the ONS series by `build_hpi_prices.py --check` | Open Government Licence v3.0 | Monthly, rolled with the HPI vintage |
 | **MHCLG Energy Performance Certificates** (new "Get energy performance of buildings data" service from 2026-05-30) | Per-property EPC bands | Open Government Licence v3.0 | Quarterly |
@@ -2412,6 +2417,7 @@ A city that is scoreable but has no provenance entry is a test failure (`test_ev
 
 ## 20. Changelog
 
+- **2026-12-01 (data, no version change)**, **Air quality rolled to DEFRA's 2025 maps, which come from a new model, CMAQ-Urban, not PCM.** (1) *What changed at DEFRA:* for the 2025 compliance assessment DEFRA replaced its PCM model with CMAQ-Urban ("a new, more advanced national model", its full technical report still to come) and published the 1 km maps on GOV.UK as GIS downloads, not on uk-air as CSVs; uk-air's 2025 file stayed 404, which our freshness check read as "not published" from 9 October to 1 December. `scripts/convert_defra_air_gis.py` now converts the GOV.UK files into the same CSVs, on each pollutant's own 2024 grid (NO2 254,905 cells, PM2.5 254,904; the 2025 files' 157,578 cells off our grid are left out), and `scripts/check_air_quality_vintage.py` asks GOV.UK. (2) *Checked before rolling:* against DEFRA's own AURN background monitors (at least 75% capture), each model in its own year, CMAQ-Urban 2025 fits at least as well as PCM 2024 did: NO2 mean absolute error 1.63 vs 2.12 µg/m³ (74 and 75 sites), correlation 0.92 vs 0.89; PM2.5 0.77 vs 0.81, correlation 0.70 vs 0.54. In London PCM 2024 read background NO2 +2.07 µg/m³ high on average (8 sites; Bloomsbury 30.7 against 22.5 measured), CMAQ-Urban 2025 -0.31. Across all background sites the map's change matches the measured one (NO2 +6% mapped, +5% measured; PM2.5 +12%, +14%). (3) *Effects:* city NO2 falls (London's borough mean 18.8 -> 15.7) and many rural and suburban squares rise, PM2.5 rises almost everywhere; 22 air bands move (3 poor -> moderate, 17 good -> moderate, 2 moderate -> good); `env` moves on 75 of 97 UK boroughs and the `balanced` score on 21, each by 0.1 (9 up, among them Southwark 5.5 -> 5.6; 12 down, among them North Somerset 5.0 -> 4.9); §6's Wandsworth: ratio 1.89 -> 1.76, `env` 6.2 -> 6.4, total 5.0 -> 5.1. The monitors beside the model moved to 2025 too (`fetch_aurn.py`, pinned to the same year). The source line names the model, "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025"; the API's source id stays `defra-pcm` so that no caller's code breaks. *Effect on scores:* as above; the method did not change.
 - **2026-11-18 (no version change)**, **monthly vintage roll to September 2026 HPI, all thirteen UK cities, the third roll inside a quarter.** `avgPrice`/`trend` moved to HPI 2026-09 in BOTH holders (84 of 97 prices, 97 of 97 trends), the deflator to ONS CPIH for September (3.6%, from August's 3.3%); every area page, `/how-it-works/` and the open-data CSV were rebuilt and §6 re-derived from the engine. The quarter key stays `2026-Q3` and the previous snapshot May. Effects: `balanced` moves 36 of 97 scores by 0.1; `investor` moves 71 of 97, the largest Calderdale 8.3 -> 7.0. The national p95 fell 732,271 -> 700,172: it interpolates between the fifth and sixth dearest of 97, the City of London (726,633 -> 663,585) left the top six and Hammersmith and Fulham fell 754,825 -> 732,590, so Wandsworth, now the sixth, reads 0.1 for affordability. The pool's growth anchors moved: steepest real fall Westminster's -21.3% (the City of London's -17.3% in August), fastest rise Sunderland's +4.7% (Calderdale's +4.4%). §6 also corrects two lines no gate reads: the persona spread (it said 1.2 points; it was 2.3 at August and is 2.1 now) and the verification block's `methodologyVersion` (it said 5.1; the API says 5.7). *Tests:* `CompositeRenormalisationTests` rebuilt each score from the ROUNDED published components, a proxy the engine does not use (it weights quiet, afford and growth unrounded); this roll put City of London `quietlife`'s rounded components on exactly 5.05 while the engine's total is 5.0429, published 5.0 by the API and the site alike (all 1,128 borough-persona pairs compared). The weighting moved into `weighted_total()` unchanged (1,368 full results compared before and after, 0 differ) and the test reads the engine's own total from it; a constructed tie keeps it able to go red, and a mutated rescale turns it red. *Effect on scores:* the roll's only.
 - **2026-11-01 (no version change)**, **the COVID-year comparison rolled to the CAA's 2025 Heathrow contours.** ERCD Report 2601 (August 2026, Table 12) replaces ERCD 2501's 2024 figures in `scripts/measure_covid_understatement.py`: the 55 dB Lden area 148.4 → **142.4 km²** (the CAA attributes the 4% fall to quieter types and more easterly operation, 37% against 27%), so DEFRA's 2021 map (75.6 km², re-measured, unchanged) is **1.9x** smaller, still about half. The other levels: 60 dB 59.0, 65 dB 21.4, 70 dB 7.0, 75 dB 2.7 km². The JSON's CAA keys lost their year (`caa_km2`, `caa_year`), so the next edition is a change to the script alone; `--check` now also fails a JSON written for another edition, and `--verify-caa` a PDF whose Table 12 is titled for another year (both proven red). *Effect on scores:* none; the ratio is a caveat, never a correction (rule below).
 - **2026-10-23 (no version change; live 2026-10-29)**, **crime rates rolled to ONS year ending June 2026, the first quarterly crime roll.** ONS Table C4 (released 22 October 2026, still on mid-2024 population) moved 91 of the 93 borough rates it publishes for our thirteen UK cities, most by 0-3 offences per 1,000 (Westminster 355.5 -> 342.1, its crime sub-score already 0). Written into BOTH holders by code for the first time: `refresh_crime_from_ons.py --write-lambda --all` (the Lambda's copy, through build_borough_bands' city-scoped writer), then `--write --all` (the site's); `--check --all` and tests/test_borough_data_parity.py agree. Effects: liveability moves on 31 of 97 UK boroughs and the `balanced` score on 8, each by 0.1 (Rotherham 7.9 -> 7.8, City of Bristol 6.8 -> 6.9, Ealing 3.9 -> 3.8); section 6's Wandsworth moves 76.4 -> 76.6 and 8.24 -> 8.23, liveability still 7.8, total still 5.1. The edition every credit line names is now one constant, `CRIME_EDITION_LABEL`, derived like the site's `crimeVintage` from the script's EDITION: the site's label had been typed text and would have said March over June's rates.

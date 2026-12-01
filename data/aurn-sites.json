@@ -2,29 +2,15 @@
  "source": "DEFRA Automatic Urban and Rural Network (AURN), annual means from the openair summary files on uk-air.defra.gov.uk",
  "attribution": "© Crown 2026 copyright Defra via uk-air.defra.gov.uk, licenced under the Open Government Licence (OGL).",
  "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
- "year": 2024,
+ "year": 2025,
  "captureFloor": 0.75,
- "fetched": "2026-10-13",
+ "fetched": "2026-12-01",
  "files": {
-  "summary": "https://uk-air.defra.gov.uk/openair/R_data/summary_annual_AURN_2024.rds",
+  "summary": "https://uk-air.defra.gov.uk/openair/R_data/summary_annual_AURN_2025.rds",
   "metadata": "https://uk-air.defra.gov.uk/openair/R_data/AURN_metadata.RData"
  },
  "note": "Display only, never scored. Reference monitors of different types measure different things: show the nearest with its type, never rank them.",
  "sites": [
-  {
-   "code": "ABD7",
-   "name": "Aberdeen Union Street Roadside",
-   "type": "Urban Traffic",
-   "lat": 57.14455,
-   "lon": -2.10647,
-   "localAuthority": "Aberdeen City",
-   "closed": null,
-   "no2": {
-    "mean": 23.1,
-    "capture": 0.99
-   },
-   "pm25": null
-  },
   {
    "code": "ABD8",
    "name": "Aberdeen Wellington Road",
@@ -34,8 +20,8 @@
    "localAuthority": "Aberdeen City",
    "closed": null,
    "no2": {
-    "mean": 24.3,
-    "capture": 0.992
+    "mean": 22.1,
+    "capture": 0.936
    },
    "pm25": null
   },
@@ -48,12 +34,12 @@
    "localAuthority": "Aberdeen City",
    "closed": null,
    "no2": {
-    "mean": 13.9,
-    "capture": 0.996
+    "mean": 14.6,
+    "capture": 0.955
    },
    "pm25": {
-    "mean": 5.5,
-    "capture": 0.996
+    "mean": 5.7,
+    "capture": 1.0
    }
   },
   {
@@ -66,8 +52,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 3.8,
-    "capture": 0.998
+    "mean": 4.4,
+    "capture": 0.997
    }
   },
   {
@@ -79,8 +65,8 @@
    "localAuthority": "Powys",
    "closed": null,
    "no2": {
-    "mean": 2.4,
-    "capture": 0.99
+    "mean": 3.0,
+    "capture": 0.939
    },
    "pm25": null
   },
@@ -93,22 +79,8 @@
    "localAuthority": "Armagh, Banbridge and Craigavon",
    "closed": null,
    "no2": {
-    "mean": 21.8,
-    "capture": 0.961
-   },
-   "pm25": null
-  },
-  {
-   "code": "BALM",
-   "name": "Ballymena Ballykeel",
-   "type": "Urban Background",
-   "lat": 54.8616,
-   "lon": -6.25087,
-   "localAuthority": "Mid and East Antrim",
-   "closed": null,
-   "no2": {
-    "mean": 8.1,
-    "capture": 0.877
+    "mean": 21.2,
+    "capture": 0.988
    },
    "pm25": null
   },
@@ -120,13 +92,10 @@
    "lon": -1.51044,
    "localAuthority": "Barnsley",
    "closed": null,
-   "no2": {
-    "mean": 11.1,
-    "capture": 0.974
-   },
+   "no2": null,
    "pm25": {
-    "mean": 7.1,
-    "capture": 0.996
+    "mean": 7.8,
+    "capture": 0.999
    }
   },
   {
@@ -138,10 +107,13 @@
    "localAuthority": "Wirral",
    "closed": null,
    "no2": {
-    "mean": 17.0,
-    "capture": 0.977
+    "mean": 15.8,
+    "capture": 0.986
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.1,
+    "capture": 0.999
+   }
   },
   {
    "code": "BDMA",
@@ -152,8 +124,8 @@
    "localAuthority": "Bradford",
    "closed": null,
    "no2": {
-    "mean": 28.6,
-    "capture": 0.991
+    "mean": 28.7,
+    "capture": 0.989
    },
    "pm25": null
   },
@@ -166,12 +138,12 @@
    "localAuthority": "Hertsmere",
    "closed": null,
    "no2": {
-    "mean": 10.5,
-    "capture": 0.975
+    "mean": 12.4,
+    "capture": 0.985
    },
    "pm25": {
-    "mean": 6.9,
-    "capture": 0.958
+    "mean": 8.2,
+    "capture": 0.987
    }
   },
   {
@@ -183,8 +155,8 @@
    "localAuthority": "Belfast",
    "closed": null,
    "no2": {
-    "mean": 33.3,
-    "capture": 0.988
+    "mean": 33.5,
+    "capture": 0.969
    },
    "pm25": null
   },
@@ -198,8 +170,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.999
+    "mean": 7.9,
+    "capture": 0.98
    }
   },
   {
@@ -211,12 +183,12 @@
    "localAuthority": "Bexley",
    "closed": null,
    "no2": {
-    "mean": 15.3,
-    "capture": 0.878
+    "mean": 16.4,
+    "capture": 0.811
    },
    "pm25": {
-    "mean": 7.7,
-    "capture": 0.999
+    "mean": 9.7,
+    "capture": 0.985
    }
   },
   {
@@ -228,10 +200,27 @@
    "localAuthority": "Bath and North East Somerset",
    "closed": null,
    "no2": {
-    "mean": 20.3,
-    "capture": 0.96
+    "mean": 20.2,
+    "capture": 0.971
    },
    "pm25": null
+  },
+  {
+   "code": "BIHG",
+   "name": "Birmingham Hall Green",
+   "type": "Urban Background",
+   "lat": 52.43755,
+   "lon": -1.83096,
+   "localAuthority": "Birmingham",
+   "closed": null,
+   "no2": {
+    "mean": 12.8,
+    "capture": 0.959
+   },
+   "pm25": {
+    "mean": 7.8,
+    "capture": 0.999
+   }
   },
   {
    "code": "BIRR",
@@ -242,12 +231,12 @@
    "localAuthority": "Birmingham",
    "closed": null,
    "no2": {
-    "mean": 28.7,
-    "capture": 0.99
+    "mean": 28.2,
+    "capture": 0.991
    },
    "pm25": {
-    "mean": 7.8,
-    "capture": 0.999
+    "mean": 8.7,
+    "capture": 0.989
    }
   },
   {
@@ -260,8 +249,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.997
+    "mean": 7.9,
+    "capture": 0.999
    }
   },
   {
@@ -273,8 +262,8 @@
    "localAuthority": "Blackburn with Darwen",
    "closed": null,
    "no2": {
-    "mean": 16.8,
-    "capture": 0.987
+    "mean": 17.1,
+    "capture": 0.94
    },
    "pm25": null
   },
@@ -287,11 +276,25 @@
    "localAuthority": "Blackpool",
    "closed": null,
    "no2": {
-    "mean": 8.1,
-    "capture": 0.936
+    "mean": 8.9,
+    "capture": 0.987
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.0,
+    "capture": 0.999
+   }
+  },
+  {
+   "code": "BLWD",
+   "name": "Blackpool Whitegate Drive",
+   "type": "Urban Traffic",
+   "lat": 53.81097,
+   "lon": -3.03323,
+   "localAuthority": "Blackpool",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 8.8,
     "capture": 0.999
    }
   },
@@ -304,12 +307,12 @@
    "localAuthority": "Birmingham",
    "closed": null,
    "no2": {
-    "mean": 14.4,
-    "capture": 0.961
+    "mean": 14.5,
+    "capture": 0.89
    },
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.982
+    "mean": 8.1,
+    "capture": 0.954
    }
   },
   {
@@ -321,8 +324,8 @@
    "localAuthority": "Sandwell",
    "closed": null,
    "no2": {
-    "mean": 24.3,
-    "capture": 0.996
+    "mean": 24.0,
+    "capture": 0.939
    },
    "pm25": null
   },
@@ -335,12 +338,12 @@
    "localAuthority": "Bournemouth",
    "closed": null,
    "no2": {
-    "mean": 7.6,
-    "capture": 0.97
+    "mean": 8.3,
+    "capture": 0.937
    },
    "pm25": {
-    "mean": 7.6,
-    "capture": 0.954
+    "mean": 8.4,
+    "capture": 0.848
    }
   },
   {
@@ -352,11 +355,11 @@
    "localAuthority": "East Staffordshire",
    "closed": null,
    "no2": {
-    "mean": 14.8,
-    "capture": 0.997
+    "mean": 16.1,
+    "capture": 0.911
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.1,
     "capture": 0.999
    }
   },
@@ -370,8 +373,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.2,
-    "capture": 0.99
+    "mean": 7.2,
+    "capture": 0.983
    }
   },
   {
@@ -383,10 +386,27 @@
    "localAuthority": "Bristol, City of",
    "closed": null,
    "no2": {
-    "mean": 23.9,
-    "capture": 0.984
+    "mean": 25.6,
+    "capture": 0.986
    },
-   "pm25": null
+   "pm25": {
+    "mean": 9.0,
+    "capture": 0.991
+   }
+  },
+  {
+   "code": "BRAS",
+   "name": "Bradford Shipley Airedale Road",
+   "type": "Urban Traffic",
+   "lat": 53.79517,
+   "lon": -1.74374,
+   "localAuthority": "Bradford",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 9.1,
+    "capture": 0.999
+   }
   },
   {
    "code": "BRS8",
@@ -397,12 +417,12 @@
    "localAuthority": "Bristol, City of",
    "closed": null,
    "no2": {
-    "mean": 15.7,
-    "capture": 0.993
+    "mean": 15.8,
+    "capture": 0.911
    },
    "pm25": {
-    "mean": 7.1,
-    "capture": 0.94
+    "mean": 8.3,
+    "capture": 0.967
    }
   },
   {
@@ -414,12 +434,12 @@
    "localAuthority": "Brighton and Hove",
    "closed": null,
    "no2": {
-    "mean": 10.1,
-    "capture": 0.991
+    "mean": 10.4,
+    "capture": 0.99
    },
    "pm25": {
-    "mean": 8.0,
-    "capture": 0.921
+    "mean": 8.5,
+    "capture": 0.999
    }
   },
   {
@@ -431,8 +451,8 @@
    "localAuthority": "Bury",
    "closed": null,
    "no2": {
-    "mean": 18.6,
-    "capture": 0.933
+    "mean": 16.0,
+    "capture": 0.992
    },
    "pm25": null
   },
@@ -446,7 +466,7 @@
    "closed": null,
    "no2": {
     "mean": 3.4,
-    "capture": 0.982
+    "capture": 0.98
    },
    "pm25": null
   },
@@ -459,12 +479,12 @@
    "localAuthority": "Camden",
    "closed": null,
    "no2": {
-    "mean": 29.6,
-    "capture": 0.977
+    "mean": 28.6,
+    "capture": 0.984
    },
    "pm25": {
-    "mean": 10.3,
-    "capture": 0.959
+    "mean": 12.3,
+    "capture": 0.977
    }
   },
   {
@@ -476,8 +496,8 @@
    "localAuthority": "Caerphilly",
    "closed": null,
    "no2": {
-    "mean": 22.1,
-    "capture": 0.959
+    "mean": 20.2,
+    "capture": 0.855
    },
    "pm25": null
   },
@@ -490,8 +510,8 @@
    "localAuthority": "Cambridge",
    "closed": null,
    "no2": {
-    "mean": 19.8,
-    "capture": 0.978
+    "mean": 20.9,
+    "capture": 0.936
    },
    "pm25": null
   },
@@ -504,26 +524,12 @@
    "localAuthority": "Cannock Chase",
    "closed": null,
    "no2": {
-    "mean": 13.9,
-    "capture": 0.988
-   },
-   "pm25": null
-  },
-  {
-   "code": "CANT",
-   "name": "Canterbury",
-   "type": "Urban Background",
-   "lat": 51.27399,
-   "lon": 1.09806,
-   "localAuthority": "Canterbury",
-   "closed": "2024-11-04",
-   "no2": {
-    "mean": 8.2,
-    "capture": 0.812
+    "mean": 14.5,
+    "capture": 0.985
    },
    "pm25": {
-    "mean": 7.8,
-    "capture": 0.835
+    "mean": 7.7,
+    "capture": 0.997
    }
   },
   {
@@ -535,13 +541,10 @@
    "localAuthority": "Cardiff",
    "closed": null,
    "no2": {
-    "mean": 14.1,
-    "capture": 0.933
+    "mean": 14.0,
+    "capture": 0.814
    },
-   "pm25": {
-    "mean": 8.0,
-    "capture": 0.948
-   }
+   "pm25": null
   },
   {
    "code": "CARM",
@@ -552,10 +555,13 @@
    "localAuthority": "Carlisle",
    "closed": null,
    "no2": {
-    "mean": 8.8,
-    "capture": 0.967
+    "mean": 8.3,
+    "capture": 0.974
    },
-   "pm25": null
+   "pm25": {
+    "mean": 6.8,
+    "capture": 0.945
+   }
   },
   {
    "code": "CHAT",
@@ -566,12 +572,12 @@
    "localAuthority": "Medway",
    "closed": null,
    "no2": {
-    "mean": 15.0,
-    "capture": 0.977
+    "mean": 15.2,
+    "capture": 0.941
    },
    "pm25": {
-    "mean": 8.3,
-    "capture": 0.915
+    "mean": 10.0,
+    "capture": 0.908
    }
   },
   {
@@ -583,12 +589,12 @@
    "localAuthority": "Test Valley",
    "closed": null,
    "no2": {
-    "mean": 5.0,
-    "capture": 0.99
+    "mean": 6.5,
+    "capture": 0.96
    },
    "pm25": {
-    "mean": 6.5,
-    "capture": 0.766
+    "mean": 7.5,
+    "capture": 0.999
    }
   },
   {
@@ -600,12 +606,12 @@
    "localAuthority": "Christchurch",
    "closed": null,
    "no2": {
-    "mean": 12.3,
-    "capture": 0.996
+    "mean": 13.8,
+    "capture": 0.994
    },
    "pm25": {
-    "mean": 7.8,
-    "capture": 0.922
+    "mean": 9.7,
+    "capture": 0.967
    }
   },
   {
@@ -617,12 +623,12 @@
    "localAuthority": "Chesterfield",
    "closed": null,
    "no2": {
-    "mean": 7.6,
-    "capture": 0.969
+    "mean": 7.9,
+    "capture": 0.991
    },
    "pm25": {
-    "mean": 6.7,
-    "capture": 0.997
+    "mean": 7.4,
+    "capture": 0.999
    }
   },
   {
@@ -634,12 +640,12 @@
    "localAuthority": "Monmouthshire",
    "closed": null,
    "no2": {
-    "mean": 24.1,
-    "capture": 0.971
+    "mean": 22.3,
+    "capture": 0.977
    },
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.964
+    "mean": 8.8,
+    "capture": 0.973
    }
   },
   {
@@ -652,11 +658,11 @@
    "closed": null,
    "no2": {
     "mean": 13.7,
-    "capture": 0.844
+    "capture": 0.969
    },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.997
+    "mean": 8.2,
+    "capture": 0.999
    }
   },
   {
@@ -668,12 +674,12 @@
    "localAuthority": "Camden",
    "closed": null,
    "no2": {
-    "mean": 22.5,
-    "capture": 0.936
+    "mean": 23.5,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.3,
-    "capture": 0.94
+    "mean": 8.9,
+    "capture": 0.999
    }
   },
   {
@@ -685,8 +691,8 @@
    "localAuthority": "Cardiff",
    "closed": null,
    "no2": {
-    "mean": 17.3,
-    "capture": 0.992
+    "mean": 18.3,
+    "capture": 0.997
    },
    "pm25": null
   },
@@ -699,12 +705,12 @@
    "localAuthority": "Coventry",
    "closed": null,
    "no2": {
-    "mean": 12.3,
-    "capture": 0.978
+    "mean": 12.7,
+    "capture": 0.993
    },
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.973
+    "mean": 7.6,
+    "capture": 0.999
    }
   },
   {
@@ -716,10 +722,13 @@
    "localAuthority": "Coventry",
    "closed": null,
    "no2": {
-    "mean": 21.4,
-    "capture": 0.995
+    "mean": 21.5,
+    "capture": 0.977
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.3,
+    "capture": 0.999
+   }
   },
   {
    "code": "COPP",
@@ -730,12 +739,12 @@
    "localAuthority": "Cheshire East",
    "closed": null,
    "no2": {
-    "mean": 10.5,
-    "capture": 0.985
+    "mean": 11.3,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.1,
-    "capture": 0.998
+    "mean": 7.9,
+    "capture": 0.999
    }
   },
   {
@@ -747,8 +756,8 @@
    "localAuthority": "Oldham",
    "closed": null,
    "no2": {
-    "mean": 20.2,
-    "capture": 0.952
+    "mean": 18.0,
+    "capture": 0.994
    },
    "pm25": null
   },
@@ -761,8 +770,8 @@
    "localAuthority": "Torfaen",
    "closed": null,
    "no2": {
-    "mean": 7.2,
-    "capture": 0.753
+    "mean": 8.5,
+    "capture": 0.991
    },
    "pm25": null
   },
@@ -775,8 +784,8 @@
    "localAuthority": "Dundee City",
    "closed": null,
    "no2": {
-    "mean": 6.8,
-    "capture": 0.994
+    "mean": 6.4,
+    "capture": 0.938
    },
    "pm25": null
   },
@@ -789,10 +798,13 @@
    "localAuthority": "Doncaster",
    "closed": null,
    "no2": {
-    "mean": 24.1,
-    "capture": 0.99
+    "mean": 25.5,
+    "capture": 0.818
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.9,
+    "capture": 0.999
+   }
   },
   {
    "code": "DERR",
@@ -803,12 +815,12 @@
    "localAuthority": "Derry and Strabane",
    "closed": null,
    "no2": {
-    "mean": 7.8,
-    "capture": 0.995
+    "mean": 8.1,
+    "capture": 0.993
    },
    "pm25": {
-    "mean": 8.2,
-    "capture": 0.918
+    "mean": 6.9,
+    "capture": 0.919
    }
   },
   {
@@ -820,10 +832,13 @@
    "localAuthority": "Derby",
    "closed": null,
    "no2": {
-    "mean": 24.6,
-    "capture": 0.888
+    "mean": 24.9,
+    "capture": 0.982
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.8,
+    "capture": 0.996
+   }
   },
   {
    "code": "DESB",
@@ -835,8 +850,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.993
+    "mean": 7.9,
+    "capture": 0.999
    }
   },
   {
@@ -848,22 +863,8 @@
    "localAuthority": "West Dunbartonshire",
    "closed": null,
    "no2": {
-    "mean": 11.6,
-    "capture": 0.998
-   },
-   "pm25": null
-  },
-  {
-   "code": "DUMF",
-   "name": "Dumfries",
-   "type": "Urban Traffic",
-   "lat": 55.07003,
-   "lon": -3.61423,
-   "localAuthority": "Dumfries and Galloway",
-   "closed": null,
-   "no2": {
-    "mean": 20.5,
-    "capture": 0.966
+    "mean": 11.1,
+    "capture": 0.987
    },
    "pm25": null
   },
@@ -876,12 +877,12 @@
    "localAuthority": "Kirklees",
    "closed": null,
    "no2": {
-    "mean": 15.4,
-    "capture": 0.873
+    "mean": 16.6,
+    "capture": 0.894
    },
    "pm25": {
-    "mean": 8.0,
-    "capture": 0.901
+    "mean": 8.8,
+    "capture": 0.999
    }
   },
   {
@@ -893,12 +894,12 @@
    "localAuthority": "Stockton-on-Tees",
    "closed": null,
    "no2": {
-    "mean": 9.5,
-    "capture": 0.972
+    "mean": 9.8,
+    "capture": 0.932
    },
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.799
+    "mean": 7.8,
+    "capture": 0.913
    }
   },
   {
@@ -909,9 +910,12 @@
    "lon": 0.27161,
    "localAuthority": "Eastbourne",
    "closed": null,
-   "no2": null,
+   "no2": {
+    "mean": 8.4,
+    "capture": 0.939
+   },
    "pm25": {
-    "mean": 6.7,
+    "mean": 7.6,
     "capture": 0.999
    }
   },
@@ -925,11 +929,11 @@
    "closed": null,
    "no2": {
     "mean": 18.0,
-    "capture": 0.945
+    "capture": 0.956
    },
    "pm25": {
-    "mean": 9.1,
-    "capture": 0.996
+    "mean": 9.8,
+    "capture": 0.999
    }
   },
   {
@@ -941,12 +945,12 @@
    "localAuthority": "Edinburgh, City of",
    "closed": null,
    "no2": {
-    "mean": 11.7,
-    "capture": 0.85
+    "mean": 10.9,
+    "capture": 0.988
    },
    "pm25": {
-    "mean": 5.4,
-    "capture": 0.85
+    "mean": 5.7,
+    "capture": 0.998
    }
   },
   {
@@ -958,8 +962,8 @@
    "localAuthority": "Edinburgh, City of",
    "closed": null,
    "no2": {
-    "mean": 21.8,
-    "capture": 0.994
+    "mean": 20.7,
+    "capture": 0.934
    },
    "pm25": null
   },
@@ -972,10 +976,38 @@
    "localAuthority": "Dumfries and Galloway",
    "closed": null,
    "no2": {
-    "mean": 1.3,
-    "capture": 0.891
+    "mean": 1.5,
+    "capture": 0.815
    },
    "pm25": null
+  },
+  {
+   "code": "EX",
+   "name": "Exeter Roadside",
+   "type": "Urban Traffic",
+   "lat": 50.72508,
+   "lon": -3.53247,
+   "localAuthority": "Exeter",
+   "closed": null,
+   "no2": {
+    "mean": 17.4,
+    "capture": 0.987
+   },
+   "pm25": null
+  },
+  {
+   "code": "FARC",
+   "name": "Farnborough Cherrywood",
+   "type": "Urban Background",
+   "lat": 51.30758,
+   "lon": -0.76498,
+   "localAuthority": "Rushmoor",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 6.6,
+    "capture": 0.768
+   }
   },
   {
    "code": "FW",
@@ -986,8 +1018,8 @@
    "localAuthority": "Highland",
    "closed": null,
    "no2": {
-    "mean": 5.8,
-    "capture": 0.888
+    "mean": 6.9,
+    "capture": 0.97
    },
    "pm25": null
   },
@@ -1000,8 +1032,8 @@
    "localAuthority": "Glasgow City",
    "closed": null,
    "no2": {
-    "mean": 17.9,
-    "capture": 0.987
+    "mean": 18.2,
+    "capture": 0.992
    },
    "pm25": null
   },
@@ -1014,12 +1046,12 @@
    "localAuthority": "Glasgow City",
    "closed": null,
    "no2": {
-    "mean": 17.1,
-    "capture": 0.995
+    "mean": 16.6,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 5.7,
-    "capture": 0.999
+    "mean": 6.0,
+    "capture": 0.95
    }
   },
   {
@@ -1031,12 +1063,12 @@
    "localAuthority": "Inverclyde",
    "closed": null,
    "no2": {
-    "mean": 17.5,
-    "capture": 0.978
+    "mean": 17.6,
+    "capture": 0.972
    },
    "pm25": {
-    "mean": 5.4,
-    "capture": 0.997
+    "mean": 6.0,
+    "capture": 0.977
    }
   },
   {
@@ -1048,8 +1080,8 @@
    "localAuthority": "Glasgow City",
    "closed": null,
    "no2": {
-    "mean": 36.3,
-    "capture": 0.958
+    "mean": 34.8,
+    "capture": 0.97
    },
    "pm25": null
   },
@@ -1062,12 +1094,12 @@
    "localAuthority": "Salford",
    "closed": null,
    "no2": {
-    "mean": 11.2,
-    "capture": 0.982
+    "mean": 9.9,
+    "capture": 0.977
    },
    "pm25": {
-    "mean": 6.4,
-    "capture": 0.988
+    "mean": 7.7,
+    "capture": 0.998
    }
   },
   {
@@ -1080,10 +1112,10 @@
    "closed": null,
    "no2": {
     "mean": 14.5,
-    "capture": 0.979
+    "capture": 0.951
    },
    "pm25": {
-    "mean": 5.3,
+    "mean": 6.1,
     "capture": 0.999
    }
   },
@@ -1096,8 +1128,8 @@
    "localAuthority": "Falkirk",
    "closed": null,
    "no2": {
-    "mean": 10.2,
-    "capture": 0.78
+    "mean": 10.9,
+    "capture": 0.989
    },
    "pm25": null
   },
@@ -1109,10 +1141,27 @@
    "lon": -3.7044,
    "localAuthority": "Falkirk",
    "closed": null,
+   "no2": {
+    "mean": 12.2,
+    "capture": 0.915
+   },
+   "pm25": {
+    "mean": 6.2,
+    "capture": 0.957
+   }
+  },
+  {
+   "code": "HARW",
+   "name": "Harrogate Woodlands",
+   "type": "Urban Background",
+   "lat": 53.99371,
+   "lon": -1.51101,
+   "localAuthority": "Harrogate",
+   "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.0,
-    "capture": 0.98
+    "mean": 7.1,
+    "capture": 0.938
    }
   },
   {
@@ -1124,8 +1173,8 @@
    "localAuthority": "Haringey",
    "closed": null,
    "no2": {
-    "mean": 24.9,
-    "capture": 0.993
+    "mean": 24.5,
+    "capture": 0.804
    },
    "pm25": null
   },
@@ -1138,10 +1187,13 @@
    "localAuthority": "Haringey",
    "closed": null,
    "no2": {
-    "mean": 13.9,
-    "capture": 0.964
+    "mean": 14.5,
+    "capture": 0.998
    },
-   "pm25": null
+   "pm25": {
+    "mean": 7.0,
+    "capture": 0.827
+   }
   },
   {
    "code": "HIL",
@@ -1152,12 +1204,12 @@
    "localAuthority": "Hillingdon",
    "closed": null,
    "no2": {
-    "mean": 23.5,
-    "capture": 0.991
+    "mean": 24.8,
+    "capture": 0.963
    },
    "pm25": {
-    "mean": 7.3,
-    "capture": 0.997
+    "mean": 9.4,
+    "capture": 0.956
    }
   },
   {
@@ -1169,12 +1221,12 @@
    "localAuthority": "Ryedale",
    "closed": null,
    "no2": {
-    "mean": 3.3,
-    "capture": 0.922
+    "mean": 3.8,
+    "capture": 0.958
    },
    "pm25": {
-    "mean": 4.7,
-    "capture": 0.968
+    "mean": 5.4,
+    "capture": 0.997
    }
   },
   {
@@ -1185,10 +1237,13 @@
    "lon": -3.1967,
    "localAuthority": "East Devon",
    "closed": null,
-   "no2": null,
+   "no2": {
+    "mean": 5.8,
+    "capture": 0.993
+   },
    "pm25": {
-    "mean": 5.9,
-    "capture": 0.99
+    "mean": 7.0,
+    "capture": 1.0
    }
   },
   {
@@ -1199,10 +1254,13 @@
    "lon": 0.43955,
    "localAuthority": "Thurrock",
    "closed": null,
-   "no2": null,
+   "no2": {
+    "mean": 16.9,
+    "capture": 0.992
+   },
    "pm25": {
-    "mean": 9.3,
-    "capture": 0.891
+    "mean": 11.3,
+    "capture": 0.919
    }
   },
   {
@@ -1214,10 +1272,13 @@
    "localAuthority": "Reigate and Banstead",
    "closed": null,
    "no2": {
-    "mean": 14.2,
-    "capture": 0.986
+    "mean": 14.4,
+    "capture": 0.983
    },
-   "pm25": null
+   "pm25": {
+    "mean": 9.0,
+    "capture": 0.966
+   }
   },
   {
    "code": "HORS",
@@ -1228,7 +1289,7 @@
    "localAuthority": "Westminster",
    "closed": null,
    "no2": {
-    "mean": 20.1,
+    "mean": 19.7,
     "capture": 0.983
    },
    "pm25": null
@@ -1243,8 +1304,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.7,
-    "capture": 0.996
+    "mean": 8.1,
+    "capture": 0.987
    }
   },
   {
@@ -1256,12 +1317,12 @@
    "localAuthority": "Hillingdon",
    "closed": null,
    "no2": {
-    "mean": 19.2,
-    "capture": 0.961
+    "mean": 21.7,
+    "capture": 0.996
    },
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.997
+    "mean": 8.5,
+    "capture": 0.996
    }
   },
   {
@@ -1273,12 +1334,12 @@
    "localAuthority": "Hartlepool",
    "closed": null,
    "no2": {
-    "mean": 9.2,
-    "capture": 0.963
+    "mean": 10.0,
+    "capture": 0.968
    },
    "pm25": {
-    "mean": 8.1,
-    "capture": 0.975
+    "mean": 8.4,
+    "capture": 0.991
    }
   },
   {
@@ -1290,11 +1351,11 @@
    "localAuthority": "Kingston upon Hull, City of",
    "closed": null,
    "no2": {
-    "mean": 16.8,
-    "capture": 0.912
+    "mean": 17.4,
+    "capture": 0.983
    },
    "pm25": {
-    "mean": 8.0,
+    "mean": 9.1,
     "capture": 0.999
    }
   },
@@ -1307,10 +1368,13 @@
    "localAuthority": "Kingston upon Hull, City of",
    "closed": null,
    "no2": {
-    "mean": 20.1,
-    "capture": 0.934
+    "mean": 20.7,
+    "capture": 0.989
    },
-   "pm25": null
+   "pm25": {
+    "mean": 9.5,
+    "capture": 0.999
+   }
   },
   {
    "code": "IMGM",
@@ -1321,11 +1385,11 @@
    "localAuthority": "North East Lincolnshire",
    "closed": null,
    "no2": {
-    "mean": 9.6,
-    "capture": 0.99
+    "mean": 10.5,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.7,
     "capture": 0.999
    }
   },
@@ -1338,12 +1402,12 @@
    "localAuthority": "Highland",
    "closed": null,
    "no2": {
-    "mean": 10.8,
-    "capture": 0.971
+    "mean": 11.3,
+    "capture": 0.976
    },
    "pm25": {
-    "mean": 4.3,
-    "capture": 0.996
+    "mean": 4.9,
+    "capture": 0.999
    }
   },
   {
@@ -1355,12 +1419,43 @@
    "localAuthority": "Kensington and Chelsea",
    "closed": null,
    "no2": {
-    "mean": 15.4,
-    "capture": 0.991
+    "mean": 16.2,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.996
+    "mean": 8.6,
+    "capture": 0.998
+   }
+  },
+  {
+   "code": "KIEW",
+   "name": "Kielder Water",
+   "type": "Rural Background",
+   "lat": 55.18158,
+   "lon": -2.45317,
+   "localAuthority": "Northumberland",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 4.6,
+    "capture": 0.999
+   }
+  },
+  {
+   "code": "LB",
+   "name": "Ladybower",
+   "type": "Rural Background",
+   "lat": 53.40337,
+   "lon": -1.75201,
+   "localAuthority": "High Peak",
+   "closed": null,
+   "no2": {
+    "mean": 4.5,
+    "capture": 0.992
+   },
+   "pm25": {
+    "mean": 6.2,
+    "capture": 0.998
    }
   },
   {
@@ -1372,12 +1467,12 @@
    "localAuthority": "Warwick",
    "closed": null,
    "no2": {
-    "mean": 12.7,
-    "capture": 0.994
+    "mean": 13.0,
+    "capture": 0.993
    },
    "pm25": {
-    "mean": 6.7,
-    "capture": 0.999
+    "mean": 8.5,
+    "capture": 0.791
    }
   },
   {
@@ -1389,12 +1484,12 @@
    "localAuthority": "Warwick",
    "closed": null,
    "no2": {
-    "mean": 11.0,
-    "capture": 0.992
+    "mean": 11.8,
+    "capture": 0.983
    },
    "pm25": {
-    "mean": 6.5,
-    "capture": 0.999
+    "mean": 7.7,
+    "capture": 0.989
    }
   },
   {
@@ -1406,11 +1501,11 @@
    "localAuthority": "Leicester",
    "closed": null,
    "no2": {
-    "mean": 16.9,
-    "capture": 0.941
+    "mean": 16.8,
+    "capture": 0.954
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 8.0,
     "capture": 0.999
    }
   },
@@ -1423,11 +1518,11 @@
    "localAuthority": "Leeds",
    "closed": null,
    "no2": {
-    "mean": 20.1,
-    "capture": 0.983
+    "mean": 20.2,
+    "capture": 0.988
    },
    "pm25": {
-    "mean": 8.8,
+    "mean": 9.8,
     "capture": 0.976
    }
   },
@@ -1440,12 +1535,12 @@
    "localAuthority": "Leeds",
    "closed": null,
    "no2": {
-    "mean": 19.2,
-    "capture": 0.937
+    "mean": 18.6,
+    "capture": 0.99
    },
    "pm25": {
-    "mean": 7.7,
-    "capture": 0.944
+    "mean": 8.6,
+    "capture": 0.999
    }
   },
   {
@@ -1457,10 +1552,13 @@
    "localAuthority": "Leicester",
    "closed": null,
    "no2": {
-    "mean": 26.2,
-    "capture": 0.996
+    "mean": 27.0,
+    "capture": 0.967
    },
-   "pm25": null
+   "pm25": {
+    "mean": 9.0,
+    "capture": 0.999
+   }
   },
   {
    "code": "LEOM",
@@ -1471,7 +1569,7 @@
    "localAuthority": "Herefordshire, County of",
    "closed": null,
    "no2": {
-    "mean": 5.6,
+    "mean": 6.5,
     "capture": 0.992
    },
    "pm25": null
@@ -1485,12 +1583,12 @@
    "localAuthority": "Wealden",
    "closed": null,
    "no2": {
-    "mean": 4.8,
-    "capture": 0.957
+    "mean": 5.2,
+    "capture": 0.948
    },
    "pm25": {
-    "mean": 6.4,
-    "capture": 0.994
+    "mean": 7.7,
+    "capture": 0.993
    }
   },
   {
@@ -1502,8 +1600,8 @@
    "localAuthority": "Lincoln",
    "closed": null,
    "no2": {
-    "mean": 18.0,
-    "capture": 0.786
+    "mean": 20.1,
+    "capture": 0.937
    },
    "pm25": null
   },
@@ -1517,8 +1615,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 4.0,
-    "capture": 0.997
+    "mean": 4.5,
+    "capture": 0.963
    }
   },
   {
@@ -1530,10 +1628,13 @@
    "localAuthority": "Luton",
    "closed": null,
    "no2": {
-    "mean": 25.0,
-    "capture": 0.989
+    "mean": 27.1,
+    "capture": 0.953
    },
-   "pm25": null
+   "pm25": {
+    "mean": 9.0,
+    "capture": 0.982
+   }
   },
   {
    "code": "LVP",
@@ -1545,11 +1646,25 @@
    "closed": null,
    "no2": {
     "mean": 13.2,
-    "capture": 0.976
+    "capture": 0.957
    },
    "pm25": {
-    "mean": 8.4,
-    "capture": 0.809
+    "mean": 8.9,
+    "capture": 0.959
+   }
+  },
+  {
+   "code": "LVPT",
+   "name": "Liverpool Thirlmere Park",
+   "type": "Urban Background",
+   "lat": 53.42422,
+   "lon": -2.96099,
+   "localAuthority": "Liverpool",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 7.1,
+    "capture": 0.839
    }
   },
   {
@@ -1561,12 +1676,12 @@
    "localAuthority": "South Somerset",
    "closed": null,
    "no2": {
-    "mean": 3.8,
-    "capture": 0.977
+    "mean": 4.7,
+    "capture": 0.974
    },
    "pm25": {
-    "mean": 5.9,
-    "capture": 0.996
+    "mean": 7.3,
+    "capture": 0.998
    }
   },
   {
@@ -1578,10 +1693,41 @@
    "localAuthority": "Manchester",
    "closed": null,
    "no2": {
-    "mean": 14.2,
-    "capture": 0.983
+    "mean": 13.8,
+    "capture": 0.922
    },
-   "pm25": null
+   "pm25": {
+    "mean": 7.8,
+    "capture": 0.993
+   }
+  },
+  {
+   "code": "MAID",
+   "name": "Maidstone Upper Stone Street",
+   "type": "Urban Traffic",
+   "lat": 51.26852,
+   "lon": 0.52635,
+   "localAuthority": "Maidstone",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 10.2,
+    "capture": 0.998
+   }
+  },
+  {
+   "code": "MALA",
+   "name": "Mansfield Ladybrook",
+   "type": "Urban Background",
+   "lat": 53.1453,
+   "lon": -1.2083,
+   "localAuthority": "Mansfield",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 8.5,
+    "capture": 0.999
+   }
   },
   {
    "code": "MAN3",
@@ -1592,12 +1738,12 @@
    "localAuthority": "Manchester",
    "closed": null,
    "no2": {
-    "mean": 27.0,
-    "capture": 0.903
+    "mean": 23.6,
+    "capture": 0.983
    },
    "pm25": {
-    "mean": 8.5,
-    "capture": 0.785
+    "mean": 9.6,
+    "capture": 0.981
    }
   },
   {
@@ -1609,26 +1755,26 @@
    "localAuthority": "Middlesbrough",
    "closed": null,
    "no2": {
-    "mean": 12.0,
-    "capture": 0.978
+    "mean": 12.2,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.5,
-    "capture": 0.905
+    "mean": 6.8,
+    "capture": 0.943
    }
   },
   {
-   "code": "MKCC",
-   "name": "Milton Keynes Civic Centre",
-   "type": "Urban Background",
-   "lat": 52.04408,
-   "lon": -0.76101,
-   "localAuthority": "Milton Keynes",
+   "code": "MIMW",
+   "name": "Middlewich St Michael's Way",
+   "type": "Urban Traffic",
+   "lat": 53.19402,
+   "lon": -2.44795,
+   "localAuthority": "Cheshire East",
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.0,
-    "capture": 0.91
+    "mean": 8.3,
+    "capture": 0.999
    }
   },
   {
@@ -1640,12 +1786,12 @@
    "localAuthority": "Westminster",
    "closed": null,
    "no2": {
-    "mean": 36.1,
-    "capture": 0.951
+    "mean": 30.6,
+    "capture": 0.973
    },
    "pm25": {
-    "mean": 10.6,
-    "capture": 0.946
+    "mean": 11.0,
+    "capture": 0.97
    }
   },
   {
@@ -1657,10 +1803,13 @@
    "localAuthority": "Newcastle upon Tyne",
    "closed": null,
    "no2": {
-    "mean": 27.5,
-    "capture": 0.941
+    "mean": 26.9,
+    "capture": 0.987
    },
-   "pm25": null
+   "pm25": {
+    "mean": 7.3,
+    "capture": 0.994
+   }
   },
   {
    "code": "NEWC",
@@ -1671,12 +1820,12 @@
    "localAuthority": "Newcastle upon Tyne",
    "closed": null,
    "no2": {
-    "mean": 17.5,
-    "capture": 0.949
+    "mean": 17.2,
+    "capture": 0.958
    },
    "pm25": {
-    "mean": 6.9,
-    "capture": 0.961
+    "mean": 8.2,
+    "capture": 0.96
    }
   },
   {
@@ -1687,10 +1836,27 @@
    "lon": 1.30269,
    "localAuthority": "Norwich",
    "closed": null,
+   "no2": {
+    "mean": 9.4,
+    "capture": 0.99
+   },
+   "pm25": {
+    "mean": 7.9,
+    "capture": 0.978
+   }
+  },
+  {
+   "code": "NOTB",
+   "name": "Nottingham Bilborough",
+   "type": "Urban Background",
+   "lat": 52.9691,
+   "lon": -1.23011,
+   "localAuthority": "Nottingham",
+   "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.979
+    "mean": 7.8,
+    "capture": 0.94
    }
   },
   {
@@ -1702,12 +1868,12 @@
    "localAuthority": "Nottingham",
    "closed": null,
    "no2": {
-    "mean": 14.1,
-    "capture": 0.813
+    "mean": 13.9,
+    "capture": 0.986
    },
    "pm25": {
-    "mean": 8.4,
-    "capture": 0.913
+    "mean": 9.4,
+    "capture": 0.999
    }
   },
   {
@@ -1719,11 +1885,11 @@
    "localAuthority": "Newport",
    "closed": null,
    "no2": {
-    "mean": 11.9,
-    "capture": 0.997
+    "mean": 12.4,
+    "capture": 0.852
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 8.0,
     "capture": 0.999
    }
   },
@@ -1736,12 +1902,12 @@
    "localAuthority": "Northampton",
    "closed": null,
    "no2": {
-    "mean": 9.2,
-    "capture": 0.994
+    "mean": 10.6,
+    "capture": 0.946
    },
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.963
+    "mean": 7.7,
+    "capture": 0.943
    }
   },
   {
@@ -1753,10 +1919,13 @@
    "localAuthority": "Nottingham",
    "closed": null,
    "no2": {
-    "mean": 22.6,
-    "capture": 0.989
+    "mean": 21.2,
+    "capture": 0.957
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.6,
+    "capture": 0.999
+   }
   },
   {
    "code": "OSY",
@@ -1766,28 +1935,11 @@
    "lon": 1.04901,
    "localAuthority": "Tendring",
    "closed": null,
-   "no2": {
-    "mean": 6.7,
-    "capture": 0.986
-   },
+   "no2": null,
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.998
+    "mean": 8.4,
+    "capture": 0.999
    }
-  },
-  {
-   "code": "OX",
-   "name": "Oxford Centre Roadside",
-   "type": "Urban Traffic",
-   "lat": 51.75174,
-   "lon": -1.25746,
-   "localAuthority": "Oxford",
-   "closed": null,
-   "no2": {
-    "mean": 22.9,
-    "capture": 0.757
-   },
-   "pm25": null
   },
   {
    "code": "OX8",
@@ -1798,12 +1950,12 @@
    "localAuthority": "Oxford",
    "closed": null,
    "no2": {
-    "mean": 9.2,
-    "capture": 0.93
+    "mean": 11.2,
+    "capture": 0.964
    },
    "pm25": {
-    "mean": 5.6,
-    "capture": 0.994
+    "mean": 6.7,
+    "capture": 0.999
    }
   },
   {
@@ -1815,10 +1967,24 @@
    "localAuthority": "Scottish Borders",
    "closed": null,
    "no2": {
-    "mean": 3.7,
-    "capture": 0.994
+    "mean": 4.2,
+    "capture": 0.991
    },
    "pm25": null
+  },
+  {
+   "code": "PEGE",
+   "name": "Peterborough Garton End",
+   "type": "Urban Background",
+   "lat": 52.59401,
+   "lon": -0.24894,
+   "localAuthority": "Peterborough",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 8.3,
+    "capture": 0.999
+   }
   },
   {
    "code": "PEMB",
@@ -1829,12 +1995,12 @@
    "localAuthority": "Pembrokeshire",
    "closed": null,
    "no2": {
-    "mean": 2.4,
-    "capture": 0.964
+    "mean": 3.0,
+    "capture": 0.945
    },
    "pm25": {
-    "mean": 5.6,
-    "capture": 0.998
+    "mean": 6.4,
+    "capture": 0.958
    }
   },
   {
@@ -1846,12 +2012,12 @@
    "localAuthority": "Plymouth",
    "closed": null,
    "no2": {
-    "mean": 13.9,
-    "capture": 0.974
+    "mean": 14.1,
+    "capture": 0.805
    },
    "pm25": {
-    "mean": 8.0,
-    "capture": 0.999
+    "mean": 8.6,
+    "capture": 0.981
    }
   },
   {
@@ -1863,8 +2029,8 @@
    "localAuthority": "Plymouth",
    "closed": null,
    "no2": {
-    "mean": 14.1,
-    "capture": 0.774
+    "mean": 13.1,
+    "capture": 0.894
    },
    "pm25": null
   },
@@ -1877,12 +2043,12 @@
    "localAuthority": "Portsmouth",
    "closed": null,
    "no2": {
-    "mean": 12.7,
-    "capture": 0.936
+    "mean": 12.5,
+    "capture": 0.952
    },
    "pm25": {
-    "mean": 7.6,
-    "capture": 0.924
+    "mean": 8.4,
+    "capture": 0.999
    }
   },
   {
@@ -1894,10 +2060,13 @@
    "localAuthority": "Portsmouth",
    "closed": null,
    "no2": {
-    "mean": 20.8,
-    "capture": 0.986
+    "mean": 19.2,
+    "capture": 0.991
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.6,
+    "capture": 0.947
+   }
   },
   {
    "code": "PRES",
@@ -1908,11 +2077,11 @@
    "localAuthority": "Preston",
    "closed": null,
    "no2": {
-    "mean": 15.6,
-    "capture": 0.986
+    "mean": 14.3,
+    "capture": 0.991
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.5,
     "capture": 0.999
    }
   },
@@ -1925,12 +2094,12 @@
    "localAuthority": "Neath Port Talbot",
    "closed": null,
    "no2": {
-    "mean": 10.6,
-    "capture": 0.971
+    "mean": 9.3,
+    "capture": 0.985
    },
    "pm25": {
-    "mean": 8.1,
-    "capture": 0.95
+    "mean": 7.8,
+    "capture": 0.965
    }
   },
   {
@@ -1942,11 +2111,11 @@
    "localAuthority": "Reading",
    "closed": null,
    "no2": {
-    "mean": 10.5,
-    "capture": 0.991
+    "mean": 11.7,
+    "capture": 0.99
    },
    "pm25": {
-    "mean": 6.7,
+    "mean": 8.0,
     "capture": 0.999
    }
   },
@@ -1959,8 +2128,8 @@
    "localAuthority": "Reading",
    "closed": null,
    "no2": {
-    "mean": 17.7,
-    "capture": 0.975
+    "mean": 17.9,
+    "capture": 0.914
    },
    "pm25": null
   },
@@ -1973,12 +2142,40 @@
    "localAuthority": "Medway",
    "closed": null,
    "no2": {
-    "mean": 9.0,
-    "capture": 0.988
+    "mean": 10.7,
+    "capture": 0.991
    },
    "pm25": {
-    "mean": 7.7,
-    "capture": 0.982
+    "mean": 9.6,
+    "capture": 0.999
+   }
+  },
+  {
+   "code": "ROED",
+   "name": "Rotherham East Dene",
+   "type": "Urban Background",
+   "lat": 53.43625,
+   "lon": -1.32387,
+   "localAuthority": "Rotherham",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 9.9,
+    "capture": 0.999
+   }
+  },
+  {
+   "code": "RRKL",
+   "name": "Reading Rose Kiln Lane",
+   "type": "Urban Traffic",
+   "lat": 51.4459,
+   "lon": -0.97608,
+   "localAuthority": "Reading",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 8.2,
+    "capture": 0.992
    }
   },
   {
@@ -1990,10 +2187,13 @@
    "localAuthority": "Southampton",
    "closed": null,
    "no2": {
-    "mean": 22.7,
-    "capture": 0.989
+    "mean": 25.2,
+    "capture": 0.943
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.9,
+    "capture": 0.999
+   }
   },
   {
    "code": "SASH",
@@ -2006,7 +2206,7 @@
    "no2": null,
    "pm25": {
     "mean": 8.5,
-    "capture": 0.973
+    "capture": 0.968
    }
   },
   {
@@ -2018,26 +2218,12 @@
    "localAuthority": "North Lincolnshire",
    "closed": null,
    "no2": {
-    "mean": 11.3,
-    "capture": 0.959
-   },
-   "pm25": null
-  },
-  {
-   "code": "SDY",
-   "name": "Sandy Roadside",
-   "type": "Urban Traffic",
-   "lat": 52.13242,
-   "lon": -0.30031,
-   "localAuthority": "Central Bedfordshire",
-   "closed": null,
-   "no2": {
-    "mean": 15.8,
-    "capture": 0.945
+    "mean": 11.9,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.8,
-    "capture": 0.963
+    "mean": 8.5,
+    "capture": 0.757
    }
   },
   {
@@ -2050,11 +2236,11 @@
    "closed": null,
    "no2": {
     "mean": 12.0,
-    "capture": 0.931
+    "capture": 0.887
    },
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.999
+    "mean": 8.7,
+    "capture": 0.975
    }
   },
   {
@@ -2066,12 +2252,12 @@
    "localAuthority": "Sheffield",
    "closed": null,
    "no2": {
-    "mean": 31.0,
-    "capture": 0.972
+    "mean": 29.1,
+    "capture": 0.973
    },
    "pm25": {
-    "mean": 8.4,
-    "capture": 0.925
+    "mean": 9.1,
+    "capture": 0.971
    }
   },
   {
@@ -2082,26 +2268,29 @@
    "lon": -1.4781,
    "localAuthority": "Sheffield",
    "closed": null,
-   "no2": null,
+   "no2": {
+    "mean": 15.0,
+    "capture": 0.962
+   },
    "pm25": {
-    "mean": 7.5,
-    "capture": 0.999
+    "mean": 8.1,
+    "capture": 0.993
    }
   },
   {
    "code": "SHE",
    "name": "Sheffield Tinsley",
-   "type": "Urban Background",
+   "type": "Urban Industrial",
    "lat": 53.41058,
    "lon": -1.39614,
    "localAuthority": "Sheffield",
    "closed": null,
    "no2": {
-    "mean": 17.5,
-    "capture": 0.992
+    "mean": 19.0,
+    "capture": 0.988
    },
    "pm25": {
-    "mean": 7.4,
+    "mean": 8.4,
     "capture": 0.999
    }
   },
@@ -2114,10 +2303,24 @@
    "localAuthority": "St. Helens",
    "closed": null,
    "no2": {
-    "mean": 21.8,
-    "capture": 0.755
+    "mean": 23.6,
+    "capture": 0.923
    },
    "pm25": null
+  },
+  {
+   "code": "SHUN",
+   "name": "Shrewsbury Underdale",
+   "type": "Urban Background",
+   "lat": 52.71508,
+   "lon": -2.72683,
+   "localAuthority": "Shropshire",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 7.5,
+    "capture": 0.956
+   }
   },
   {
    "code": "SIB",
@@ -2129,8 +2332,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.988
+    "mean": 7.6,
+    "capture": 0.993
    }
   },
   {
@@ -2142,10 +2345,24 @@
    "localAuthority": "Southwark",
    "closed": null,
    "no2": {
-    "mean": 20.2,
-    "capture": 0.997
+    "mean": 21.3,
+    "capture": 0.968
    },
    "pm25": null
+  },
+  {
+   "code": "SLOW",
+   "name": "Slough Windmill Bath Road",
+   "type": "Urban Traffic",
+   "lat": 51.51223,
+   "lon": -0.61039,
+   "localAuthority": "Slough",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 9.6,
+    "capture": 0.962
+   }
   },
   {
    "code": "SOTR",
@@ -2156,12 +2373,26 @@
    "localAuthority": "Stockton-on-Tees",
    "closed": null,
    "no2": {
-    "mean": 14.4,
-    "capture": 0.961
+    "mean": 15.5,
+    "capture": 0.988
    },
    "pm25": {
-    "mean": 8.2,
-    "capture": 0.936
+    "mean": 7.2,
+    "capture": 0.821
+   }
+  },
+  {
+   "code": "SOUS",
+   "name": "Southend Shoeburyness",
+   "type": "Urban Background",
+   "lat": 51.53784,
+   "lon": 0.79258,
+   "localAuthority": "Southend-on-Sea",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 7.3,
+    "capture": 0.789
    }
   },
   {
@@ -2173,11 +2404,11 @@
    "localAuthority": "Southampton",
    "closed": null,
    "no2": {
-    "mean": 20.1,
-    "capture": 0.974
+    "mean": 21.3,
+    "capture": 0.987
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 9.0,
     "capture": 0.999
    }
   },
@@ -2190,10 +2421,13 @@
    "localAuthority": "Stoke on Trent",
    "closed": null,
    "no2": {
-    "mean": 34.1,
-    "capture": 0.989
+    "mean": 30.6,
+    "capture": 0.984
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.9,
+    "capture": 0.999
+   }
   },
   {
    "code": "STOK",
@@ -2204,12 +2438,12 @@
    "localAuthority": "Stoke on Trent",
    "closed": null,
    "no2": {
-    "mean": 17.5,
-    "capture": 0.996
+    "mean": 16.7,
+    "capture": 0.895
    },
    "pm25": {
-    "mean": 7.3,
-    "capture": 0.999
+    "mean": 8.1,
+    "capture": 0.997
    }
   },
   {
@@ -2221,10 +2455,13 @@
    "localAuthority": "Horsham",
    "closed": null,
    "no2": {
-    "mean": 16.6,
-    "capture": 0.967
+    "mean": 15.7,
+    "capture": 0.898
    },
-   "pm25": null
+   "pm25": {
+    "mean": 8.5,
+    "capture": 0.936
+   }
   },
   {
    "code": "SUN2",
@@ -2235,11 +2472,11 @@
    "localAuthority": "Sunderland",
    "closed": null,
    "no2": {
-    "mean": 10.5,
-    "capture": 0.986
+    "mean": 10.4,
+    "capture": 0.899
    },
    "pm25": {
-    "mean": 6.7,
+    "mean": 7.1,
     "capture": 0.999
    }
   },
@@ -2252,10 +2489,13 @@
    "localAuthority": "Sunderland",
    "closed": null,
    "no2": {
-    "mean": 12.3,
-    "capture": 0.972
+    "mean": 12.6,
+    "capture": 0.989
    },
-   "pm25": null
+   "pm25": {
+    "mean": 7.3,
+    "capture": 0.999
+   }
   },
   {
    "code": "SWA1",
@@ -2265,13 +2505,10 @@
    "lon": -3.94737,
    "localAuthority": "Swansea",
    "closed": null,
-   "no2": {
-    "mean": 15.9,
-    "capture": 0.985
-   },
+   "no2": null,
    "pm25": {
-    "mean": 6.9,
-    "capture": 0.887
+    "mean": 8.5,
+    "capture": 0.821
    }
   },
   {
@@ -2282,13 +2519,10 @@
    "lon": -1.76568,
    "localAuthority": "Swindon",
    "closed": null,
-   "no2": {
-    "mean": 7.6,
-    "capture": 0.969
-   },
+   "no2": null,
    "pm25": {
-    "mean": 6.3,
-    "capture": 0.984
+    "mean": 7.6,
+    "capture": 0.983
    }
   },
   {
@@ -2301,8 +2535,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.996
+    "mean": 7.6,
+    "capture": 0.995
    }
   },
   {
@@ -2314,27 +2548,27 @@
    "localAuthority": "Telford and Wrekin",
    "closed": null,
    "no2": {
-    "mean": 10.3,
-    "capture": 0.996
+    "mean": 11.5,
+    "capture": 0.992
    },
    "pm25": {
-    "mean": 6.0,
-    "capture": 0.996
+    "mean": 7.0,
+    "capture": 0.999
    }
   },
   {
-   "code": "TH2",
-   "name": "Tower Hamlets Roadside",
-   "type": "Urban Traffic",
-   "lat": 51.52253,
-   "lon": -0.04215,
-   "localAuthority": "Tower Hamlets",
+   "code": "TED2",
+   "name": "London Teddington Bushy Park",
+   "type": "Urban Background",
+   "lat": 51.42529,
+   "lon": -0.34561,
+   "localAuthority": "Richmond",
    "closed": null,
-   "no2": {
-    "mean": 21.2,
-    "capture": 0.995
-   },
-   "pm25": null
+   "no2": null,
+   "pm25": {
+    "mean": 8.1,
+    "capture": 0.99
+   }
   },
   {
    "code": "THUR",
@@ -2345,12 +2579,12 @@
    "localAuthority": "Thurrock",
    "closed": null,
    "no2": {
-    "mean": 17.8,
-    "capture": 0.972
+    "mean": 18.3,
+    "capture": 0.986
    },
    "pm25": {
-    "mean": 7.5,
-    "capture": 0.994
+    "mean": 9.0,
+    "capture": 0.999
    }
   },
   {
@@ -2361,13 +2595,10 @@
    "lon": -0.44979,
    "localAuthority": "West Lindsey",
    "closed": null,
-   "no2": {
-    "mean": 4.8,
-    "capture": 0.97
-   },
+   "no2": null,
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.994
+    "mean": 7.6,
+    "capture": 0.999
    }
   },
   {
@@ -2379,11 +2610,11 @@
    "localAuthority": "Wirral",
    "closed": null,
    "no2": {
-    "mean": 11.3,
-    "capture": 0.982
+    "mean": 10.5,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.6,
     "capture": 0.999
    }
   },
@@ -2396,10 +2627,27 @@
    "localAuthority": "Walsall",
    "closed": null,
    "no2": {
-    "mean": 11.3,
-    "capture": 0.995
+    "mean": 12.5,
+    "capture": 0.934
    },
    "pm25": null
+  },
+  {
+   "code": "WAR",
+   "name": "Warrington",
+   "type": "Urban Background",
+   "lat": 53.38923,
+   "lon": -2.61559,
+   "localAuthority": "Warrington",
+   "closed": null,
+   "no2": {
+    "mean": 13.0,
+    "capture": 0.938
+   },
+   "pm25": {
+    "mean": 8.7,
+    "capture": 0.925
+   }
   },
   {
    "code": "WBKP",
@@ -2410,8 +2658,8 @@
    "localAuthority": "Sandwell",
    "closed": null,
    "no2": {
-    "mean": 16.1,
-    "capture": 0.853
+    "mean": 16.9,
+    "capture": 0.878
    },
    "pm25": null
   },
@@ -2425,8 +2673,8 @@
    "closed": null,
    "no2": null,
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.887
+    "mean": 8.3,
+    "capture": 0.997
    }
   },
   {
@@ -2437,13 +2685,10 @@
    "lon": 0.29092,
    "localAuthority": "East Cambridgeshire",
    "closed": null,
-   "no2": {
-    "mean": 4.9,
-    "capture": 0.958
-   },
+   "no2": null,
    "pm25": {
-    "mean": 6.6,
-    "capture": 0.998
+    "mean": 8.0,
+    "capture": 0.874
    }
   },
   {
@@ -2455,12 +2700,40 @@
    "localAuthority": "Wigan",
    "closed": null,
    "no2": {
-    "mean": 12.7,
-    "capture": 0.9
+    "mean": 13.8,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.7,
     "capture": 0.981
+   }
+  },
+  {
+   "code": "WOEA",
+   "name": "Worthing East Ten Acres",
+   "type": "Urban Background",
+   "lat": 50.81729,
+   "lon": -0.35327,
+   "localAuthority": "Worthing",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 9.8,
+    "capture": 0.999
+   }
+  },
+  {
+   "code": "WORT",
+   "name": "Worcester Tolladine",
+   "type": "Urban Background",
+   "lat": 52.20936,
+   "lon": -2.18056,
+   "localAuthority": "Worcester",
+   "closed": null,
+   "no2": null,
+   "pm25": {
+    "mean": 6.3,
+    "capture": 0.774
    }
   },
   {
@@ -2472,12 +2745,12 @@
    "localAuthority": "Wrexham",
    "closed": null,
    "no2": {
-    "mean": 13.3,
-    "capture": 0.991
+    "mean": 14.2,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 6.3,
-    "capture": 0.999
+    "mean": 7.4,
+    "capture": 0.985
    }
   },
   {
@@ -2489,7 +2762,7 @@
    "localAuthority": "Halton",
    "closed": null,
    "no2": {
-    "mean": 25.4,
+    "mean": 24.2,
     "capture": 0.989
    },
    "pm25": null
@@ -2503,12 +2776,12 @@
    "localAuthority": "Worthing",
    "closed": null,
    "no2": {
-    "mean": 21.6,
-    "capture": 0.994
+    "mean": 19.6,
+    "capture": 0.977
    },
    "pm25": {
-    "mean": 7.6,
-    "capture": 0.942
+    "mean": 8.8,
+    "capture": 0.969
    }
   },
   {
@@ -2520,12 +2793,12 @@
    "localAuthority": "York",
    "closed": null,
    "no2": {
-    "mean": 11.4,
-    "capture": 0.988
+    "mean": 11.8,
+    "capture": 0.989
    },
    "pm25": {
-    "mean": 7.7,
-    "capture": 0.965
+    "mean": 8.7,
+    "capture": 0.955
    }
   },
   {
@@ -2537,12 +2810,12 @@
    "localAuthority": "York",
    "closed": null,
    "no2": {
-    "mean": 18.4,
+    "mean": 19.0,
     "capture": 0.99
    },
    "pm25": {
-    "mean": 7.5,
-    "capture": 0.903
+    "mean": 8.6,
+    "capture": 0.97
    }
   },
   {
@@ -2554,302 +2827,207 @@
    "localAuthority": "Teignbridge",
    "closed": null,
    "no2": {
-    "mean": 2.4,
-    "capture": 0.95
+    "mean": 3.2,
+    "capture": 0.978
    },
    "pm25": {
-    "mean": 4.7,
+    "mean": 5.8,
     "capture": 0.989
    }
   }
  ],
  "excluded": [
   {
+   "code": "AYLA",
+   "site": "Aylesbury A4157",
+   "pollutant": "pm25",
+   "reason": "capture 39% of hours"
+  },
+  {
    "code": "BAAR",
    "site": "Ballymena Antrim Road",
    "pollutant": "no2",
-   "reason": "capture 66% of hours"
+   "reason": "capture 64% of hours"
   },
   {
-   "code": "BBRD",
-   "site": "Birkenhead Borough Road",
+   "code": "BALM",
+   "site": "Ballymena Ballykeel",
+   "pollutant": "no2",
+   "reason": "capture 51% of hours"
+  },
+  {
+   "code": "BAQF",
+   "site": "Birmingham University",
    "pollutant": "pm25",
-   "reason": "capture 7% of hours"
+   "reason": "capture 46% of hours"
+  },
+  {
+   "code": "BAR3",
+   "site": "Barnsley Gawber",
+   "pollutant": "no2",
+   "reason": "capture 69% of hours"
   },
   {
    "code": "BEL2",
    "site": "Belfast Centre",
    "pollutant": "no2",
-   "reason": "capture 60% of hours"
+   "reason": "capture 70% of hours"
   },
   {
-   "code": "BIHG",
-   "site": "Birmingham Hall Green",
-   "pollutant": "no2",
-   "reason": "capture 21% of hours"
-  },
-  {
-   "code": "BIHG",
-   "site": "Birmingham Hall Green",
+   "code": "BOLD",
+   "site": "Oldbury Birmingham Road",
    "pollutant": "pm25",
-   "reason": "capture 30% of hours"
+   "reason": "capture 62% of hours"
   },
   {
-   "code": "BIL",
-   "site": "Billingham",
-   "pollutant": "no2",
-   "reason": "capture 46% of hours"
-  },
-  {
-   "code": "BLWD",
-   "site": "Blackpool Whitegate Drive",
-   "pollutant": "pm25",
-   "reason": "capture 15% of hours"
-  },
-  {
-   "code": "BR11",
-   "site": "Bristol Temple Way",
-   "pollutant": "pm25",
-   "reason": "capture 24% of hours"
-  },
-  {
-   "code": "BRAS",
-   "site": "Bradford Shipley Airedale Road",
-   "pollutant": "pm25",
-   "reason": "capture 8% of hours"
-  },
-  {
-   "code": "CANK",
-   "site": "Cannock A5190 Roadside",
+   "code": "BRSP",
+   "site": "Bristol Patchway",
    "pollutant": "pm25",
    "reason": "capture 14% of hours"
   },
   {
-   "code": "CARM",
-   "site": "Carlisle Morton A595",
+   "code": "CAMK",
+   "site": "Cambridge King's Hedges",
    "pollutant": "pm25",
-   "reason": "capture 66% of hours"
+   "reason": "capture 18% of hours"
   },
   {
-   "code": "COBR",
-   "site": "Coventry Binley Road",
+   "code": "CARD",
+   "site": "Cardiff Centre",
    "pollutant": "pm25",
-   "reason": "capture 19% of hours"
-  },
-  {
-   "code": "DCST",
-   "site": "Doncaster A630 Cleveland Street",
-   "pollutant": "pm25",
-   "reason": "capture 7% of hours"
-  },
-  {
-   "code": "DESA",
-   "site": "Derby St Alkmund's Way",
-   "pollutant": "pm25",
-   "reason": "capture 11% of hours"
-  },
-  {
-   "code": "EB",
-   "site": "Eastbourne",
-   "pollutant": "no2",
-   "reason": "capture 30% of hours"
-  },
-  {
-   "code": "EX",
-   "site": "Exeter Roadside",
-   "pollutant": "no2",
-   "reason": "capture 38% of hours"
-  },
-  {
-   "code": "GRAN",
-   "site": "Grangemouth",
-   "pollutant": "no2",
-   "reason": "capture 50% of hours"
-  },
-  {
-   "code": "HONI",
-   "site": "Honiton",
-   "pollutant": "no2",
-   "reason": "capture 30% of hours"
-  },
-  {
-   "code": "HOPE",
-   "site": "Stanford-le-Hope Roadside",
-   "pollutant": "no2",
-   "reason": "capture 71% of hours"
-  },
-  {
-   "code": "HORE",
-   "site": "Horley",
-   "pollutant": "pm25",
-   "reason": "capture 12% of hours"
-  },
-  {
-   "code": "HULR",
-   "site": "Hull Holderness Road",
-   "pollutant": "pm25",
-   "reason": "capture 13% of hours"
-  },
-  {
-   "code": "KIEW",
-   "site": "Kielder Water",
-   "pollutant": "pm25",
-   "reason": "capture 4% of hours"
-  },
-  {
-   "code": "LB",
-   "site": "Ladybower",
-   "pollutant": "no2",
    "reason": "capture 69% of hours"
   },
   {
-   "code": "LB",
-   "site": "Ladybower",
+   "code": "CHGR",
+   "site": "Cheltenham A40 Gloucester Road",
    "pollutant": "pm25",
-   "reason": "capture 51% of hours"
+   "reason": "capture 71% of hours"
   },
   {
-   "code": "LEIR",
-   "site": "Leicester A594 Roadside",
-   "pollutant": "pm25",
-   "reason": "capture 10% of hours"
-  },
-  {
-   "code": "LUTR",
-   "site": "Luton A505 Roadside",
-   "pollutant": "pm25",
-   "reason": "capture 14% of hours"
-  },
-  {
-   "code": "MAHG",
-   "site": "Manchester Sharston",
-   "pollutant": "pm25",
-   "reason": "capture 36% of hours"
-  },
-  {
-   "code": "MAID",
-   "site": "Maidstone Upper Stone Street",
-   "pollutant": "pm25",
-   "reason": "capture 6% of hours"
-  },
-  {
-   "code": "MALA",
-   "site": "Mansfield Ladybrook",
-   "pollutant": "pm25",
-   "reason": "capture 29% of hours"
-  },
-  {
-   "code": "MIMW",
-   "site": "Middlewich St Michael's Way",
-   "pollutant": "pm25",
-   "reason": "capture 13% of hours"
-  },
-  {
-   "code": "NCA3",
-   "site": "Newcastle Cradlewell Roadside",
-   "pollutant": "pm25",
-   "reason": "capture 6% of hours"
-  },
-  {
-   "code": "NO12",
-   "site": "Norwich Lakenfields",
+   "code": "DUMF",
+   "site": "Dumfries",
    "pollutant": "no2",
-   "reason": "capture 64% of hours"
+   "reason": "capture 74% of hours"
   },
   {
-   "code": "NOTT",
-   "site": "Nottingham Centre",
-   "pollutant": "no2",
-   "reason": "capture 8% of hours"
-  },
-  {
-   "code": "NOTT",
-   "site": "Nottingham Centre",
+   "code": "GLOT",
+   "site": "Gloucester Tredworth",
    "pollutant": "pm25",
-   "reason": "capture 8% of hours"
+   "reason": "capture 75% of hours"
   },
   {
-   "code": "NWBV",
-   "site": "Nottingham Western Boulevard",
-   "pollutant": "pm25",
-   "reason": "capture 13% of hours"
-  },
-  {
-   "code": "PEGE",
-   "site": "Peterborough Garton End",
-   "pollutant": "pm25",
-   "reason": "capture 25% of hours"
-  },
-  {
-   "code": "POAR",
-   "site": "Portsmouth Anglesea Road",
-   "pollutant": "pm25",
-   "reason": "capture 11% of hours"
-  },
-  {
-   "code": "ROED",
-   "site": "Rotherham East Dene",
-   "pollutant": "pm25",
-   "reason": "capture 29% of hours"
-  },
-  {
-   "code": "RRKL",
-   "site": "Reading Rose Kiln Lane",
-   "pollutant": "pm25",
-   "reason": "capture 15% of hours"
-  },
-  {
-   "code": "SA33",
-   "site": "Southampton A33",
-   "pollutant": "pm25",
-   "reason": "capture 4% of hours"
-  },
-  {
-   "code": "SHDG",
-   "site": "Sheffield Devonshire Green",
-   "pollutant": "no2",
-   "reason": "capture 63% of hours"
-  },
-  {
-   "code": "SHUN",
-   "site": "Shrewsbury Underdale",
-   "pollutant": "pm25",
-   "reason": "capture 22% of hours"
-  },
-  {
-   "code": "STKR",
-   "site": "Stoke-on-Trent A50 Roadside",
-   "pollutant": "pm25",
-   "reason": "capture 9% of hours"
-  },
-  {
-   "code": "STOR",
-   "site": "Storrington Roadside",
-   "pollutant": "pm25",
-   "reason": "capture 50% of hours"
-  },
-  {
-   "code": "SUNR",
-   "site": "Sunderland Wessington Way",
+   "code": "HORS",
+   "site": "London Westminster",
    "pollutant": "pm25",
    "reason": "capture 12% of hours"
   },
   {
-   "code": "TED2",
-   "site": "London Teddington Bushy Park",
-   "pollutant": "pm25",
-   "reason": "capture 10% of hours"
+   "code": "LOFS",
+   "site": "London Farringdon Street",
+   "pollutant": "no2",
+   "reason": "capture 66% of hours"
   },
   {
-   "code": "WAR",
-   "site": "Warrington",
-   "reason": "no row in AURN_metadata"
+   "code": "LOFS",
+   "site": "London Farringdon Street",
+   "pollutant": "pm25",
+   "reason": "capture 67% of hours"
   },
   {
-   "code": "WOEA",
-   "site": "Worthing East Ten Acres",
+   "code": "LONM",
+   "site": "London Norbury Manor School",
    "pollutant": "pm25",
-   "reason": "capture 38% of hours"
+   "reason": "capture 75% of hours"
+  },
+  {
+   "code": "LOTA",
+   "site": "Loughborough Thorpe Acre",
+   "pollutant": "pm25",
+   "reason": "capture 64% of hours"
+  },
+  {
+   "code": "MKCC",
+   "site": "Milton Keynes Civic Centre",
+   "pollutant": "pm25",
+   "reason": "capture 73% of hours"
+  },
+  {
+   "code": "OSY",
+   "site": "St Osyth",
+   "pollutant": "no2",
+   "reason": "capture 48% of hours"
+  },
+  {
+   "code": "OX",
+   "site": "Oxford Centre Roadside",
+   "pollutant": "no2",
+   "reason": "capture 51% of hours"
+  },
+  {
+   "code": "PEGR",
+   "site": "Perth Glasgow Road",
+   "pollutant": "no2",
+   "reason": "capture 54% of hours"
+  },
+  {
+   "code": "SDY",
+   "site": "Sandy Roadside",
+   "pollutant": "no2",
+   "reason": "capture 6% of hours"
+  },
+  {
+   "code": "SDY",
+   "site": "Sandy Roadside",
+   "pollutant": "pm25",
+   "reason": "capture 6% of hours"
+  },
+  {
+   "code": "SWA1",
+   "site": "Swansea Roadside",
+   "pollutant": "no2",
+   "reason": "capture 66% of hours"
+  },
+  {
+   "code": "SWHO",
+   "site": "Swindon Walcot",
+   "pollutant": "no2",
+   "reason": "capture 66% of hours"
+  },
+  {
+   "code": "TAMM",
+   "site": "Tameside A635 Manchester Road",
+   "pollutant": "pm25",
+   "reason": "capture 65% of hours"
+  },
+  {
+   "code": "TH2",
+   "site": "Tower Hamlets Roadside",
+   "pollutant": "no2",
+   "reason": "capture 8% of hours"
+  },
+  {
+   "code": "TOFT",
+   "site": "Toft Newton",
+   "pollutant": "no2",
+   "reason": "capture 67% of hours"
+  },
+  {
+   "code": "WAKA",
+   "site": "Wakefield Alverthorpe",
+   "pollutant": "pm25",
+   "reason": "capture 50% of hours"
+  },
+  {
+   "code": "WALD",
+   "site": "Walsall Caldmore",
+   "pollutant": "pm25",
+   "reason": "capture 4% of hours"
+  },
+  {
+   "code": "WFEN",
+   "site": "Wicken Fen",
+   "pollutant": "no2",
+   "reason": "capture 67% of hours"
   }
  ]
 }

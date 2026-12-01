@@ -40,7 +40,7 @@
   "no2WhoGuidelineUgm3": 10,
   "pm25AnnualMeanUgm3": 7.2,
   "pm25WhoGuidelineUgm3": 5,
-  "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid"
+  "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid"
  },
  "coverage": {
   "quiet": {
@@ -77,7 +77,7 @@
   "Crime: ONS Crime in England and Wales, Police Force Area data tables, year ending March 2026, Open Government Licence v3.0",
   "Transport: NaPTAN (DfT National Public Transport Access Nodes), Open Government Licence v3.0",
   "Healthcare: NHS Organisation Data Service, Open Government Licence v3.0",
-  "Air quality: DEFRA background pollution maps (PCM), Open Government Licence v3.0",
+  "Air quality: DEFRA background pollution maps (CMAQ-Urban), Open Government Licence v3.0",
   "Road noise: DEFRA Strategic Noise Mapping Round 4 road Lden, Open Government Licence v3.0",
   "Flood risk: Environment Agency Risk of Flooding from Rivers and Sea, Open Government Licence v3.0",
   "Inflation: ONS CPIH 12-month rate, all items (series L55O, dataset MM23), August 2026, Open Government Licence v3.0",

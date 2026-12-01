@@ -232,7 +232,12 @@ class TrendsFeatureTests(unittest.TestCase):
         # the same way: `env` 6.2 in both vintages, and the only attributed
         # movement is affordability, now 0.2 -> 0.1 (-0.03 weighted) because
         # the national p95 fell 732,271 -> 700,172. Both totals publish 4.6.
-        self.assertEqual(comp['scoreChange'], 0.0)
+        #
+        # RE-PINNED 0.0 -> -0.1 on the air roll to DEFRA's CMAQ-Urban 2025 (2026-12-01), checked the same way: `env` is
+        # 6.4 in BOTH vintages (was 6.2: London's NO2 reads lower under the new model), and the only attributed movement
+        # is still affordability 0.2 -> 0.1 (-0.03 weighted). The higher `env` in both raw totals moved them across a
+        # 1dp boundary: previous now 4.7, current 4.6.
+        self.assertEqual(comp['scoreChange'], -0.1)
         # Asserted so the 0.0 above cannot pass on a comparison that computed
         # nothing: the vintages genuinely differ and the comparison must have
         # seen it. A bare 0.0 is indistinguishable from a broken comparison,
@@ -1062,10 +1067,13 @@ class CalcScoreTests(unittest.TestCase):
         # 0.35 -> 0.08 (the national p95 fell 732,271 -> 700,172, now 1.2%
         # above Wandsworth's own price) took 0.07 at 0.27 of `balanced` across
         # a rounding boundary. env and quiet did not move.
+        # env 6.2 -> 6.4 on the air roll to DEFRA's CMAQ-Urban 2025 (2026-12-01): airQualityWhoRatio 1.89 -> 1.76 (NO2
+        # 18.9 -> 15.8, PM2.5 8.9 -> 8.8; the new model corrects PCM's London over-reading). The total stays 4.6 and the
+        # other components do not move: the invariant above holds.
         weights = app.PERSONAS['balanced']
         result = app.calc_score('Wandsworth', 'london', weights)
         self.assertEqual(result['score'], 4.6)
-        self.assertEqual(result['components']['env'], 6.2)
+        self.assertEqual(result['components']['env'], 6.4)
         self.assertEqual(result['components']['quiet'], 5.0)
         # 6.7 under the May vintage, 6.5 under June's, 0.4 under the v5.0
         # national log anchor, 0.3 at the July roll (686,076 against a p95 of
@@ -3411,7 +3419,9 @@ class AirQualityReportingTests(unittest.TestCase):
         # A bare concentration means nothing without a reference point.
         self.assertEqual(env['no2WhoGuidelineUgm3'], 10)
         self.assertEqual(env['pm25WhoGuidelineUgm3'], 5)
-        self.assertIn('PCM', env['airQualitySource'])
+        # The source names its model and year: DEFRA's CMAQ-Urban from 2025 (PCM until 2024; 2026-12-01).
+        self.assertIn('CMAQ-Urban', env['airQualitySource'])
+        self.assertIn('2025', env['airQualitySource'])
 
     def test_one_pollutant_present_does_not_invent_the_other(self):
         env = app.build_environment({'no2': 22.0, 'pm25': None})

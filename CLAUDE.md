@@ -176,6 +176,10 @@ Or just describe what you need, I have full context of this project.
   `--after-backend` ships web, area, meta and open data: audit M-12, 2026-11-19); it must move `SNAPSHOT_VINTAGE_LABEL`,
   `CPIH_12M_PCT[current]` and `SNAPSHOT_CPIH_PCT` together (`build_hpi_prices.py --check --all` reds otherwise).
 - **DEFRA Round 4 maps 2021, a COVID year.** Never apply an estimated correction for it.
+- **DEFRA's air maps come from CMAQ-Urban since the 2025 year, published on GOV.UK as GIS** (2026-12-01; PCM on uk-air
+  until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them
+  into the same CSVs on each pollutant's own grid; `check_air_quality_vintage.py` asks GOV.UK. A new MODEL is tested against
+  AURN background monitors, each in its own year, before it is rolled; the source line names the model, the id stays `defra-pcm`.
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /

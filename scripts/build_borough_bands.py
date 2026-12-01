@@ -165,8 +165,9 @@ NSPL_CSV = DATA / 'nspl.csv'
 # load_defra_air_quality.PCM_YEAR: tests/test_script_mirrors.py fails if they
 # differ, or if either file name or label names another year. Until 2026-10-01
 # the file names here were literals the test did not read, so a roll could have
-# relabelled every holder 2024 while this kept deriving the scores from 2022.
-PCM_YEAR = 2024
+# relabelled every holder 2024 while this kept deriving the scores from 2022. 2025 (2026-12-01) is DEFRA's new
+# CMAQ-Urban model, converted into the same file names by scripts/convert_defra_air_gis.py.
+PCM_YEAR = 2025
 NO2_CSV = DATA / f'defra_mapno2{PCM_YEAR}.csv'
 PM25_CSV = DATA / f'defra_mappm25{PCM_YEAR}g.csv'
 BOROUGH_EXTRA = DATA / 'borough-extra.json'
@@ -190,7 +191,7 @@ FLOOD_MEDIUM_OR_HIGH = (3, 4)
 FLOOD_UNAVAILABLE = 255
 
 ROAD_VINTAGE = 'DEFRA Strategic Noise Mapping Round 4 (published 2022), road Lden'
-AQ_VINTAGE = f'DEFRA background pollution maps, {PCM_YEAR} annual mean, 1 km grid'
+AQ_VINTAGE = f'DEFRA background pollution maps (CMAQ-Urban model), {PCM_YEAR} annual mean, 1 km grid'
 FLOOD_VINTAGE = 'Environment Agency Risk of Flooding from Rivers and Sea (NAFRA2)'
 TRANSPORT_VINTAGE = 'NaPTAN (DfT) rail, metro and tram access nodes'
 HEALTH_VINTAGE = 'NHS Organisation Data Service, active GP practices and branch surgeries'

@@ -1,7 +1,12 @@
 # Changelog
 
-## 2026-12-01 - The API page explains a 404
+## 2026-12-01 - Air quality moves to DEFRA's 2025 maps, and the API page explains a 404
 
+- **Air quality now uses DEFRA's 2025 maps, from DEFRA's new model.** For 2025 DEFRA replaced its PCM model with a new
+  national model, CMAQ-Urban. We checked it against DEFRA's own background monitors first: it matches them better than
+  the old model did, most of all in London, where the old maps read nitrogen dioxide about 2 µg/m³ too high. City
+  figures fall, many rural and suburban ones rise, and fine particles rose almost everywhere in 2025. Of 97 UK council
+  areas, 21 scores moved, each by 0.1. The monitors shown beside the map moved to 2025 as well.
 - **The API page now says what each "not found" answer means.** A fold under the sample request, "Got a 404? It always
   says why", lists each message the score API sends when it cannot give a score, and what to send instead: a postcode
   outside the places we cover, one we do not recognise, a city it is not in, or a US ZIP outside New York City and the

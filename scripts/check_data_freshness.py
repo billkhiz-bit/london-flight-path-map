@@ -190,9 +190,9 @@ def air():
     served = load_defra_air_quality.PCM_YEAR
     latest = check_air_quality_vintage.latest_published(served, TODAY.year)
     if latest is None:
-        return str(served), '?', 'BROKEN', "the served year's files no longer resolve at DEFRA's datastore"
+        return str(served), '?', 'BROKEN', "GOV.UK's page for the served year no longer lists its 1 km files"
     return (str(served), str(latest), 'NEWER' if latest > served else 'current',
-            'yearly, ~mid-October; ROADMAP "Air quality vintage roll"')
+            'yearly, ~October, on GOV.UK (not uk-air since 2025); ROADMAP "Air quality vintage roll"')
 
 
 def ks4():
@@ -280,7 +280,7 @@ CHECKED = [
     ('HM Land Registry UK HPI (prices, growth)', hpi),
     ('ONS recorded crime (Table C4)', crime),
     ('ONS postcode lookup (NSPL)', nspl),
-    ('DEFRA air quality (PCM NO2, PM2.5)', air),
+    ('DEFRA air quality (CMAQ-Urban NO2, PM2.5)', air),
     ('DfE school results (KS4 Progress 8)', ks4),
     ('DEFRA noise maps (road + aircraft)', noise),
     ('UK AIP flight procedures (AIRAC)', airac),

@@ -587,3 +587,21 @@ period but worded it "2024-01-01 to 2024-11-04"; the site said "in 2024". Both n
 (the site: "from 1 January to 4 November 2024"), `monitorPeriod()` in js/street_report.mjs and `air_period_words()` in
 the Lambda. `backend/tests/test_air_nearby.py` runs the site's function in node on every monitor in the file and four made
 to close mid-year, against the API's words for the period the API sends; red on the old rule.
+
+**THE 2025 AIR YEAR IS A NEW MODEL, AND THE MONITORS SAID WHICH MODEL TO TRUST (2026-12-01).** DEFRA published its 2025 maps
+on 9 October on GOV.UK ("Air quality compliance assessment 2025: modelled data and reports"), as zipped shapefiles, from a
+new national model, CMAQ-Urban, that replaced PCM. uk-air's `mapno22025.csv` never appeared, and every freshness check
+from 25 October read its 404 as "2025 not out yet": a check that asks one place answers a question that stopped
+meaning anything once the publisher moved. Found on 1 December by searching for the year rather than the file. The raw
+change looked alarming: NO2 in city centres down a quarter (Westminster's square 32.3 -> 23.1), rural mid-range squares
+up 40%, PM2.5 up 10%. Two readings were possible, a real year or a different model, and a raw comparison cannot tell
+them apart. The monitors could: AURN BACKGROUND sites only (a roadside site measures the street, not the 1 km square),
+at least 75% capture, each model read at the monitor's own cell against that monitor in the SAME year. PCM 2024 vs
+measured 2024 and CMAQ-Urban 2025 vs measured 2025: NO2 mean absolute error 2.12 vs 1.63 (75 and 74 sites), correlation
+0.89 vs 0.92; PM2.5 0.81 vs 0.77, correlation 0.54 vs 0.70; London's 8 background sites, mean bias PCM +2.07 (Bloomsbury
+30.7 against 22.5 measured), CMAQ-Urban -0.31. The city drop is the new model correcting PCM's London over-read; the
+map's change at the monitors matched the measured change (NO2 +6% vs +5%). Two quiet traps on the way: the AURN metadata
+keys sites by `site_id` and `location_type`, and a script that asked for `code`/`site_type` matched NOTHING and printed
+nothing (an assertion that the filter matched something turned it into an error); and our 2024 PM2.5 file holds one cell
+fewer than NO2's (a MISSING marker at easting -500), so the converter keeps each pollutant's OWN grid, exactly the cells
+the loader read before. The scripts: `convert_defra_air_gis.py` (the conversion), `check_air_quality_vintage.py` (GOV.UK).

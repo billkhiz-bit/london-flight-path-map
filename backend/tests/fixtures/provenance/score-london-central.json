@@ -40,7 +40,7 @@
   "no2WhoGuidelineUgm3": 10,
   "pm25AnnualMeanUgm3": 10.5,
   "pm25WhoGuidelineUgm3": 5,
-  "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid"
+  "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid"
  },
  "coverage": {
   "quiet": {
@@ -79,7 +79,7 @@
   "Borough metadata: ONS (Crime in England and Wales, Police Force Area data tables, Table C4) and Department for Education (Key Stage 4 Progress 8), Open Government Licence v3.0",
   "Aviation noise context: DEFRA strategic noise mapping, Open Government Licence v3.0",
   "Prices: HM Land Registry UK House Price Index, August 2026 vintage, Open Government Licence v3.0",
-  "Air quality: DEFRA background pollution maps (PCM), Open Government Licence v3.0",
+  "Air quality: DEFRA background pollution maps (CMAQ-Urban), Open Government Licence v3.0",
   "Road noise: DEFRA Strategic Noise Mapping Round 4 road Lden, Open Government Licence v3.0",
   "Flood risk: Environment Agency Risk of Flooding from Rivers and Sea, Open Government Licence v3.0",
   "Inflation: ONS CPIH 12-month rate, all items (series L55O, dataset MM23), August 2026, Open Government Licence v3.0",

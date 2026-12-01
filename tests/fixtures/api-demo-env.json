@@ -22,7 +22,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 8.6,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftNoiseLdenDb": 57.2,
     "aircraftQuiet": 3.2,
     "aircraftQuietCoverage": "modelled",
@@ -123,11 +123,11 @@
     },
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",
@@ -165,7 +165,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 9.6,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 6.5,
     "aircraftQuietBasis": "flight-path geometry, not measured",
     "aircraftQuietCoverage": "city"
@@ -243,11 +243,11 @@
     },
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",
@@ -285,7 +285,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 8.3,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
     "aircraftQuietBasis": "flight-path geometry, not measured",
     "aircraftQuietCoverage": "city"
@@ -363,11 +363,11 @@
     },
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",
@@ -402,7 +402,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 5.6,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
     "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Sky Score covers",
     "aircraftQuietCoverage": "outside"
@@ -456,11 +456,11 @@
    "sourceIndex": {
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",
@@ -489,7 +489,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 3.5,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
     "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Sky Score covers",
     "aircraftQuietCoverage": "outside"
@@ -543,11 +543,11 @@
    "sourceIndex": {
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",
@@ -579,7 +579,7 @@
     "no2WhoGuidelineUgm3": 10,
     "pm25AnnualMeanUgm3": 7.2,
     "pm25WhoGuidelineUgm3": 5,
-    "airQualitySource": "DEFRA background pollution maps (PCM), annual mean 2024, 1 km grid",
+    "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
     "aircraftQuietBasis": "flight-path geometry, not measured",
     "aircraftQuietCoverage": "city"
@@ -658,11 +658,11 @@
     },
     "defra-pcm": {
      "publisher": "DEFRA",
-     "dataset": "Background pollution maps (PCM), annual mean NO2 and PM2.5",
+     "dataset": "Background pollution maps (CMAQ-Urban model), annual mean NO2 and PM2.5",
      "licence": "Open Government Licence v3.0",
      "method": "modelled",
      "resolution": "1 km grid",
-     "period": "2024"
+     "period": "2025"
     },
     "who-aq-2021": {
      "publisher": "World Health Organization",

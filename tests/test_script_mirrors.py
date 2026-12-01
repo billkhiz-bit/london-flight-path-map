@@ -73,11 +73,13 @@ def test_pcm_air_quality_year_is_one_year_everywhere():
         'scripts/build_borough_bands.py AQ_VINTAGE': {
             int(y) for y in re.findall(r'(\d{4}) annual mean', load_script('build_borough_bands').AQ_VINTAGE)
         },
+        # The model is named since the 2025 roll (CMAQ-Urban; PCM until 2024): the patterns take any model name and
+        # still pin the YEAR, which is what this test holds.
         'backend/lambdas/score/app.py source line': _years(
-            'backend/lambdas/score/app.py', r'background pollution maps \(PCM\), annual mean (\d{4})'
+            'backend/lambdas/score/app.py', r'background pollution maps \([A-Za-z-]+\), annual mean (\d{4})'
         ),
         'METHODOLOGY.md source table': _years(
-            'METHODOLOGY.md', r'DEFRA background pollution maps \((\d{4}) annual mean'
+            'METHODOLOGY.md', r'DEFRA background pollution maps \((?:[A-Za-z-]+ model, )?(\d{4}) annual mean'
         ),
     }
     for where, found in holders.items():
@@ -91,14 +93,37 @@ def test_air_quality_freshness_probe():
     """The probe's two failure directions, without the network."""
     check = load_script('check_air_quality_vintage')
 
+    # Since 2026-12-01 the probe asks per YEAR (GOV.UK's page lists both 1 km files, or not).
     def probe_for(published):
-        return lambda url: any(f'no2{y}.csv' in url or f'pm25{y}g.csv' in url for y in published)
+        return lambda year: year in published
 
-    assert check.latest_published(2022, 2026, probe_for({2022, 2023, 2024})) == 2024
-    assert check.latest_published(2022, 2026, probe_for({2022})) == 2022
-    # A year counts only when BOTH files exist.
-    half = lambda url: 'no2' in url or url.endswith('pm252022g.csv')  # noqa: E731
-    assert check.latest_published(2022, 2026, half) == 2022
-    # Renamed files: the served year no longer resolves, so "nothing newer" is
+    assert check.latest_published(2025, 2027, probe_for({2025, 2026})) == 2026
+    assert check.latest_published(2025, 2027, probe_for({2025})) == 2025
+    # Renamed page or files: the served year no longer resolves, so "nothing newer" is
     # not evidence of being current - the probe must refuse, not report fresh.
-    assert check.latest_published(2022, 2026, probe_for(set())) is None
+    assert check.latest_published(2025, 2027, probe_for(set())) is None
+
+
+def test_air_quality_freshness_needs_both_files(monkeypatch):
+    """A year counts only when its page lists BOTH the NO2 and the PM2.5 1 km file, read from the content JSON."""
+    import io
+    import json as _json
+
+    check = load_script('check_air_quality_vintage')
+
+    def page(titles):
+        body = _json.dumps({'details': {'attachments': [{'title': t} for t in titles]}}).encode()
+        return lambda req, timeout=20: io.BytesIO(body)
+
+    monkeypatch.setattr(check.urllib.request, 'urlopen', page(['Nitrogen dioxide annual mean 2025 (1x1km) GIS',
+                                                              'PM2.5 annual mean 2025 (1x1km) GIS']))
+    assert check.published(2025) is True
+    monkeypatch.setattr(check.urllib.request, 'urlopen', page(['Nitrogen dioxide annual mean 2025 (1x1km) GIS']))
+    assert check.published(2025) is False
+    monkeypatch.setattr(check.urllib.request, 'urlopen', lambda req, timeout=20: io.BytesIO(b'<html>maintenance</html>'))
+    try:
+        check.published(2025)
+    except check.urllib.error.URLError:
+        pass
+    else:
+        raise AssertionError('a web page in place of the content JSON must not read as a year')
