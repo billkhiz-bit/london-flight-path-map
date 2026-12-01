@@ -15,8 +15,9 @@ WHAT IT PROMISES, each held by backend/tests/test_news_sender.py:
     row per member, CLAIMED before the send and keyed by a hash of the address, makes a second run send nothing twice
     (so a run cut short is finished by running it again); the rows expire a week after the month (audit I-3, M-2);
   - only an issue whose file says "approved": true is sent to the list (Bill sets it, in the repo, after the preview);
-  - layout A (the letter), the fixed subject "Sky Score news: <Month YYYY>", every link on skyscore.co.uk with the
-    campaign tags js/count.mjs allows (totals only, never who), no images, nothing remote, no tracking pixel;
+  - layout D (Bill's pick 2026-12-01: Stitch's layout rebuilt; it replaced layout A, the letter), the fixed subject
+    "Sky Score news: <Month YYYY>", every link on skyscore.co.uk with the campaign tags js/count.mjs allows (totals
+    only, never who), no images, nothing remote, no tracking pixel; an item's large fact and its note are its own words;
   - the plain-text part carries the same words.
 """
 from __future__ import annotations
@@ -59,6 +60,12 @@ PREVIEW_LINK_ID = 'preview-not-a-real-unsubscribe-token'
 CAMPAIGN = (('utm_source', 'news'), ('utm_medium', 'email'))
 FOOTER = "You're getting this because you signed up for Sky Score news at skyscore.co.uk. At most one email a month."
 FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+# Layout D (Bill's pick 2026-12-01, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU): Stitch's layout, rebuilt with the site's
+# own colours and the issue's own words. The orange sits on the dark masthead only (6.8:1 there; on a light ground it is
+# 2.7:1, under the 4.5:1 that text needs).
+DARK, MID, LINE, PAPER = '#141414', '#55554f', '#dedcd6', '#f4f3ef'
+ORANGE, TINT, WATER, WHITE = '#f27d26', '#fbeee3', '#dbe4e8', '#ffffff'
+GROUNDS = (TINT, WHITE, WATER, WHITE)  # each change's card ground, in turn
 
 _BOTO = Config(connect_timeout=5, read_timeout=10, retries={'max_attempts': 2, 'mode': 'standard'})
 # SES is NOT retried (audit M-2, 2026-11-27): a SendEmail that timed out may already have been taken, and a retry would
@@ -138,6 +145,16 @@ def load_issue(issue_id: str) -> dict:
         parts = urlsplit(item['link'])
         if parts.scheme != 'https' or parts.netloc != 'skyscore.co.uk' or parts.query or parts.fragment:
             raise Refused(f'links go to a skyscore.co.uk page, without a query: {item["link"]}')
+        for key in ('topic', 'fact', 'factNote'):
+            if key in item and (not isinstance(item[key], str) or not item[key].strip()):
+                raise Refused(f'a {key}, when given, has words')
+        if 'factNote' in item and 'fact' not in item:
+            raise Refused('a factNote needs its fact')
+        # The large type says nothing its change does not (layout D): a fact and its note are the item's own words.
+        words = f'{item["title"]} {item["body"]}'.casefold()
+        for key in ('fact', 'factNote'):
+            if key in item and item[key].casefold() not in words:
+                raise Refused(f'the {key} "{item[key]}" is not in its own title or sentence')
     return issue
 
 
@@ -149,54 +166,104 @@ def unsubscribe_url(token: str) -> str:
     return f'{SITE}/v1/signup/unsubscribe?{urlencode({"token": token})}'
 
 
+TABLE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"'
+
+
+def _masthead(heading: str, month: str) -> str:
+    """The dark masthead: the name, a rule, the heading in orange (the only orange in the email), the month large."""
+    e = html.escape
+    return (
+        f'<tr><td bgcolor="{DARK}" style="background:{DARK};padding:20px 22px 22px;border-radius:12px">{TABLE}><tr>'
+        f'<td style="font:700 17px/1.3 {FONT};color:{WHITE}">Sky Score</td>'
+        f'<td align="right" style="font:400 13px/1.3 {FONT};color:{LINE}">News by email</td></tr></table>'
+        '<div style="margin:14px 0;border-top:1px solid #3a3a38;font-size:0;line-height:0">&nbsp;</div>'
+        f'<div style="font:600 12px/1.4 {FONT};letter-spacing:.08em;text-transform:uppercase;color:{ORANGE}">'
+        f'{e(heading)}</div><div style="padding-top:4px;font:700 28px/1.2 {FONT};color:{WHITE}">{e(month)}</div>'
+        '</td></tr>'
+    )
+
+
+def _contents(intro: str, items: list[dict]) -> str:
+    """The blue-grey panel: the intro, then "In this issue", one numbered row per change."""
+    e = html.escape
+    rows = ''.join(
+        f'<tr><td style="padding:9px 0;border-top:{"0" if n == 1 else "1px solid #c6d0d4"}">'
+        '<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="30" valign="top">'
+        f'<div style="width:20px;height:20px;border-radius:10px;background:{WHITE};color:{DARK};font:600 11px/20px {FONT};'
+        f'text-align:center">{n}</div></td><td style="font:600 14.5px/1.4 {FONT};color:{DARK}">{e(item["title"])}</td>'
+        '</tr></table></td></tr>'
+        for n, item in enumerate(items, 1))
+    said = f'<div style="font:400 15px/1.5 {FONT};color:{DARK};padding-bottom:8px">{e(intro)}</div>' if intro else ''
+    return (
+        f'<tr><td style="padding-top:12px">{TABLE} bgcolor="{WATER}" style="background:{WATER};border-radius:12px">'
+        f'<tr><td style="padding:16px 18px 10px">{said}<div style="font:600 11px/1.5 {FONT};letter-spacing:.08em;'
+        f'text-transform:uppercase;color:#3a4448;padding-bottom:2px">In this issue</div>{TABLE}>{rows}</table>'
+        '</td></tr></table></td></tr>'
+    )
+
+
+def _card(item: dict, ground: str, iid: str) -> str:
+    """One change: its topic, title, its fact large between two rules, its sentence, a full-width button."""
+    e = html.escape
+    topic = (f'<span style="display:inline-block;padding:3px 10px;border-radius:999px;background:{WHITE};'
+             f'border:1px solid {LINE};color:{DARK};font:600 11px/1.5 {FONT};letter-spacing:.06em;'
+             f'text-transform:uppercase">{e(item["topic"])}</span>') if item.get('topic') else ''
+    title_gap = 'padding-top:10px;' if topic else ''
+    fact = ''
+    if item.get('fact'):
+        note = (f'<div style="padding-top:2px;font:400 13px/1.4 {FONT};color:{MID}">{e(item["factNote"])}</div>'
+                if item.get('factNote') else '')
+        fact = (f'<div style="margin-top:12px;padding:10px 0;border-top:1px solid {LINE};border-bottom:1px solid {LINE}">'
+                f'<div style="font:700 20px/1.3 {FONT};color:{DARK}">{e(item["fact"])}</div>{note}</div>')
+    button = (f'{TABLE}><tr><td bgcolor="{DARK}" align="center" style="background:{DARK};border-radius:8px">'
+              f'<a href="{e(tagged(item["link"], iid), quote=True)}" style="display:block;padding:13px 16px;'
+              f'font:600 15px/1.2 {FONT};color:{WHITE};text-decoration:none;border-radius:8px">{e(item["label"])}</a>'
+              '</td></tr></table>')
+    return (
+        f'<tr><td style="padding-top:12px">{TABLE} bgcolor="{ground}" style="background:{ground};border:1px solid {LINE};'
+        f'border-radius:12px;border-collapse:separate"><tr><td style="padding:16px 18px 18px">{topic}'
+        f'<div style="{title_gap}font:700 18px/1.35 {FONT};color:{DARK}">{e(item["title"])}</div>{fact}'
+        f'<div style="padding-top:12px;font:400 15px/1.55 {FONT};color:#3a4448">{e(item["body"])}</div>'
+        f'<div style="padding-top:14px">{button}</div></td></tr></table></td></tr>'
+    )
+
+
 def render(issue: dict, token: str, preview: bool = False) -> tuple[str, str, str]:
-    """(subject, plain text, HTML): layout A, the letter. Every word escaped; no image, nothing remote."""
+    """(subject, plain text, HTML): layout D (see GROUNDS). Every word escaped; no image, nothing remote; the plain-text
+    part carries the same words, the topic, fact and note included."""
     e = html.escape
     iid = issue['id']
     subject = ('[Preview] ' if preview else '') + issue['subject']
     stop = unsubscribe_url(token)
     heading = issue.get('heading') or "What's new this month"
     intro = issue.get('intro') or ''
+    items = issue['items']
 
-    text = [heading, '']
+    text = [heading, month_name(iid), '']
     if intro:
         text += [intro, '']
-    for item in issue['items']:
-        text += [item['title'], item['body'], f'{item["label"]}: {tagged(item["link"], iid)}', '']
+    text += ['In this issue:', *(f'{n}. {item["title"]}' for n, item in enumerate(items, 1)), '']
+    for item in items:
+        if item.get('topic'):
+            text.append(item['topic'].upper())
+        text.append(item['title'])
+        if item.get('fact'):
+            text.append(' - '.join(x for x in (item['fact'], item.get('factNote')) if x))
+        text += [item['body'], f'{item["label"]}: {tagged(item["link"], iid)}', '']
     text += [FOOTER, f'Unsubscribe in one click: {stop}', '', 'Sky Score - https://skyscore.co.uk', '']
 
-    rows = [
-        '<tr><td bgcolor="#dbe4e8" style="background:#dbe4e8;padding:18px 24px;border-radius:18px 18px 0 0">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        f'<td style="font:700 17px/1.3 {FONT};color:#141414">Sky Score</td>'
-        f'<td align="right" style="font:400 13px/1.3 {FONT};color:#3a4448">News by email</td></tr></table>'
-        f'<div style="margin-top:4px;font:400 14px/1.45 {FONT};color:#3a4448">{e(month_name(iid))}</div></td></tr>',
-        f'<tr><td style="padding:22px 24px 0;font:700 22px/1.3 {FONT};color:#141414">{e(heading)}</td></tr>',
-    ]
-    if intro:
-        rows.append(f'<tr><td style="padding:8px 24px 0;font:400 16px/1.55 {FONT};color:#3a4448">{e(intro)}</td></tr>')
-    for item in issue['items']:
-        rows += [
-            '<tr><td style="padding:18px 24px 0"><div style="border-top:1px solid #dedcd6;font-size:0;line-height:0">'
-            '&nbsp;</div></td></tr>',
-            f'<tr><td style="padding:16px 24px 0;font:700 17px/1.4 {FONT};color:#141414">{e(item["title"])}</td></tr>',
-            f'<tr><td style="padding:6px 24px 0;font:400 15.5px/1.55 {FONT};color:#141414">{e(item["body"])}</td></tr>',
-            f'<tr><td style="padding:8px 24px 0;font:400 15px/1.5 {FONT}"><a href="{e(tagged(item["link"], iid), quote=True)}" '
-            f'style="color:#141414;font-weight:600">{e(item["label"])} &rarr;</a></td></tr>',
-        ]
-    rows.append('<tr><td style="padding:24px 0 0"></td></tr>')
+    rows = [_masthead(heading, month_name(iid)), _contents(intro, items)]
+    rows += [_card(item, GROUNDS[n % len(GROUNDS)], iid) for n, item in enumerate(items)]
     page = (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">'
-        f'<title>{e(subject)}</title></head><body style="margin:0;padding:0;background:#f4f3ef">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f3ef"><tr>'
-        '<td align="center" style="padding:24px 12px">'
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;'
-        'background:#ffffff;border:1px solid #dedcd6;border-radius:18px;border-collapse:separate">'
-        + ''.join(rows) + '</table>'
-        f'<div style="max-width:560px;padding:16px 12px 0;font:400 12.5px/1.5 {FONT};color:#55554f">{e(FOOTER)} '
-        f'<a href="{e(stop, quote=True)}" style="color:#55554f">Unsubscribe in one click</a>.<br>'
-        'Sky Score - <a href="https://skyscore.co.uk" style="color:#55554f">skyscore.co.uk</a></div>'
+        f'<title>{e(subject)}</title></head><body style="margin:0;padding:0;background:{PAPER}">'
+        f'{TABLE} bgcolor="{PAPER}" style="background:{PAPER}"><tr><td align="center" style="padding:20px 12px">'
+        f'{TABLE} style="max-width:560px">' + ''.join(rows) + '</table>'
+        f'<div style="max-width:560px;margin-top:18px;padding:16px 12px 0;border-top:1px solid {LINE};'
+        f'font:400 12.5px/1.6 {FONT};color:{MID};text-align:center">{e(FOOTER)}<br>'
+        f'<a href="{e(stop, quote=True)}" style="color:{DARK};font-weight:600">Unsubscribe in one click</a><br>'
+        f'Sky Score - <a href="https://skyscore.co.uk" style="color:{MID}">skyscore.co.uk</a></div>'
         '</td></tr></table></body></html>'
     )
     return subject, '\n'.join(text), page

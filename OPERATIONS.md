@@ -951,12 +951,17 @@ The sender is s3.11 (built 2026-11-23).
 ### 3.11 - Sending a News by email issue (`NewsFunction`, built 2026-11-23; Bill presses Send)
 
 The monthly issue goes out from `NewsFunction` (`backend/lambdas/news/app.py`), which has NO route: Bill runs it from
-the AWS console, Lambda > the `london-flight-map-NewsFunction-...` function > Test. Layout A, the fixed subject
+the AWS console, Lambda > the `london-flight-map-NewsFunction-...` function > Test. The fixed subject
 "Sky Score news: <Month YYYY>", links tagged `utm_source=news&utm_medium=email&utm_campaign=<YYYY-MM>` (totals only),
-no images, nothing remote (Bill's picks, mock-up claude.ai/artifact/LDJ4ZV7JW5vjSDFwDvDnFn).
+no images, nothing remote (Bill's picks, mock-up claude.ai/artifact/LDJ4ZV7JW5vjSDFwDvDnFn). Layout D since 2026-12-01
+(Bill's pick of Stitch's layout, rebuilt: claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU): a dark masthead with the month,
+"In this issue" on blue-grey, then a card per change on alternating grounds, each with its fact in large type and a
+full-width button. It replaced layout A, the letter.
 
 1. **Write the issue:** `backend/lambdas/news/issues/<YYYY-MM>.json` with `"approved": false`: id, subject, heading,
-   intro, and items (title, body, a `https://skyscore.co.uk/...` page without a query, a link label). New cities and new
+   intro, and items (title, body, a `https://skyscore.co.uk/...` page without a query, a link label, and for layout D a
+   `topic` of a word or two, a `fact` and a `factNote`). The fact and its note are set apart in large type, so
+   `load_issue()` refuses either unless it is the item's own words (its title or sentence, case aside). New cities and new
    data only (the strip's promise); a month with nothing new sends nothing. `tests/test_public_wording.py` reads it like a
    page. Commit, preflight, deploy the backend (reviewed changeset): the issue ships inside the function.
 2. **Preview:** Test event `{"issue": "YYYY-MM", "mode": "preview", "to": "<your address>"}`. One copy, "[Preview]" in

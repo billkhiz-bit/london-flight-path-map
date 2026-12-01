@@ -37,6 +37,13 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > and reds on five drifts); and **html-validate 11.21.0** (it drops glob, whose security update Dependabot could not
 > make under 10.11.1's `glob@^13`; it needs node 22.22+ or 24.8+, CI's node 20 only installs it). Pre-existing and
 > open: `npm audit` reports cross-spawn 7.0.6 (via eslint) critical, the Windows batch-file advisory of 29 Nov.
+> **LIVE `299028cc`** (the fold and html-validate 11: drift PASS, 6 rows on the live page). Then cross-spawn 7.1.2 (`npm
+> audit fix`; same sole maintainer; 0 vulnerabilities; signatures verified) and CI's node 20 -> 24, as preflight runs
+> locally. Then **the news email's LAYOUT D** (Bill's pick of a Stitch round, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU):
+> `render()` rebuilt, items gain `topic`/`fact`/`factNote`, `load_issue()` refuses a fact that is not its item's own words,
+> orange on the dark masthead only (`test_news_sender.py`, red on four mutants). The December issue has four items (the
+> planes download added) and stays `"approved": false` until Bill's preview. Found the same day: DEFRA's 2025 air maps
+> have been on GOV.UK since 9 Oct as shapefiles (uk-air still 404s), so the PCM roll can run on Bill's yes.
 >
 > ## START HERE (2026-11-30)
 >

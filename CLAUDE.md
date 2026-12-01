@@ -479,7 +479,9 @@ Or just describe what you need, I have full context of this project.
   "Use a different address" cannot offer an inbox a send the Lambda would skip. The map's alert, once asked for, stays
   asked for through a redraw (`notifyAsked`, M-7); the masked address is said in words to a screen reader (M-20).
 - **News by email's issues go out from `NewsFunction`, which BILL runs** (no route; the console's Test tab; OPERATIONS s3.11;
-  Bill's picks 2026-11-23: layout A, the fixed subject "Sky Score news: <Month YYYY>", links tagged for totals only). An issue is
+  Bill's picks 2026-11-23: the fixed subject "Sky Score news: <Month YYYY>", links tagged for totals only; LAYOUT D since
+  2026-12-01, Stitch's layout rebuilt, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU: the orange on the dark masthead only, each
+  item's optional `topic`, `fact` and `factNote`, and `load_issue()` refuses a fact or note that is not its item's own words). An issue is
   `backend/lambdas/news/issues/<YYYY-MM>.json`, read by the wording gate like a page; the list gets it only once `"approved":
   true`, with `"confirm": "send YYYY-MM"`, in that month, once per member (`sent#` rows), the do-not-email list read before each
   send, never without the member's own unsubscribe link (`backend/tests/test_news_sender.py`). Claude writes issues and never sends one.

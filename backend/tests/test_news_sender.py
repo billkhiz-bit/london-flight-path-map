@@ -1,7 +1,8 @@
 """The monthly news sender (backend/lambdas/news/app.py; Bill's picks 2026-11-23). Why each test is here:
 
-  - layout A with the fixed subject, every link ours and tagged for totals only, nothing remote, the same words in the
-    plain-text part;
+  - layout D (Bill's pick 2026-12-01, which replaced layout A) with the fixed subject, every link ours and tagged for
+    totals only, nothing remote, the orange only on the dark masthead, the same words in the plain-text part, and an
+    item's large fact and its note refused unless they are its own words;
   - an issue file is refused unless its id is its month, its subject is the fixed form and every link is a skyscore.co.uk
     page; an issue with nothing new is never sent;
   - a preview goes to ONE address and never reads the list;
@@ -87,7 +88,8 @@ ISSUE = {
     'id': '2026-12', 'approved': True, 'subject': 'Sky Score news: December 2026', 'heading': "What's new this month",
     'intro': 'Two changes.',
     'items': [
-        {'title': 'Planes overhead now runs to September 2026', 'body': 'Nine airports.',
+        {'topic': 'Planes overhead', 'title': 'Planes overhead now runs to September 2026', 'fact': 'September 2026',
+         'factNote': 'nine airports', 'body': 'Nine airports.',
          'link': 'https://skyscore.co.uk/planes-overhead/', 'label': 'See the planes'},
         {'title': 'House prices to September 2026', 'body': 'The UK House Price Index for September.',
          'link': 'https://skyscore.co.uk/area/', 'label': 'Browse council areas'},
@@ -130,13 +132,23 @@ class NewsBase(unittest.TestCase):
 
 
 class RenderTests(NewsBase):
-    def test_layout_a_every_link_ours_and_tagged_nothing_remote(self):
+    def test_layout_d_every_link_ours_and_tagged_nothing_remote(self):
         subject, text, page = self.app.render(ISSUE, TOKEN_A)
         self.assertEqual(subject, 'Sky Score news: December 2026')
         for item in ISSUE['items']:
-            for key in ('title', 'body', 'label'):
-                self.assertIn(item[key], page)
-                self.assertIn(item[key], text, 'the plain-text part carries the same words')
+            for key in ('title', 'body', 'label', 'fact', 'factNote'):
+                if key in item:
+                    self.assertIn(item[key], page)
+                    self.assertIn(item[key], text, 'the plain-text part carries the same words')
+        self.assertIn('Planes overhead', page)
+        self.assertIn('PLANES OVERHEAD', text, 'the topic, in the plain-text part too')
+        self.assertIn('In this issue', page)
+        # The orange sits on the dark masthead only: small orange text on a light ground is 2.7:1, under 4.5:1.
+        self.assertEqual(page.count(self.app.ORANGE), 1)
+        self.assertRegex(page, rf'background:{self.app.DARK}[^<]*<table.*?color:{self.app.ORANGE}')
+        # The cards take their grounds in turn: the first peach, the second white.
+        cards = re.findall(r'bgcolor="(#[0-9a-f]{6})" style="background:\1;border:1px solid', page)
+        self.assertEqual(cards, [self.app.TINT, self.app.WHITE])
         hrefs = re.findall(r'href="([^"]+)"', page)
         self.assertTrue(hrefs)
         for h in hrefs:
@@ -192,10 +204,24 @@ class IssueFileTests(NewsBase):
         with self.assertRaises(self.app.Refused):
             self.app.load_issue('December')
 
+    def test_a_fact_is_its_own_items_words(self):
+        """Layout D sets a fact in large type: it may say nothing its change does not (case aside)."""
+        first = ISSUE['items'][0]
+        self.refused({**ISSUE, 'items': [{**first, 'fact': 'Twelve airports'}]})
+        self.refused({**ISSUE, 'items': [{**first, 'factNote': 'every UK airport'}]})
+        bare = {k: v for k, v in first.items() if k != 'fact'}
+        self.refused({**ISSUE, 'items': [bare]})  # a note with no fact
+        self.refused({**ISSUE, 'items': [{**first, 'topic': ' '}]})
+        self.refused({**ISSUE, 'items': [{**first, 'fact': ''}]})
+        self.write('2026-12.json', {**ISSUE, 'items': [{**first, 'fact': 'SEPTEMBER 2026'}]})
+        self.assertEqual(self.app.load_issue('2026-12')['items'][0]['fact'], 'SEPTEMBER 2026')
+
     def test_the_real_first_issue_loads_and_is_not_approved(self):
         with patch.object(self.app, 'ISSUES', LAMBDAS / 'news' / 'issues'):
             issue = self.app.load_issue('2026-12')
         self.assertIs(issue.get('approved'), False, 'the first issue ships unapproved: Bill approves after the preview')
+        # Layout D: every change has its topic and its fact (load_issue held each fact to its own words above).
+        self.assertTrue(all(item.get('topic') and item.get('fact') for item in issue['items']))
 
 
 class PreviewTests(NewsBase):
