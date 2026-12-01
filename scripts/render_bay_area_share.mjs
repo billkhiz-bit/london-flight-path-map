@@ -40,7 +40,14 @@ const server = createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
   createReadStream(file).pipe(res);
 });
-await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+// Chromium refuses a few ports outright (net::ERR_UNSAFE_PORT), and this PC's Windows hands out ephemeral ports from
+// 1024, so `listen(0)` can land on one (preflight went red on 1720 in build_area_route_crossings.mjs, 2026-11-30).
+const UNSAFE_PORTS = new Set([1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080]);
+for (;;) {
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  if (!UNSAFE_PORTS.has(server.address().port)) break;
+  await new Promise((ok) => server.close(ok));
+}
 const base = `http://127.0.0.1:${server.address().port}`;
 
 const browser = await chromium.launch();

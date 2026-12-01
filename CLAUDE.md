@@ -615,6 +615,9 @@ Or just describe what you need, I have full context of this project.
   the deploy it waits for; a check of an undeployed change goes in a local test (2026-11-11: the map heading's
   name reddened preflight; `docs/lessons/quality-gates.md`).
 - **Prove every new gate red on the defect itself** before trusting it green. Assert SETS, not counts.
+- **A test server on `listen(0)` skips Chromium's unsafe ports** (2026-11-30): this PC's Windows hands out ephemeral ports
+  from 1024 (`netsh int ipv4 show dynamicport tcp`), so preflight went red on 1720 (`net::ERR_UNSAFE_PORT`); both
+  `listen(0)` scripts ask again while the port is on the list. A new one copies that loop, or takes a fixed port.
 - **A test needing a package CI lacks imports it INSIDE the test, behind a skip that names it, and the package goes pinned
   into ci.yml's pip line** (fonttools + brotli for `test_fonts_licence.py`, 2026-11-28).
 - **A test reads gitignored data (`data/planes/`, `data/adsb/`, `data/caa/` ...) only behind a skip that names it, never at

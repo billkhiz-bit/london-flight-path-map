@@ -172,3 +172,14 @@ The same day showed the reach of the wording gate: `scripts/area_summary.mjs` pr
 of DEFRA's contours (a DEFRA figure is modelled, never measured), unseen since September because
 `tests/test_public_wording.py` reads what the Makefile UPLOADS, and the one-pagers leave by email. Reworded, and its prose
 now gives road noise to one decimal, as its table does ("is 53" beside a guideline of 53 had been 52.8).
+
+**A RED GATE FROM A PORT, NOT A DEFECT (2026-11-30).** The full preflight for the score 404 reason code went red on one
+check, "area route crossings == page", with `page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:1720/`. The script
+served the site on `server.listen(0)`, Windows chose 1720, and Chromium refuses a short list of ports outright (1720 is
+H.323). Windows usually hands out ephemeral ports from 49152, but this PC's range starts at 1024 (`netsh int ipv4 show
+dynamicport tcp`: 64,511 ports), so about 19 of them can fail a run at random. Nothing in the change under test was
+involved, and the check passed alone on the next port. `scripts/build_area_route_crossings.mjs` and
+`scripts/render_bay_area_share.mjs` (the only two `listen(0)` callers) now ask again while the port is on Chromium's
+list; the tests take fixed ports. An earlier preflight that day had hung for 74 minutes in `tests/map-fit.mjs` after
+the session that started it was closed: a run outlives its window, so look for a stuck `node` child before trusting
+an old log, and start a fresh run rather than waiting on it.
