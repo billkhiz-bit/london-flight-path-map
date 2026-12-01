@@ -8,6 +8,9 @@
   "level with the runway". The routes table now says "past its far end", gives no height there, and the line under it
   says where that airport's approach lines stop.
 - **The UK flight routes from the 26 November cycle went live** (no route moved).
+- **When the score API cannot answer, its log now says which kind of reason** (for example, a postcode outside the
+  places we cover, or one we do not recognise), so a developer whose requests fail can be helped. It records the kind
+  only, never the postcode or the place; the response is unchanged, and privacy policy s2d says so.
 
 ## 2026-11-28 - Pictures in contrast themes, room for wider text, and a sign-up that keeps its list to itself
 

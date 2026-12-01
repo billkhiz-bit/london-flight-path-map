@@ -715,6 +715,9 @@ Or just describe what you need, I have full context of this project.
   CORS + HSTS + nosniff headers (`backend/tests/test_security_headers.py`). Dormant Bedrock Lambdas and
   `live_flights` live in git history only.
 - **Every unauthenticated route carries its own throttle** (`backend/tests/test_route_throttles.py`).
+- **A score 404 names its KIND in the request line, never the place** (2026-11-30): every one goes through `_not_found()`
+  with one of `NOT_FOUND_REASONS`; `log_request()` adds `reason` for a 404 only; the note is cleared per request. A new 404
+  path without a kind fails `backend/tests/test_request_log.py`; widening the line widens privacy s2d in the same deploy.
 - **Extension** (`extension/`): unlisted MV3 demo on Rightmove, reads `/v1/environment`.
 - **Native**: Capacitor wrap in `mobile/`; iOS built by Codemagic (`codemagic.yaml`), Android locally. iOS
   v1.0.21 live (App Store ID `6768118116`); Android pending; Capacitor 7.6.9 iOS rebuild is Bill's.

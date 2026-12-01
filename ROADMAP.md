@@ -37,8 +37,12 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > airport's rows. Central London (Chelsea, SW1P 3JA) all did; Kew, TW8, UB7 and W14 were right. Bill's pick A
 > (claude.ai/artifact/HoX1pvYqbnbWrp8x7FV9uY): `routesNear()` gains `beyond`, `finalHeightCell()` says "past its far
 > end" with no height, and one sentence per airport says where its lines stop (`tests/street-report.mjs` 10, red on three
-> mutants). This commit; `home-deploy` ships js/. Then rebuild the three reports (Desktop `Sky Score
-> Marketing\reports\cadogan-2026-11-30\`). N65 as below.
+> mutants). **LIVE `acbcdd19`** (`home-deploy`; both live modules == commit; the live report page made SW3 5EB "past its
+> far end" on both rows); the three reports rebuilt and ready. Then a **404 reason code** (Bill's yes, after the outside
+> developer's 45 calls all answered 404 and the log could not say why): every score 404 goes through `_not_found()` and
+> the request line adds `reason`, one of eight kinds (`NOT_FOUND_REASONS`), never the place; the body is unchanged;
+> privacy s2d and a /changes notice say so (`backend/tests/test_request_log.py`, red on four mutants). N65 test (d),
+> 30 Nov: not one count factor either (100/200 need x1.27-1.78 more events, 500 needs x0.93-0.98). N65 as below.
 >
 > ## START HERE (2026-11-28)
 >

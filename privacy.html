@@ -236,7 +236,7 @@
           </nav>
         </div>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: 2026-11-26 · Effective: 2026-05-09</p>
+        <p class="updated">Last updated: 2026-11-30 · Effective: 2026-05-09</p>
       </header>
 
       <main>
@@ -391,7 +391,9 @@
       <p>
         Sky Score's backend runs on AWS Lambda + API Gateway in the <code>eu-west-2</code> region (London). Each Lambda function
         writes an execution log containing request timestamps, paths, response codes, error traces and, for API calls, the ID of
-        the API key used (an identifier, never the key itself). Postcodes are recorded only as the district (for example SW11)
+        the API key used (an identifier, never the key itself). When the score API cannot give a score (a "not found"
+        answer), the log also records which kind of reason it was, for example a postcode outside the places we cover or one
+        we do not recognise: the kind only, never the postcode or the place. Postcodes are recorded only as the district (for example SW11)
         when a lookup fails, and locations only to about 1 km. We do not enable API Gateway access logging, so no log of source
         IPs or user agents is kept. Execution logs are retained for <strong>30 days</strong> and then deleted automatically.
         They are used for debugging, investigating suspected abuse and counting API usage. A key ID can be matched to the

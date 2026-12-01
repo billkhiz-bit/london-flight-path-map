@@ -10394,6 +10394,7 @@ def lookup_postcode(postcode, include_terminated=False):
     # when the question is about ASCII. The longest UK postcode is 7 characters
     # without the space; 8 leaves headroom without admitting a path.
     if not re.fullmatch(r'[A-Z0-9]{1,8}', clean):
+        _LOG_NOTE['postcode'] = 'malformed'  # the request line's 404 kind; never the text itself
         return None
     cached = _postcode_cache_get(clean)
     if cached is not None:
@@ -11402,20 +11403,20 @@ def resolve_query(query):
             if zip5 in BAYAREA_ZIPS and named_city and named_city != 'bayarea' and not uk_shape(named_city):
                 # The same rule the other way: a Bay Area ZIP asked of New York is refused, never answered as
                 # either city in silence.
-                return {
+                return _not_found({
                     'error': f'ZIP {zip5} is a San Francisco Bay Area ZIP, not in {CITIES[named_city]["name"]}.',
                     'note': 'Send it without city, or with city=bayarea.',
-                }, 404
+                }, 'zip-other-city')
             if zip5 in NYC_ZIP_TO_BOROUGH and named_city and named_city != 'nyc' and not uk_shape(named_city):
                 # A New York ZIP asked of another US city was answered as New York in silence, so a caller asking
                 # the Bay Area about 10001 got a New York score under a request naming the Bay Area. A UK city
                 # named with it is NOT refused: `city=london` is the documented default, and scripts/score_bulk.py
                 # sends it on every row, so refusing it failed every New York ZIP in a bulk book (code review,
                 # 2026-10-22); a UK city cannot hold a ZIP, so the ZIP decides there, as it always has.
-                return {
+                return _not_found({
                     'error': f'ZIP {zip5} is a New York City ZIP, not in {CITIES[named_city]["name"]}.',
                     'note': 'Send it without city, or with city=nyc.',
-                }, 404
+                }, 'zip-other-city')
             if zip5 in NYC_ZIP_TO_BOROUGH:
                 city = 'nyc'
                 borough = NYC_ZIP_TO_BOROUGH[zip5]
@@ -11439,12 +11440,12 @@ def resolve_query(query):
                 # route. One table with the site's (scripts/build_bayarea_zips.py), so the two name the same city.
                 zip_record = bayarea_zip_record(zip5)
                 if not zip_record['cityMajority']:
-                    return {
+                    return _not_found({
                         'error': f'ZIP {zip5} has no city where half or more of its residents live, so it is not scored.',
                         'note': (f'{zip_record["note"]} Bay Area cities are scored by name: '
                                  'borough=<city>&city=bayarea, the 50 cities listed by /v1/regions.'),
                         'zipResidents': zip_record,
-                    }, 404
+                    }, 'zip-no-city')
                 city = 'bayarea'
                 borough = zip_record['place']
                 location_meta = {
@@ -11456,7 +11457,7 @@ def resolve_query(query):
                 }
             else:
                 # `supportedNycBoroughs` stays: scripts/score_bulk.py reads it as "outside New York".
-                return {
+                return _not_found({
                     'error': f'ZIP not currently supported: {postcode}',
                     'note': (
                         'Sky Score resolves New York City ZIPs and the ZIPs of the four San Francisco Bay Area '
@@ -11464,7 +11465,7 @@ def resolve_query(query):
                         'also scored by name: borough=<city>&city=bayarea, the 50 cities listed by /v1/regions.'
                     ),
                     'supportedNycBoroughs': sorted(NYC_BOROUGHS.keys()),
-                }, 404
+                }, 'zip-not-covered')
         else:
             # UK postcode path, the local NSPL table then postcodes.io
             # resolve to a London borough.
@@ -11491,9 +11492,9 @@ def resolve_query(query):
                 # 404s terminated postcodes too, so the short-circuited
                 # known-terminated case is covered by the same sentence.
                 # Revisit only alongside score-demo/openapi.yaml.
-                return {
+                return _not_found({
                     'error': f'Postcode not recognised by postcodes.io: {postcode}',
-                }, 404
+                }, 'postcode-malformed' if _LOG_NOTE.get('postcode') == 'malformed' else 'postcode-unknown')
             # DERIVE THE CITY FROM THE RESOLVED LAD when the caller did not
             # name one (2026-08-12).
             #
@@ -11559,16 +11560,16 @@ def resolve_query(query):
             # for EX1 1HS, naming a city the caller never asked about, with London's boroughs as the list. Only
             # a NYC or Bay Area ZIP or a UK postcode reaches here (any other ZIP returned above), and those ZIPs
             # always resolve to a held borough, so this is a UK postcode outside every city derive_city knows.
-            return {
+            return _not_found({
                 'error': f'Not covered yet: {location_meta.get("postcode") or postcode} is outside every city Sky Score scores.',
                 'attemptedBorough': location_meta.get('borough'),
                 'supportedCities': sorted(CITIES.keys()),
-            }, 404
-        return {
+            }, 'not-covered')
+        return _not_found({
             'error': f'Borough not currently supported in {city}.',
             'attemptedBorough': borough_input or location_meta.get('borough'),
             'supportedBoroughs': sorted(CITIES[city]['boroughs'].keys()),
-        }, 404
+        }, 'postcode-other-city' if postcode else 'borough-unknown')
 
     if weights_override:
         weights = weights_override
@@ -12487,6 +12488,34 @@ def handle_batch(event, context=None):
     )
 
 
+# WHY A SCORE 404 HAPPENED (/v1/score, and /badge, which scores through the same path), as a KIND, for the request
+# line only (2026-11-30, Bill's yes). The first outside
+# developer made 45 calls that all answered 404, and the log could not say which of the paths below each took: the
+# privacy design keeps the postcode out, rightly, so the kind was told only by how long each answer took. Each kind
+# names a path, never a place; the response body is unchanged. Cleared at the start of every request (a Lambda
+# container serves one request at a time), set only by _not_found() and lookup_postcode()'s shape check, read only by
+# log_request() for a 404. privacy.html s2d says the log holds this; backend/tests/test_request_log.py holds the set.
+NOT_FOUND_REASONS = frozenset({
+    'postcode-malformed',   # not shaped like a postcode, refused before any lookup
+    'postcode-unknown',     # neither the NSPL table nor postcodes.io knows it (a mistype, or retired)
+    'not-covered',          # a real UK postcode outside every city we score
+    'postcode-other-city',  # a real postcode, asked with a city= it is not in
+    'borough-unknown',      # a borough name the city asked does not hold
+    'zip-not-covered',      # a US ZIP outside New York and the four Bay Area counties
+    'zip-other-city',       # a New York or Bay Area ZIP asked with another US city
+    'zip-no-city',          # a Bay Area ZIP with no city holding half its residents
+})
+_LOG_NOTE = {}
+
+
+def _not_found(body, reason):
+    """A 404 body and status for the score route, noting its kind for the request line (never the place)."""
+    if reason not in NOT_FOUND_REASONS:
+        raise ValueError(f'unknown 404 reason {reason!r}')
+    _LOG_NOTE['reason'] = reason
+    return body, 404
+
+
 def log_request(event, status):
     """One line per request: WHICH KEY called WHICH route, and nothing else.
 
@@ -12499,24 +12528,25 @@ def log_request(event, status):
     secret value. Deliberately absent: source IP, user agent, the query string
     and so the POSTCODE (a postcode can identify a home), and the body.
     privacy.html s2d names exactly these fields; widening this line means
-    widening that sentence in the same deploy.
+    widening that sentence in the same deploy. Since 2026-11-30 a 404 from the
+    score route adds `reason`, one of NOT_FOUND_REASONS: a kind, never a place.
     """
     identity = (event.get('requestContext') or {}).get('identity') or {}
-    logger.info(
-        '[API_REQUEST] %s',
-        json.dumps(
-            {
-                'method': (event.get('httpMethod') or 'GET').upper(),
-                'route': event.get('resource') or event.get('path'),
-                'status': status,
-                'apiKeyId': identity.get('apiKeyId'),
-            }
-        ),
-    )
+    line = {
+        'method': (event.get('httpMethod') or 'GET').upper(),
+        'route': event.get('resource') or event.get('path'),
+        'status': status,
+        'apiKeyId': identity.get('apiKeyId'),
+    }
+    reason = _LOG_NOTE.get('reason')
+    if status == 404 and reason in NOT_FOUND_REASONS:
+        line['reason'] = reason
+    logger.info('[API_REQUEST] %s', json.dumps(line))
 
 
 def handler(event, context):
     method = (event.get('httpMethod') or 'GET').upper()
+    _LOG_NOTE.clear()  # a warm container's last request must never lend this one its 404 kind
     try:
         if method == 'OPTIONS':
             return handle_options()
