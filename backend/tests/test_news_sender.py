@@ -216,10 +216,13 @@ class IssueFileTests(NewsBase):
         self.write('2026-12.json', {**ISSUE, 'items': [{**first, 'fact': 'SEPTEMBER 2026'}]})
         self.assertEqual(self.app.load_issue('2026-12')['items'][0]['fact'], 'SEPTEMBER 2026')
 
-    def test_the_real_first_issue_loads_and_is_not_approved(self):
+    def test_the_real_first_issue_loads(self):
         with patch.object(self.app, 'ISSUES', LAMBDAS / 'news' / 'issues'):
             issue = self.app.load_issue('2026-12')
-        self.assertIs(issue.get('approved'), False, 'the first issue ships unapproved: Bill approves after the preview')
+        # It shipped unapproved (1 Dec); Bill approved it on 2 Dec with the air item added. Only a real boolean counts:
+        # send() refuses anything but `True`, so a string "true" would sit unsent.
+        self.assertIn(issue.get('approved'), (True, False))
+        self.assertIs(type(issue.get('approved')), bool)
         # Layout D: every change has its topic and its fact (load_issue held each fact to its own words above).
         self.assertTrue(all(item.get('topic') and item.get('fact') for item in issue['items']))
 

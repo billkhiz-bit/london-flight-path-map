@@ -1,9 +1,9 @@
 {
   "id": "2026-12",
-  "approved": false,
+  "approved": true,
   "subject": "Sky Score news: December 2026",
   "heading": "What's new this month",
-  "intro": "Four changes to the data since last month.",
+  "intro": "Five changes to the data since last month.",
   "items": [
     {
       "topic": "Planes overhead",
@@ -25,6 +25,15 @@
     },
     {
       "topic": "Air quality",
+      "title": "Air quality now uses DEFRA's new CMAQ-Urban model",
+      "fact": "2025",
+      "factNote": "DEFRA's new CMAQ-Urban model",
+      "body": "A postcode's air figures now come from DEFRA's modelled maps for 2025. We checked the new model against DEFRA's own monitors first, and it came closer to their readings than the old one.",
+      "link": "https://skyscore.co.uk/how-it-works/",
+      "label": "How the figures are made"
+    },
+    {
+      "topic": "Air quality nearby",
       "title": "Measured air quality beside the model",
       "fact": "Within 5 km",
       "factNote": "the nearest air-quality monitor",

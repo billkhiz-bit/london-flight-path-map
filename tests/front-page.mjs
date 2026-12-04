@@ -2171,6 +2171,11 @@ const makeReport = async (pc) => {
   ok(wholeModules(qr1), 'its QR code is drawn at whole device pixels per module, with crisp edges', JSON.stringify(qr1));
   // The QR code is DECODED, by OpenCV: a code that scans to the wrong address would be worse than none.
   // Enlarged first (nearest-neighbour, on a white border), from a screenshot at the context's own scale.
+  // Read by OpenCV's Aruco-based reader first, the classic one only if it finds nothing (2026-12-02): on 2 Dec the
+  // classic reader read NOTHING from the 100% and 390 px codes on an unchanged tree (the date and reference are in
+  // the pattern), and read one same code at x4 but not at x2, x5 or x8; the Aruco reader read all four codes, at every
+  // enlargement, to exactly the check link. Either reader returns the code's own content or nothing, never another
+  // address, so a wrong link still fails; "drawn at whole device pixels" is held by its own check above.
   const decodeQr = async (frame) => {
     const png = join(tmpdir(), `skyscore-qr-${process.pid}.png`);
     let out;
@@ -2180,7 +2185,7 @@ const makeReport = async (pc) => {
         'python',
         [
           '-c',
-          'import cv2,sys\nimg=cv2.imread(sys.argv[1])\nimg=cv2.resize(img,None,fx=4,fy=4,interpolation=cv2.INTER_NEAREST)\nimg=cv2.copyMakeBorder(img,40,40,40,40,cv2.BORDER_CONSTANT,value=(255,255,255))\nprint(cv2.QRCodeDetector().detectAndDecode(img)[0])',
+          'import cv2,sys\nimg=cv2.imread(sys.argv[1])\nimg=cv2.resize(img,None,fx=4,fy=4,interpolation=cv2.INTER_NEAREST)\nimg=cv2.copyMakeBorder(img,40,40,40,40,cv2.BORDER_CONSTANT,value=(255,255,255))\nt=cv2.QRCodeDetectorAruco().detectAndDecode(img)[0]\nprint(t or cv2.QRCodeDetector().detectAndDecode(img)[0])',
           png,
         ],
         { encoding: 'utf8' }
