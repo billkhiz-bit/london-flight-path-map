@@ -166,6 +166,14 @@ def unsubscribe_url(token: str) -> str:
     return f'{SITE}/v1/signup/unsubscribe?{urlencode({"token": token})}'
 
 
+def _need_full_site() -> None:
+    """The signup Lambda falls back to the request's host when ConfirmUrlBase is empty (OPERATIONS s3.9's rollback); this
+    one has no request, so an empty base would send every member a RELATIVE unsubscribe link that no click and no
+    one-click could follow (audit M-2, 2026-12-04). Nothing goes out without a full https:// site."""
+    if not re.match(r'^https://[a-z0-9.-]+$', SITE):
+        raise Refused('CONFIRM_URL_BASE must be a full https:// address, or every unsubscribe link would be broken')
+
+
 TABLE = '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"'
 
 
@@ -178,7 +186,7 @@ def _masthead(heading: str, month: str) -> str:
         f'<td align="right" style="font:400 13px/1.3 {FONT};color:{LINE}">News by email</td></tr></table>'
         '<div style="margin:14px 0;border-top:1px solid #3a3a38;font-size:0;line-height:0">&nbsp;</div>'
         f'<div style="font:600 12px/1.4 {FONT};letter-spacing:.08em;text-transform:uppercase;color:{ORANGE}">'
-        f'{e(heading)}</div><div style="padding-top:4px;font:700 28px/1.2 {FONT};color:{WHITE}">{e(month)}</div>'
+        f'{e(heading)}</div><h1 style="margin:0;padding-top:4px;font:700 28px/1.2 {FONT};color:{WHITE}">{e(month)}</h1>'
         '</td></tr>'
     )
 
@@ -222,7 +230,7 @@ def _card(item: dict, ground: str, iid: str) -> str:
     return (
         f'<tr><td style="padding-top:12px">{TABLE} bgcolor="{ground}" style="background:{ground};border:1px solid {LINE};'
         f'border-radius:12px;border-collapse:separate"><tr><td style="padding:16px 18px 18px">{topic}'
-        f'<div style="{title_gap}font:700 18px/1.35 {FONT};color:{DARK}">{e(item["title"])}</div>{fact}'
+        f'<h2 style="margin:0;{title_gap}font:700 18px/1.35 {FONT};color:{DARK}">{e(item["title"])}</h2>{fact}'
         f'<div style="padding-top:12px;font:400 15px/1.55 {FONT};color:#3a4448">{e(item["body"])}</div>'
         f'<div style="padding-top:14px">{button}</div></td></tr></table></td></tr>'
     )
@@ -255,10 +263,10 @@ def render(issue: dict, token: str, preview: bool = False) -> tuple[str, str, st
     rows = [_masthead(heading, month_name(iid)), _contents(intro, items)]
     rows += [_card(item, GROUNDS[n % len(GROUNDS)], iid) for n, item in enumerate(items)]
     page = (
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        '<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">'
         f'<title>{e(subject)}</title></head><body style="margin:0;padding:0;background:{PAPER}">'
-        f'{TABLE} bgcolor="{PAPER}" style="background:{PAPER}"><tr><td align="center" style="padding:20px 12px">'
+        f'{TABLE} lang="en-GB" bgcolor="{PAPER}" style="background:{PAPER}"><tr><td align="center" style="padding:20px 12px">'
         f'{TABLE} style="max-width:560px">' + ''.join(rows) + '</table>'
         f'<div style="max-width:560px;margin-top:18px;padding:16px 12px 0;border-top:1px solid {LINE};'
         f'font:400 12.5px/1.6 {FONT};color:{MID};text-align:center">{e(FOOTER)}<br>'
@@ -283,9 +291,10 @@ def message(to: str, subject: str, text: str, page: str, stop: str) -> bytes:
     msg['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
     msg.attach(MIMEText(text, 'plain', 'utf-8'))
     msg.attach(MIMEText(page, 'html', 'utf-8'))
-    # SMTP policy: CRLF line ends and RFC 5322 folding, which mail apps unfold (a long List-Unsubscribe folds before
-    # its "<", never inside the address).
-    return msg.as_bytes(policy=email.policy.SMTP)
+    # SMTP policy (CRLF line ends) with RFC 5322's hard line limit, 998, in place of its 78: List-Unsubscribe is ~96
+    # characters with no space to fold at, and at 78 the policy broke it into RFC 2047 encoded words, which a structured
+    # field may not hold and RFC 8058's one-click needs plain (audit I-1, 2026-12-04; test_news_sender reads the bytes).
+    return msg.as_bytes(policy=email.policy.SMTP.clone(max_line_length=998))
 
 
 # ---- the list ---------------------------------------------------------------------------------------------------
@@ -321,6 +330,7 @@ def _send(to: str, raw: bytes) -> None:
 def preview(issue: dict, to: str) -> dict:
     if not isinstance(to, str) or not EMAIL.match(to):
         raise Refused('a preview needs "to": one email address')
+    _need_full_site()
     subject, text, page = render(issue, PREVIEW_LINK_ID, preview=True)
     _send(to, message(to, subject, text, page, unsubscribe_url(PREVIEW_LINK_ID)))
     logger.info('[NEWS_PREVIEW] issue=%s', issue['id'])
@@ -343,7 +353,8 @@ def send(issue: dict, confirm: str, today: dt.date | None = None, pause: float =
     today = today or dt.datetime.now(dt.UTC).date()
     if today.strftime('%Y-%m') != iid:
         raise Refused(f'issue {iid} can only go out in its own month (today is {today:%Y-%m}): at most one a month')
-    counts = {'sent': 0, 'already': 0, 'do_not_email': 0, 'no_token': 0, 'failed': 0, 'stopped_early': False}
+    _need_full_site()
+    counts ={'sent': 0, 'already': 0, 'do_not_email': 0, 'no_token': 0, 'failed': 0, 'stopped_early': False}
     for m in members():
         email = m['email']
         if ms_left is not None and ms_left() < STOP_WITH_MS_LEFT:

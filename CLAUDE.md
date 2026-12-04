@@ -489,6 +489,10 @@ Or just describe what you need, I have full context of this project.
   `backend/lambdas/news/issues/<YYYY-MM>.json`, read by the wording gate like a page; the list gets it only once `"approved":
   true`, with `"confirm": "send YYYY-MM"`, in that month, once per member (`sent#` rows), the do-not-email list read before each
   send, never without the member's own unsubscribe link (`backend/tests/test_news_sender.py`). Claude writes issues and never sends one.
+  **Its headers are tested as RAW BYTES** (audit I-1, 2026-12-04): at the SMTP policy's 78 the ~96-character `List-Unsubscribe`
+  left as RFC 2047 encoded words (no one-click), which a parser decodes back before a test sees it; the message is written at
+  RFC 5322's 998. The month is an `h1`, each change's title an `h2` (I-3), `lang="en-GB"` on the outer table (Gmail strips
+  `<html>`), and nothing goes out unless `CONFIRM_URL_BASE` is a full https:// site (M-2: empty made every link relative).
 - **The phone footer links the same places as the desktop footer**: add a link to both or neither.
 - **The app DOES read location** (`#locate-me`, native only, in May's build too): App Privacy declares Precise Location.
   Every ending of "Score where I am" is SAID (`LOCATE_SAID`: no UK postcode, failed) in `#search-hint` and `#result-status`;

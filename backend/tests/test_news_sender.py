@@ -165,6 +165,22 @@ class RenderTests(NewsBase):
         self.assertIn('&lt;b&gt;bold&lt;/b&gt; &amp; more', page)
         self.assertNotIn('<b>bold</b>', page)
 
+    def test_the_month_and_each_change_are_headings(self):
+        # Audit 2026-12-04 I-3 (WCAG 1.3.1): bold divs left a screen reader no way to move between the changes, and the
+        # 20px fact read louder than its 18px title. The look is unchanged: same inline styles, the default margin zeroed.
+        _s, _t, page = self.app.render(ISSUE, TOKEN_A)
+        self.assertEqual(re.findall(r'<h1 style="margin:0;[^"]*">([^<]*)</h1>', page), ['December 2026'])
+        self.assertEqual(re.findall(r'<h2 style="margin:0;[^"]*">([^<]*)</h2>', page),
+                         [item['title'] for item in ISSUE['items']])
+        self.assertEqual(len(re.findall(r'<h[1-6][ >]', page)), 1 + len(ISSUE['items']), 'no other heading')
+
+    def test_the_language_survives_a_mail_app_that_strips_the_head(self):
+        # Audit 2026-12-04 M-1 (WCAG 3.1.1): Gmail drops <html>, <head> and <body>, so the lang rides on the outer table.
+        _s, _t, page = self.app.render(ISSUE, TOKEN_A)
+        self.assertIn('<html lang="en-GB">', page)
+        body = page.split('<body', 1)[1]
+        self.assertRegex(body, r'^[^>]*>\s*<table [^>]*lang="en-GB"')
+
 
 class IssueFileTests(NewsBase):
     def write(self, name, data):
@@ -240,6 +256,18 @@ class PreviewTests(NewsBase):
     def test_a_preview_needs_an_address(self):
         with self.assertRaises(self.app.Refused):
             self.app.preview(ISSUE, None)
+        self.ses.send_email.assert_not_called()
+
+    def test_no_email_goes_out_without_a_full_https_site(self):
+        # Audit 2026-12-04 M-2: an empty ConfirmUrlBase (OPERATIONS s3.9's rollback) would leave every unsubscribe link
+        # relative, in the page, the text and List-Unsubscribe: no click and no one-click would work.
+        self.db.member('a@example.com', TOKEN_A)
+        for site in ('', 'http://skyscore.co.uk', '/v1'):
+            with patch.object(self.app, 'SITE', site):
+                with self.assertRaises(self.app.Refused):
+                    self.app.preview(ISSUE, 'bill@example.com')
+                with self.assertRaises(self.app.Refused):
+                    self.app.send(ISSUE, 'send 2026-12', today=DECEMBER, pause=0)
         self.ses.send_email.assert_not_called()
 
 
@@ -350,6 +378,22 @@ class SendTests(NewsBase):
                 body = self.part(msg, kind)
                 self.assertIn(mine, body)
                 self.assertNotIn(theirs, body)
+
+    def test_the_one_click_header_leaves_as_one_plain_line(self):
+        # Audit 2026-12-04 I-1: the header is ~96 characters without a space, and the SMTP policy's 78-character fold
+        # could only break it as RFC 2047 encoded words, which a structured field may not hold (RFC 8058 needs a plain
+        # <https://...>). The parsed check above decodes them first, so read the RAW bytes as a mail server gets them.
+        self.app.send(ISSUE, 'send 2026-12', today=DECEMBER, pause=0)
+        raws = [c.kwargs['Content']['Raw']['Data'] for c in self.ses.send_email.call_args_list]
+        self.assertEqual(len(raws), 2)
+        for raw, token in zip(raws, (TOKEN_A, TOKEN_E), strict=True):
+            head = raw.split(b'\r\n\r\n', 1)[0].decode('ascii')
+            self.assertNotIn('=?', head, 'no encoded words in any header')
+            want = f'List-Unsubscribe: <https://skyscore.co.uk/v1/signup/unsubscribe?token={token}>'
+            self.assertIn(want, head.split('\r\n'), 'the whole header on one line')
+            self.assertIn('List-Unsubscribe-Post: List-Unsubscribe=One-Click', head.split('\r\n'))
+            for line in raw.split(b'\r\n'):
+                self.assertLessEqual(len(line), 998, 'RFC 5322 line limit')
 
     def test_it_stops_with_time_in_hand_and_the_next_run_carries_on(self):
         left = iter([20000, 4000])  # time for one member, then under the 5 s it keeps in hand

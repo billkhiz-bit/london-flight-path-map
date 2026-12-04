@@ -458,3 +458,22 @@ they go"; C (answer first, send from a queue) loses "please try again" on a fail
 Lambda (`_deadline`, stamped by `handler()` from the context, which Lambda always passes), never into the request's last
 second, and only while under the floor, so the six hops' 24 s budget stands. `ReplyFloorTests` records the wait rather
 than sleeping it: red on no pacing, no cap, a negative wait slept, and the floor measured from the end.
+
+## The news email's one-click header left as encoded words (audit 2026-12-04, I-1)
+
+Before the first issue went out, the 4 Dec audit's code reviewer built a message and read its bytes: `List-Unsubscribe`
+(`<https://skyscore.co.uk/v1/signup/unsubscribe?token=` plus a 43-character token, about 96 characters with no space) came
+out as three RFC 2047 encoded words, `=?utf-8?q?=3Chttps=3A//skyscore=2Eco=2Euk/...?=`. `email.policy.SMTP` folds at 78;
+with nowhere to fold, it encodes. RFC 2047 forbids encoded words in a structured field and RFC 8058 needs a plain
+angle-bracketed https URI, so Gmail's and Yahoo's one-click unsubscribe would most likely not have worked on any send (the
+shortest token the pattern allows still makes a 91-character line). The code's own comment said it "folds before its
+'<'", which was never true. The test passed because it parsed the message with `email.policy.default`, which DECODES the
+words before comparing: a lucky decode, the same trap as "assert the cause, not a lucky decode". The fix writes the message
+at RFC 5322's hard limit (`email.policy.SMTP.clone(max_line_length=998)`), and the test now reads the raw bytes: no `=?`
+in the header block, the whole header on one line, every line within 998. Proven red on the old code first.
+
+Same pass: the email gained an `h1` (the month) and an `h2` per change, which bold `div`s had denied a screen reader (I-3,
+WCAG 1.3.1); `lang="en-GB"` rides on the outer table because Gmail strips `<html>` (M-1); and `_need_full_site()` refuses a
+preview or a send unless `CONFIRM_URL_BASE` is a full https:// site, since this Lambda has no request host to fall back on
+and an empty base (OPERATIONS s3.9's rollback) made every unsubscribe link relative (M-2). Old and new rendered
+pixel-identical in Chromium at 600 and 390 wide: the headings change what is heard, not what is seen.
