@@ -19,6 +19,10 @@
   the privacy policy says.
 - **The API spec and the area handout name the air model from the data.** Both still said "PCM", the model DEFRA used
   until 2024.
+- **The privacy policy names the news sender's send notes.** Each news email leaves a short note that it went to that
+  address, under a one-way hash rather than the address, so nobody gets the same email twice. Section 2a now says so,
+  that we treat it as personal data, and that it is deleted within about two weeks of the end of the month, even after
+  an unsubscribe (noted on /changes).
 
 ## 2026-12-01 - Air quality moves to DEFRA's 2025 maps, and the API page explains a 404
 

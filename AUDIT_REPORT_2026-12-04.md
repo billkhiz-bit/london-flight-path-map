@@ -65,7 +65,7 @@ Gmail and Outlook, dark mode, and Outlook desktop's width, which ignores `max-wi
 
 - Critical: 0
 - Important: 3 (I-1 and I-3 blocked the first news send: fixed and live; I-2 the keyed API's terminated postcodes: fixed)
-- Minor: 7 (M-1 and M-2 fixed and live; M-3, M-5, M-6, M-7 fixed; M-4 Bill's wording)
+- Minor: 7 (all fixed: M-1 and M-2 with the email; M-3, M-5, M-6, M-7 in `2205c41d`; M-4 on Bill's wording)
 
 ## Status
 
@@ -87,4 +87,11 @@ Gmail and Outlook, dark mode, and Outlook desktop's width, which ignores `max-wi
   pre-existing); the converter refuses a non-finite cell centre by name and a listing page that redirected off GOV.UK;
   the spec says what a batch item's 503/502 means. Kept, and written into `_forget_inbox`'s docstring: the inbox-wide
   delete over-matches as suppress_keys() does (two people on a literal-`+` server).
-- M-4: open, Bill's wording (one clause in privacy s2a on the `sent#` rows).
+- I-2, M-3, M-5, M-6, M-7 LIVE 4 Dec `2205c41d` (reviewed changeset: Score + Signup code only; live == commit; I-2
+  checked on the live API, BR1 1HB against BR1 1AA).
+- M-4: FIXED 4 Dec on Bill's pick A (claude.ai/artifact/F8XX43GY6q8x9ghXxAeWEM): privacy s2a `#news-send-notes` names
+  the notes, the hash, that they are personal data, and their deletion within about two weeks of the month's end, even
+  after an unsubscribe; dated on /changes. `test_the_send_notes_keep_the_privacy_policys_promise` holds `sent_expires()`
+  to 8 days past the month (red at 20) and the clause's words.
+- The 8 tar-8 Dependabot alerts: DISMISSED 4 Dec as tolerable risk (Bill's "dismiss them"), with the reason as the note;
+  the 22 still open all close when `mobile-deps-2026-12` merges.

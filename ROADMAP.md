@@ -45,8 +45,10 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > forward postcodes.io call answers 503/502, never 404 "not recognised"; the badge says "Unavailable". M-3: an unsubscribe
 > deletes every member and token at the inbox (`_forget_inbox`). M-5: the air converter's downloads streamed and capped,
 > the landing host re-checked, `nan`/`inf` refused (its first test). M-6: the API spec and `area_summary.mjs` stop typing
-> "PCM". OPEN: M-4, one clause in privacy s2a on the `sent#` rows (Bill's wording). Deploy: ScoreFunction + SignupFunction
-> through one reviewed changeset, then `demo-deploy` for the spec.
+> "PCM". LIVE `2205c41d` (reviewed changeset Score + Signup code only, live == commit, I-2 checked live on BR1 1HB; the
+> spec by `demo-deploy`, drift PASS). Then M-4 on Bill's pick A: privacy s2a `#news-send-notes` names the send notes,
+> dated on /changes and held to `sent_expires()` by a test; the 8 tar-8 alerts DISMISSED (tolerable risk). The audit is
+> closed. NEXT data: NSPL November 2026 is out (HANDOVER s0 steps 1-7).
 >
 > ## START HERE (2026-12-01)
 >

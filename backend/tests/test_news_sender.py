@@ -469,3 +469,21 @@ class TemplateTests(unittest.TestCase):
         mail = re.search(r'\n  MailTable:\n(.*?)(?=\n  [A-Za-z]+:\n|\n\n  #)', text, re.S)
         self.assertIsNotNone(mail)
         self.assertRegex(mail.group(1), r'TimeToLiveSpecification:\s+AttributeName: expiresAt\s+Enabled: true')
+
+    def test_the_send_notes_keep_the_privacy_policys_promise(self):
+        # Audit M-4, 2026-12-04 (Bill's pick A): privacy s2a (#news-send-notes) promises each sent# note is deleted
+        # "within about two weeks of the end of the month the email went out". DynamoDB's TTL sweep takes up to a few
+        # days after expiresAt, so expiresAt itself must fall no more than 8 days past the month's end: a longer
+        # sent_expires() would quietly break the promise, and a reworded clause must keep naming the notes.
+        news = load_news()
+        for iid, last in (('2026-12', dt.datetime(2026, 12, 31, tzinfo=dt.UTC)),
+                          ('2027-02', dt.datetime(2027, 2, 28, tzinfo=dt.UTC))):
+            days = (dt.datetime.fromtimestamp(news.sent_expires(iid), tz=dt.UTC) - last).days
+            self.assertTrue(1 <= days <= 8, f'{iid}: the notes expire {days} days after the month, past the promise')
+        privacy = (LAMBDAS.parent.parent / 'privacy.html').read_text(encoding='utf-8')
+        clause = re.search(r'<span id="news-send-notes">(.*?)</span>', privacy, re.S)
+        self.assertIsNotNone(clause, 'privacy s2a no longer names the send notes (#news-send-notes)')
+        said = ' '.join(clause.group(1).split())
+        for words in ('one-way hash of your address', 'personal data', 'within about two weeks of the end of the month',
+                      'even if you unsubscribe'):
+            self.assertIn(words, said)

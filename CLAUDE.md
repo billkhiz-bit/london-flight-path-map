@@ -493,7 +493,8 @@ Or just describe what you need, I have full context of this project.
   2026-12-01, Stitch's layout rebuilt, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU: the orange on the dark masthead only, each
   item's optional `topic`, `fact` and `factNote`, and `load_issue()` refuses a fact or note that is not its item's own words). An issue is
   `backend/lambdas/news/issues/<YYYY-MM>.json`, read by the wording gate like a page; the list gets it only once `"approved":
-  true`, with `"confirm": "send YYYY-MM"`, in that month, once per member (`sent#` rows), the do-not-email list read before each
+  true`, with `"confirm": "send YYYY-MM"`, in that month, once per member (`sent#` rows, named in privacy s2a
+  `#news-send-notes` since M-4: `sent_expires()` stays within 8 days of the month's end or that promise breaks), the do-not-email list read before each
   send, never without the member's own unsubscribe link (`backend/tests/test_news_sender.py`). Claude writes issues and never sends one.
   **Its headers are tested as RAW BYTES** (audit I-1, 2026-12-04): at the SMTP policy's 78 the ~96-character `List-Unsubscribe`
   left as RFC 2047 encoded words (no one-click), which a parser decodes back before a test sees it; the message is written at

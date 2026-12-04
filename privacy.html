@@ -236,7 +236,7 @@
           </nav>
         </div>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: 2026-11-30 · Effective: 2026-05-09</p>
+        <p class="updated">Last updated: 2026-12-04 · Effective: 2026-05-09</p>
       </header>
 
       <main>
@@ -302,7 +302,12 @@
         Score: new places we cover, new data, and what the figures show. You join with the form on our front page; we never
         add anyone who has not asked.
         We collect your email address, and when you joined and the words you agreed to, and nothing else. We send at most
-        one email a month. Before the first, we email you once to confirm the address is yours. Opening the link in that
+        one email a month. <!-- Added 2026-12-04 (audit M-4, Bill's pick A): the news sender's sent#<issue>#<hash> rows,
+        backend/lambdas/news/app.py sent_key() and sent_expires(). --><span id="news-send-notes">Each time we send one, we
+        keep a note that it went to you, filed under a one-way hash of your address rather than the address itself, so that
+        nobody is sent the same email twice. Anyone who already has your address could work out that hash, so we treat the
+        note as personal data like the rest, and delete it automatically within about two weeks of the end of the month the
+        email went out, even if you unsubscribe before then.</span> Before the first, we email you once to confirm the address is yours. Opening the link in that
         email confirms it. Until you confirm, we send nothing else, and an unconfirmed request stops working after 24 hours and is deleted
         automatically within a few days. While it waits, the request is held with a random token in a separate pending
         table, and the confirmation emails sent to the address that day are counted against a one-way hash of it, as for the
@@ -311,7 +316,7 @@
         email or by emailing <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a>. Never sold or shared.
         Stored in our AWS account in <code>eu-west-2</code> (London) and sent with Amazon Simple Email Service in
         <code>eu-west-2</code>. Kept until you unsubscribe; we then delete it, keeping only the address on a do-not-email
-        list so we never write to it again.
+        list so we never write to it again, and the send notes above until they expire.
         <span id="news-way-back">That covers any later sign-up too: news, the score-update list or an API key from that
         address gets no confirmation email. To come off the list, email
         <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a> from that address. Once we have checked that the
