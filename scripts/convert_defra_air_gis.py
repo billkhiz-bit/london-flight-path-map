@@ -19,15 +19,23 @@ Writes data/defra_mapno2<year>.csv and data/defra_mappm25<year>g.csv (the names 
 import argparse
 import csv
 import json
+import math
 import struct
 import sys
 import urllib.request
 import zipfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / 'data'
 PAGE = 'https://www.gov.uk/api/content/government/publications/air-quality-compliance-assessment-{year}-modelled-data-and-reports'
+ASSETS = 'https://assets.publishing.service.gov.uk/'
+# Caps on untrusted input (audit 2026-12-04 M-5), each well above what GOV.UK sent for 2025: an 89.5 MB ZIP per pollutant
+# holding a 30.1 MB DBF. Over a cap stops the run before anything is written or read into memory.
+MAX_PAGE_BYTES = 5 * 1024 * 1024
+MAX_ZIP_BYTES = 400 * 1024 * 1024
+MAX_DBF_BYTES = 300 * 1024 * 1024
 # Our grid is each pollutant's OWN last PCM file: the two differ by one cell (NO2 holds 254,905, PM2.5 254,904), and a
 # roll must hand every reader exactly the cells it read before.
 GRID_YEAR = 2024
@@ -83,18 +91,49 @@ def read_grid(path: Path) -> dict:
     return grid
 
 
+def download(url: str, dest: Path) -> None:
+    """Fetch a GOV.UK asset to `dest`, streamed and capped at MAX_ZIP_BYTES, refusing a redirect off the assets host
+    (the URL was checked before the request; where it LANDED is checked here). Written to a .part file first, so a
+    refused or broken download never leaves a file the converter would read."""
+    req = urllib.request.Request(url, headers={'User-Agent': 'sky-score-data-roll'})
+    part = dest.with_name(dest.name + '.part')
+    too_big = False
+    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - a GOV.UK assets URL, checked by the caller
+        landed = r.geturl()
+        if not landed.startswith(ASSETS):
+            sys.exit(f'{dest.name}: GOV.UK redirected off its assets host (to {urlparse(landed).netloc}): not fetched')
+        got = 0
+        with part.open('wb') as fh:
+            while chunk := r.read(1 << 20):
+                got += len(chunk)
+                if got > MAX_ZIP_BYTES:
+                    too_big = True
+                    break
+                fh.write(chunk)
+    if too_big:
+        part.unlink()
+        sys.exit(f'{dest.name}: over {MAX_ZIP_BYTES:,} bytes, far past any year so far: not fetched')
+    part.replace(dest)
+
+
 def fetch(year: int, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(PAGE.format(year=year), headers={'User-Agent': 'sky-score-data-roll'})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        page = json.load(r)
+    with urllib.request.urlopen(req, timeout=60) as r:  # noqa: S310 - GOV.UK's content API, a fixed https URL
+        # The attachment list is trusted only from GOV.UK's own content API, wherever a redirect took the request.
+        if not r.geturl().startswith('https://www.gov.uk/api/content/'):
+            sys.exit(f'the {year} page redirected off GOV.UK (to {urlparse(r.geturl()).netloc}): not read')
+        body = r.read(MAX_PAGE_BYTES + 1)
+    if len(body) > MAX_PAGE_BYTES:
+        sys.exit(f'the GOV.UK {year} page is over {MAX_PAGE_BYTES:,} bytes: not read')
+    page = json.loads(body)
     wanted = {title.format(year=year): name for title, name, *_ in SETS}
     found = {a.get('title'): a.get('url') for a in page.get('details', {}).get('attachments', [])}
     for title, name in wanted.items():
         url = found.get(title)
-        if not url or not url.startswith('https://assets.publishing.service.gov.uk/'):
+        if not url or not url.startswith(ASSETS):
             sys.exit(f'GOV.UK lists no "{title}" on the {year} page')
-        urllib.request.urlretrieve(url, folder / name)  # noqa: S310 - a GOV.UK assets URL, checked above
+        download(url, folder / name)
         with (folder / name).open('rb') as fh:
             if fh.read(2) != b'PK':
                 sys.exit(f'{name} is not a ZIP: GOV.UK answered something else')
@@ -108,11 +147,21 @@ def convert(year: int, folder: Path) -> None:
             dbfs = [n for n in z.namelist() if n.lower().endswith('.dbf')]
             if len(dbfs) != 1:
                 sys.exit(f'{zname} holds {len(dbfs)} DBF files, expected one')
+            # The declared size bounds the read: zipfile stops at it (and fails the CRC if the data runs on).
+            size = z.getinfo(dbfs[0]).file_size
+            if size > MAX_DBF_BYTES:
+                sys.exit(f'{zname}: its DBF declares {size:,} bytes, over the {MAX_DBF_BYTES:,} cap: not read')
             raw = z.read(dbfs[0])
         values = {}
         for x, y, v in read_dbf(raw):
-            values[(int(round(float(x))), int(round(float(y))))] = float(v)
-        missing = [k for k in grid if k not in values or values[k] <= 0]
+            cx, cy = float(x), float(y)
+            if not (math.isfinite(cx) and math.isfinite(cy)):
+                # A cell with no place cannot be matched to our grid: refused by name, not by a traceback (review 2026-12-04).
+                sys.exit(f'{zname}: a cell centre ({x}, {y}) is not a coordinate: not written')
+            values[(int(round(cx)), int(round(cy)))] = float(v)
+        # A reading is a finite concentration above zero: `nan` and `inf` parse as floats, and `inf` would pass the
+        # band builder's `v >= 0` and make a council's mean infinite (audit M-5). Either one stops the build.
+        missing = [k for k in grid if k not in values or not (math.isfinite(values[k]) and values[k] > 0)]
         if missing:
             sys.exit(f'{zname}: {len(missing):,} of our grid cells have no {year} value (first {missing[0]}): not written')
         out = DATA / outname.format(year=year)

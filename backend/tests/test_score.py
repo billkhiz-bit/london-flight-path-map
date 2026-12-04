@@ -11,6 +11,7 @@ Adding tests here is cheap insurance against regressions when the score
 Lambda evolves (bulk endpoint, future per-postcode noise sampling, etc.).
 """
 
+import http.client
 import json
 import math
 import os
@@ -20,6 +21,7 @@ import threading
 import time
 import unittest
 from unittest.mock import MagicMock, patch
+from urllib.error import URLError
 
 # Allow `python -m unittest backend.tests.test_score` from project root.
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'lambdas', 'score'))
@@ -1576,6 +1578,36 @@ class PostcodeTableTests(_LocalTierFixture, unittest.TestCase):
         # gridind 8 is pre-Gridlink, which can sit far enough out to cross a
         # noise contour band. Saying so is the honest thing to do.
         self.assertEqual(location['positionQuality'], 'approximate')
+
+    def test_a_terminated_postcode_gets_no_postcode_level_readings(self):
+        # Audit 2026-12-04 I-2: every air reload runs --live-only, so a terminated postcode's stored air figures are
+        # the FIRST load's (DEFRA's 2022 maps), and they went out under the 2025 source line with a 2025 period. Its
+        # readings are kept current for live postcodes only, so none is given, and `coverage` (which survives
+        # ?include=) says why. The readings were reported, never scored, so the score is unchanged.
+        row = {'lden': None, 'roadLden': 61.2, 'roadLdenBelow': None, 'no2': 16.2, 'pm25': 8.4}
+        point = {'roadNoiseLdenDb', 'roadNoiseBelowDb', 'roadNoiseWhoGuidelineDb', 'roadNoiseSource',
+                 'no2AnnualMeanUgm3', 'no2WhoGuidelineUgm3', 'pm25AnnualMeanUgm3', 'pm25WhoGuidelineUgm3',
+                 'airQualitySource'}
+        with patch.object(app, '_lookup_noise_row', return_value=row):
+            self._stub_ddb(_NSPL_BR1_1HB)
+            gone, status = app.resolve_query({'postcode': 'BR1 1HB', 'includeTerminated': 'true'})
+            self.assertEqual(status, 200)
+            same = app.calc_score('Bromley', 'london', app.PERSONAS['balanced'], lat=gone['location']['latitude'],
+                                  lon=gone['location']['longitude'], postcode_clean='BR11HB')
+            self._stub_ddb(_NSPL_SW11_1AA)
+            live, live_status = app.resolve_query({'postcode': 'SW11 1AA'})
+        self.assertEqual(live_status, 200)
+        self.assertEqual(set(), point & set(gone['context']), 'no postcode-level reading for a terminated postcode')
+        self.assertTrue(any('terminated' in n for n in gone['coverage']['notices']), gone['coverage']['notices'])
+        self.assertEqual(gone['score'], same['score'], 'the readings are reported, not scored')
+        # A live postcode keeps every reading, and says nothing about termination.
+        self.assertTrue({'roadNoiseLdenDb', 'no2AnnualMeanUgm3', 'pm25AnnualMeanUgm3'} <= set(live['context']))
+        self.assertFalse(any('terminated' in n for n in live['coverage']['notices']))
+        # ?include= may drop `context`, never `coverage`: the reason travels with every answer.
+        self._stub_ddb(_NSPL_BR1_1HB)
+        with patch.object(app, '_lookup_noise_row', return_value=row):
+            cut, _ = app.resolve_query({'postcode': 'BR1 1HB', 'includeTerminated': 'true', 'include': 'score'})
+        self.assertTrue(any('terminated' in n for n in cut.get('coverage', {}).get('notices', [])), cut.keys())
 
     def test_live_response_location_keys_unchanged(self):
         # Regression guard on the published OpenAPI Location schema: every
@@ -5189,7 +5221,7 @@ class EnvironmentLookupFailureTests(unittest.TestCase):
             opener = MagicMock(side_effect=raises)
         else:
             resp = MagicMock()
-            resp.read.return_value = body.encode()
+            resp.read.return_value = body if isinstance(body, bytes) else body.encode()
             opener = MagicMock()
             opener.return_value.__enter__.return_value = resp
         with patch.object(app, 'urlopen', opener):
@@ -5199,15 +5231,17 @@ class EnvironmentLookupFailureTests(unittest.TestCase):
         return app.HTTPError('https://api.postcodes.io/postcodes', code, 'x', {}, None)
 
     def test_unreachable_or_refused_is_503(self):
-        for lat, exc in ((50.101, app.URLError('down')), (50.102, TimeoutError()),
+        for lat, exc in ((50.101, URLError('down')), (50.102, TimeoutError()),
                          (50.103, self._http_error(429)), (50.104, self._http_error(500)),
-                         (50.105, self._http_error(503))):
+                         (50.105, self._http_error(503)), (50.106, http.client.IncompleteRead(b'')),
+                         (50.107, ConnectionResetError())):
             with self.subTest(exc=repr(exc)), self.assertRaises(app.PostcodeLookupFailed) as caught:
                 self._reverse(lat, raises=exc)
             self.assertEqual(caught.exception.status, 503)
 
     def test_an_answer_we_cannot_read_is_502(self):
-        for lat, kwargs in ((50.111, {'raises': self._http_error(400)}), (50.112, {'body': '<html>busy</html>'})):
+        for lat, kwargs in ((50.111, {'raises': self._http_error(400)}), (50.112, {'body': '<html>busy</html>'}),
+                            (50.113, {'body': b'\xff\xfe'})):
             with self.subTest(kwargs=kwargs), self.assertRaises(app.PostcodeLookupFailed) as caught:
                 self._reverse(lat, **kwargs)
             self.assertEqual(caught.exception.status, 502)
@@ -5219,7 +5253,7 @@ class EnvironmentLookupFailureTests(unittest.TestCase):
     def test_a_failure_is_not_cached(self):
         # The next call must ask again: a blip must not stick for the container's lifetime.
         with self.assertRaises(app.PostcodeLookupFailed):
-            self._reverse(50.131, raises=app.URLError('down'))
+            self._reverse(50.131, raises=URLError('down'))
         found, opener = self._reverse(50.131, body=json.dumps({'status': 200, 'result': [
             {'postcode': 'SW11 1PX', 'codes': {'admin_district': 'E09000032'}, 'admin_district': 'Wandsworth'}]}))
         self.assertEqual(opener.call_count, 1)
@@ -5252,3 +5286,102 @@ class EnvironmentLookupFailureTests(unittest.TestCase):
         res, _ = self._route(app.PostcodeLookupFailed(503, 'URLError'))
         for name in ('Access-Control-Allow-Origin', 'Strict-Transport-Security', 'X-Content-Type-Options'):
             self.assertIn(name, res['headers'])
+
+
+class ScoreLookupFailureTests(unittest.TestCase):
+    """Audit 2026-12-04 M-7: the FORWARD lookup (a postcode to a place) still read a failed postcodes.io call as "no
+    such postcode", so an outage answered every caller 404 "Postcode not recognised" and the request log filed it as
+    `postcode-unknown`: the caller's mistake. The reverse lookup has said 503/502 since 2026-11-07; this is its twin."""
+
+    def setUp(self):
+        # Each test asks a postcode no other test asks, so the shared warm-container cache cannot answer for it.
+        app._LOG_NOTE.clear()
+        # Force the network tier: the local NSPL table defers.
+        patcher = patch.object(app, '_lookup_postcode_local', return_value=None)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def _fetch(self, clean, *, raises=None, body=None):
+        if raises is not None:
+            opener = MagicMock(side_effect=raises)
+        else:
+            resp = MagicMock()
+            resp.read.return_value = body if isinstance(body, bytes) else body.encode()
+            opener = MagicMock()
+            opener.return_value.__enter__.return_value = resp
+        with patch.object(app, 'urlopen', opener):
+            return app._fetch_postcode(clean)
+
+    def _http_error(self, code):
+        return app.HTTPError('https://api.postcodes.io/postcodes/X', code, 'x', {}, None)
+
+    def test_unreachable_or_refused_is_503(self):
+        # A connection reset or a body cut short is the service unavailable too, never our 500 (code review 2026-12-04).
+        for exc in (URLError('down'), TimeoutError(), self._http_error(429), self._http_error(500),
+                    self._http_error(503), http.client.IncompleteRead(b''), ConnectionResetError()):
+            with self.subTest(exc=repr(exc)), self.assertRaises(app.PostcodeLookupFailed) as caught, \
+                    self.assertLogs(level='WARNING'):
+                self._fetch('SW111AA', raises=exc)
+            self.assertEqual(caught.exception.status, 503)
+
+    def test_an_answer_we_cannot_read_is_502(self):
+        for kwargs in ({'raises': self._http_error(400)}, {'body': '<html>busy</html>'}, {'body': b'\xff\xfe'}):
+            with self.subTest(kwargs=kwargs), self.assertRaises(app.PostcodeLookupFailed) as caught, \
+                    self.assertLogs(level='WARNING'):
+                self._fetch('SW111AA', **kwargs)
+            self.assertEqual(caught.exception.status, 502)
+
+    def test_an_unknown_postcode_is_still_none(self):
+        # postcodes.io answers an unknown postcode with HTTP 404 and a JSON body: that IS "no such postcode".
+        self.assertIsNone(self._fetch('ZZ999ZZ', raises=self._http_error(404)))
+        self.assertIsNone(self._fetch('ZZ999ZZ', body='{"status": 404, "error": "Invalid postcode"}'))
+
+    def test_the_score_route_says_unavailable_not_unknown(self):
+        failed = app.PostcodeLookupFailed(503, 'URLError')
+        with patch.object(app, '_fetch_postcode', side_effect=failed):
+            body, status = app.resolve_query({'postcode': 'SW1A 1AA'})
+        self.assertEqual(status, 503)
+        self.assertIn('unavailable', body['error'])
+        self.assertNotIn('not recognised', body['error'])
+        self.assertNotEqual(app._LOG_NOTE.get('reason'), 'postcode-unknown')
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(502, 'non-JSON')):
+            _, status = app.resolve_query({'postcode': 'SW1A 1AB'})
+        self.assertEqual(status, 502)
+        # A real miss keeps its documented 404, word for word (score-demo/openapi.yaml).
+        with patch.object(app, '_fetch_postcode', return_value=None):
+            body, status = app.resolve_query({'postcode': 'ZX9 9XZ'})
+        self.assertEqual(status, 404)
+        self.assertEqual(body['error'], 'Postcode not recognised by postcodes.io: ZX9 9XZ')
+
+    def test_a_failure_is_not_cached(self):
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(503, 'URLError')), \
+                self.assertRaises(app.PostcodeLookupFailed):
+            app.lookup_postcode('SW1A 2AA')
+        found = {'postcode': 'SW1A 2AA', 'admin_district': 'Westminster', 'codes': {'admin_district': 'E09000033'}}
+        with patch.object(app, '_fetch_postcode', return_value=found) as fetch:
+            self.assertEqual(app.lookup_postcode('SW1A 2AA')['postcode'], 'SW1A 2AA')
+        self.assertEqual(fetch.call_count, 1)
+
+    def test_the_badge_says_unavailable_not_uncovered(self):
+        # The badge sits in an <img> on someone else's page: an outage must not tell their visitors "Not covered".
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(503, 'URLError')):
+            res = app.handle_badge({'queryStringParameters': {'postcode': 'SW1A 0AA'}})
+        self.assertEqual(res['statusCode'], 503)
+        self.assertIn('Unavailable', res['body'])
+        self.assertNotIn('Not covered', res['body'])
+        self.assertEqual(res['headers']['Cache-Control'], 'public, max-age=60', 'an outage badge is cached a minute')
+
+    def test_the_score_route_sends_retry_after_as_the_environment_route_does(self):
+        event = {'path': '/v1/score', 'queryStringParameters': {'postcode': 'SW1A 0AB'}}
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(503, 'URLError')):
+            down = app.handle_get(event)
+        self.assertEqual((down['statusCode'], down['headers'].get('Retry-After')), (503, '10'))
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(502, 'non-JSON')):
+            bad = app.handle_get({**event, 'queryStringParameters': {'postcode': 'SW1A 0AC'}})
+        self.assertEqual(bad['statusCode'], 502)
+        self.assertNotIn('Retry-After', bad['headers'])
+
+    def test_a_batch_slot_fails_alone(self):
+        with patch.object(app, '_fetch_postcode', side_effect=app.PostcodeLookupFailed(503, 'URLError')):
+            body, status = app.resolve_query({'postcode': 'SW1A 1AC'})
+        self.assertEqual((status, set(body)), (503, {'error'}))

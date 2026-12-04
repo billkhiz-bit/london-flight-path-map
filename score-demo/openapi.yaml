@@ -342,7 +342,7 @@ paths:
       description: |
         Turns a coordinate into the nearest UK postcode and returns what Sky
         Score holds for it: DEFRA's modelled road and aircraft noise (Lden)
-        and air pollution (PCM annual means on a 1 km grid), each beside its
+        and air pollution (modelled annual means on a 1 km grid), each beside its
         WHO guideline, and, where DEFRA does not map a postcode's aircraft
         noise, Sky Score's estimate, labelled as one. No score, weights or
         persona: the scoring engine stays behind the key. Every key is absent
@@ -609,6 +609,11 @@ paths:
             terminated postcode absent from that index still returns `404`.
             The flag has no effect on `borough` queries or on US ZIPs.
 
+            A terminated postcode's `context` carries no postcode-level road
+            noise or air quality readings (since 2026-12-04): those are kept
+            up to date for live postcodes only. `coverage.notices` says so.
+            They are reported, never scored, so the score is the same.
+
             **Accepted values.** Truthy is `1`, `true`, `yes`, `y` or `on`,
             case-insensitive with surrounding whitespace ignored. Every
             other string is false, including `0`, `false` and `""`. In a
@@ -660,6 +665,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '429':
           description: Rate limit exceeded.
+        '502':
+          description: The postcode lookup answered with something unreadable (since 2026-12-04; it was a 404 before).
+        '503':
+          description: The postcode lookup is unavailable just now; try again shortly (since 2026-12-04; it was a 404 before).
 
   /v1/score/batch:
     post:
@@ -670,7 +679,10 @@ paths:
         independent, failures do not abort the batch; failed queries return
         an error per item and the batch continues. Suitable for aggregator
         and conveyancing-search workflows that look up many properties at
-        once.
+        once. Each item's `status` is the one `/v1/score` would answer for
+        that query: a `503` or `502` item means the postcode lookup failed
+        just then (since 2026-12-04; it was a `404` before), so resubmit it;
+        only a `404` item means the place itself was not found.
 
         **Counting against rate limits.** A batch call counts as 1 API
         request against your monthly quota, regardless of the number of
@@ -1554,12 +1566,12 @@ components:
               type: string
             no2AnnualMeanUgm3:
               type: number
-              description: DEFRA's modelled annual mean NO2 on its 1 km grid (PCM), µg/m³.
+              description: DEFRA's modelled annual mean NO2 on its 1 km grid, µg/m³. `airQualitySource` names the model and the year.
             no2WhoGuidelineUgm3:
               type: number
             pm25AnnualMeanUgm3:
               type: number
-              description: DEFRA's modelled annual mean PM2.5 on its 1 km grid (PCM), µg/m³.
+              description: DEFRA's modelled annual mean PM2.5 on its 1 km grid, µg/m³. `airQualitySource` names the model and the year.
             pm25WhoGuidelineUgm3:
               type: number
             airQualitySource:
@@ -1655,8 +1667,8 @@ components:
           description: >-
             A sensor: the 12 whole months before Sky Score's latest fetch, each
             mean resting on at least 75% of the hours. A monitor: the calendar
-            year (to its closing day for a site that closed in it), ratified,
-            the year DEFRA's PCM model above is calibrated on.
+            year (to its closing day for a site that closed in it), ratified;
+            `from` and `to` say which.
           properties:
             from:
               type: string

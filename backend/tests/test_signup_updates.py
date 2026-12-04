@@ -116,10 +116,12 @@ class FakeDdb:
         return {'UnprocessedItems': {}}
 
     def scan(self, TableName, ExpressionAttributeValues, **_):
-        prefix, email = ExpressionAttributeValues[':p']['S'], ExpressionAttributeValues[':e']['S']
+        # Every value ending in '#' is a pk prefix the filter ORs (begins_with); the row's pk and email come back, as
+        # the Lambda projects them, and the Lambda picks the inbox's rows itself (audit M-3, 2026-12-04).
+        prefixes = tuple(v['S'] for v in ExpressionAttributeValues.values() if v['S'].endswith('#'))
         attr = self.KEYS[TableName]
-        items = [{attr: {'S': k}} for k, row in sorted(self.tables[TableName].items())
-                 if k.startswith(prefix) and row.get('email', {}).get('S') == email]
+        items = [{attr: {'S': k}, **({'email': row['email']} if 'email' in row else {})}
+                 for k, row in sorted(self.tables[TableName].items()) if k.startswith(prefixes)]
         return {'Items': items}
 
     def update_item(self, **_):
@@ -669,6 +671,21 @@ class UnsubscribeTests(UpdatesBase):
         r = self.app.handler(post({'email': 'alice@gmail.com', 'source': 'updates', 'postcode': ''}), None)
         self.assertEqual(r['statusCode'], 201, r['body'])
         self.ses.send_email.assert_not_called()
+
+    def test_an_unsubscribe_deletes_every_membership_at_the_inbox(self):
+        # Audit 2026-12-04 M-3: `alice+news@` beside `alice@` (one inbox, two members). Unsubscribing one listed the inbox,
+        # so the sender skipped the other every month, but kept its row and token, against privacy s2a ("we then delete
+        # it"); had support later taken the inbox off the list by hand, news would have restarted to it unasked.
+        self.join(email='alice@gmail.com')
+        self.join(email='a.lice+news@gmail.com')
+        self.join(email='bob@gmail.com')  # another inbox: untouched
+        token = self.mail('updates', 'alice@gmail.com')['unsubToken']['S']
+        page = self.app.handler(form_post('/v1/signup/unsubscribe', token), None)
+        self.assertEqual(page['statusCode'], 200, page['body'])
+        for email in ('alice@gmail.com', 'a.lice+news@gmail.com'):
+            self.assertEqual(self.rows_naming(email), [], f'nothing but the do-not-email list may name {email}')
+        self.assertIsNotNone(self.mail('updates', 'bob@gmail.com'))
+        self.assertEqual(len(self.rows_naming('bob@gmail.com')), 2, 'bob keeps his member and his token')
 
     def test_a_mail_clients_one_click_post_works(self):
         event = {'httpMethod': 'POST', 'path': '/v1/signup/unsubscribe', 'body': 'List-Unsubscribe=One-Click',

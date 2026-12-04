@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-04 - The news email before its first send, and a weekly audit's fixes
+
+- **The news email's unsubscribe button works in Gmail and Yahoo.** The header those mail apps read for their own
+  unsubscribe button went out in an encoded form they do not accept, so they would most likely have shown no button.
+  It now goes out as one plain line. The email also gained headings (the month, and each change), so a screen reader
+  can move from one change to the next.
+- **A score request during a postcode lookup outage now says so.** When the service we look postcodes up with could not
+  answer, the score API said "Postcode not recognised" (a 404). It now answers 503 ("unavailable just now, try again
+  shortly"), or 502 if the answer could not be read, as the environment route has since November. The badge says
+  "Unavailable" instead of "Not covered".
+- **A terminated postcode no longer carries old air figures.** With `includeTerminated`, a retired postcode was given
+  road noise and air quality readings that are only kept up to date for live postcodes: its air figures were DEFRA's
+  2022 maps, labelled 2025. It now gets none, and the response's notices say why. Those readings were never scored, so
+  no score moves.
+- **Unsubscribing removes every membership at that inbox.** Someone signed up as both `name@` and `name+news@` (one
+  inbox) received nothing after unsubscribing either, but the second membership was kept. It is now deleted too, as
+  the privacy policy says.
+- **The API spec and the area handout name the air model from the data.** Both still said "PCM", the model DEFRA used
+  until 2024.
+
 ## 2026-12-01 - Air quality moves to DEFRA's 2025 maps, and the API page explains a 404
 
 - **Air quality now uses DEFRA's 2025 maps, from DEFRA's new model.** For 2025 DEFRA replaced its PCM model with a new

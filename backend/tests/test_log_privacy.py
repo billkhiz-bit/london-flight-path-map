@@ -122,7 +122,8 @@ class LogPrivacyTests(unittest.TestCase):
         from urllib.error import URLError
         with patch.object(app, '_lookup_postcode_local', return_value=None), \
                 patch.object(app, 'urlopen', side_effect=URLError('down')), \
-                self.assertLogs(app.logger, level='WARNING') as cm:
+                self.assertLogs(app.logger, level='WARNING') as cm, \
+                self.assertRaises(app.PostcodeLookupFailed):  # an outage raises since audit M-7 (2026-12-04)
             app.lookup_postcode('SW11 1AA')
         text = '\n'.join(r.getMessage() for r in cm.records)
         self.assertIn('SW11', text)

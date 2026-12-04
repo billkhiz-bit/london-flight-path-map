@@ -961,22 +961,34 @@ def _listed(email):
     return bool((got.get('Responses') or {}).get(MAIL_TABLE))
 
 
-def _forget_tokens(email, keep):
-    """Delete every unsubscribe token that names this address except `keep` (deleted last by the caller). Audit I-3,
-    2026-11-27: since a re-join keeps the old token (23 Nov's I-2), an unsubscribe left those rows, each holding the
-    address, forever, against privacy s2a ("we then delete it, keeping only the address on a do-not-email list"). Best
-    effort and logged: the do-not-email entry is already written, and a token left behind can only stop mail."""
+def _forget_inbox(email, keep):
+    """Delete every unsubscribe token AND every other membership at this address's INBOX, except the token `keep`
+    (deleted last by the caller). Audit I-3, 2026-11-27: since a re-join keeps the old token (23 Nov's I-2), an
+    unsubscribe left those rows, each holding the address, forever, against privacy s2a ("we then delete it, keeping only
+    the address on a do-not-email list"). Audit M-3, 2026-12-04: the same for a second member at the same inbox
+    (`alice+news@` beside `alice@`): the unsubscribe lists the inbox, so it heard nothing, but its row stayed, ready to
+    hear again if the inbox ever came off the list. DynamoDB cannot filter by inbox, so the scan brings each member's
+    and token's address and mailbox_key() picks them here, as suppress_keys() does. Best effort and logged: the
+    do-not-email entry is already written, and a row left behind can only stop mail.
+
+    Over-matching is the same trade-off suppress_keys() makes, and on the same side (code review 2026-12-04): two
+    people sharing a base on a server that treats `+` literally (`team+a@` and `team+b@`) are one inbox here, so one's
+    unsubscribe deletes the other's membership. The inbox's do-not-email entry had already silenced it; a sign-up from
+    `team+b@` clears that entry (subscribe_updates) and joins them again, with no word from `team+a@` needed."""
+    inbox = mailbox_key(email)
     try:
         pks, kw = [], {}
         while True:
-            # Room for this call AND the caller's last DeleteItem, or stop here (M-12): a token left can only stop mail.
+            # Room for this call AND the caller's last DeleteItem, or stop here (M-12): a row left can only stop mail.
             if not _has_room(2):
                 logger.error('[UPDATES_UNSUB_TOKENS_STOPPED] at=scan found=%d', len(pks))
                 return
-            page = ddb.scan(TableName=MAIL_TABLE, ProjectionExpression='pk',
-                            FilterExpression='begins_with(pk, :p) AND email = :e',
-                            ExpressionAttributeValues={':p': {'S': 'unsub#'}, ':e': {'S': email}}, ConsistentRead=True, **kw)
-            pks += [i['pk']['S'] for i in page.get('Items', []) if i['pk']['S'] != f'unsub#{keep}']
+            page = ddb.scan(TableName=MAIL_TABLE, ProjectionExpression='pk, email',
+                            FilterExpression='begins_with(pk, :t) OR begins_with(pk, :m)',
+                            ExpressionAttributeValues={':t': {'S': 'unsub#'}, ':m': {'S': 'updates#'}},
+                            ConsistentRead=True, **kw)
+            pks += [i['pk']['S'] for i in page.get('Items', [])
+                    if i['pk']['S'] != f'unsub#{keep}' and 'email' in i and mailbox_key(i['email']['S']) == inbox]
             if 'LastEvaluatedKey' not in page:
                 break
             kw = {'ExclusiveStartKey': page['LastEvaluatedKey']}
@@ -1557,7 +1569,7 @@ def handle_unsubscribe(event):
         if left.get(MAIL_TABLE):
             raise ClientError({'Error': {'Code': 'UnprocessedItems', 'Message': 'do-not-email entry not written'}}, 'BatchWriteItem')
         ddb.delete_item(TableName=MAIL_TABLE, Key=_mail_key('updates', email))
-        _forget_tokens(email, keep=token)  # every older token too (audit I-3); best effort
+        _forget_inbox(email, keep=token)  # every older token, and any other member at the inbox (I-3, M-3); best effort
         ddb.delete_item(TableName=MAIL_TABLE, Key=_mail_key('unsub', token))
     except (ClientError, BotoCoreError) as e:
         code = getattr(e, 'response', {}).get('Error', {}).get('Code', type(e).__name__)

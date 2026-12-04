@@ -26,7 +26,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
 
@@ -9234,6 +9234,13 @@ _ENV_UNAVAILABLE_NOTICE = (
 )
 
 
+# Said in `coverage.notices` for a terminated postcode (?includeTerminated=true), whose readings are left out (audit I-2).
+TERMINATED_NOTE = (
+    'This postcode is terminated (no longer in use), so no postcode-level road noise or air quality readings are '
+    'given for it: those are kept up to date for live postcodes only.'
+)
+
+
 def build_environment(noise_row, postcode_clean=''):
     """Measured environmental readings for a postcode, omitting what is absent.
 
@@ -9741,8 +9748,13 @@ def weighted_total(parts, weights):
     return sum(parts[k] * effective[k] for k in parts), effective
 
 
-def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=None, boroughs_override=None):
+def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=None, boroughs_override=None,
+               point_readings=True):
     """Compute Sky Score for a borough/postcode.
+
+    point_readings=False leaves out the postcode-level readings (build_environment) for a TERMINATED postcode: every
+    air reload runs --live-only, so its stored air figures were the first load's (DEFRA's 2022 maps) and went out under
+    the 2025 source line (audit I-2, 2026-12-04). They are reported, never scored, so the score does not move.
 
     Resolution chain for the quiet component:
       v3.1, DEFRA raster sample at postcode centroid (if table populated)
@@ -9942,8 +9954,8 @@ def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=N
             # NOT SCORED. Present only where a real sample exists; the key is
             # absent rather than null or a default when it does not, because a
             # placeholder in a numeric field is how "not measured" becomes
-            # "measured as fine". See build_environment.
-            **build_environment(noise_row, postcode_clean),
+            # "measured as fine". See build_environment. None for a terminated postcode (point_readings).
+            **(build_environment(noise_row, postcode_clean) if point_readings else {}),
         },
         # Plain-English restatement of the two *Resolution fields above, so a
         # consumer surface can show a limitation without having to know what
@@ -10106,8 +10118,13 @@ def _lookup_postcode_local(clean, include_terminated=False):
 
 
 def _fetch_postcode(clean):
-    """Fetch from postcodes.io, no caching, no normalisation. Returns
-    parsed result dict on success, None on transient/permanent failure."""
+    """Fetch from postcodes.io, no caching, no normalisation.
+
+    Returns the parsed result dict, or None when postcodes.io says there is no such postcode (its HTTP 404).
+    Raises PostcodeLookupFailed when postcodes.io itself could not answer, as reverse_geocode does: until audit M-7
+    (2026-12-04) an outage was a None, so every caller heard 404 "Postcode not recognised" and the request log filed
+    the outage as `postcode-unknown`, the caller's mistake.
+    """
     if not clean:
         return None
     url = f'https://api.postcodes.io/postcodes/{quote(clean)}'
@@ -10115,12 +10132,19 @@ def _fetch_postcode(clean):
     try:
         with urlopen(req, timeout=5) as resp:
             payload = json.loads(resp.read().decode())
-    except (HTTPError, URLError, TimeoutError) as exc:
+    except HTTPError as exc:
+        # HTTPError before URLError: it is a subclass. 404 is postcodes.io's answer for an unknown postcode.
+        if exc.code == 404:
+            return None
         logger.warning('postcodes.io lookup failed for %s: %s', _log_district(clean), exc)
-        return None
-    except json.JSONDecodeError as exc:
+        raise PostcodeLookupFailed(503 if exc.code == 429 or exc.code >= 500 else 502, f'HTTP {exc.code}') from exc
+    except (OSError, http.client.HTTPException) as exc:
+        # OSError holds URLError, TimeoutError and a reset connection; HTTPException a body cut short (IncompleteRead).
+        logger.warning('postcodes.io lookup failed for %s: %s', _log_district(clean), exc)
+        raise PostcodeLookupFailed(503, type(exc).__name__) from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         logger.warning('postcodes.io returned non-JSON for %s: %s', _log_district(clean), exc)
-        return None
+        raise PostcodeLookupFailed(502, 'non-JSON') from exc
     if payload.get('status') != 200:
         return None
     return payload.get('result')
@@ -10182,10 +10206,11 @@ def reverse_geocode(lat, lon):
         # status for a lat/lon already checked in range is an answer we did not expect, so ours to call a bad gateway.
         logger.warning('postcodes.io reverse lookup failed for %s: %s', _log_coarse(lat, lon), exc)
         raise PostcodeLookupFailed(503 if exc.code == 429 or exc.code >= 500 else 502, f'HTTP {exc.code}') from exc
-    except (URLError, TimeoutError) as exc:
+    except (OSError, http.client.HTTPException) as exc:
+        # As the forward lookup: a reset connection or a body cut short is the service unavailable, not our 500.
         logger.warning('postcodes.io reverse lookup failed for %s: %s', _log_coarse(lat, lon), exc)
         raise PostcodeLookupFailed(503, type(exc).__name__) from exc
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         logger.warning('postcodes.io returned non-JSON for %s: %s', _log_coarse(lat, lon), exc)
         raise PostcodeLookupFailed(502, 'non-JSON') from exc
 
@@ -11481,7 +11506,13 @@ def resolve_query(query):
                 return {
                     'error': f'Unsupported city: {city}',
                 }, 400
-            pc = lookup_postcode(postcode, include_terminated=include_terminated)
+            try:
+                pc = lookup_postcode(postcode, include_terminated=include_terminated)
+            except PostcodeLookupFailed as exc:
+                # Not "no such postcode": the lookup itself failed (audit M-7), so say so and keep 404 for a miss.
+                return {
+                    'error': 'The postcode lookup this route depends on is unavailable just now. Try again shortly.',
+                }, exc.status
             if not pc:
                 # Wording deliberately unchanged (audit L5). This string is a
                 # public API surface — it is what score-demo/openapi.yaml
@@ -11589,7 +11620,10 @@ def resolve_query(query):
     lon = location_meta.get('longitude')
     # postcode_clean is used by the v3.1 raster lookup as the DynamoDB key
     pc_clean = (location_meta.get('postcode') or postcode or '').strip().upper().replace(' ', '')
-    score_data = calc_score(borough, city, weights, lat=lat, lon=lon, postcode_clean=pc_clean)
+    # A terminated postcode (only with ?includeTerminated=true) gets no postcode-level readings: see calc_score.
+    terminated = location_meta.get('postcodeStatus') == 'terminated'
+    score_data = calc_score(borough, city, weights, lat=lat, lon=lon, postcode_clean=pc_clean,
+                            point_readings=not terminated)
     if not any(score_data['weights'].values()):
         # Custom weights that fall only on components this place cannot score (growth for the Bay Area, `env`
         # for New York) applied nothing, and the engine answered 200 with a score of 0.0: a number nobody
@@ -11621,6 +11655,7 @@ def resolve_query(query):
                 lon=lon,
                 postcode_clean=pc_clean,
                 boroughs_override=prev_set,
+                point_readings=not terminated,
             )
             # APPLIED weights, matching what the response now publishes. This
             # function's own docstring already required "the weights the two
@@ -11695,6 +11730,9 @@ def resolve_query(query):
     zip_note = (location_meta.get('zipResidents') or {}).get('note')
     if zip_note and isinstance(body.get('coverage'), dict):
         body['coverage'] = {**body['coverage'], 'notices': [*body['coverage'].get('notices', []), zip_note]}
+    # The same place says why a terminated postcode has no road noise or air quality readings (audit I-2).
+    if terminated and isinstance(body.get('coverage'), dict):
+        body['coverage'] = {**body['coverage'], 'notices': [*body['coverage'].get('notices', []), TERMINATED_NOTE]}
     if not uk_shape(city):
         return with_provenance(body, filter_response(body, include)), 200
     body['plannedComponents'] = {
@@ -12295,9 +12333,12 @@ def handle_badge(event):
             # Capped: the longest UK postcode is 8 characters with its space.
             # Uncapped, any caller-chosen text rendered under our brand on our
             # own origin (escaped, so spoofed wording rather than script).
-            _badge_svg(postcode.upper()[:BADGE_ECHO_MAX], '-', 'Not covered', '#636363', dark),
+            # A failed lookup (502/503, audit M-7) is not an uncovered place: the badge says so to the listing's visitors.
+            _badge_svg(postcode.upper()[:BADGE_ECHO_MAX], '-', 'Unavailable' if status in (502, 503) else 'Not covered',
+                       '#636363', dark),
             status=status if status >= 400 else 404,
-            cache_seconds=300,
+            # An outage clears in moments: cache its badge a minute, not five.
+            cache_seconds=60 if status in (502, 503) else 300,
         )
 
     score = round(float(body['score']), 1)
@@ -12318,7 +12359,8 @@ def handle_get(event):
         return handle_environment(event)
     params = event.get('queryStringParameters') or {}
     body, status = resolve_query(params)
-    return response(status, body)
+    # resolve_query's one 503 is a failed postcode lookup (audit M-7): the same hint /v1/environment gives for it.
+    return response(status, body, {'Retry-After': '10'} if status == 503 else None)
 
 
 def handle_batch(event, context=None):

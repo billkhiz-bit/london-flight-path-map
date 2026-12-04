@@ -26,6 +26,28 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-04)
+>
+> **LIVE `ae166a2f`** (4 Dec, Bill's "run the above order"): the DECEMBER ISSUE is approved with a fifth change, the 2025
+> air roll (`af9d0bc9`; Bill's "do 1" of 2 Dec), and the news email's fixes from the WEEKLY AUDIT (`AUDIT_REPORT_2026-12-04.md`:
+> 0 Critical, 3 Important, 7 Minor): I-1 `List-Unsubscribe` left as RFC 2047 encoded words at the SMTP policy's 78
+> (no one-click in Gmail/Yahoo; now written at 998, the test reads raw bytes); I-3 an `h1` for the month and an `h2` per
+> change; M-1 `lang="en-GB"` on the outer table; M-2 nothing goes out without a full https:// `CONFIRM_URL_BASE`. Each test
+> red first; old and new email pixel-identical in Chromium at 600 and 390. Two preflights PASS (95 blocking checks each); the reviewed changeset
+> was NewsFunction code only; live app.py and issue == commit. The street report's QR check reads with OpenCV's Aruco reader
+> first (the classic one read nothing from a correct code on 2 Dec). Live a11y pass: axe 0 on /api/ (every fold open) and
+> /planes-overhead/tw4/ at three sizes, light and dark; forced colours and 1.4.12 clean. NEXT, Bill: preview the issue from the
+> console, then send it, by 15 Dec. Branch `mobile-deps-2026-12` (`3133e046`, pushed, NOT merged): 22 of the app's
+> 30 Dependabot alerts cleared, the 8 tar-8 ones Bill's "tolerable risk" dismissal; merge after iOS 1.0.22.
+>
+> **Then, on Bill's "do 1": the audit's code fixes** (each test red first). I-2: a terminated postcode gets no
+> postcode-level road or air readings and `coverage.notices` says why (`point_readings`, `TERMINATED_NOTE`). M-7: a failed
+> forward postcodes.io call answers 503/502, never 404 "not recognised"; the badge says "Unavailable". M-3: an unsubscribe
+> deletes every member and token at the inbox (`_forget_inbox`). M-5: the air converter's downloads streamed and capped,
+> the landing host re-checked, `nan`/`inf` refused (its first test). M-6: the API spec and `area_summary.mjs` stop typing
+> "PCM". OPEN: M-4, one clause in privacy s2a on the `sent#` rows (Bill's wording). Deploy: ScoreFunction + SignupFunction
+> through one reviewed changeset, then `demo-deploy` for the spec.
+>
 > ## START HERE (2026-12-01)
 >
 > **LIVE `029d346b`** (1 Dec, Bill's "run the above"): the 404 reason code below, with the preflight port fix

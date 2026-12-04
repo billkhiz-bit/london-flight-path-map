@@ -77,7 +77,7 @@ Or just describe what you need, I have full context of this project.
   cross-project state is `%USERPROFILE%\OneDrive\Desktop\NOW.md`** (imported by the global CLAUDE.md): when
   a Sky Score item listed there closes or changes, update its line, then add one dated line to the "Daily
   Progress Log" of `90_DAY_ROADMAP.md` (strategic only; search it, never read all 278 KB).
-- **Weekly audit**: the current one is `AUDIT_REPORT_2026-11-27.md`; suggest `/audit` when it is >7 days old.
+- **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-04.md`; suggest `/audit` when it is >7 days old.
 
 ## The product, in facts safe to repeat
 
@@ -180,6 +180,11 @@ Or just describe what you need, I have full context of this project.
   until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them
   into the same CSVs on each pollutant's own grid; `check_air_quality_vintage.py` asks GOV.UK. A new MODEL is tested against
   AURN background monitors, each in its own year, before it is rolled; the source line names the model, the id stays `defra-pcm`.
+  The converter streams and caps its downloads, re-checks where a redirect landed, and refuses `nan`/`inf` (audit M-5,
+  2026-12-04, `tests/test_convert_defra_air_gis.py`); a page that names the model reads it from `airQualitySource` (M-6).
+- **A terminated postcode gets no postcode-level readings** (audit I-2, 2026-12-04): every air reload runs `--live-only`,
+  so its rows hold the FIRST load's maps (2022's, which went out labelled 2025). `calc_score(point_readings=False)` leaves
+  `build_environment()` out and `TERMINATED_NOTE` joins `coverage.notices`, which survives `?include=`; the score is unchanged.
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /
@@ -456,7 +461,8 @@ Or just describe what you need, I have full context of this project.
   `.news` is the consultation pill's, and its rules (an orange `b`) landed on the strip when it shared the name. The
   do-not-email list is read before EVERY send, the confirmation included, for EVERY kind of sign-up (audit I-1, 2026-11-23: API keys and score alerts too), a listed address answered as any other, a full day included (M-1) (privacy: "never write to it again"); it comes off the
   list only BY HAND, on a request from that inbox (privacy `#news-way-back`, OPERATIONS s3.10; Bill's pick A, 2026-11-24:
-  nothing had said why a listed address hears no email); a re-join KEEPS the old unsubscribe tokens, so every link already sent still works (I-2); the button
+  nothing had said why a listed address hears no email); a re-join KEEPS the old unsubscribe tokens, so every link already sent still works (I-2), and an
+  unsubscribe deletes every member and token at the INBOX, `alice+news@` with `alice@` (`_forget_inbox`, audit M-3, 2026-12-04); the button
   ships `disabled` until the module binds it; its count passes `engaged(way, { acts: false })`, or a sign-up before the
   example lands leaves the answer empty (code review 2026-11-22). **Every link in our emails says skyscore.co.uk**
   (`ConfirmUrlBase` -> `CONFIRM_URL_BASE`; CloudFront routes `/v1/signup/*` to the API; `backend/tests/test_confirm_link_host.py`),
@@ -733,6 +739,9 @@ Or just describe what you need, I have full context of this project.
   path without a kind fails `backend/tests/test_request_log.py`; widening the line widens privacy s2d in the same deploy.
   /api/'s "Got a 404?" fold (Bill's pick A, 2026-12-01) explains them: each row's `data-kinds` and quoted message are
   read against the Lambda by `tests/test_why_404.py`, so a new kind or a reworded message needs its row in the same change.
+  **A failed postcodes.io call is never a 404** (audit M-7, 2026-12-04): the forward lookup raises `PostcodeLookupFailed`
+  as the reverse one does (a reset or a body cut short included), the score route answers 503 (`Retry-After: 10`) or 502,
+  the badge "Unavailable" for a minute; only postcodes.io's own 404 is a miss.
 - **Extension** (`extension/`): unlisted MV3 demo on Rightmove, reads `/v1/environment`.
 - **Native**: Capacitor wrap in `mobile/`; iOS built by Codemagic (`codemagic.yaml`), Android locally. iOS
   v1.0.21 live (App Store ID `6768118116`); Android pending; Capacitor 7.6.9 iOS rebuild is Bill's.
