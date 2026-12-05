@@ -74,7 +74,10 @@
     runbook is `scripts/load_road_rasters.sh`**, `--live-only`: `/v1/score`
     never reads `roadLdenDb` and `/v1/environment` reaches a postcode only by
     reverse geocode, which returns live ones, so the 61% of the scan that is
-    terminated postcodes would be writes nothing can read. **The aircraft runbook
+    terminated postcodes would be writes nothing can read. (WRONG, found by the
+    4 Dec 2026 audit: `/v1/score` REPORTS `roadLdenDb` and the air figures in its
+    context, and `?includeTerminated=true` reached those rows. See "A terminated
+    postcode gets no postcode-level readings" at the end.) **The aircraft runbook
     must NOT copy that flag** - `/v1/score` reads `ldenDb` off a terminated
     postcode. Guarded by `tests/test_load_defra_raster.py` (the loader's first
     tests, proven red on a 45 dB floor), `RoadSurveyedQuietTests` (the Lambda,
@@ -177,4 +180,28 @@ The fix, Bill's pick "per service": the test counts attempts and waits as botoco
 key or a second email. Chat's model call keeps its 8 s read with no retry; saved places one retry on a 4 s read. Where a
 path's calls are not a fixed number (the unsubscribe's Scan pages and delete batches), it asks the request's clock first
 (`_has_room`, stamped in `handler()` from the context), leaving room for the call that must still follow.
+
+## A terminated postcode gets no postcode-level readings (audit I-2, 2026-12-04)
+
+Both air reloads ran `--live-only`, on the reasoning above that terminated rows are writes nothing can read. They were
+not: `/v1/score?includeTerminated=true` (and batch with the flag) scores a terminated postcode, and `build_environment()`
+put its row's air figures in the response. Those rows still held the FIRST load's maps, DEFRA's 2022 PCM, while the source
+line and the provenance period said "CMAQ-Urban, annual mean 2025". Live rows: TW9 1AR (terminated 2018) NO2 16.17 and
+TW9 1AN (1995) 16.65, beside live TW9 3PZ's 14.85. ROADMAP had called them "unreachable by any endpoint". The fix is in
+the Lambda, not the loaders: `calc_score(point_readings=False)` leaves `build_environment()` out for a terminated
+postcode, and `TERMINATED_NOTE` joins `coverage.notices`, which survives `?include=`. The score itself does not change
+(those readings are reported, never scored). Checked live on BR1 1HB (terminated: no readings, the notice) against
+BR1 1AA (live: readings), both 6.5. Reloading the terminated rows instead would have meant writing ~61% more rows every
+roll, for postcodes nobody lives at.
+
+## A failed postcodes.io call is never a 404 (audit M-7, 2026-12-04)
+
+The reverse lookup got `PostcodeLookupFailed` on 7 Nov, but the FORWARD lookup (`_fetch_postcode`) still turned a timeout,
+a 429, a 5xx or an unreadable body into `None`, which the score route answers as 404 "Postcode not recognised", and since
+30 Nov logs as `postcode-unknown`: an outage filed as the caller's mistake. Now both lookups raise it: only postcodes.io's
+own 404 is a miss; 429, 5xx, `OSError` and `http.client.HTTPException` (a reset, a body cut short) are 503; any other code
+and a body that is not JSON or not UTF-8 are 502. The score route sends `Retry-After: 10` with a 503, as the environment
+route does; the badge says "Unavailable" and is cached for one minute, not five; a failure is never cached; a batch item
+fails alone. Before the code review, a reset connection or a cut-short body was an unhandled 500 on BOTH lookups.
+`ScoreLookupFailureTests` uses `ZX9 9XZ` for its miss because `ZZ99 9ZZ` sits in the module's cache from another test.
 

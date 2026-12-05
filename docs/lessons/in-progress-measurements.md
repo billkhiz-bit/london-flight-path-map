@@ -605,3 +605,12 @@ keys sites by `site_id` and `location_type`, and a script that asked for `code`/
 nothing (an assertion that the filter matched something turned it into an error); and our 2024 PM2.5 file holds one cell
 fewer than NO2's (a MISSING marker at easting -500), so the converter keeps each pollutant's OWN grid, exactly the cells
 the loader read before. The scripts: `convert_defra_air_gis.py` (the conversion), `check_air_quality_vintage.py` (GOV.UK).
+
+The converter reads downloads from the internet, so the 4 Dec audit (M-5) hardened it before the next year's run. Each
+download is streamed to a `.part` file under a cap (5 MiB for the listing page, 400 MiB for a zip, 300 MiB for a DBF's
+declared size; 2025's real files were an 89.5 MB zip and a 30.1 MB DBF), and nothing is kept if a cap is passed. A
+redirect must land on GOV.UK's assets host, and the listing page on `https://www.gov.uk/api/content/`. A reading must be
+`math.isfinite(v) and v > 0`: the old `values[k] <= 0` let `nan` and `inf` through, and `inf` passes
+`build_borough_bands`' `v >= 0` and would have made a borough's mean infinite. A non-finite cell centre stops the build by
+name. `tests/test_convert_defra_air_gis.py` (13 tests) is the script's first test file; its fixture's grid codes are
+numbers because the script sorts them with `int()`.

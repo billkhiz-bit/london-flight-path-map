@@ -477,3 +477,25 @@ WCAG 1.3.1); `lang="en-GB"` rides on the outer table because Gmail strips `<html
 preview or a send unless `CONFIRM_URL_BASE` is a full https:// site, since this Lambda has no request host to fall back on
 and an empty base (OPERATIONS s3.9's rollback) made every unsubscribe link relative (M-2). Old and new rendered
 pixel-identical in Chromium at 600 and 390 wide: the headings change what is heard, not what is seen.
+
+## An unsubscribe clears the inbox, and the send notes are named (audit M-3 and M-4, 2026-12-04)
+
+M-3: a second confirmed membership at the same inbox (`alice+news@` beside `alice@`) was never deleted when the first
+unsubscribed. The sender skipped it every month, because the do-not-email list is read by inbox, but the row and its token
+stayed, against s2a's "we then delete it"; and if support later took the address off the list, news would have restarted
+to `alice+news@` with no new sign-up. `_forget_inbox(email, keep)` (it was `_forget_tokens`) now deletes every `updates#`
+member and `unsub#` token whose address has the same `mailbox_key()`, keeping only the token just used. DynamoDB cannot
+filter on a computed inbox, so the Scan projects `pk` and `email` and the Lambda compares in Python. It over-matches as
+`suppress_keys()` does: on a server where `+` is a literal character, `team+a@` and `team+b@` are two people, and one
+unsubscribing removes both. Kept, and written in the docstring; Bill can ask for exact-address-only.
+
+M-4: each news email leaves a `sent#<issue>#<sha256(address)[:32]>` row, CLAIMED before SES is asked, so that two runs, or a
+run after a failed write, can never send twice. The hash is unsalted, so anyone holding the address can match it: it is
+personal data, and it outlives an unsubscribe until `sent_expires()` (8 days after the issue's month ends, then DynamoDB's
+TTL sweep). Section 2a said "and nothing else". Bill's pick A (claude.ai/artifact/F8XX43GY6q8x9ghXxAeWEM) added
+`#news-send-notes`: what the note is, why, that it is personal data, and "within about two weeks of the end of the month
+the email went out, even if you unsubscribe before then"; the retention sentence ends "and the send notes above until
+they expire"; /changes dates it 4 December 2026. `test_the_send_notes_keep_the_privacy_policys_promise` holds
+`sent_expires()` within 8 days of the month (red at 20) and the clause's words (red with the anchor gone). After an
+unsubscribe, consent no longer covers the note for its last weeks; keeping it only to prevent a duplicate reads as a
+legitimate interest, a line for the LIA if a solicitor looks.
