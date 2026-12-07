@@ -5093,6 +5093,26 @@
           font-size: 20px;
           box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
         }
+        /* "Score where I am" steps aside while the Layers popover is open (2026-12-07, when the website got the
+           button): the popover opens over the bottom-right corner it stands in, and a control under another element
+           is one a tap cannot reach. tests/responsive.mjs found it at every phone size ("layers open"). */
+        .app:has(#layers-trigger[aria-expanded='true']) #locate-me {
+          visibility: hidden;
+        }
+      }
+      /* On a VERY short screen the button stands BESIDE Layers, on its row (2026-12-07): above it there is no room, so
+         at 568x320 it sat under the search card (the card ends at y 138, Layers starts at 158). Its usual spot's top is
+         the height less 232 px (the 56 px tab bar, 128 px up, 48 px tall), so it clears the card (y 138) from 370 px
+         tall, 4 px to spare from 374: only shorter screens move. Moving every short screen was too much: at 844x390,
+         beside Layers, it sat over the right of a result message's first line (y 233-254); its usual spot (y 158-206)
+         is clear there. Layers is 88 px wide, 8 px from the edge, 36 px tall: 10 px of gap, and
+         the 48 px button centred on its row. tests/responsive.mjs and tests/native-locate-me.mjs hold it clear of the
+         card, Layers and the legend. */
+      @media (max-height: 373px) {
+        .app[data-mview='search'] .map-controls {
+          right: 106px;
+          bottom: calc(56px + env(safe-area-inset-bottom) + 8px);
+        }
       }
     </style>
   </head>
@@ -5178,16 +5198,16 @@
           <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
           <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
           <button type="button" id="zoom-reset" title="Reset" aria-label="Reset zoom">&#8634;</button>
-          <!-- Native-only "Score where I am" button. Hidden on web/PWA;
-               shown when Capacitor is detected. Uses device GPS via the
-               @capacitor/geolocation plugin, reverse-geocodes via
-               api.postcodes.io, and triggers the existing search flow.
-               This is the App Store Section 4.2 minimum-functionality
-               feature (uses native hardware for lasting value). -->
+          <!-- "Score where I am": the app's since May (the App Store Section 4.2
+               minimum-functionality feature), the website's full map's too since
+               2026-12-07 (Bill's pick A, claude.ai/artifact/F2Sdy52NPMeG9MWFrTPD3q).
+               Ships hidden; setupLocateMe() shows it only once it can answer: in
+               the app through @capacitor/geolocation, on the web where the browser
+               offers geolocation. Reverse-geocodes via api.postcodes.io, then the
+               existing search flow. -->
           <button
             type="button"
             id="locate-me"
-            class="native-only"
             title="Score my current location"
             aria-label="Score my current location using GPS"
             hidden
@@ -6064,23 +6084,58 @@
         // matters: the class has to exist before it is asked about.
         applyTabbedLayout();
 
-        // Reveal native-only UI.
+        // Reveal native-only UI. ("Score where I am" left this class on 2026-12-07: setupLocateMe() shows it.)
         document.querySelectorAll('.native-only').forEach((el) => {
           el.hidden = false;
         });
 
-        // Geolocation: tap the locate button → device GPS → reverse-
-        // geocode to UK postcode → trigger the existing search flow.
-        // High-accuracy mode requested (we want the postcode the user
-        // is *in*, not the borough centre); 10s timeout because GPS
-        // cold-starts can take a few seconds on mobile.
-        // Every way it can end is SAID (iOS 1.0.22, Bill's yes 2026-11-26): it went quiet when no UK postcode was
-        // found or anything failed, the reason only in the console, which is all a reviewer outside the UK would see.
-        // The words go in the hint under the search box (the input's own description) and the status line screen
-        // readers hear, the first-visit guide ending first (it hides the hint on phones); the hint comes back as soon
-        // as the box is typed in. A postcodes.io error is a failure, not "no postcode here" (it answers JSON either
-        // way). Busy is aria-disabled, never disabled: a focused button that becomes disabled drops focus to <body>
-        // (audit M-11). tests/native-locate-me.mjs reaches each ending.
+        // Native share. Exposed as window.shareScore so updateSidebar()
+        // can call it from a Share button in the result panel. Falls
+        // back to no-op silently if the plugin isn't loaded.
+        window.shareScore = async function (data) {
+          try {
+            const { Share } = cap.Plugins;
+            await Share.share({
+              title: 'Sky Score',
+              text: `${data.name}: ${data.score}/10 - ${data.persona || 'Buyer'} score on Sky Score`,
+              url: 'https://skyscore.co.uk/',
+              dialogTitle: 'Share this score',
+            });
+          } catch (e) {
+            console.warn('[Sky Score] Share cancelled or failed:', e);
+          }
+        };
+      })();
+
+      // "Score where I am": tap the locate button → the device's position → the nearest UK postcode → the existing
+      // search flow. The app since May; the website's full map too since 2026-12-07 (Bill's pick A,
+      // claude.ai/artifact/F2Sdy52NPMeG9MWFrTPD3q: the app's button, in the app's place). The position comes from the
+      // Capacitor plugin in the app and from the browser's geolocation on the web, each asking its own permission
+      // (CloudFront's Permissions-Policy is geolocation=(self) for exactly this: OPERATIONS s3.2). Asked once per
+      // press, never on load and never as the visitor moves (privacy s2b). The button ships hidden and is shown only
+      // once it can answer, so a browser without geolocation never sees a control that does nothing.
+      // High-accuracy mode requested (we want the postcode the user is *in*, not the borough centre); 10s timeout
+      // because GPS cold-starts can take a few seconds on mobile.
+      // Every way it can end is SAID (iOS 1.0.22, Bill's yes 2026-11-26): it went quiet when no UK postcode was
+      // found or anything failed, the reason only in the console, which is all a reviewer outside the UK would see.
+      // The words go in the hint under the search box (the input's own description) and the status line screen
+      // readers hear, the first-visit guide ending first (it hides the hint on phones); the hint comes back as soon
+      // as the box is typed in. A postcodes.io error is a failure, not "no postcode here" (it answers JSON either
+      // way); a refused permission is "could not be read" on both. Busy is aria-disabled, never disabled: a focused
+      // button that becomes disabled drops focus to <body> (audit M-11). tests/native-locate-me.mjs reaches each
+      // ending, in the app and on the web.
+      (function setupLocateMe() {
+        const cap = window.Capacitor;
+        const native = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        const geo = navigator.geolocation;
+        const web = !native && !!(geo && typeof geo.getCurrentPosition === 'function');
+        const locateBtn = document.getElementById('locate-me');
+        if (!locateBtn || (!native && !web)) return;
+        const OPTIONS = { enableHighAccuracy: true, timeout: 10000 };
+        const readPosition = () =>
+          native
+            ? cap.Plugins.Geolocation.getCurrentPosition(OPTIONS)
+            : new Promise((resolve, reject) => geo.getCurrentPosition(resolve, reject, { ...OPTIONS, maximumAge: 0 }));
         const LOCATE_SAID = {
           none: 'Score where I am works in the UK. Search a place or postcode instead.',
           failed: 'Your location could not be read. Search a place or postcode instead.',
@@ -6105,19 +6160,14 @@
             }
           });
         }
-        const locateBtn = document.getElementById('locate-me');
-        if (locateBtn) {
+        {
           locateBtn.addEventListener('click', async () => {
             if (locateBtn.getAttribute('aria-disabled') === 'true') return;
             const original = locateBtn.textContent;
             locateBtn.textContent = '…';
             locateBtn.setAttribute('aria-disabled', 'true');
             try {
-              const { Geolocation } = cap.Plugins;
-              const pos = await Geolocation.getCurrentPosition({
-                enableHighAccuracy: true,
-                timeout: 10000,
-              });
+              const pos = await readPosition();
               const { latitude, longitude } = pos.coords;
               // radius=2000 (audit 2026-11-27), as the district lookup below asks: postcodes.io's reverse lookup reaches
               // only 100 m by default, so a walker in Richmond Park (745 m from TW10 5HR) was told "works in the UK".
@@ -6140,23 +6190,8 @@
             }
           });
         }
-
-        // Native share. Exposed as window.shareScore so updateSidebar()
-        // can call it from a Share button in the result panel. Falls
-        // back to no-op silently if the plugin isn't loaded.
-        window.shareScore = async function (data) {
-          try {
-            const { Share } = cap.Plugins;
-            await Share.share({
-              title: 'Sky Score',
-              text: `${data.name}: ${data.score}/10 - ${data.persona || 'Buyer'} score on Sky Score`,
-              url: 'https://skyscore.co.uk/',
-              dialogTitle: 'Share this score',
-            });
-          } catch (e) {
-            console.warn('[Sky Score] Share cancelled or failed:', e);
-          }
-        };
+        // Shown only now, with its handler bound: a press before this point would have done nothing.
+        locateBtn.hidden = false;
       })();
 
       // Applied at PARSE TIME, not from init(). init() is called on the last

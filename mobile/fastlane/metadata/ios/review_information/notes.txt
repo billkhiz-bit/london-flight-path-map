@@ -6,8 +6,7 @@ Thank you for reviewing Sky Score 1.0.22. This update brings the app in line wit
 Sky Score shows what official figures say about a place: aircraft and road noise, air quality, flood risk and the planes overhead, beside prices, crime, schools, transport and healthcare. It covers 97 council areas in 13 UK city regions, plus New York's 5 boroughs and 50 Bay Area cities. Every figure names its source and its year.
 
 2. SECTION 4.2 (MINIMUM FUNCTIONALITY)
-- Score where I am: a location button on the map, shown only in the app, finds the UK postcode you are standing in and opens its answer in one tap: for viewing a home or walking an area without knowing the postcode.
-- A layout made for the app: tabs and the map as the background, used only in the native app.
+- Score where I am: a location button on the map uses the phone's own location service (When In Use, the permission kept between visits) to find the UK postcode you are standing in and open its answer in one tap: for viewing a home or walking an area without knowing the postcode.
 - A native splash screen and status bar.
 
 3. HOW TO TRY IT

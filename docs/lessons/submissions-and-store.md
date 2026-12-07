@@ -26,6 +26,38 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
 - **iOS — v1.0.21 (mobile redesign) LIVE on the GB App Store.** <https://apps.apple.com/gb/app/sky-score/id6768118116> (App Store ID `6768118116`). Build 21 / version `1.0.21` — the native-only mobile redesign (web/native split; built via Codemagic from commit `4af9bc5`, iPhone-only to sidestep iPad review) — was submitted 2026-05-29 and subsequently approved; the public listing showed v1.0.21 (updated 1 Jun 2026, 1 rating at 5.0) per the 2026-07-19 store-listing audit. Screenshots at 1242×2688 (`store-screenshots/`); "What's New" in `mobile/fastlane/metadata/ios/en-GB/release_notes.txt`. Verify live anytime via `curl "https://itunes.apple.com/lookup?bundleId=uk.co.skyscore.app&country=gb"`. **The site footer links the listing since 2026-07-23** (trust-fix bundle, `appstore-footer-click` GoatCounter event).
 - **Android — pending.** AAB stale relative to master; rebuild via `npm run build:android` (now fixed for Windows — uses `gradlew.bat`; needs `JAVA_HOME` = Android Studio JBR + `SKY_SCORE_KEYSTORE_PATH`/`SKY_SCORE_KEYSTORE_PASSWORD` env vars, password in Bitwarden) to carry the iPad fix + mobile redesign, then resume the Play Console flow in `HANDOFF_2026_05_16_play_submission.md`.
 
+## Score where I am reaches the website, and the 4.2 notes shrink (2026-12-07)
+
+- **An AI Jam suggestion ("toggle live location") became the web button** (Bill's pick A of
+  claude.ai/artifact/F2Sdy52NPMeG9MWFrTPD3q: the app's own button in the app's place). One handler, `setupLocateMe()`: the
+  Capacitor plugin in the app, `navigator.geolocation` on the web, the button shown only once its handler is bound and only
+  where the browser offers geolocation. CloudFront already sent `geolocation=(self)` (OPERATIONS s3.2, chosen in September for
+  the PWA), so no header change. Privacy s2b and s6 name the website; a /changes notice dated 7 December 2026.
+- **The mock-up measured the phone against the SCREEN, not the map**: it said the app's spot would cover Layers on the web, so
+  it drew the button raised. `.map-controls` is placed inside `#map-container`, which ends above the 56 px tab bar: measured
+  properly, the app's spot already stands about 22 px above Layers at 390 x 844.
+- **Then preflight's responsive audit found two places my own test had not looked** (8 of 142 combinations): with the
+  Layers popover open the button sat under it (every phone size), and on a phone on its side (568x320) under the search
+  card (no room above Layers: the card ends at y 138, Layers starts at 158). Two CSS rules: the button steps aside
+  (`visibility: hidden`, via `:has()` on the trigger's `aria-expanded`) while Layers is open, and on a very short screen
+  (`max-height: 373px`) it stands beside Layers on its row. The app gets both too. `tests/native-locate-me.mjs` now holds
+  568x320, 844x390 and the step-aside (each mutant red on its own rule); on its file:// page the trigger's click is never
+  bound (no map data), so it SETS `aria-expanded` and leaves the real click to `tests/responsive.mjs`.
+- **The first short-screen rule was `max-height: 500px`, too wide**: the next preflight's `outside-coverage.mjs` failed
+  once in landscape (844x390, "NOTHING SHOWN"). It did not fail again in 18 runs alone, and the probe's centre points were
+  not under the button, so that red was most likely load; but measuring it showed the button, beside Layers, over the right
+  of a result message's first line, where its usual spot is clear. Its usual top is the height less 232 px, clear of the
+  search card from 370 px tall, so only screens under 374 move.
+- **The iOS review notes claimed two app-only features that were not**: the button "shown only in the app" (untrue once the
+  web ships) and "tabs and the map as the background, used only in the native app" (untrue since 27 Aug, when the tabbed
+  layout became the web's default: it is `.is-tabbed`; only a footer and the insets are `.is-native`). Bill chose to ship now
+  and reword (2026-12-07): section 2 now claims the phone's own location service (When In Use, kept between visits), the
+  splash and the status bar. That is a thin 4.2 case. A native feature the website cannot have would strengthen it:
+  `window.shareScore` (the OS share sheet) exists and nothing calls it.
+- **Proof**: `tests/native-locate-me.mjs`, every ending in the app and on the web. Master's page times out at the first web
+  case (the button never shows on the web); a gate without the geolocation test reds "stays hidden"; the button dropped
+  onto Layers reds both portrait phones.
+
 ## iOS 1.0.22: the store text, the review notes and Score where I am (2026-11-26)
 
 - **The prep was wrong about location.** On 25 Nov it said neither May's build nor today's read location, and advised

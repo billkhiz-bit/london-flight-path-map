@@ -341,7 +341,7 @@ Sky Score has three install paths sharing the same `index.html`:
 ### Native-only features
 
 Feature-detected via `window.Capacitor.isNativePlatform()`:
-- **"Score where I am"** button — uses native GPS via `@capacitor/geolocation`, reverse-geocodes via api.postcodes.io, triggers existing search flow. This is the App Store Section 4.2 "Minimum Functionality" defence.
+- **"Score where I am"** button — uses native GPS via `@capacitor/geolocation` in the app (and, since 2026-12-07, the browser's geolocation on the website's full map), reverse-geocodes via api.postcodes.io, triggers existing search flow. In the app it reads the phone's own location service, part of the App Store Section 4.2 "Minimum Functionality" case.
 - **Native share sheet** via `@capacitor/share` (exposed as `window.shareScore` for the result panel)
 - **Native splash + status bar** styled to match the app's light theme
 

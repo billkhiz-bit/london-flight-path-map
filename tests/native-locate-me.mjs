@@ -33,11 +33,34 @@ const expect = (ok, what) => {
   if (!ok) failures += 1;
 };
 
-async function run(name, { gps, postcodes, hold = false }) {
+// platform 'app' answers through a Capacitor shim; 'web' through a stand-in for the browser's navigator.geolocation
+// (the website's full map, 2026-12-07), or, with real: true, through Chromium's own geolocation, given (context
+// geolocation + permission) or refused (no permission granted).
+async function run(name, { gps, postcodes, hold = false, platform = 'app', real = false, context = {} }) {
   const browser = await chromium.launch();
-  const ctx = await browser.newContext({ ...iPhone });
+  const ctx = await browser.newContext({ ...iPhone, ...context });
   const page = await ctx.newPage();
-  await page.addInitScript(([gpsMode, point, holdIt]) => {
+  const point = POINTS[gps] || POINTS.hounslow;
+  if (platform === 'web' && !real) {
+    await page.addInitScript(([gpsMode, pt, holdIt]) => {
+      let release;
+      window.__geoHeld = new Promise((r) => { release = r; });
+      window.__geoRelease = () => release();
+      const stand = {
+        getCurrentPosition(ok, no) {
+          (async () => {
+            if (holdIt) await window.__geoHeld;
+            if (gpsMode === 'refuse') return no({ code: 1, message: 'User denied Geolocation' });
+            return ok({ coords: pt, timestamp: Date.now() });
+          })();
+        },
+        watchPosition: () => 0,
+        clearWatch: () => {},
+      };
+      Object.defineProperty(Navigator.prototype, 'geolocation', { configurable: true, get: () => stand });
+    }, [gps === 'refuse' ? 'refuse' : 'give', point, hold]);
+  }
+  if (platform === 'app') await page.addInitScript(([gpsMode, point, holdIt]) => {
     let release;
     window.__geoHeld = new Promise((r) => { release = r; });
     window.__geoRelease = () => release();
@@ -54,7 +77,7 @@ async function run(name, { gps, postcodes, hold = false }) {
         },
       },
     };
-  }, [gps === 'refuse' ? 'refuse' : 'give', POINTS[gps] || POINTS.hounslow, hold]);
+  }, [gps === 'refuse' ? 'refuse' : 'give', point, hold]);
   // Nothing leaves the test: postcodes.io is answered here, every other remote request is refused.
   await page.route('**/*', (route) => {
     const url = route.request().url();
@@ -86,6 +109,12 @@ async function run(name, { gps, postcodes, hold = false }) {
   }
   await page.waitForFunction(() => document.getElementById('locate-me').getAttribute('aria-disabled') !== 'true',
     null, { timeout: 15000 });
+  if (real) {
+    // Chromium's own geolocation answers asynchronously; wait for its ending to land (words or a postcode).
+    await page.waitForFunction(() => document.getElementById('search-input').value
+      || /Search a place or postcode instead/.test(document.getElementById('search-hint').textContent), null,
+    { timeout: 15000 }).catch(() => {});
+  }
   await page.waitForTimeout(200);
   const after = await page.evaluate(() => ({
     hint: document.getElementById('search-hint').textContent.trim(),
@@ -144,6 +173,119 @@ await saidCase('busy', { gps: 'cupertino', postcodes: { status: 200, body: { sta
   expect(after.hint !== NONE, 'park: never told "works in the UK" while in the UK');
 }
 
+// THE WEBSITE (2026-12-07, Bill's pick A of claude.ai/artifact/F2Sdy52NPMeG9MWFrTPD3q): the same button and the same
+// endings on the full map, through the browser's geolocation. Each reached on purpose, as the app's are.
+const NULL_RESULT = { status: 200, body: { status: 200, result: null } };
+const OUTAGE = { status: 500, body: { status: 500, error: 'Internal error' } };
+const TW4 = { status: 200, body: { status: 200, result: [{ postcode: 'TW4 6EX' }] } };
+await saidCase('web none', { platform: 'web', gps: 'cupertino', postcodes: NULL_RESULT }, NONE);
+await saidCase('web refused', { platform: 'web', gps: 'refuse', postcodes: NULL_RESULT }, FAILED);
+await saidCase('web outage', { platform: 'web', gps: 'hounslow', postcodes: OUTAGE }, FAILED);
+await saidCase('web busy', { platform: 'web', gps: 'cupertino', postcodes: NULL_RESULT, hold: true }, NONE);
+{
+  const { after } = await run('web found', { platform: 'web', gps: 'hounslow', postcodes: TW4 });
+  expect(after.box === 'TW4 6EX', `web found: the box holds TW4 6EX (got "${after.box}")`);
+  expect(after.hint !== NONE && after.hint !== FAILED, 'web found: no locate words in the hint');
+}
+// Chromium's OWN geolocation, the way a visitor reaches it: permission given, then refused (none granted).
+{
+  const { after } = await run('web real found', { platform: 'web', real: true, postcodes: TW4,
+    context: { geolocation: POINTS.hounslow, permissions: ['geolocation'] } });
+  expect(after.box === 'TW4 6EX', `web real found: the browser's own position finds TW4 6EX (got "${after.box}")`);
+}
+await saidCase('web real refused', { platform: 'web', real: true, postcodes: NULL_RESULT, context: { permissions: [] } },
+  FAILED);
+
+// A browser without geolocation never sees the button: a control that could only fail is not offered.
+{
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext({ ...iPhone })).newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'geolocation', { configurable: true, get: () => undefined });
+  });
+  await page.route('**/*', (route) => (route.request().url().startsWith('file:') ? route.continue() : route.abort()));
+  await page.goto(fileUrl, { waitUntil: 'load' }).catch(() => {});
+  await page.waitForFunction(() => document.readyState === 'complete', null, { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const hidden = await page.evaluate(() => document.getElementById('locate-me').hidden);
+  expect(hidden, 'web, no geolocation: the button stays hidden');
+  await browser.close();
+}
+
+// Where it stands on the website: on screen, clear of Layers, the legend and the search card on a phone (the app's
+// own spot: measured 2026-12-07, about 22 px above Layers on a 390 phone), and under the zoom buttons on a desktop.
+for (const [label, context] of [
+  ['phone 390', { ...iPhone }],
+  ['phone 320x568', { ...iPhone, viewport: { width: 320, height: 568 } }],
+  // A phone on its side: no room above Layers, so the button stands beside it (it sat under the search card).
+  ['phone 568x320', { ...iPhone, viewport: { width: 568, height: 320 } }],
+  // Taller on its side: its usual spot is clear here, so it stays (beside Layers it covered a result message's line).
+  ['phone 844x390', { ...iPhone, viewport: { width: 844, height: 390 } }],
+  ['desktop 1366', { viewport: { width: 1366, height: 860 } }],
+]) {
+  const browser = await chromium.launch();
+  const page = await (await browser.newContext(context)).newPage();
+  await page.route('**/*', (route) => (route.request().url().startsWith('file:') ? route.continue() : route.abort()));
+  await page.goto(fileUrl, { waitUntil: 'load' }).catch(() => {});
+  const shown = await page.waitForFunction(() => {
+    const b = document.getElementById('locate-me');
+    return b && !b.hidden && b.getBoundingClientRect().width > 0;
+  }, null, { timeout: 15000 }).then(() => true, () => false);
+  expect(shown, `web ${label}: the button is shown`);
+  if (!shown) { await browser.close(); continue; }
+  const m = await page.evaluate(() => {
+    const box = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      if (r.width === 0 || r.height === 0 || s.display === 'none' || s.visibility === 'hidden') return null;
+      return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+    };
+    return {
+      vw: innerWidth, vh: innerHeight,
+      me: box(document.getElementById('locate-me')),
+      others: {
+        layers: box(document.getElementById('layers-trigger')),
+        legend: box(document.querySelector('.map-legend .legend-toggle')),
+        search: box(document.querySelector('.search-box')),
+      },
+      reset: box(document.getElementById('zoom-reset')),
+    };
+  });
+  const me = m.me;
+  expect(me.l >= 0 && me.t >= 0 && me.r <= m.vw && me.b <= m.vh, `web ${label}: the button is inside the screen`);
+  for (const [what, o] of Object.entries(m.others)) {
+    if (!o) continue;
+    const overlap = me.l < o.r && o.l < me.r && me.t < o.b && o.t < me.b;
+    expect(!overlap, `web ${label}: the button is clear of ${what}`);
+  }
+  if (label.startsWith('desktop')) {
+    expect(m.reset && Math.abs(m.reset.l - me.l) <= 2 && me.t >= m.reset.b,
+      `web ${label}: the button sits under the zoom buttons`);
+  } else {
+    // It leaves its usual spot above Layers only where that spot would meet the search card (under 374 px tall):
+    // moved on every short screen, it sat over a result message's first line at 844x390.
+    const lay = m.others.layers;
+    const above = !!lay && me.b <= lay.t && me.l >= lay.l && me.r <= lay.r;
+    const beside = !!lay && me.r <= lay.l && Math.abs((me.t + me.b) / 2 - (lay.t + lay.b) / 2) <= 2;
+    const want = m.vh < 374 ? 'beside' : 'above';
+    expect(want === 'beside' ? beside : above, `web ${label}: the button stands ${want} Layers`);
+    // The Layers popover opens over the button's corner: the button steps aside while it is open, and comes back.
+    // The trigger's state is SET here: this file:// page loads no map data, so init() never binds its click
+    // (measured 2026-12-07: a click left aria-expanded "false"). tests/responsive.mjs opens it for real, over a server,
+    // and finds any control it covers ("layers open").
+    const visibilityWhen = (expanded) => page.evaluate((x) => {
+      document.getElementById('layers-trigger').setAttribute('aria-expanded', x);
+      return getComputedStyle(document.getElementById('locate-me')).visibility;
+    }, expanded);
+    const open = await visibilityWhen('true');
+    const shut = await visibilityWhen('false');
+    expect(open === 'hidden' && shut === 'visible',
+      `web ${label}: hidden while Layers is open, back when it closes (got ${open}, then ${shut})`);
+  }
+  await browser.close();
+}
+
 // restore: typing in the box brings the usual hint back.
 {
   const browser = await chromium.launch();
@@ -172,4 +314,4 @@ if (failures) {
   console.log(`\nFAIL: ${failures} check(s) failed`);
   process.exit(1);
 }
-console.log('\nPASS: every ending of Score where I am is said, and the button keeps focus while busy');
+console.log('\nPASS: every ending of Score where I am is said, in the app and on the website, and the button keeps focus while busy');

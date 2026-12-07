@@ -506,9 +506,14 @@ Or just describe what you need, I have full context of this project.
   RFC 5322's 998. The month is an `h1`, each change's title an `h2` (I-3), `lang="en-GB"` on the outer table (Gmail strips
   `<html>`), and nothing goes out unless `CONFIRM_URL_BASE` is a full https:// site (M-2: empty made every link relative).
 - **The phone footer links the same places as the desktop footer**: add a link to both or neither.
-- **The app DOES read location** (`#locate-me`, native only, in May's build too): App Privacy declares Precise Location.
-  Every ending of "Score where I am" is SAID (`LOCATE_SAID`: no UK postcode, failed) in `#search-hint` and `#result-status`;
-  busy is `aria-disabled` (2026-11-26, `tests/native-locate-me.mjs`, proven red on master). Store story: `docs/lessons/submissions-and-store.md`.
+- **The app AND the website's full map read location** (`#locate-me`, ONE handler `setupLocateMe()`): the app since May (App
+  Privacy declares Precise Location), the web since 2026-12-07 (Bill's pick A, `navigator.geolocation`, shown only where the
+  browser offers it; privacy s2b + a /changes notice). Every ending of "Score where I am" is SAID (`LOCATE_SAID`: no UK
+  postcode, failed) in `#search-hint` and `#result-status`; busy is `aria-disabled` (2026-11-26; the web's endings, the browser's
+  own API given and refused, and the button's place at 390, 320x568, 568x320, 844x390 and 1366: `tests/native-locate-me.mjs`,
+  proven red on master). On a phone it stands above Layers, BESIDE it only under 374 px tall (there the spot above meets the
+  search card; moving it on every short screen put it over a result's first line), and hides while Layers is open. **The iOS review notes may claim only what is app-only**: "shown only in the app" and "tabs ... only in the native
+  app" both went 2026-12-07 (the tabs are `.is-tabbed`, the web's too since 27 Aug). Story: `docs/lessons/submissions-and-store.md`.
 - **No street basemap on the live map** (decided; the OS trial lives on the front page only).
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.

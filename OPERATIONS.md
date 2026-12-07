@@ -316,7 +316,10 @@ steps stay below as the reference for what the config says.
    "Score where I am". It reaches GPS through `cap.Plugins.Geolocation`
    (`index.html:4631`), and while the native build does not load from
    CloudFront, **the PWA does** - and an installed PWA is precisely where a
-   locate button is wanted. `interest-cohort=()` is dropped: FLoC was
+   locate button is wanted. (Since 2026-12-07 the website's full map uses it
+   too, through `navigator.geolocation` in `setupLocateMe()`: turning this
+   header to `geolocation=()` would now silently break that button.)
+   `interest-cohort=()` is dropped: FLoC was
    withdrawn, so it is a no-op that only dates the header.
 6. Attach to the `EGSSPJKLFL33M` distribution's **default** cache behaviour
    AND the `/badge` behaviour (which has none). The default governs every

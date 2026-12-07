@@ -111,7 +111,7 @@ Sky Score runs as a website, an installable PWA, and a native iOS / Android app 
 | iOS App Store | **v1.0.21 live** (<https://apps.apple.com/gb/app/sky-score/id6768118116>) — the native mobile redesign, approved after the 2026-05-29 submission. |
 | Google Play Store | Not yet listed — AAB is stale relative to master; rebuild then resume the Play Console flow in `HANDOFF_2026_05_16_play_submission.md` |
 
-The native iOS and Android apps add a "Score where I am" button that uses your phone's GPS for instant scoring of your current location. See [`mobile/`](./mobile/) for the Capacitor + Codemagic build setup.
+A "Score where I am" button on the full map scores your current location in one tap: through your phone's GPS in the native app, and through your browser's location on the website (since 7 December 2026), each asking your permission first. See [`mobile/`](./mobile/) for the Capacitor + Codemagic build setup.
 
 ## Why Sky Score exists
 
