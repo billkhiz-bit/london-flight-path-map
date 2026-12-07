@@ -153,7 +153,8 @@ Or just describe what you need, I have full context of this project.
 - **NSPL geography columns carry a year suffix that moves** (`lad25cd` -> `lad26cd`): resolve by prefix.
 - **Sample a postcode at NSPL's `east1m`/`north1m`** (`scripts/postcode_grid.py grid_ref()`), never a
   re-projection; BT postcodes are Irish Grid. Loaders UPSERT, so a re-placing needs
-  `remove_lost_readings.py --apply`.
+  `remove_lost_readings.py --apply`, and an NSPL roll `--old-nspl <old edition>` after the re-samples (2026-12-07: ~414
+  stale fields measured for November; keep the old edition aside at the swap).
 - **A district search takes the council at the district's centre** (audit I-1, 2026-11-12): postcodes.io lists a district's
   councils alphabetically, so `[0]` is never the answer; `lookupPostcode()` asks for the postcode nearest the centre and takes
   its council if the district lists it. **The planes pages count a district's councils without the large users too** (I-3:

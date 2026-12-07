@@ -488,9 +488,15 @@ rounding first.
 > `scripts/load_road_rasters.sh` and `scripts/load_aircraft_rasters.sh`),
 > `build_aircraft_quiet_dataset.py`, `build_city_neighbourhoods.py --write-index`,
 > `adsb_postcode_averages.py` and the planes builders, `build_area_pages.py`.
-> Not readers to re-run: `remove_lost_readings.py` (one placing of one file, not
-> two editions: see the lesson's open question on moved postcodes) and the
-> analysis scripts `fit_airport_shape.py`, `fit_corridor_weight.py`,
+> **Moved postcodes (2026-12-07):** at the swap, KEEP the old edition aside
+> (`data/nspl-aug2026.csv`, never deleted), and after the road and aircraft
+> re-samples run `python scripts/remove_lost_readings.py --old-nspl <that file>`,
+> then the same with `--apply` (`AWS_PROFILE=flightmap`): the re-samples UPSERT
+> at each postcode's NEW place, so a field the new place lacks would stay
+> (measured 7 Dec for November: ~414 among live postcodes, 5 aircraft, 230 road
+> readings, 179 below-40 bounds). The measurement before the swap is
+> `scripts/nspl_delta.py` (read only). Not readers to re-run: the analysis
+> scripts `fit_airport_shape.py`, `fit_corridor_weight.py`,
 > `check_quiet_estimate_error.py`, `probe_aircraft_raster_coverage.py`.
 
 1. Load the table (`load_nspl.py`, checkpointed, ~1 h at the batch-write rate).
