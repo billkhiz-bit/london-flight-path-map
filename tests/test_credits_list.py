@@ -33,6 +33,38 @@ def test_defra_monitor_attribution_word_for_word():
     assert attribution('aurn-sites.json') in credits_text()
 
 
+OUTLINE_CREDITS = {
+    # WHY (2026-12-07): the map's council and borough outlines were drawn from these two GitHub projects for months
+    # with no credit anywhere. UK-GeoJSON re-publishes ONS boundaries under the OGL, whose attribution travels with
+    # them; Click That Hood (MIT) re-publishes NYC City Planning's boroughs, and MIT asks for its notice to be kept.
+    # Each repo is READ from the scripts that fetch it, so a new GitHub-hosted source with no entry here reds.
+    'martinjc/UK-GeoJSON': ('UK-GeoJSON', 'Office for National Statistics',
+                            'Contains National Statistics data © Crown copyright and database right'),
+    'codeforgermany/click_that_hood': ('Click That Hood', 'Code for America', 'City Planning'),
+}
+
+
+def fetched_github_repos():
+    """owner/repo of every raw.githubusercontent.com URL a script in scripts/ fetches from."""
+    repos = set()
+    for path in list((ROOT / 'scripts').glob('*.py')) + list((ROOT / 'scripts').glob('*.mjs')):
+        repos |= set(re.findall(r'raw\.githubusercontent\.com/([\w.-]+/[\w.-]+)/', path.read_text(encoding='utf-8')))
+    return repos
+
+
+def test_every_github_hosted_source_has_an_outline_credit_entry():
+    assert fetched_github_repos() == set(OUTLINE_CREDITS), 'a script fetches from a GitHub repo with no credit entry'
+
+
+def test_outline_sources_are_credited_on_how_it_works_and_in_licensing():
+    text = credits_text()
+    licensing = (ROOT / 'LICENSING.md').read_text(encoding='utf-8')
+    for repo, needles in OUTLINE_CREDITS.items():
+        for needle in needles:
+            assert needle in text, f'{repo}: #credits lacks {needle!r}'
+        assert repo in licensing, f'{repo}: LICENSING.md does not name the repo'
+
+
 def test_every_planes_and_energy_source_is_credited():
     text = credits_text()
     for needle in ('adsb.lol', 'Open Database License (ODbL) 1.0', 'Iowa Environmental Mesonet', 'OS Terrain 50',
