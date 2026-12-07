@@ -26,6 +26,22 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-07)
+>
+> **LIVE `dbd90087`** (7 Dec, from the AI Jam feedback triage, claude.ai/artifact/VKEDzCbuyZ7j6jgbGWe9AG; Bill's "run the
+> above order"): (1) **"Score where I am" on the website** (`5999fb74`, Bill's pick A of the mock-up): one handler for the
+> app and the web, privacy s2b/s6 + a /changes notice, the iOS review notes rid of two untrue claims (button app-only, tabs
+> native-only); preflight's responsive audit put the button under the open Layers popover and, at 568x320, under the
+> search card, so it steps aside while Layers is open and stands beside Layers below 374 px tall. (2) **Outline credits**
+> (`1eccde74`): How it works and LICENSING name the ONS boundaries and NYC's borough file; NYC's own reuse terms are open in
+> LICENSING. (3) **NSPL roll tooling** (`dbd90087`): `scripts/nspl_delta.py` + `remove_lost_readings.py --old-nspl` clear the
+> ~414 stale fields November's moved postcodes would leave; HANDOVER s0 runs it at the ~14 Dec roll. Web deployed, drift PASS,
+> the live button found TW9 1HU at 1366, 390 and stood beside Layers at 568x320. **Waiting on Bill**: walkability pick
+> (claude.ai/artifact/VX5poFttoRyNJW9mvwbHDf, A recommended: residents' shares in EPA's bands, US only); the GLA licence
+> question for London planning applications (Gmail draft to planningdata@london.gov.uk; nothing built until a written
+> answer); the reply text to the flight-paths suggester (points at /planes-overhead/). Seen on the live 568x320 shot, not
+> touched: the legend toggle draws as an empty box and the footer links sit over the map.
+>
 > ## START HERE (2026-12-05)
 >
 > **The NSPL November roll waits for the October planes roll (~14 Dec), Bill's pick A**

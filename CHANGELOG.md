@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-07 - Score where you are on the website, and the map outlines credited
+
+- **"Score where I am" now works on the website's full map, as it already did in the iOS app.** Press the location
+  button on the map, allow your browser to share your location, and the map finds the UK postcode you are standing in
+  and opens its answer. The coordinates go to postcodes.io to find that postcode and are not stored, logged or shared
+  anywhere else (privacy policy s2b, noted on /changes); turning off the site's location permission in your browser
+  withdraws that consent. The button shows only where the browser offers location. On a phone it steps aside while the
+  Layers panel is open, and on a phone held on its side it stands beside Layers.
+- **How it works credits the outlines the maps are drawn from.** Every UK council comes from the Office for National
+  Statistics' district boundaries (via the UK-GeoJSON project, under the Open Government Licence), and New York's
+  boroughs from NYC City Planning (via Click That Hood, MIT licence). Neither was credited before.
+
 ## 2026-12-04 - The news email before its first send, and a weekly audit's fixes
 
 - **The news email's unsubscribe button works in Gmail and Yahoo.** The header those mail apps read for their own
