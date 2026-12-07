@@ -183,3 +183,29 @@ involved, and the check passed alone on the next port. `scripts/build_area_route
 list; the tests take fixed ports. An earlier preflight that day had hung for 74 minutes in `tests/map-fit.mjs` after
 the session that started it was closed: a run outlives its window, so look for a stuck `node` child before trusting
 an old log, and start a fresh run rather than waiting on it.
+
+**FOUR DEFECTS ON A PHONE ON ITS SIDE THAT EVERY GATE PASSED (2026-12-07).** Bill saw, at 568x320 on the live map, an
+empty box where the legend should be. `tests/responsive.mjs` passed all 142 combinations because each of its checks asks
+about a control's CENTRE: a tap at the centre of a button 38% shown still reaches it, and nothing was off the screen.
+Measuring around it found three more:
+- THE LEGEND'S BUTTON CUT BY ITS OWN BOX. The closed legend kept its landscape height cap, so its 32 px sticky toggle had
+  a 26 px window inside a framed box: a frame and a grey bar. Closed, it is now uncapped and drawn as one dark chip.
+- THE RESULT CARD'S x UNDER ITS OWN BAND. `position: sticky; top: 0` pins to the scroller's CONTENT edge, below its
+  padding, so the 36 px band reserved for the close button stayed empty at every phone size and the button sat beneath
+  it (72% shown at 568x320, where the card's window is 62 px). `top: -36px` with the negative margin on the top pins it
+  IN the band. Moving the margin alone changed nothing: measured, not assumed.
+- SLIVERS OF SWITCHED-OFF CONTROLS. With a result open `syncMapInert()` makes the map's children inert; at 568x320 the
+  tops of the legend and "Score where I am" still showed above the card. Inert chrome in the search view is now
+  `visibility: hidden`.
+- THE MAP LEFT SWITCHED OFF, AND CHIPS NO TAP COULD REACH (both live since the search view's redesign). NOT FOUND and
+  CONNECTION ISSUE replaced a borough's card without measuring again, so the whole map stayed inert; a
+  MutationObserver on `#sidebar-content` now measures while anything is inert (it only GIVES BACK: measuring on every
+  change took the controls away under a postcode's card too, which `tests/search-guide.mjs` M-14's keyboard path
+  needs, and whether it should is a decision of its own). And the D6 rule inerted EVERY child once the panel's box held
+  the map's, measured when the panel was opaque: the clear top of today's search view left the city chips drawn,
+  uncovered and dead at every phone size. Each covered child is now hit-tested at its controls' centres first.
+Two checks joined `responsive.mjs`: CUT (a sticky control its own scroller cuts short: red on the live CSS, 3 of 142)
+and DEAD (a control drawn, uncovered and inert: a hit test skips an inert node, so one that lands on the control's own
+ancestor means nothing covers it). `tests/outside-coverage.mjs` gives the map back after both messages, red without the
+observer, but only once it waited 1 s after the card: the card's own second measure (a frame + 350 ms) cleared the flag
+by itself after a fast message, so the first version of that check passed on the defect.

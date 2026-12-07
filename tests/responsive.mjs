@@ -710,7 +710,75 @@ for (const meta of PAGES) {
       });
     }
 
+    // A STICKY CONTROL IS NEVER CUT BY ITS OWN SCROLLER (2026-12-07). Sticky is how a control stays
+    // whole while what it heads scrolls past it (the legend's button, the result card's close), so a
+    // scroller shorter than its own sticky control hides part of the one thing meant to stay. On a phone
+    // on its side the legend's height cap left its closed box 26 px for a 32 px button (568x320: 41% of
+    // "Legend" shown, 50% at 740x360), an empty box over a grey bar on the live site, and every check
+    // above passed: a tap at the button's centre still reached it, and nothing was off the screen.
+    const cutShort = [];
+    for (const node of document.querySelectorAll('button, a[href], [role="button"]')) {
+      const s = getComputedStyle(node);
+      if (s.position !== 'sticky' || s.display === 'none' || s.visibility === 'hidden') continue;
+      const r = node.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      if (node.closest('[inert]')) continue;
+      let port = null;
+      for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
+        if (/auto|scroll|hidden|clip/.test(getComputedStyle(el).overflowY)) {
+          port = el;
+          break;
+        }
+      }
+      if (!port) continue;
+      const top = port.getBoundingClientRect().top + port.clientTop;
+      const bottom = top + port.clientHeight;
+      const shown = Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, top));
+      if (shown >= r.height - 1) continue;
+      cutShort.push({
+        tag: node.tagName.toLowerCase(),
+        id: node.id || '',
+        text: (node.textContent || '').trim().slice(0, 20),
+        shownPct: Math.round((100 * shown) / r.height),
+        port:
+          port.tagName.toLowerCase() +
+          (port.id ? '#' + port.id : '') +
+          Array.from(port.classList || [])
+            .slice(0, 2)
+            .map((c) => '.' + c)
+            .join(''),
+      });
+    }
+
+    // A CONTROL ON SCREEN IS ONE A FINGER CAN PRESS (2026-12-07). The check above `covered` excuses anything inert,
+    // because inert is how a control the panel hides leaves the tab order. But inert is invisible: a control can be
+    // drawn, with nothing over it, and still ignore every tap. With a result open on a phone the city chips and the
+    // country tabs sat above the card, drawn and inert, at every phone size (index.html marked the map's every child
+    // once the panel's BOX held the map's, measured when the panel was opaque). A hit test skips an inert node, so
+    // one that falls through to the node's own ancestor means nothing covers it: it is dead, not hidden.
+    const dead = [];
+    for (const node of document.querySelectorAll('button, a[href], input, select, [role="button"]')) {
+      if (!node.closest('[inert]')) continue;
+      const r = node.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const s = getComputedStyle(node);
+      if (s.visibility === 'hidden' || s.display === 'none' || Number(s.opacity) === 0) continue;
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      if (cx < 0 || cy < 0 || cx > doc.clientWidth || cy > window.innerHeight) continue;
+      if (parkedOutsideScroller(node, r)) continue;
+      const top = document.elementFromPoint(cx, cy);
+      if (!top || !top.contains(node)) continue;
+      dead.push({
+        tag: node.tagName.toLowerCase(),
+        id: node.id || '',
+        text: (node.textContent || '').trim().slice(0, 20),
+      });
+    }
+
     return {
+      dead: dead.slice(0, 8),
+      deadCount: dead.length,
       overflowBy,
       offenders: wide.slice(0, 5),
       offenderCount: wide.length,
@@ -720,6 +788,8 @@ for (const meta of PAGES) {
       coveredCount: covered.length,
       clippedAbove: clippedAbove.slice(0, 8),
       clippedAboveCount: clippedAbove.length,
+      cutShort: cutShort.slice(0, 8),
+      cutShortCount: cutShort.length,
       smallTargets: small.slice(0, 5),
       smallCount: small.length,
       bodyFontPx: parseFloat(getComputedStyle(document.body).fontSize),
@@ -751,6 +821,8 @@ for (const { meta, vp, audit, consoleErrors } of results) {
   const stranded = audit.unreachableCount > 0;
   const coveredUp = audit.coveredCount > 0;
   const clipped = audit.clippedAboveCount > 0;
+  const cut = audit.cutShortCount > 0;
+  const deadOn = audit.deadCount > 0;
   const flag = overflow
     ? 'OVERFLOW'
     : stranded
@@ -759,8 +831,12 @@ for (const { meta, vp, audit, consoleErrors } of results) {
         ? 'COVERED '
         : clipped
           ? 'CLIPPED '
-          : 'ok      ';
-  if (overflow || stranded || coveredUp || clipped) failures += 1;
+          : cut
+            ? 'CUT     '
+            : deadOn
+              ? 'DEAD    '
+              : 'ok      ';
+  if (overflow || stranded || coveredUp || clipped || cut || deadOn) failures += 1;
 
   console.log(
     `${flag} ${String(vp.w).padStart(4)}x${String(vp.h).padEnd(5)} ${vp.name}`
@@ -791,6 +867,20 @@ for (const { meta, vp, audit, consoleErrors } of results) {
       console.log(`           ${c.tag}${c.id ? '#' + c.id : `.${c.cls}`} top=${c.top}px`);
     }
   }
+  if (cut) {
+    console.log(`         ${audit.cutShortCount} sticky control(s) cut short by their own scroller:`);
+    for (const c of audit.cutShort) {
+      console.log(
+        `           ${c.tag}${c.id ? '#' + c.id : ''} ${c.text ? `"${c.text}"` : ''} ${c.shownPct}% shown in ${c.port}`
+      );
+    }
+  }
+  if (deadOn) {
+    console.log(`         ${audit.deadCount} control(s) on screen, uncovered, that no tap can reach (inert):`);
+    for (const c of audit.dead) {
+      console.log(`           ${c.tag}${c.id ? '#' + c.id : ''} ${c.text ? `"${c.text}"` : ''}`);
+    }
+  }
   if (overflow) {
     console.log(`         page is ${audit.overflowBy}px wider than the viewport`);
     for (const o of audit.offenders) {
@@ -813,11 +903,11 @@ for (const { meta, vp, audit, consoleErrors } of results) {
 
 console.log(
   failures === 0
-    ? `\nNo horizontal overflow, no stranded or covered controls, nothing clipped ` +
+    ? `\nNo horizontal overflow, no stranded, covered, cut-short or dead controls, nothing clipped ` +
       `above the fold: ${results.length} page/viewport ` +
       `combinations across ${PAGES.length} pages.`
-    : `\n${failures} of ${results.length} page/viewport combinations overflow, strand or ` +
-      `cover a control, or clip content above the fold.`
+    : `\n${failures} of ${results.length} page/viewport combinations overflow, strand, cover, ` +
+      `cut short or deaden a control, or clip content above the fold.`
 );
 // A stub cannot report its own absence. Every run loads
 // score-demo/status.html, which probes the API on load, so zero

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-07 - The full map on a phone, fixed where a tap did nothing
+
+- **The legend shows "Legend" on a phone held on its side.** On the smallest landscape screens its closed box was
+  shorter than its own button, so it showed an empty frame and a grey bar. Closed, it is now one dark button like
+  Layers; opened, it is unchanged.
+- **The result card's close button sits where it belongs.** It was drawn under the band kept for it, which left the
+  band empty at every phone size and, on the smallest phone on its side, cut the button by the card's edge.
+- **With a result open on a phone, the city and country buttons work.** They were drawn above the result card but
+  switched off with the rest of the map, so a tap on another city did nothing. Controls the card really covers stay
+  switched off, and no longer peek over its edge.
+- **A search that finds nothing gives the map back.** After a result, a search that was not found, or could not reach
+  the lookup service, left the map and its controls switched off on a phone until something else happened.
+- **The links under the search box sit on a small light pill.** On a phone, Privacy, Terms and More were printed
+  straight across the map, through the borough outlines and flight lines on a phone held on its side. They now sit on
+  a pill as wide as their words, centred under the search card; "More" opens the same card as before.
+
 ## 2026-12-07 - Score where you are on the website, and the map outlines credited
 
 - **"Score where I am" now works on the website's full map, as it already did in the iOS app.** Press the location

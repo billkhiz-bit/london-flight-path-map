@@ -302,11 +302,67 @@ for (const vp of VIEWPORTS) {
   console.log(`  ${okEarly ? 'ok  ' : 'FAIL'} an answer that lands before the map is drawn waits for it and is SHOWN`);
 }
 
+// A MESSAGE THAT REPLACES A RESULT GIVES THE MAP BACK (2026-12-07). A result covering the map marks its controls
+// inert (and, on a phone, undrawn); NOT FOUND and CONNECTION ISSUE are written over it by their own renderers, which
+// never measured again, so the legend, Layers and "Score where I am" stayed out of reach under a map back in view.
+// Reached on purpose: a borough first, its controls proven inert, then each message. (Exeter's NOT COVERED YET was
+// already right, through revealSheetIfMobile: it stays green without the fix, so it is not the case tested here.)
+const GIVE_BACK = [VIEWPORTS[1], VIEWPORTS[2]].flatMap((vp) => [
+  { vp, query: 'qwertyplace', title: 'NOT FOUND' },
+  { vp, query: 'ZZ1 1ZZ', title: 'CONNECTION ISSUE' },
+]);
+for (const { vp, query, title } of GIVE_BACK) {
+  const ctx = await browser.newContext({ viewport: vp, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
+    const m = route.request().url().match(/api\.postcodes\.io\/postcodes\/([A-Z0-9]+)$/i);
+    if (m && STUBS[m[1].toUpperCase()]) {
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 200, result: STUBS[m[1].toUpperCase()] }) });
+    }
+    return route.abort();
+  });
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelectorAll('path.borough').length > 20, null, { timeout: 30000 });
+  await page.evaluate(() => document.querySelector('path.borough').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  const covered = await page
+    .waitForFunction(() => document.getElementById('map-legend').inert === true, null, { timeout: 10000 })
+    .then(() => true, () => false);
+  // The result measures twice (now, and a frame + 350 ms later: scheduleMapInertSync). Searching before the second
+  // has run lets IT clear the flag after a fast message, and this check passed without the fix (measured). A visitor
+  // reads a result for longer than that, so let it pass first.
+  await page.waitForTimeout(1000);
+  await page.evaluate((q) => triggerSearch(q), query);
+  const said = await page
+    .waitForFunction((t) => document.getElementById('sidebar-title').textContent.trim() === t, title, { timeout: 20000 })
+    .then(() => true, () => false);
+  const back = await page
+    .waitForFunction(() => {
+      const ids = ['map-legend', 'layers-trigger'];
+      return ids.every((id) => {
+        const el = document.getElementById(id);
+        return el && !el.inert && getComputedStyle(el).visibility === 'visible';
+      });
+    }, null, { timeout: 5000 })
+    .then(() => true, () => false);
+  const left = await page.evaluate(() =>
+    [...document.getElementById('map-container').children].filter((el) => el.inert).map((el) => el.id || el.className)
+  );
+  await ctx.close();
+  checks++;
+  const ok = covered && said && back;
+  if (!ok) {
+    failures.push(!covered ? `${vp.label} ${title}: the borough result never covered the map (not reached)`
+      : !said ? `${vp.label} ${query}: never said ${title} (not reached)`
+      : `${vp.label}: ${title} over a result left the map's controls inert or undrawn: ${left.join(', ')}`);
+  }
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${vp.label.padEnd(9)} ${title} over a result gives the map's controls back`);
+}
+
 await browser.close();
 server.close();
 
-// districts + table size + at least 3 page fetches + lookups + PER_VIEWPORT per viewport.
-const expected = fixture.districts.length + 5 + PER_VIEWPORT * VIEWPORTS.length;
+// districts + table size + at least 3 page fetches + lookups + PER_VIEWPORT per viewport + the give-backs.
+const expected = fixture.districts.length + 5 + PER_VIEWPORT * VIEWPORTS.length + GIVE_BACK.length;
 if (checks < expected) {
   console.error(`\nFAIL: ran ${checks} checks, expected at least ${expected}.`);
   process.exit(1);
