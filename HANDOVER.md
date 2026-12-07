@@ -472,6 +472,27 @@ rounding first.
 
 ### THE ORDER OF OPERATIONS, for the next roll
 
+> **Since 2026-12-05 the roll goes in WITH the next planes roll** (Bill's pick A;
+> `docs/lessons/aws-and-loaders.md` has the story). The planes pages refuse an
+> NSPL the planes counts were not made on (November 2026: 26 districts). When ONS
+> publishes, download the edition and measure its delta, keeping the file BESIDE
+> `data/nspl.csv`; swap it in at the planes roll and run steps 1-7, then the
+> planes steps (`docs/lessons/in-progress-measurements.md`, the September roll)
+> on the new positions, with one preflight at the end. November 2026 is waiting
+> in `data/nspl-nov2026/` for the October planes roll (~14 Dec).
+> Two things the steps below predate: `PROVENANCE_PERIODS['ons-nspl']` in the
+> score Lambda moves with `NSPL_VINTAGE` (`tests/test_provenance_periods.py`),
+> and step 7's readers are now SIXTEEN files (2026-12-05). Re-run:
+> `build_borough_bands.py`, `load_defra_air_quality.py --live-only`, the road
+> and aircraft re-samples (`load_defra_raster.py` through
+> `scripts/load_road_rasters.sh` and `scripts/load_aircraft_rasters.sh`),
+> `build_aircraft_quiet_dataset.py`, `build_city_neighbourhoods.py --write-index`,
+> `adsb_postcode_averages.py` and the planes builders, `build_area_pages.py`.
+> Not readers to re-run: `remove_lost_readings.py` (one placing of one file, not
+> two editions: see the lesson's open question on moved postcodes) and the
+> analysis scripts `fit_airport_shape.py`, `fit_corridor_weight.py`,
+> `check_quiet_estimate_error.py`, `probe_aircraft_raster_coverage.py`.
+
 1. Load the table (`load_nspl.py`, checkpointed, ~1 h at the batch-write rate).
 2. `NSPL_VINTAGE` only AFTER the run; re-stamp `__META__`.
 3. `build_borough_bands.py --check` to size it, `--write --write-lambda` to

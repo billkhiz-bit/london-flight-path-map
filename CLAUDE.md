@@ -168,6 +168,11 @@ Or just describe what you need, I have full context of this project.
   written by `build_planes_pages.py`): rerun `build_area_pages.py --write` after any vintage or planes roll (its
   `--check` compares every page since 2026-11-01); on Windows `git add area/` and run it again, or the sitemap dates
   every page today. The sitemap dates a `--no-ff` merge's pages by the merge day (`--first-parent -m`); a fast-forward keeps commit dates.
+- **An NSPL roll goes in WITH the next planes roll** (Bill's pick A, 2026-12-05, claude.ai/artifact/Uzbx3KvYj1oEg2YK5mTKyJ):
+  `build_planes_pages.py` refuses an NSPL the planes counts were not made on (November 2026: 26 districts, "not the
+  averages' edition"), so a new edition is downloaded and its delta measured BESIDE `data/nspl.csv`, never over it, then
+  swapped in at the planes roll: table, bands, area pages, postcode tiers, then `adsb_postcode_averages.py`, one preflight.
+  Never loosen the refusal (HANDOVER s0, `docs/lessons/aws-and-loaders.md`).
 - **Quarterly crime roll** (first done 2026-10-23): set `EDITION` + `XLSX_FILE` in `refresh_crime_from_ons.py`
   (copied from the ONS page, never its `current` folder), then `--write-lambda --all`, `--write --all`,
   `--check --all`, `build_area_pages.py --write`, and re-derive METHODOLOGY s6 (`check_worked_example.py`);

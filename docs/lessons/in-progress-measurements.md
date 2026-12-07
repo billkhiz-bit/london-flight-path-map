@@ -561,7 +561,11 @@ fetcher again. **Before any roll, run the fetcher for the roll's months: it is w
 day's reports missing. The counter did not fall back to the aircraft alone: `metar_qnh()` reads six hours either side of
 the UTC day, so it held the evening before (and the morning after, where October was cached) and `_interp` drew a STRAIGHT
 LINE across the day's pressure. One day of about 270 in each average, wrong only as far as that day's pressure moved.
-**Owed: recount 30 Sep 2026 at the next planes roll** (Bill's call, 18 Nov: with the roll, not alone). 31 Dec 2025 had no
+**Owed: recount 30 Sep 2026 at the next planes roll** (Bill's call, 18 Nov: with the roll, not alone). **RECOUNTED
+5 Dec** (`--force`, 36 s; the old day file kept in `data/adsb/recount-2026-09-30-before/`), ahead of the October roll:
+every overflight cell IDENTICAL at both angles (the cone count does not read the field level), movements changed at 2 of
+15 airports (East Midlands +2 take-offs, Teesside +1 landing and +3 take-offs), a few hundred steps re-credited
+between an airport and "other". The averages pick it up at the October roll. 31 Dec 2025 had no
 track release, and `-air` files are N65's alone (the counter never reads them).
 
 **The lesson for every runner: a day that computes nothing is not a result.** The N65 runner counted a failure only when
