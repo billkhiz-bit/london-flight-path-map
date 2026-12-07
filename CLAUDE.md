@@ -272,6 +272,11 @@ Or just describe what you need, I have full context of this project.
 - **Phone vs desktop is `PHONE_LAYOUT = '(max-width: 900px), (max-height: 500px)'`**, stated by every @media
   rule (`tests/test_phone_layout_query.py`). Never test `innerWidth` against 900.
 - **`.no-result-yet`, not `.empty-state`**, marks "nothing searched yet".
+- **A control drawn on a phone is one a finger can press, whole** (2026-12-07): `syncMapInert()` inerts a covered map child only
+  if none of its controls is hit at its centre (the city chips sat drawn and dead above a borough card at every phone size); inert
+  chrome is hidden, never a sliver over the card; a message replacing a result gives the map back (it only GIVES: a postcode card
+  never took, and search-guide M-14 needs that); a sticky control pins IN its scroller's padding band with a negative `top`
+  (`top: 0` pins under it). `tests/responsive.mjs` CUT and DEAD, `tests/outside-coverage.mjs` (`docs/lessons/quality-gates.md`).
 - **Air measured nearby is ONE pair of functions** (`nearestSensor` / `nearestMonitor` in `js/street_report.mjs`)
   for the front page, the full map's panel (dynamic import) and both reports: 5 km, never "none nearby", a stale sensor file hidden, credits linked.
   **`/v1/environment` carries them as `airMeasuredNearby`** (Bill's pick A, 2026-11-18): the Lambda reads the SITE'S OWN two files (cached 1 h, never a copy) and `build_air_nearby` mirrors the JS, from the point asked; `backend/tests/test_air_nearby.py` runs the JS in node on the same files and holds every rule to it. Its figures go out as the file holds them and `distanceKm` as the site shows it (`shown_km`), so a caller rounds ONCE (review 2026-11-19: 1.0451 km read "1.1 km" in the extension). A monitor that closed during its year is worded by both as the days its mean covers, "1 January to 4 November 2024" (`monitorPeriod()` / `air_period_words()`, audit M-8, 2026-11-20; Canterbury had read "in 2024").

@@ -4214,6 +4214,27 @@
         .legend-toggle[aria-expanded='false'] ~ * {
           display: none !important;
         }
+        /* CLOSED, THE LEGEND IS ONE DARK CHIP, as on a phone held upright (2026-12-07). The height cap above
+           is the OPEN legend's: the band between the search card and the legend's bottom edge, less the
+           footer's row. On a phone on its side that band is 0 to 40 px (568x320: the footer ends at 201, the
+           legend's bottom edge is 194), so the closed legend, which holds only its button, was cut to 26 px:
+           38-41% of "Legend" showed under a scroll fade inside a light frame (50% at 740x360, 97% at
+           667x375), an empty box over a grey bar on the live site. A tap at its centre still reached it,
+           which is all the covered check asks; tests/responsive.mjs now also refuses a sticky control cut by
+           its own scroller. Closed it needs no cap: its one child is the 32 px button, 48 px with this
+           padding, so from its bottom edge (100dvh - 126px) it reaches y 146 at 568x320, 8 px under the
+           search card. Dark, unframed and padded like the Layers button beside it, the button's words no
+           longer sit against its edge either, as they did at every landscape size. */
+        .map-legend:has(> .legend-toggle[aria-expanded='false']) {
+          max-height: none;
+          padding: 8px 14px;
+          background: rgba(20, 20, 20, 0.92);
+          border: none;
+          border-radius: 4px;
+        }
+        .legend-toggle[aria-expanded='false'] {
+          background: transparent;
+        }
       }
 
       /* THE LAYERS POPOVER IS FOR SHORT VIEWPORTS AS WELL AS NARROW ONES
@@ -4601,6 +4622,22 @@
         .app[data-mview='search'] > .sidebar > .sheet-footer {
           pointer-events: none;
         }
+        /* ON A PILL OF ITS OWN, NOT PRINTED ACROSS THE MAP (Bill's pick B, 2026-12-07; review page
+           claude.ai/artifact/8wGVuMUswRQupNYTHCLLSb). Closed, the three links were set straight over the map: at 568x320
+           and 740x360 through London's outlines and flight lines. Now the row is a light pill as wide as its words,
+           centred under the search card, in the same row as Legend, "Score where I am" and Layers on a phone on its
+           side; one rule at every phone size. It stays transparent to the finger (the rule above) and its links keep
+           their own pointer events. Closed only: open, "More" keeps its card (`:has(.sheet-more[open])`), which this
+           selector would otherwise outrank. Open, it still covers Legend, locate and Layers and runs off a 568x320
+           screen, as on master: a finding of 2026-12-07, not this rule's. */
+        .app[data-mview='search'] > .sidebar > .sheet-footer:not(:has(.sheet-more[open])) {
+          width: fit-content;
+          margin: 6px auto 0;
+          padding: 2px 14px;
+          background: rgba(250, 250, 249, 0.94);
+          border: 1px solid rgba(20, 20, 20, 0.14);
+          border-radius: 999px;
+        }
         /* `.no-result-yet`, NOT `.empty-state` (2026-10-05, audit C-1). These
            rules hid `.empty-state`, which says how a panel LOOKS and came to
            wrap every search outcome too: not covered, not on the map, not
@@ -4781,10 +4818,20 @@
              button opens at the same y=247 it did as `absolute`. Measured
              at 390x844, 320x568 and 844x390: y=247 at every scroll depth.
              The cream background keeps the glyph legible over text scrolling
-             beneath it. */
+             beneath it.
+             IN THE BAND, NOT UNDER IT (2026-12-07). Sticky `top: 0` pins to the
+             card's CONTENT edge, under its 36px `padding-top`, so the button sat at
+             y 229-265 at every size and every scroll depth while the band the
+             padding reserves for it (193-229) stayed empty. At 568x320 the card's
+             window is 62px (193-256), so the button stood 9px out of it: 72% shown,
+             cut by its own card. `top: -36px` pins it in the band, and the -36px
+             moved from the bottom margin to the top one puts it there at rest too,
+             so the content still starts where it did (the button's net height is 0).
+             Measured, not assumed: the margin move alone left it at 229.
+             tests/responsive.mjs refuses a sticky control cut by its scroller. */
           position: sticky;
-          top: 0;
-          margin: 0 -8px -36px auto;
+          top: -36px;
+          margin: -36px -8px 0 auto;
           width: 36px;
           height: 36px;
           border: none;
@@ -4867,6 +4914,15 @@
         }
         .app[data-mview='search'] .layers-trigger[aria-expanded='true'] ~ #layer-toggles {
           bottom: calc(56px + env(safe-area-inset-bottom) + 62px);
+        }
+        /* COVERED CHROME IS NOT DRAWN EITHER (2026-12-07). With a result open the card covers the map and
+           syncMapInert() takes these controls out of reach; at 568x320 the card starts at y 154, so the top
+           of the closed legend (146) and of "Score where I am" (152) still showed above it, slivers of two
+           controls nobody could use. Hidden only while inert, so every other state draws as before. */
+        .app[data-mview='search'] .map-legend[inert],
+        .app[data-mview='search'] .map-controls[inert],
+        .app[data-mview='search'] .layers-trigger[inert] {
+          visibility: hidden;
         }
 
         /* SHORT VIEWPORT: OPEN DOWNWARDS FROM UNDER THE SEARCH CARD
@@ -14342,8 +14398,33 @@
         // phone the page had no heading. Same trade this comment already
         // describes, one level down: a fix scoped to "the children" reached
         // the one child that was never the problem.
+        //
+        // A CHILD A FINGER CAN STILL PRESS STAYS LIVE (2026-12-07). The panel's BOX holding the map's was the
+        // measure when the panel was opaque; the search view now leaves the top of the screen clear, so with a
+        // result open the city chips and the country tabs were drawn above the card, inert, and a tap on "West
+        // Midlands" landed on <main> and did nothing, at every phone size. Each covered child is now asked as a
+        // finger would ask it: made live, then its controls hit-tested at their centres (a hit test skips an inert
+        // node, so it must be live to be asked), and made inert again only if none of them is the thing under its
+        // own centre. Both writes are in one task, so nothing paints between them. The map's own shape holds no
+        // control and stays inert, as before. tests/responsive.mjs ("DEAD") finds a drawn, uncovered, inert control.
+        const CONTROLS = 'button, a[href], input, select, summary, [role="button"]';
+        const pressable = (child) =>
+          (child.matches(CONTROLS) ? [child] : [...child.querySelectorAll(CONTROLS)]).some((el) => {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height) return false;
+            const x = r.left + r.width / 2;
+            const y = r.top + r.height / 2;
+            if (x < 0 || y < 0 || x > window.innerWidth || y > window.innerHeight) return false;
+            const top = document.elementFromPoint(x, y);
+            return !!top && (top === el || el.contains(top));
+          });
         for (const child of map.children) {
-          child.inert = covering && !child.classList.contains('map-title');
+          if (!covering || child.classList.contains('map-title')) {
+            child.inert = false;
+            continue;
+          }
+          child.inert = false;
+          child.inert = !pressable(child);
         }
       }
 
@@ -14354,6 +14435,27 @@
         syncMapInert();
         if (typeof requestAnimationFrame === 'function') {
           requestAnimationFrame(() => setTimeout(syncMapInert, 350));
+        }
+      }
+
+      // A MESSAGE THAT REPLACES A RESULT GIVES THE MAP BACK (2026-12-07). A result marks the map's controls
+      // inert; a later search that ends in NOT FOUND or CONNECTION ISSUE writes the panel through innerHTML in
+      // its own renderer, and neither measured again (only the not-covered one does, through
+      // revealSheetIfMobile), so the legend, Layers, "Score where I am" and the city chips stayed out of reach
+      // under a map back in view (measured at 390x844 and 568x320). While anything is inert, a change to the
+      // panel's own children measures again, whichever renderer made it. tests/outside-coverage.mjs reaches both
+      // after a borough.
+      // IT ONLY GIVES BACK. Measuring on EVERY change also took the controls away under a postcode's card (its
+      // score rows land after the reveal's two measures, so on the live site a postcode card never inerts them),
+      // and that removed the keyboard path tests/search-guide.mjs M-14 holds (Layers by Enter, then Escape twice).
+      // Whether a postcode card should take them, as a borough card does, is a decision of its own, not this fix.
+      {
+        const panel = document.getElementById('sidebar-content');
+        const map = document.getElementById('map-container');
+        if (panel && map && typeof MutationObserver === 'function') {
+          new MutationObserver(() => {
+            if ([...map.children].some((child) => child.inert)) scheduleMapInertSync();
+          }).observe(panel, { childList: true });
         }
       }
 

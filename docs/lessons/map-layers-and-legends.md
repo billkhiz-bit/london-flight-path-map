@@ -131,3 +131,16 @@ for that reason.
   in the build, the tests or the deploy could fail, because each read the local files. The drift check caught it (7
   UNREACHABLE), since it reads the tracked manifest and asks the live origin. Keep that order of trust: when a builder
   starts writing a new kind of file, add its deploy line in the same change, then prove it from the origin.
+- THE CLOSED LEGEND ON A SHORT SCREEN IS A CHIP (2026-12-07). Under `(max-height: 500px)` the legend's cap
+  (`100dvh - 126px - --sheet-footer-bottom`) left a band 0-40 px tall, because the sheet footer sits straight under the
+  search card (it ends at 201 at 568x320): the closed legend showed 38-41% of its 32 px button inside its light frame,
+  50% at 740x360. Closed, `.map-legend:has(> .legend-toggle[aria-expanded='false'])` drops the cap and the frame and is
+  one dark chip padded like Layers (48 px, 8 px under the search card at 568x320); open, nothing changed. Bill saw it
+  as "an empty box". `tests/responsive.mjs` CUT holds it; the story is in `quality-gates.md`.
+- THE CLOSED FOOTER IS A PILL (Bill's pick B, 2026-12-07; review page claude.ai/artifact/8wGVuMUswRQupNYTHCLLSb).
+  `.app[data-mview='search'] > .sidebar > .sheet-footer:not(:has(.sheet-more[open]))`: `fit-content`, centred, a light
+  fill (rgba(250,250,249,0.94)) and a hairline edge, radius 999px; it stays `pointer-events: none` with its links opting
+  in. At 568x320 it sits at 152-184, clear of Legend, locate and Layers (measured, all six phone sizes). The OPEN "More"
+  card is untouched, and on master too it covers those three controls and, at 568x320, runs six links off the screen:
+  a finding, not yet fixed. `--sheet-footer-bottom` is measured at load and on resize only (188 px at every size in an
+  emulated phone, where the pill's bottom is 184-218): never quote it as following the pill.
