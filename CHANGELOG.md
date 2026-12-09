@@ -2818,9 +2818,7 @@ stage list grew underneath them.
 - **This is NOT a clearance search and must not be read as one.** Two marks
   read; no word-level sweep for other Cubitt-formative marks, no class-42 check.
   The rule is unchanged: **attorney opinion, never file first.** What it does
-  establish is the asymmetry - leaving `SKY STORE` (Sky Ltd, classes 9 **and**
-  42, with a reputation and the SkyDrive/Skyscape precedents) for a field whose
-  nearest neighbours make speakers and guitar pedals.
+  establish is that this candidate's nearest neighbours make speakers and guitar pedals.
 
 ### Also - two auth claims that had gone false
 
