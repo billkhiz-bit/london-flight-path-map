@@ -1,6 +1,5 @@
 # Changelog
 
-<!-- RENAME-DATE: this entry's date is the switch day -->
 ## 2026-12-09 - Sky Score is now Underflight
 
 - **The product has a new name and a new web address: Underflight, at underflight.app.** Nothing else changes: the
@@ -15,6 +14,17 @@
 - **Rebuilt with the new name:** the area pages, the Bay Area page, the sample street report and its picture, the
   talks handout, the link-preview pictures (now drawn by `scripts/render_preview_png.mjs`, which keeps the map and
   redraws the words) and the Google Play feature graphic.
+- **The front page says it once, for a while:** a strip above the top bar, "Sky Score is now Underflight: the same maps
+  and data under a new name. What changed", linking the /changes notice, until 9 March 2027; and the old name as the
+  organisation's `alternateName` for search engines until 7 June 2027, the day skyscore.co.uk stops forwarding
+  (`OLD_HOST_FORWARD_UNTIL`). `tests/test_rename_transition.py` turns red the day after each date while its piece is
+  still there, so none outlives its day by accident.
+- **The old name is held to the places that explain the change**: terms, privacy, the /changes notice and the
+  front page's two (`test_the_former_name_only_where_the_rename_is_explained`). It found one the text swap could not
+  reach, the sample area summary PDF on /reports/ ("Compiled with Sky Score"), now regenerated from today's data.
+- Comments and runbooks the swap had rewritten are true again: email still goes from skyscore.co.uk, the SES identity
+  verified there, and `check_aws_permissions.py` reads that identity (it was looking for one on underflight.app, which
+  does not exist yet).
 
 ## 2026-12-07 - The full map on a phone, fixed where a tap did nothing
 

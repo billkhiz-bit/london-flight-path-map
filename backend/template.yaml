@@ -14,8 +14,8 @@ Globals:
     MemorySize: 256
     Environment:
       Variables:
-        # '*' — NOT the CloudFront URL. The site's canonical origin has been
-        # https://underflight.app since May 2026; pinning this to the legacy
+        # '*' — NOT the CloudFront URL. The site's canonical origin was
+        # https://skyscore.co.uk from May 2026 and https://underflight.app from 9 Dec 2026; pinning this to the legacy
         # CloudFront domain made browsers on the canonical origin (and the
         # native app's WebView origin) silently block every consumer data
         # panel (epc, sold-prices, transport, nhs, favourites) — found by the
@@ -1162,7 +1162,7 @@ Resources:
               Resource: !GetAtt MailTable.Arn
         # SES's From-address condition waits for Bill's first preview, which tests it live (M-4): the sender is
         # "Underflight <noreply@skyscore.co.uk>", so a condition on that whole parameter would refuse every send, and
-        # the deploy user cannot invoke this function to try one first. underflight.app is the account's only identity.
+        # the deploy user cannot invoke this function to try one first. skyscore.co.uk is the account's only identity.
         # That first preview (2026-12-01) was refused ses:SendRawEmail: the sender passes its own MIME
         # (Content={'Raw': ...}, for the RFC 8058 unsubscribe headers), which SES checks as a raw send. Nothing was sent.
         - Statement:
@@ -1392,7 +1392,7 @@ Parameters:
   # consent-by-link wording (OPERATIONS.md s3.9 step 4): the page and the flag
   # describe one behaviour, so a fresh stack matches its pages and merging
   # that branch is the flip. Before it, `off` and a deploy that changed
-  # nothing. Requires underflight.app verified in SES eu-west-2 and the
+  # nothing. Requires the sender's domain (skyscore.co.uk) verified in SES eu-west-2 and the
   # account out of the sandbox, or every signup 503s at the send; rollback
   # is `--parameter-overrides SignupVerify=off` on the next deploy AND a
   # revert of the pages (s3.9 "Rollback"). At a rename the sender below

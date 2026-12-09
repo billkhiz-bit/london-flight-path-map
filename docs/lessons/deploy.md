@@ -161,3 +161,33 @@ The `.env` file is gitignored. The EPC SAM parameter uses `NoEcho: true` so the 
 - EPC: regenerate from the My account page on `get-energy-performance-data.communities.gov.uk` whenever the token has touched a chat log, terminal scrollback, or any unencrypted persistence
 - Update `.env`, then **`sh scripts/rotate_epc_token.sh`** (added 2026-09-18) - it refuses a token equal to the one the last deploy used (read from gitignored `backend/samconfig.toml`, which `sam deploy` writes), refuses a dirty `backend/`, deploys, and verifies `/epc` from the origin on `available: true` AND `count > 0`, because a rejected token answers **200 with `available: false`** by design and a status check passes it. Do the three steps back to back: regenerating retires the old token at once, so `/epc` is degraded until the deploy lands.
 
+## A new domain on the distribution (the rename, 2026-12-09)
+
+The order that worked, every step checked from outside before the next:
+1. **The certificate** (ACM, us-east-1, ALL the names in one: a distribution takes one certificate). `flightmap-dev`
+   has no ACM rights, so it is requested in the console; its DNS validation records go in at Cloudflare.
+2. **DNS** at Cloudflare: each name a CNAME to `d1oe4ftwutjpf.cloudfront.net`, **DNS only** (proxied, Cloudflare
+   would serve its own certificate and the alias check fails).
+3. **`attach_custom_domain.py`** adds the aliases and the certificate (it ran from Claude's shell at Bill's ask,
+   not refused). Every name then answers 200 over HTTPS with the old pages.
+4. **Backend, then web, then the forwarding function last**: forwarding before the pages are renamed would send
+   the old address to pages that still carry the old name. `install_cloudfront_index_rewrite.py` publishes the
+   function: the auto-mode classifier REFUSED it from Claude's shell (CloudFront publishes are Bill's); the `!`
+   form that runs in PowerShell and Git Bash alike is
+   `python -c "import os,runpy,sys; os.environ['AWS_PROFILE']='flightmap'; sys.argv=['install_cloudfront_index_rewrite.py']; runpy.run_path('scripts/install_cloudfront_index_rewrite.py', run_name='__main__')"`.
+
+Three things that looked like faults and were not:
+- **This PC cached the new name's NXDOMAIN.** It was looked up before its record existed, and Windows keeps a negative
+  answer up to the zone's SOA minimum (1800 s); `ipconfig /flushdns` needs elevation. Look a new name up only after
+  its record exists, and check it with `curl --resolve underflight.app:443:<IPv4 from 1.1.1.1>` (this PC has no IPv6).
+- **The forwarded query comes back reordered** (`?utm_source=x&b=2` as `?b=2&utm_source=x`): the function rebuilds
+  the query from CloudFront's object, which keeps no order. Compare parameters as a set.
+- **Edges served the old 200 for a minute or two** after the publish. Check again before calling it broken.
+
+The SAM deploy named `ConfirmUrlBase` and `SignupSenderAddress` because SAM keeps a parameter's LIVE value over a new
+template default; the changeset's Parameters were read before executing it. `ChatFunctionRole`'s "Modify" is the
+usual dynamic `ScoreFunction.Arn` re-evaluation and appears in every changeset.
+
+The preflight of a rename takes ~25 minutes longer once: the Bay Area flood advisory caches its California
+re-measure by the SOURCE of every script it loads, and the swap edited two of them (text only).
+

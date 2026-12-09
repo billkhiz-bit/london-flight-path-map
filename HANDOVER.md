@@ -1788,11 +1788,11 @@ All traced with evidence in `AUDIT_REPORT_2026-08-12.md`.
 `EMAIL_AUTH_SETUP.md` has the full sequence. Summary:
 
 - **Sending works today** via Gmail "Send mail as" — it is **not aligned**.
-  Gmail signs as `gmail.com` while `From:` says `underflight.app`.
+  Gmail signs as `gmail.com` while `From:` says `skyscore.co.uk`.
 - **Do first, 2 minutes, zero risk:** publish DMARC at `p=none` in Cloudflare.
   It cannot affect delivery and starts the reports.
 - **Then:** Google Workspace (~£5/mo) for real DKIM alignment, SPF update,
-  verify with **Show original** that DKIM passes *for underflight.app*, not for
+  verify with **Show original** that DKIM passes *for skyscore.co.uk*, not for
   `gmail.com`.
 - **Warm outreach needs none of this** and is unblocked today.
 

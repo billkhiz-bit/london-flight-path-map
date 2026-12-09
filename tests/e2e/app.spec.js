@@ -24,8 +24,7 @@ test.describe('Core loading', () => {
     // THIS SUITE READS THE LIVE SITE (playwright.config.js baseURL), so it holds what is true before and after a deploy:
     // the heading starts with the brand. Its full name, "Underflight: noise and liveability map" (2026-11-11), is held on
     // this clone's index.html by tests/search-guide.mjs.
-    // RENAME-DATE: this reads the LIVE site, so it takes either name until the switch is deployed; then Underflight only.
-    await expect(page.locator('#map-title-text')).toHaveText(/^(Underflight|Sky Score)/);
+    await expect(page.locator('#map-title-text')).toHaveText(/^Underflight/);
   });
 
   test('the layer toggles are exactly the layers that render', async ({ page }) => {

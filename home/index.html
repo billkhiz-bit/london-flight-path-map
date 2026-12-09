@@ -28,7 +28,9 @@
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <!-- For search engines (2026-11-02): who publishes the site, and the site itself. Never a price here: prices
-         live on /pricing only, and tests/test_public_wording.py reads every JSON-LD block for them. -->
+         live on /pricing only, and tests/test_public_wording.py reads every JSON-LD block for them. The old name is
+         the organisation's alternateName until 7 June 2027, the day the old address stops forwarding (2026-12-09;
+         tests/test_rename_transition.py), so a search for it still finds the site. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -37,6 +39,7 @@
             "@type": "Organization",
             "@id": "https://underflight.app/#organization",
             "name": "Underflight",
+            "alternateName": "Sky Score",
             "url": "https://underflight.app/",
             "logo": "https://underflight.app/icons/apple-touch-icon.png",
             "email": "support@skyscore.co.uk",
@@ -102,6 +105,10 @@
       a { color: inherit; }
       :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+      /* The rename, said once (Bill's pick B, 2026-12-09): a strip above the bar, this page only, until 9 March 2027. */
+      .renamed { padding: 8px var(--gutter); background: var(--tint); border-bottom: 1px solid var(--line); text-align: center; }
+      .renamed p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--dark); }
+      .renamed a { color: var(--dark); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
       header.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gutter); }
       .brand { font-family: var(--font-display); font-weight: 700; font-size: 18px; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
       nav.top-nav { display: flex; gap: 4px; flex-wrap: wrap; }
@@ -917,6 +924,11 @@
   </head>
   <body>
     <a class="skip" href="#pc">Skip to the search</a>
+    <!-- THE RENAME, SAID ONCE (Bill's pick B, 2026-12-09, claude.ai/artifact/CVtV4V6grH6ZWiL4AppgQd): the front page only,
+         until 9 March 2027. tests/test_rename_transition.py goes red from the day after while it is still here. -->
+    <aside class="renamed" aria-label="Our new name">
+      <p>Sky Score is now Underflight: the same maps and data under a new name. <a href="/changes#renamed">What changed</a></p>
+    </aside>
     <header class="top">
       <a class="brand" href="/">Underflight</a>
       <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>

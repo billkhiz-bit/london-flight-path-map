@@ -2,7 +2,7 @@
 One-shot script to attach the site's names to the existing CloudFront
 distribution EGSSPJKLFL33M: underflight.app, and every name its viewer
 function forwards there (www, the .co.uk and .io endings, and skyscore.co.uk
-for its forwarding year).
+until OLD_HOST_FORWARD_UNTIL in install_cloudfront_index_rewrite.py).
 
 Pre-requisite: an ACM certificate in us-east-1 covering EVERY name in
 ALT_DOMAIN_NAMES (a distribution takes one certificate, so it names the old

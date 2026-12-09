@@ -688,7 +688,7 @@ is what caused the 2026-09-03 outage.
 
 > **STATUS 2026-11-21: steps 1 to 4 DONE; the flip is branch `signup-verify-on`, waiting on Bill's OK of the
 > privacy wording, then step 5.** Re-probed 21 Nov (`check_aws_permissions.py`, "I17 readiness"): sandbox exit DONE
-> (`ProductionAccessEnabled=True`, granted 10 Nov), identity `underflight.app` VERIFIED, DKIM SUCCESS; DMARC live 10 Nov.
+> (`ProductionAccessEnabled=True`, granted 10 Nov), identity `skyscore.co.uk` VERIFIED, DKIM SUCCESS; DMARC live 10 Nov.
 > **The 5 Oct residual (audit M-3) is BUILT on that branch**: `mailbox_key()` counts `name+tag@` as `name@` for every
 > domain and drops dots only for gmail.com / googlemail.com (one inbox there, two people anywhere else); a day ceiling,
 > `SEND_CEILING_PER_DAY` (200, env-settable), counts only emails really sent, so one script hammering a capped address
@@ -763,12 +763,12 @@ for the count. The detail below is kept as the reasoning.
 
 **STATUS 2026-09-28: step 1 DONE except SPF/DMARC; step 3 DONE; step 2 NOT YET.
 **UPDATE 2026-11-10: DMARC LIVE** (`v=DMARC1; p=none; rua=` Cloudflare's report address; seen on Cloudflare's and
-Google's resolvers). Keep `p=none` while Bill's own mail leaves as underflight.app through Gmail's "Send mail as"
+Google's resolvers). Keep `p=none` while Bill's own mail leaves as skyscore.co.uk through Gmail's "Send mail as"
 (signed gmail.com, so not aligned). **Step 2 DONE 2026-11-10:** Bill submitted the request in the console (the form now has no use-case box: mail type
 Transactional, website, language, terms); GRANTED within minutes, case 179433521300094, 50,000 a day at 14 a second.
 Nothing sends while `SignupVerify` is off. BEFORE the flip (step 5) the 3.9 residual matters more now that SES can
 send 50,000 a day: a global daily send ceiling and sub-address normalisation for the per-address cap.**
-Identity `underflight.app` created in eu-west-2, Easy DKIM RSA-2048; the three
+Identity `skyscore.co.uk` created in eu-west-2, Easy DKIM RSA-2048; the three
 DKIM CNAMEs were published in Cloudflare (DNS only) and the identity reads
 **verified, DKIM SUCCESS** the same hour. The DMARC record is Bill's: the
 auto-mode classifier refuses DNS changes from Claude's session.
@@ -780,7 +780,7 @@ auto-mode classifier refuses DNS changes from Claude's session.
 > you". Our record only matters with a CUSTOM MAIL FROM domain, and
 > `get-email-identity` shows none is configured (`MailFromAttributes` holds
 > no `MailFromDomain`). DMARC passes through aligned DKIM (Easy DKIM,
-> `d=underflight.app`). Leave `v=spf1 include:_spf.mx.cloudflare.net ~all`
+> `d=skyscore.co.uk`). Leave `v=spf1 include:_spf.mx.cloudflare.net ~all`
 > alone. If a custom MAIL FROM is ever set up, it needs its OWN SPF and MX
 > on that subdomain, not an edit to this record.
 The IAM paste of step 3 landed (23 granted, 0 denied). Step 2 (sandbox exit)
@@ -790,7 +790,7 @@ alone proves the two verbs on a deploy that changes no behaviour, instead of
 first meeting them inside the flip.
 
 1. **SES identity (console, eu-west-2).** SES -> Identities -> Create ->
-   Domain `underflight.app`, Easy DKIM. Publish the three DKIM CNAMEs SES
+   Domain `skyscore.co.uk`, Easy DKIM. Publish the three DKIM CNAMEs SES
    prints at Cloudflare (DNS only), and a DMARC TXT if none exists
    (`v=DMARC1; p=none; rua=mailto:support@skyscore.co.uk`). No SPF edit:
    see the 2026-10-07 correction above.

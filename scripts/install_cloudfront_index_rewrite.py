@@ -64,8 +64,8 @@ FUNCTION_COMMENT = 'index.html for subdirs; 301 other names and old .html names'
 CANONICAL_HOST = 'underflight.app'
 # EVERY OTHER NAME GOES TO THE SAME PAGE ON IT (the rename, 2026-12). The distribution answers to
 # each of these too, and each answers 301 to CANONICAL_HOST in one hop, path and query kept: www,
-# the .co.uk and .io endings, and the old name for its forwarding year (Sky agreed the transition,
-# 8 Dec 2026). scripts/attach_custom_domain.py attaches exactly these names and CANONICAL_HOST, and
+# the .co.uk and .io endings, and the old name until OLD_HOST_FORWARD_UNTIL (below).
+# scripts/attach_custom_domain.py attaches exactly these names and CANONICAL_HOST, and
 # tests/test_cloudfront_function.py holds the two lists equal. The cloudfront.net name is never
 # forwarded: the deploy checks read the origin through it. Nor is anything under /.well-known/:
 # Apple fetches its app-link file without following a redirect, and security.txt belongs to the
@@ -79,6 +79,12 @@ FORWARD_HOSTS = (
     'skyscore.co.uk',
     'www.skyscore.co.uk',
 )
+# The old name forwards until this day and no longer (Bill, 2026-12-09). tests/test_rename_transition.py
+# goes red the day after while OLD_HOSTS are still forwarded: then take them out of FORWARD_HOSTS, re-run
+# this script and attach_custom_domain.py, or move the date on purpose. Its domain renews by itself
+# (Cloudflare auto-renew) until then.
+OLD_HOSTS = ('skyscore.co.uk', 'www.skyscore.co.uk')
+OLD_HOST_FORWARD_UNTIL = '2027-06-07'
 FORWARD_JS = ', '.join(f"'{host}': true" for host in FORWARD_HOSTS)
 FUNCTION_CODE = """var MOVED = {
     '/privacy.html': '/privacy',
