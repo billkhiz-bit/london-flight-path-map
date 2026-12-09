@@ -102,8 +102,8 @@ Or just describe what you need, I have full context of this project.
 - **Scale direction**: scores rise = better and are labelled with the good thing (`Quiet Skies 8/10`);
   measurements rise = worse and are labelled with the bad thing (`Aircraft noise 2/10`). The site/extension
   "disagreement" is one value under two labels: do NOT harmonise it.
-- **Branding**: "Sky Score" in all public text (rebrand decided; candidate names stay OUT of this public repo
-  until domains are bought). "Sky Score Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
+- **Branding**: "Sky Score" in all public text (rebrand decided; the new name stays OUT of this public repo
+  until Bill files the UK mark, though its domains are bought: Bill, 8 Dec; the switch waits on a local branch). "Sky Score Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
   `terms.html` ONLY. **Cubitt33 is not VAT-registered: never write "+ VAT".**
 - **Wording rules**: never call the whole product "open government data"/OGL (UK routes come from the UK AIP,
   credit "UK AIP (NATS)"); FAA routes carry the FAA's "as is, without warranty" line wherever shown; shares
