@@ -1,5 +1,5 @@
 """
-Sky Score v3.1, DEFRA Lden raster sampler.
+Underflight v3.1, DEFRA Lden raster sampler.
 
 One-time batch script that samples the DEFRA Strategic Noise Mapping
 (Round 4, 2022) Lden raster at every UK postcode centroid and writes the
@@ -16,7 +16,7 @@ INPUTS NEEDED:
   1. DEFRA Lden GeoTIFF (~500 MB, free, OGL v3.0).
 
      Strategic noise mapping is published as separate Aircraft and Road
-     datasets. For Sky Score's positioning, we recommend the Aircraft
+     datasets. For Underflight's positioning, we recommend the Aircraft
      dataset (the consumer-site differentiator). To combine road +
      aircraft noise, see the "Combined exposure" note below.
 

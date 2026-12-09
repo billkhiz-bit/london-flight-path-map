@@ -1,4 +1,4 @@
-"""Sky Score for Claude: a LOCAL MCP server over the live Sky Score API (2026-10-22).
+"""Underflight for Claude: a LOCAL MCP server over the live Underflight API (2026-10-22).
 
 Option 1 of the MCP idea (Bill, 2026-10-22): Claude Desktop or Claude Code starts this over stdio on the
 owner's own machine, and every figure Claude gives comes from the API's own response, carried through with its
@@ -38,10 +38,10 @@ REPO = Path(__file__).resolve().parent.parent
 # that at a stage or a local mock would have sent this server's key there too, over http if it said so.
 API_BASE = os.environ.get('SKY_SCORE_MCP_API_BASE', 'https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod')
 # The only hosts the key is ever sent to, over https: the API's own. Anything else is refused before a keyed call.
-KEY_HOSTS = frozenset({'2gjfdzg20c.execute-api.eu-west-2.amazonaws.com', 'api.skyscore.co.uk'})
+KEY_HOSTS = frozenset({'2gjfdzg20c.execute-api.eu-west-2.amazonaws.com', 'api.underflight.app', 'api.skyscore.co.uk'})
 KEY_VAR = 'SKY_SCORE_MCP_KEY'
 TIMEOUT_S = 30
-UA = 'Sky Score local MCP server (skyscore.co.uk)'
+UA = 'Underflight local MCP server (underflight.app)'
 Persona = Literal['balanced', 'family', 'investor', 'firsttime', 'quietlife', 'renter', 'commuter', 'laterlife']
 # A UK postcode or a US ZIP (with an optional +4), as typed; the API resolves and refuses what it cannot place.
 POSTCODE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$')
@@ -49,7 +49,7 @@ NAME = re.compile(r"^[A-Za-z][A-Za-z .,'&()-]{0,59}$")
 CITY = re.compile(r'^[a-z]{2,20}$')
 
 INSTRUCTIONS = """\
-Sky Score measures how liveable a UK, New York or San Francisco Bay Area place is: aircraft noise,
+Underflight measures how liveable a UK, New York or San Francisco Bay Area place is: aircraft noise,
 affordability, price growth, liveability and environment. Answer ONLY from what the tools return, and follow
 these rules:
 - Bay Area cities are asked by NAME (Palo Alto), not ZIP. Their crime, road-noise and flood inputs are on US
@@ -70,7 +70,7 @@ these rules:
 - This is information, not advice: not a survey, a valuation or a conveyancing search.
 """
 
-mcp = FastMCP('Sky Score', instructions=INSTRUCTIONS)
+mcp = FastMCP('Underflight', instructions=INSTRUCTIONS)
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=True)
 
 
@@ -107,7 +107,7 @@ def _get(path, params=None, keyed=False):
     if keyed:
         base = urllib.parse.urlparse(API_BASE)
         if base.scheme != 'https' or base.hostname not in KEY_HOSTS:
-            raise ToolError('SKY_SCORE_MCP_API_BASE is not the Sky Score API over https, so the key is not sent')
+            raise ToolError('SKY_SCORE_MCP_API_BASE is not the Underflight API over https, so the key is not sent')
         key = api_key()
         if not key:
             raise ToolError(f'{KEY_VAR} is not set: add the server\'s own key to the repo\'s .env (see mcp-server/README.md)')
@@ -133,11 +133,11 @@ def _get(path, params=None, keyed=False):
         if key:
             # an error page that echoed the key would put it in Claude's context; it never leaves this function
             message = message.replace(key, '[key]')
-        raise ApiError(e.code, f'Sky Score API {e.code} on {path}: {message or e.reason}', note) from None
+        raise ApiError(e.code, f'Underflight API {e.code} on {path}: {message or e.reason}', note) from None
     except (urllib.error.URLError, TimeoutError) as e:
-        raise ToolError(f'Sky Score API unreachable on {path}: {getattr(e, "reason", e)}') from None
+        raise ToolError(f'Underflight API unreachable on {path}: {getattr(e, "reason", e)}') from None
     except ValueError:
-        raise ToolError(f'Sky Score API answered {path} with something that is not JSON') from None
+        raise ToolError(f'Underflight API answered {path} with something that is not JSON') from None
 
 
 _regions = None
@@ -211,9 +211,9 @@ def _score(place, params, listing):
             # a refusal with a way round it (a Bay Area ZIP: the city is scored by NAME) is not "not covered"
             raise ToolError(f'{place} cannot be scored as asked. {e.note} ({e})') from None
         if listing:
-            raise ToolError(f"{place} is not a borough of {params.get('city')}; Sky Score lists it under "
+            raise ToolError(f"{place} is not a borough of {params.get('city')}; Underflight lists it under "
                             f"{', '.join(listing)}: ask again with that city. ({e})") from None
-        raise ToolError(f'{place} is NOT COVERED YET by Sky Score, or is not a place it can find; there is no '
+        raise ToolError(f'{place} is NOT COVERED YET by Underflight, or is not a place it can find; there is no '
                         f'score for it. list_regions lists what is covered. ({e})') from None
 
 
@@ -235,7 +235,7 @@ def _compare_params(place, city):
 @mcp.tool(title='Score an area', annotations=READ_ONLY)
 def score_area(place: str, city: str | None = None, persona: Persona = 'balanced',
                compare_previous: bool = False) -> dict[str, Any]:
-    """Sky Score for one place: a UK postcode (SW11 1AA), a New York ZIP (10001), or a borough name (Hounslow).
+    """Underflight for one place: a UK postcode (SW11 1AA), a New York ZIP (10001), or a borough name (Hounslow).
 
     A borough name finds its own city; `city` (a list_regions key) is needed only where two cities share the
     name, and a postcode or ZIP always places itself. `persona` sets the weights. `compare_previous` adds the
@@ -273,7 +273,7 @@ def compare_areas(places: list[str], city: str | None = None, persona: Persona =
 
 @mcp.tool(title='List covered regions', annotations=READ_ONLY)
 def list_regions() -> dict[str, Any]:
-    """The cities and boroughs Sky Score covers, with each city's key and postcode format."""
+    """The cities and boroughs Underflight covers, with each city's key and postcode format."""
     return _get('/v1/regions')
 
 

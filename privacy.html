@@ -10,12 +10,12 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; form-action 'self';"
     />
-    <title>Sky Score - Privacy Policy</title>
+    <title>Underflight - Privacy Policy</title>
     <meta
       name="description"
-      content="Sky Score privacy policy: what we collect (almost nothing), what we don't, how the 'Score where I am' feature uses your location, and your UK GDPR rights."
+      content="Underflight privacy policy: what we collect (almost nothing), what we don't, how the 'Score where I am' feature uses your location, and your UK GDPR rights."
     />
-    <link rel="canonical" href="https://skyscore.co.uk/privacy" />
+    <link rel="canonical" href="https://underflight.app/privacy" />
     <meta name="theme-color" content="#fafaf9" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -223,7 +223,7 @@
     <div class="wrap">
       <header>
         <div class="top">
-          <a class="brand" href="/">Sky Score</a>
+          <a class="brand" href="/">Underflight</a>
           <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
           <nav class="top-nav" id="site-nav" aria-label="Site" popover>
             <button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button>
@@ -236,7 +236,8 @@
           </nav>
         </div>
         <h1>Privacy Policy</h1>
-        <p class="updated">Last updated: 2026-12-07 · Effective: 2026-05-09</p>
+        <!-- RENAME-DATE: Last updated is the switch day -->
+        <p class="updated">Last updated: 2026-12-09 · Effective: 2026-05-09</p>
       </header>
 
       <main>
@@ -261,9 +262,9 @@
            tests, two different answers, both currently true.
            The ICO registration must now be in the company's name. -->
       <p>
-        <strong>Sky Score</strong> is a trading name of CUBITT33 LTD, a company registered in England and Wales
+        <strong>Underflight</strong> (formerly Sky Score) is a trading name of CUBITT33 LTD, a company registered in England and Wales
         (company number 13651304), whose registered office is 50 Pembroke Road, London W8 6NX. Web:
-        <a href="https://skyscore.co.uk">skyscore.co.uk</a>. Contact: <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a>.
+        <a href="https://underflight.app">underflight.app</a>. Contact: <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a>.
       </p>
       <p>For data protection purposes, we act as the <strong>data controller</strong> for the limited data described below.</p>
 
@@ -271,7 +272,7 @@
 
       <h3>2a. Data you actively give us</h3>
       <p>
-        <strong>Browsing and scoring: none.</strong> Using the Sky Score website or apps does not require an account, email address,
+        <strong>Browsing and scoring: none.</strong> Using the Underflight website or apps does not require an account, email address,
         name, phone number, or any other identifying information. <strong>Saving a place is the one exception</strong> and is covered in &sect;2e. There are no payment forms or surveys. Searching a postcode does
         not collect anything; the optional score-update list and news by email, both described below, are the only places the
         consumer site asks for an address, and neither is ever a condition of seeing a score.
@@ -298,8 +299,8 @@
       <!-- Added 2026-11-22 with the front page's news strip (js/news-signup.mjs), wording approved by Bill that day. It
            opens and closes with the strip and the template's UpdatesList as ONE change (tests/test_news_flags.py). -->
       <p id="news">
-        <strong>News by email (optional, added 22 November 2026):</strong> you can ask for occasional emails from us about Sky
-        Score: new places we cover, new data, and what the figures show. You join with the form on our front page; we never
+        <strong>News by email (optional, added 22 November 2026):</strong> you can ask for occasional emails from us about
+        Underflight: new places we cover, new data, and what the figures show. You join with the form on our front page; we never
         add anyone who has not asked.
         We collect your email address, and when you joined and the words you agreed to, and nothing else. We send at most
         one email a month. <!-- Added 2026-12-04 (audit M-4, Bill's pick A): the news sender's sent#<issue>#<hash> rows,
@@ -359,7 +360,7 @@
         this site (on <a href="/pricing">the pricing page</a> and <a href="/api/">the API page</a>, for example) open a booking
         page run by Calendly, a scheduling service based in the United States, under its own privacy notice. Opening it
         takes you to Calendly's own site, which receives what any website you visit does (your IP address and browser
-        details, and its own cookies, under its own notices) and is told that you came from skyscore.co.uk, but not which
+        details, and its own cookies, under its own notices) and is told that you came from underflight.app, but not which
         page or anything you searched. If you book, Calendly collects the name and email address you enter, your answer to
         its one question (what you would like from the call, and any postcodes you add) and the email address of anyone you
         add as a guest, and passes them to us; the
@@ -377,7 +378,7 @@
       <ul>
         <li>Your device's location (latitude + longitude) is read, after your browser or phone asks your permission</li>
         <li>The coordinates are sent to <a href="https://api.postcodes.io">api.postcodes.io</a> (a free postcode lookup service built on UK government open data, under the Open Government Licence)</li>
-        <li>The response (your nearest UK postcode) is shown to you and used to fetch a Sky Score</li>
+        <li>The response (your nearest UK postcode) is shown to you and used to fetch an Underflight score</li>
         <li>The coordinates are <strong>not</strong> stored, logged, profiled, or shared anywhere else</li>
       </ul>
       <p>If you deny the location permission, the rest of the site and app work normally - you just have to type a postcode manually.</p>
@@ -394,7 +395,7 @@
 
       <h3>2d. Server logs (AWS)</h3>
       <p>
-        Sky Score's backend runs on AWS Lambda + API Gateway in the <code>eu-west-2</code> region (London). Each Lambda function
+        Underflight's backend runs on AWS Lambda + API Gateway in the <code>eu-west-2</code> region (London). Each Lambda function
         writes an execution log containing request timestamps, paths, response codes, error traces and, for API calls, the ID of
         the API key used (an identifier, never the key itself). When the score API cannot give a score (a "not found"
         answer), the log also records which kind of reason it was, for example a postcode outside the places we cover or one
@@ -441,10 +442,10 @@
 
       <h3 id="people-we-contact">2g. People we contact</h3>
       <p>
-        If you run or represent an organisation we contact about Sky Score (a residents&rsquo; association, a council team or a
+        If you run or represent an organisation we contact about Underflight (a residents&rsquo; association, a council team or a
         firm), we hold the organisation&rsquo;s name and the contact details it publishes, such as a role email address or
         office phone number, which we find on its own website or on a public register (the Charity Commission or Companies
-        House). We use them only to tell the organisation about Sky Score and to follow up at most twice, because we have a
+        House). We use them only to tell the organisation about Underflight and to follow up at most twice, because we have a
         legitimate interest in letting organisations know about a free, relevant service. We do not buy contact lists. We
         keep these details for 12 months after our last contact, or less if you ask. If you would rather not hear from us,
         reply to say so: we will stop, and keep only a note of the address so that we never contact it again.
@@ -578,7 +579,7 @@
       </div>
       <p>
         Everything in the "transient" rows above is passed straight through to answer your search and is never
-        stored by Sky Score. The rows marked US or Germany are the ones worth noting if you need UK-only
+        stored by Underflight. The rows marked US or Germany are the ones worth noting if you need UK-only
         processing: the healthcare lookup goes to a server in Germany, your browser loads the
         New York and Bay Area map layers from US-hosted services (fonts come from our own site), and a demo booking is held by Calendly in the US. We correct this table when the code changes, and on
         2026-08-04 we corrected it because it had been incomplete rather than because the code had changed.
@@ -591,7 +592,7 @@
 
       <h2>5. Public source data</h2>
       <p>
-        Sky Score's <em>content</em> (the underlying scores) is computed from public datasets. Most are under the
+        Underflight's <em>content</em> (the underlying scores) is computed from public datasets. Most are under the
         <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>:
         DEFRA Strategic Noise Maps (aircraft and road), DEFRA background air quality maps, HM Land Registry House Price
         Index and Price Paid Data, the EPC certificate register, ONS National Statistics Postcode Lookup, ONS
@@ -626,12 +627,12 @@
 
       <h2>7. Children</h2>
       <p>
-        Sky Score has no minimum age requirement and does not knowingly collect data from children. The iOS app is
+        Underflight has no minimum age requirement and does not knowingly collect data from children. The iOS app is
         rated 4+ on the App Store.
       </p>
 
       <h2>8. Cookies (web only)</h2>
-      <p>The Sky Score website (skyscore.co.uk) does <strong>not</strong> use cookies. The native iOS and Android apps do not use cookies either.</p>
+      <p>The Underflight website (underflight.app) does <strong>not</strong> use cookies. The native iOS and Android apps do not use cookies either.</p>
 
       <h2>9. Security</h2>
       <p>
@@ -656,7 +657,7 @@
       </main>
 
       <footer>
-        &copy; 2026 Bilal Khizar · <a href="/">Back to Sky Score</a> · <a href="/about/">About</a> · <a href="/terms">Terms</a> ·
+        &copy; 2026 Bilal Khizar · <a href="/">Back to Underflight</a> · <a href="/about/">About</a> · <a href="/terms">Terms</a> ·
         <a href="https://github.com/billkhiz-bit/london-flight-path-map">GitHub</a>
       </footer>
     </div>

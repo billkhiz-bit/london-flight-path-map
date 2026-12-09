@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 LD = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
 
 
@@ -99,13 +99,13 @@ class BreadcrumbLdTests(unittest.TestCase):
 
     def test_the_helper_escapes_a_closing_tag_in_a_name(self):
         import build_area_pages as area  # pylint: disable=import-outside-toplevel
-        out = area.breadcrumb_ld([('Sky Score', '/'), ('A </script> B', '/x/')])
+        out = area.breadcrumb_ld([('Underflight', '/'), ('A </script> B', '/x/')])
         inner = LD.fullmatch(out).group(1)
         self.assertNotIn('</', inner)
         self.assertEqual(json.loads(inner)['itemListElement'][1]['name'], 'A </script> B')
 
 
-def _page(ld_items, links=(('Sky Score', '/'), ('Areas', '/area/')), canonical=SITE + '/area/london/hounslow/'):
+def _page(ld_items, links=(('Underflight', '/'), ('Areas', '/area/')), canonical=SITE + '/area/london/hounslow/'):
     nav = ' &rsaquo; '.join(f'<a href="{h}">{w}</a>' for w, h in links) + ' &rsaquo; London'
     ld = json.dumps({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
         {'@type': 'ListItem', 'position': i, 'name': n, 'item': u} for i, (n, u) in enumerate(ld_items, 1)]})
@@ -114,7 +114,7 @@ def _page(ld_items, links=(('Sky Score', '/'), ('Areas', '/area/')), canonical=S
             f'<script type="application/ld+json">{ld}</script></body></html>')
 
 
-GOOD = [('Sky Score', SITE + '/'), ('Areas', SITE + '/area/'), ('Hounslow', SITE + '/area/london/hounslow/')]
+GOOD = [('Underflight', SITE + '/'), ('Areas', SITE + '/area/'), ('Hounslow', SITE + '/area/london/hounslow/')]
 
 
 class TheCheckCatchesItsDefectsTests(unittest.TestCase):

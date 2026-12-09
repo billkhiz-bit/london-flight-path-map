@@ -16,7 +16,7 @@ WHAT IT PROMISES, each held by backend/tests/test_news_sender.py:
     (so a run cut short is finished by running it again); the rows expire a week after the month (audit I-3, M-2);
   - only an issue whose file says "approved": true is sent to the list (Bill sets it, in the repo, after the preview);
   - layout D (Bill's pick 2026-12-01: Stitch's layout rebuilt; it replaced layout A, the letter), the fixed subject
-    "Sky Score news: <Month YYYY>", every link on skyscore.co.uk with the campaign tags js/count.mjs allows (totals
+    "Underflight news: <Month YYYY>", every link on underflight.app with the campaign tags js/count.mjs allows (totals
     only, never who), no images, nothing remote, no tracking pixel; an item's large fact and its note are its own words;
   - the plain-text part carries the same words.
 """
@@ -47,9 +47,9 @@ logger.setLevel(logging.INFO)
 
 AWS_REGION = os.environ.get('AWS_REGION', 'eu-west-2')
 MAIL_TABLE = os.environ.get('MAIL_TABLE', 'london-flight-map-mail')
-SES_FROM = os.environ.get('SES_FROM', 'Sky Score <noreply@skyscore.co.uk>')
-SES_REPLY_TO = 'Sky Score <support@skyscore.co.uk>'
-SITE = os.environ.get('CONFIRM_URL_BASE', 'https://skyscore.co.uk').rstrip('/')
+SES_FROM = os.environ.get('SES_FROM', 'Underflight <noreply@skyscore.co.uk>')
+SES_REPLY_TO = 'Underflight <support@skyscore.co.uk>'
+SITE = os.environ.get('CONFIRM_URL_BASE', 'https://underflight.app').rstrip('/')
 ISSUES = Path(__file__).resolve().parent / 'issues'
 ISSUE_ID = re.compile(r'^(\d{4})-(0[1-9]|1[0-2])$')
 EMAIL = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
@@ -58,7 +58,7 @@ TOKEN = re.compile(r'^[A-Za-z0-9_-]{20,64}$')
 PREVIEW_LINK_ID = 'preview-not-a-real-unsubscribe-token'
 # js/count.mjs CAMPAIGN_KEYS: the site counts visits from an issue in total; nothing names who clicked.
 CAMPAIGN = (('utm_source', 'news'), ('utm_medium', 'email'))
-FOOTER = "You're getting this because you signed up for Sky Score news at skyscore.co.uk. At most one email a month."
+FOOTER = "You're getting this because you signed up for Underflight news at underflight.app. At most one email a month."
 FONT = "-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 # Layout D (Bill's pick 2026-12-01, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU): Stitch's layout, rebuilt with the site's
 # own colours and the issue's own words. The orange sits on the dark masthead only (6.8:1 there; on a light ground it is
@@ -132,7 +132,7 @@ def load_issue(issue_id: str) -> dict:
     issue = json.loads(path.read_text(encoding='utf-8'))
     if issue.get('id') != issue_id:
         raise Refused('the file names another issue')
-    want = f'Sky Score news: {month_name(issue_id)}'
+    want = f'Underflight news: {month_name(issue_id)}'
     if issue.get('subject') != want:
         raise Refused(f'the subject must be "{want}"')
     items = issue.get('items') or []
@@ -143,8 +143,8 @@ def load_issue(issue_id: str) -> dict:
             if not isinstance(item.get(key), str) or not item[key].strip():
                 raise Refused(f'every item needs a {key}')
         parts = urlsplit(item['link'])
-        if parts.scheme != 'https' or parts.netloc != 'skyscore.co.uk' or parts.query or parts.fragment:
-            raise Refused(f'links go to a skyscore.co.uk page, without a query: {item["link"]}')
+        if parts.scheme != 'https' or parts.netloc != 'underflight.app' or parts.query or parts.fragment:
+            raise Refused(f'links go to an underflight.app page, without a query: {item["link"]}')
         for key in ('topic', 'fact', 'factNote'):
             if key in item and (not isinstance(item[key], str) or not item[key].strip()):
                 raise Refused(f'a {key}, when given, has words')
@@ -182,7 +182,7 @@ def _masthead(heading: str, month: str) -> str:
     e = html.escape
     return (
         f'<tr><td bgcolor="{DARK}" style="background:{DARK};padding:20px 22px 22px;border-radius:12px">{TABLE}><tr>'
-        f'<td style="font:700 17px/1.3 {FONT};color:{WHITE}">Sky Score</td>'
+        f'<td style="font:700 17px/1.3 {FONT};color:{WHITE}">Underflight</td>'
         f'<td align="right" style="font:400 13px/1.3 {FONT};color:{LINE}">News by email</td></tr></table>'
         '<div style="margin:14px 0;border-top:1px solid #3a3a38;font-size:0;line-height:0">&nbsp;</div>'
         f'<div style="font:600 12px/1.4 {FONT};letter-spacing:.08em;text-transform:uppercase;color:{ORANGE}">'
@@ -258,7 +258,7 @@ def render(issue: dict, token: str, preview: bool = False) -> tuple[str, str, st
         if item.get('fact'):
             text.append(' - '.join(x for x in (item['fact'], item.get('factNote')) if x))
         text += [item['body'], f'{item["label"]}: {tagged(item["link"], iid)}', '']
-    text += [FOOTER, f'Unsubscribe in one click: {stop}', '', 'Sky Score - https://skyscore.co.uk', '']
+    text += [FOOTER, f'Unsubscribe in one click: {stop}', '', 'Underflight - https://underflight.app', '']
 
     rows = [_masthead(heading, month_name(iid)), _contents(intro, items)]
     rows += [_card(item, GROUNDS[n % len(GROUNDS)], iid) for n, item in enumerate(items)]
@@ -271,7 +271,7 @@ def render(issue: dict, token: str, preview: bool = False) -> tuple[str, str, st
         f'<div style="max-width:560px;margin-top:18px;padding:16px 12px 0;border-top:1px solid {LINE};'
         f'font:400 12.5px/1.6 {FONT};color:{MID};text-align:center">{e(FOOTER)}<br>'
         f'<a href="{e(stop, quote=True)}" style="color:{DARK};font-weight:600">Unsubscribe in one click</a><br>'
-        f'Sky Score - <a href="https://skyscore.co.uk" style="color:{MID}">skyscore.co.uk</a></div>'
+        f'Underflight - <a href="https://underflight.app" style="color:{MID}">underflight.app</a></div>'
         '</td></tr></table></body></html>'
     )
     return subject, '\n'.join(text), page
@@ -286,7 +286,7 @@ def message(to: str, subject: str, text: str, page: str, stop: str) -> bytes:
     msg['Reply-To'] = SES_REPLY_TO
     msg['Subject'] = subject
     msg['Date'] = formatdate(localtime=False)
-    msg['Message-ID'] = make_msgid(domain='skyscore.co.uk')
+    msg['Message-ID'] = make_msgid(domain='underflight.app')
     msg['List-Unsubscribe'] = f'<{stop}>'
     msg['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click'
     msg.attach(MIMEText(text, 'plain', 'utf-8'))

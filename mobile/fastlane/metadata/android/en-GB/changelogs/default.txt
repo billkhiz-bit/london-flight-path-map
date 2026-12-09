@@ -1,4 +1,4 @@
-First release of Sky Score for Android. Features:
+First release of Underflight for Android. Features:
 • Live noise + livability scores for any UK postcode
 • Tap-to-score map with aircraft, road, and air-quality overlays
 • Personalised buyer profiles (family, first-time, later-life, etc.)

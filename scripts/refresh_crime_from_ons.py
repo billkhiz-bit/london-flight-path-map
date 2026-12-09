@@ -35,7 +35,7 @@ cities have held entries since 2026-08-11, and for the eight that had never
 been written the site rendered TWO false sentences from the absent fields:
 "Offence breakdown not published for this area" (audit I5 - Table C4 carries
 the breakdown for every CSP row, and --check has read those columns for every
-city since August) and, on the 43 boroughs with no `crimeVintage`, "Sky Score
+city since August) and, on the 43 boroughs with no `crimeVintage`, "Underflight
 estimate - ONS publishes no recorded-crime rate for this area, so this figure
 is our own and is not attributable to them" - a DISCLAIMER of ONS on figures
 that are ONS's, verified against ONS by the blocking preflight stage on every

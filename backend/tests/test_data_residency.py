@@ -152,7 +152,7 @@ class EnvironmentNoticeTests(unittest.TestCase):
 
     Live defect, 2026-09-07 (audit I4). At TR1 1DT (Truro) the response carried:
 
-        aircraftQuietBasis: "...outside every city Sky Score covers"
+        aircraftQuietBasis: "...outside every city Underflight covers"
         notices[0]:         "...DEFRA publishes contours for part of this area"
 
     The notice was selected by `'postcode-nyc' if city == 'nyc' else 'postcode'`,

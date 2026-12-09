@@ -199,11 +199,11 @@ class SignupHandlerTests(unittest.TestCase):
         # Allowed origin should be echoed back (not '*'), per N-Sec-4 lockdown.
         result = self.app.handler(
             {'httpMethod': 'OPTIONS',
-             'headers': {'Origin': 'https://skyscore.co.uk'}},
+             'headers': {'Origin': 'https://underflight.app'}},
             None,
         )
         self.assertEqual(result['headers']['Access-Control-Allow-Origin'],
-                         'https://skyscore.co.uk')
+                         'https://underflight.app')
 
     def test_cors_origin_canonical_fallback_for_unknown(self):
         # Hostile / unknown origin should fall back to the canonical site,
@@ -214,25 +214,25 @@ class SignupHandlerTests(unittest.TestCase):
             None,
         )
         self.assertEqual(result['headers']['Access-Control-Allow-Origin'],
-                         'https://skyscore.co.uk')
+                         'https://underflight.app')
         self.assertNotEqual(result['headers']['Access-Control-Allow-Origin'], '*')
 
     def test_cors_origin_canonical_fallback_when_no_origin(self):
         # No Origin header at all (server-to-server, curl, etc.) → canonical.
         result = self.app.handler({'httpMethod': 'OPTIONS', 'headers': {}}, None)
         self.assertEqual(result['headers']['Access-Control-Allow-Origin'],
-                         'https://skyscore.co.uk')
+                         'https://underflight.app')
 
     def test_cors_origin_lowercase_header_also_works(self):
         # API Gateway can deliver headers as either 'Origin' or 'origin'
         # depending on stage / proxy; both must be honoured.
         result = self.app.handler(
             {'httpMethod': 'OPTIONS',
-             'headers': {'origin': 'https://www.skyscore.co.uk'}},
+             'headers': {'origin': 'https://www.underflight.app'}},
             None,
         )
         self.assertEqual(result['headers']['Access-Control-Allow-Origin'],
-                         'https://www.skyscore.co.uk')
+                         'https://www.underflight.app')
 
     def test_native_webview_origins_match_capacitor_config(self):
         # The notify form runs inside the Capacitor WebView too, whose origin

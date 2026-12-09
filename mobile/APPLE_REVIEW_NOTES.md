@@ -25,17 +25,17 @@ To update the text: edit `notes.txt`, then run `bundle exec fastlane ios metadat
 ```
 Hi Apple Review Team,
 
-Thanks for taking the time to review Sky Score. A few notes that might help:
+Thanks for taking the time to review Underflight. A few notes that might help:
 
 1. WHAT THE APP DOES
 
-Sky Score is a UK property data tool that gives postcode-level scores on aircraft noise, affordability, growth, and overall livability. The data is sourced from public datasets (DEFRA Strategic Noise Maps, HM Land Registry, EPC certificates, NHS/TfL, Ministry of Housing data) under the Open Government Licence v3.0.
+Underflight is a UK property data tool that gives postcode-level scores on aircraft noise, affordability, growth, and overall livability. The data is sourced from public datasets (DEFRA Strategic Noise Maps, HM Land Registry, EPC certificates, NHS/TfL, Ministry of Housing data) under the Open Government Licence v3.0.
 
 The user value is letting people see noise and livability data that listings sites have a structural reason to hide — the data is public but it's not surfaced anywhere consumer-friendly.
 
 2. SECTION 4.2 — MINIMUM FUNCTIONALITY
 
-Sky Score is more than a website wrapper. The native app provides a feature that the web version cannot deliver as effectively:
+Underflight is more than a website wrapper. The native app provides a feature that the web version cannot deliver as effectively:
 
    • "Score where I am" button — uses the device's GPS via CoreLocation
      (through @capacitor/geolocation) to identify the user's current
@@ -71,10 +71,10 @@ postcodes manually.
 
 5. DATA + PRIVACY
 
-The full privacy policy is at https://skyscore.co.uk/privacy. Key points:
+The full privacy policy is at https://underflight.app/privacy. Key points:
 - No accounts, no email collection, no tracking IDs
 - Anonymous analytics via GoatCounter (privacy-respecting, no cookies)
-- All API calls go to skyscore.co.uk's own AWS API Gateway, plus
+- All API calls go to underflight.app's own AWS API Gateway, plus
   api.postcodes.io for postcode lookups
 - No third-party SDKs for advertising, analytics, or tracking
 
@@ -87,12 +87,12 @@ questionnaire as 4+ / suitable for all ages.
 
 If you have any questions or need clarification:
 - Email: support@skyscore.co.uk
-- Web: https://skyscore.co.uk/
+- Web: https://underflight.app/
 
 Thanks again for the review.
 
 — Bilal Khizar
-   Sky Score
+   Underflight
 ```
 
 ---

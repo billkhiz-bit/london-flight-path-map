@@ -3,7 +3,7 @@
 The SEO audit of 2026-11-10 found 395 of 498 planes pages with titles past the ~60 characters a search result shows,
 nearly every area and planes description past ~160, and no share tags at all on the planes pages (a link pasted into a
 chat or a post showed a bare address). `build_area_pages.page_title()` and `fit()` are the one rule for both builders:
-a title keeps " | Sky Score" only where it fits, a description is the longest of its versions that fits, never cut
+a title keeps " | Underflight" only where it fits, a description is the longest of its versions that fits, never cut
 mid-word. Held here on the pages as built, as a visitor (or a crawler) gets them; the planes pages are gitignored, so
 where they are absent (CI) only the area pages are read.
 """
@@ -40,7 +40,7 @@ def problems(text: str) -> list[str]:
         found.append('og:description is not the description')
     if not canonical or meta.get('og:url') != canonical.group(1):
         found.append('og:url is not the canonical address')
-    if meta.get('og:site_name') != 'Sky Score' or meta.get('twitter:card') != 'summary':
+    if meta.get('og:site_name') != 'Underflight' or meta.get('twitter:card') != 'summary':
         found.append('no og:site_name or twitter:card')
     return found
 
@@ -106,11 +106,11 @@ class PageMeta(unittest.TestCase):
         self.assertEqual(bad, {}, f'{len(bad)} pages: {bad}')
 
     def test_a_title_keeps_the_brand_only_where_it_fits(self):
-        self.assertEqual(area.page_title('Camden noise & liveability score'), 'Camden noise & liveability score | Sky Score')
+        self.assertEqual(area.page_title('Camden noise & liveability score'), 'Camden noise & liveability score | Underflight')
         long = 'Planes overhead in B93: flight paths over Solihull'  # 50, and 62 with the brand
         self.assertEqual(area.page_title(long, 'Planes overhead in B93, Solihull'), long)
         too_long = 'x' * 61
-        self.assertEqual(area.page_title(too_long, 'Short'), 'Short | Sky Score')
+        self.assertEqual(area.page_title(too_long, 'Short'), 'Short | Underflight')
 
     def test_a_description_is_the_longest_version_that_fits_never_a_cut(self):
         self.assertEqual(area.fit('a' * 161, 'b' * 160, 'c'), 'b' * 160)

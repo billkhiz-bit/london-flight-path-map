@@ -1,8 +1,8 @@
-"""The "Sky Score" brand goes home from every public page (Bill, 2026-10-19).
+"""The "Underflight" brand goes home from every public page (Bill, 2026-10-19).
 
-Bill asked that clicking "Sky Score" anywhere, top left for example, brings a visitor back to the front page.
+Bill asked that clicking "Underflight" anywhere, top left for example, brings a visitor back to the front page.
 Most pages already linked it; the full map's title and /score-demo/'s heading did not. This finds the FIRST
-"Sky Score" a visitor sees on each page (outside scripts, styles and the <title>) and asserts it sits inside a
+"Underflight" a visitor sees on each page (outside scripts, styles and the <title>) and asserts it sits inside a
 link to "/". The pages are FOUND, not listed, so a new page is held to it the day it is added; the few that
 have no brand are declared with a reason, and a declared page that gains one fails too, so the list cannot
 go stale in either direction.
@@ -16,18 +16,18 @@ REPO = Path(__file__).resolve().parents[1]
 PATTERNS = ('*.html', 'home/**/*.html', 'api/**/*.html', 'open-data/**/*.html', 'talks/*.html',
             'bay-area/*.html', 'score-demo/*.html', 'area/**/index.html', 'how-it-works/*.html', 'about/*.html',
             'planes-overhead/**/index.html')  # gitignored, built by scripts/build_planes_pages.py (2026-10-28)
-# Pages with no site brand, and why. A page here that DOES link its first "Sky Score" home must leave.
+# Pages with no site brand, and why. A page here that DOES link its first "Underflight" home must leave.
 NO_BRAND = {
     'home/moved/preview/index.html': 'redirect stub for the old /preview/: its only job is the link home',
     'home/moved/preview/reports/index.html': 'redirect stub for the old /preview/reports/',
-    'talks/how-sky-score-works.html': 'printed handout: "Sky Score" is in the document title, and a PDF has no site bar',
+    'talks/how-sky-score-works.html': 'printed handout: "Underflight" is in the document title, and a PDF has no site bar',
 }
 SKIP = ('script', 'style', 'title', 'template', 'noscript')
 VOID = ('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr')
 
 
 class FirstBrand(html.parser.HTMLParser):
-    """Whether the first visible "Sky Score" text is inside <a href="/">: True, False, or None if absent."""
+    """Whether the first visible "Underflight" text is inside <a href="/">: True, False, or None if absent."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -48,7 +48,7 @@ class FirstBrand(html.parser.HTMLParser):
                 break
 
     def handle_data(self, data):
-        if self.links_home is None and not self.skipping and 'Sky Score' in data:
+        if self.links_home is None and not self.skipping and 'Underflight' in data:
             self.links_home = any(t == 'a' and a.get('href') == '/' for t, a in self.stack)
 
 
@@ -68,7 +68,7 @@ def pages():
 class TheBrandGoesHome(unittest.TestCase):
     def test_every_public_page_links_its_brand_home(self):
         missing = {p for p in pages() if p not in NO_BRAND and first_brand(REPO / p) is not True}
-        self.assertEqual(missing, set(), 'the first "Sky Score" on these pages is not a link to "/"')
+        self.assertEqual(missing, set(), 'the first "Underflight" on these pages is not a link to "/"')
 
     def test_the_declared_pages_still_have_no_brand_link(self):
         stale = {p for p in NO_BRAND if (REPO / p).exists() and first_brand(REPO / p) is True}

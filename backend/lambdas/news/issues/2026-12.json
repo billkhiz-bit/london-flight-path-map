@@ -1,7 +1,7 @@
 {
   "id": "2026-12",
   "approved": true,
-  "subject": "Sky Score news: December 2026",
+  "subject": "Underflight news: December 2026",
   "heading": "What's new this month",
   "intro": "Five changes to the data since last month.",
   "items": [
@@ -11,7 +11,7 @@
       "fact": "January to September 2026",
       "factNote": "at nine airports",
       "body": "The counts of planes passing over each postcode now cover January to September 2026, at nine airports.",
-      "link": "https://skyscore.co.uk/planes-overhead/",
+      "link": "https://underflight.app/planes-overhead/",
       "label": "See the planes over your area"
     },
     {
@@ -20,7 +20,7 @@
       "fact": "September 2026",
       "factNote": "UK House Price Index",
       "body": "Every UK council area's prices and price trend now use the UK House Price Index for September.",
-      "link": "https://skyscore.co.uk/area/",
+      "link": "https://underflight.app/area/",
       "label": "Browse council areas"
     },
     {
@@ -29,7 +29,7 @@
       "fact": "2025",
       "factNote": "DEFRA's new CMAQ-Urban model",
       "body": "A postcode's air figures now come from DEFRA's modelled maps for 2025. We checked the new model against DEFRA's own monitors first, and it came closer to their readings than the old one.",
-      "link": "https://skyscore.co.uk/how-it-works/",
+      "link": "https://underflight.app/how-it-works/",
       "label": "How the figures are made"
     },
     {
@@ -38,7 +38,7 @@
       "fact": "Within 5 km",
       "factNote": "the nearest air-quality monitor",
       "body": "A postcode's answer now shows the nearest air-quality monitor within 5 km, measured, beside DEFRA's modelled figure for its square.",
-      "link": "https://skyscore.co.uk/map/",
+      "link": "https://underflight.app/map/",
       "label": "Open the full map"
     },
     {
@@ -47,7 +47,7 @@
       "fact": "914 postcode districts",
       "factNote": "under the ODbL",
       "body": "The counts behind Planes overhead, for 914 postcode districts and nine airports, are now a free download under the ODbL: anyone may reuse them, commercially too, with credit.",
-      "link": "https://skyscore.co.uk/open-data/",
+      "link": "https://underflight.app/open-data/",
       "label": "Get the open data"
     }
   ]

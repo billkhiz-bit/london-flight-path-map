@@ -1,11 +1,11 @@
 ---
 name: preflight
-description: Run all quality checks before committing Sky Score code. Covers frontend JS/HTML, Python backend + root test suites, ESLint, ruff, API-URL drift, and Playwright.
+description: Run all quality checks before committing Underflight code. Covers frontend JS/HTML, Python backend + root test suites, ESLint, ruff, API-URL drift, and Playwright.
 allowed-tools: Bash, Read, Grep, Glob, Agent
 argument-hint: "[--fix to auto-fix] [--skip-e2e to skip Playwright]"
 ---
 
-# Sky Score Preflight
+# Underflight Preflight
 
 Run before every commit.
 

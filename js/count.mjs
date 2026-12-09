@@ -151,10 +151,10 @@ if (location.hash === '#toggle-goatcounter') {
  *  `calendly.com/<slug>` would otherwise have been counted as `nav-<slug>`. It is counted below, by its destination.
  *  "This site" is every host that serves it (2026-10-30 review): www answers too, so an absolute www or CloudFront
  *  link in a bar is still ours and must not drop out of the ~20 Nov read. */
-const OWN_HOSTS = new Set(['skyscore.co.uk', 'www.skyscore.co.uk', 'd1oe4ftwutjpf.cloudfront.net']);
+const OWN_HOSTS = new Set(['underflight.app', 'www.underflight.app', 'skyscore.co.uk', 'www.skyscore.co.uk', 'd1oe4ftwutjpf.cloudfront.net']);
 export function navSlug(href) {
   try {
-    const url = new URL(href, 'https://skyscore.co.uk');
+    const url = new URL(href, 'https://underflight.app');
     if (!OWN_HOSTS.has(url.hostname)) return '';
     const slug = url.pathname.replace(/^\/+|\/+$/g, '');
     return /^[a-z][a-z-]{0,30}$/.test(slug) ? slug : '';
@@ -205,11 +205,11 @@ const EMAIL_SUBJECTS = {
   'Area study for a council': 'council-area-study',
   '90-day pilot for a council': 'council-pilot',
   'Annual licence for a council': 'council-licence',
-  'Sky Score 90-day pilot': 'api-pilot',
-  'Sky Score Professional tier': 'api-professional',
-  'Sky Score Enterprise licence': 'api-enterprise',
-  'Sky Score API integration': 'api-integration',
-  'Sky Score API status': 'api-status',
+  'Underflight 90-day pilot': 'api-pilot',
+  'Underflight Professional tier': 'api-professional',
+  'Underflight Enterprise licence': 'api-enterprise',
+  'Underflight API integration': 'api-integration',
+  'Underflight API status': 'api-status',
 };
 
 /** A mailto link's counted name ('support', 'correction', an allow-listed name or 'other'); '' for any other link. */

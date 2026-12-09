@@ -10,32 +10,32 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
-<title>Sky Score API: property noise and liveability data</title>
+<title>Underflight API: property noise and liveability data</title>
 <meta name="description" content="Property data API: 0-10 noise, affordability, growth, liveability and environment scores per UK postcode, NYC ZIP or Bay Area city. Free tier; method published.">
-<link rel="canonical" href="https://skyscore.co.uk/api/">
+<link rel="canonical" href="https://underflight.app/api/">
 <meta name="theme-color" content="#f4f3ef">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://skyscore.co.uk/api/">
-<meta property="og:title" content="Sky Score API · property noise and liveability data">
+<meta property="og:url" content="https://underflight.app/api/">
+<meta property="og:title" content="Underflight API · property noise and liveability data">
 <meta property="og:description" content="0-10 noise, affordability, growth, liveability and environment scores per UK postcode, New York ZIP and Bay Area city. Every figure sourced. OpenAPI 3.0.">
-<meta property="og:site_name" content="Sky Score">
+<meta property="og:site_name" content="Underflight">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Sky Score API · property data">
+<meta name="twitter:title" content="Underflight API · property data">
 <meta name="twitter:description" content="UK property noise and liveability data API for aggregators, conveyancers, councils and Sharia-compliant home-finance providers.">
 
 <!-- JSON-LD: helps both Google Rich Results and LLM-driven discovery
-     surfaces understand what Sky Score is. Schema.org/SoftwareApplication
+     surfaces understand what Underflight is. Schema.org/SoftwareApplication
      is the closest fit for a B2B API. -->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  "name": "Sky Score API",
+  "name": "Underflight API",
   "applicationCategory": "DeveloperApplication",
   "applicationSubCategory": "Property Data API",
   "operatingSystem": "Cloud",
-  "url": "https://skyscore.co.uk/api/",
+  "url": "https://underflight.app/api/",
   "description": "Property data API providing 0-10 noise, affordability, growth, liveability and environment scores per UK postcode or NYC ZIP. Anchored on DEFRA, DfE, ONS, and HM Land Registry open data.",
   "offers": [
     {
@@ -48,8 +48,8 @@
   ],
   "publisher": {
     "@type": "Organization",
-    "name": "Sky Score",
-    "url": "https://skyscore.co.uk/",
+    "name": "Underflight",
+    "url": "https://underflight.app/",
     "email": "support@skyscore.co.uk"
   },
   "featureList": [
@@ -119,7 +119,7 @@
   /* Seven links need 689 px beside the name (measured 2026-10-29) and fit from ~750 px, so from the Menu's 680 px line
      to 760 px they dropped onto a row of their own. Here each link's sides go from 12 to 7 px; the open phone menu's
      own padding outranks this rule. front-page.mjs 16g measures the row at 681 and 760. */
-  @media (max-width: 760px) { nav.top-nav a { padding-left: 7px; padding-right: 7px; } }
+  @media (max-width: 760px) { nav.top-nav a { padding-left: 6px; padding-right: 6px; } }
 
   /* 1440, as /pricing: the coloured bands should reach the bar's right edge on a laptop. */
   main { padding: 24px var(--gutter) 40px; max-width: 1440px; }
@@ -289,7 +289,7 @@
 <body>
 
 <header class="top">
-  <a class="brand" href="/">Sky Score</a>
+  <a class="brand" href="/">Underflight</a>
   <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
   <nav class="top-nav" id="site-nav" aria-label="Site" popover>
     <button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button>
@@ -304,7 +304,7 @@
 </header>
 
 <main>
-  <h1>The Sky Score API</h1>
+  <h1>The Underflight API</h1>
   <p class="lead">UK property noise and liveability data, anchored to DEFRA, DfE and ONS, in one JSON call per postcode, with the source of every figure in the response. Free tier of 10,000 requests a month, with self-service sign-up.</p>
   <div class="actions">
     <a class="go" href="/score-demo/index.html">Try the live demo</a>
@@ -485,7 +485,7 @@ console.log(environment.no2AnnualMeanUgm3, environment.roadNoiseLdenDb);</pre></
       <li>If the output is useful, sign up for a free API key on the same page; the <a href="/terms">terms</a> apply to every key.</li>
       <li>Read the <a href="https://github.com/billkhiz-bit/london-flight-path-map/blob/master/METHODOLOGY.md">methodology</a> - every threshold anchored, every assumption written down.</li>
       <li>Open the <a href="/score-demo/api-docs.html">API reference</a> (OpenAPI 3.0) and integrate.</li>
-      <li>If you need a paid tier or a master agreement, or have integration questions: <a href="https://calendly.com/bilalkhizar-skyscore/30min">book a 30-minute demo call</a> on your own postcodes, or write to <a href="mailto:support@skyscore.co.uk?subject=Sky%20Score%20API%20integration">support@skyscore.co.uk</a>.</li>
+      <li>If you need a paid tier or a master agreement, or have integration questions: <a href="https://calendly.com/bilalkhizar-skyscore/30min">book a 30-minute demo call</a> on your own postcodes, or write to <a href="mailto:support@skyscore.co.uk?subject=Underflight%20API%20integration">support@skyscore.co.uk</a>.</li>
     </ol>
   </section>
 

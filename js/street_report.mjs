@@ -189,7 +189,7 @@ export const correctionHref = (place) => `mailto:support@skyscore.co.uk?subject=
 // ---- The reference, shared by the free copy and the printed report (moved here from js/street_report_page.mjs
 // 2026-11-12, unchanged, so every copy already made still checks). A hash of the figures a copy states, the postcode
 // and the day it was made: anyone handed a copy re-makes it from today's data with the original day and compares.
-const SITE = 'https://skyscore.co.uk';
+const SITE = 'https://underflight.app';
 const STATED = [
   'aircraftQuiet',
   'aircraftQuietEstimated',
@@ -685,7 +685,7 @@ export function reportParts(spec, f) {
     ]);
   }
   if (measured && typeof quiet === 'number') {
-    tiles.push([`${quiet.toFixed(1)}/10`, "Sky Score's Quiet Skies score for this postcode. 10 is quietest"]);
+    tiles.push([`${quiet.toFixed(1)}/10`, "Underflight's Quiet Skies score for this postcode. 10 is quietest"]);
   }
   const near = routes.scope[0]; // the nearest airport in the data, if any lies within SCOPE_KM
   if (near) {
@@ -1027,8 +1027,8 @@ ${sayBlock}
 ${airBlock}
 ${stationLine}
 <h3>Reading this report</h3>
-<ul class="pts"><li>Lden is a yearly average of the outdoor level, with evening and night flights weighted more heavily; it does not describe single loud events or the number of flights.</li><li>${vintage}</li><li>The route lines are the published centre lines: aircraft fly either side of them, and the path to joining a final approach is directed by air traffic control and is not drawn.</li>${planesPoints.map((t) => `<li>${t}</li>`).join('')}<li>This is information, not a survey or an environmental search; visit at different times of day before deciding.</li><li>It is not a conveyancing search under the Search Code. Our terms: skyscore.co.uk/terms.</li></ul>
-<footer>Sources: DEFRA Strategic Noise Mapping Round 4 (${aircraftMap ? 'aircraft and road' : 'road'}, Lden, 2021 traffic) and DEFRA background pollution maps, Open Government Licence v3.0; flight routes from the UK Aeronautical Information Publication (NATS), AIRAC ${esc(airac)}; ${c55 ? `${esc(String(covid.caa || 'CAA ERCD').split(',')[0])}; ` : ''}WHO Environmental Noise Guidelines for the European Region (2018) and Global Air Quality Guidelines (2021); postcode positions from postcodes.io (ONS).${planesCredits}${airCredits} Compiled with Sky Score (skyscore.co.uk). Prepared ${when}.</footer>
+<ul class="pts"><li>Lden is a yearly average of the outdoor level, with evening and night flights weighted more heavily; it does not describe single loud events or the number of flights.</li><li>${vintage}</li><li>The route lines are the published centre lines: aircraft fly either side of them, and the path to joining a final approach is directed by air traffic control and is not drawn.</li>${planesPoints.map((t) => `<li>${t}</li>`).join('')}<li>This is information, not a survey or an environmental search; visit at different times of day before deciding.</li><li>It is not a conveyancing search under the Search Code. Our terms: underflight.app/terms.</li></ul>
+<footer>Sources: DEFRA Strategic Noise Mapping Round 4 (${aircraftMap ? 'aircraft and road' : 'road'}, Lden, 2021 traffic) and DEFRA background pollution maps, Open Government Licence v3.0; flight routes from the UK Aeronautical Information Publication (NATS), AIRAC ${esc(airac)}; ${c55 ? `${esc(String(covid.caa || 'CAA ERCD').split(',')[0])}; ` : ''}WHO Environmental Noise Guidelines for the European Region (2018) and Global Air Quality Guidelines (2021); postcode positions from postcodes.io (ONS).${planesCredits}${airCredits} Compiled with Underflight (underflight.app). Prepared ${when}.</footer>
 </section>
 `;
   return { title, css, body };

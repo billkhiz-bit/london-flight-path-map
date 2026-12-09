@@ -1,10 +1,10 @@
 """Screen a candidate brand name for collisions before committing to it.
 
-WHY THIS EXISTS (2026-08-05). The Sky Score rename search kept producing
+WHY THIS EXISTS (2026-08-05). The Underflight rename search kept producing
 false comfort. A web search reported "Assay" as the cleanest of four
 candidates; the actual IPO register showed a bare ASSAY word mark filed in
 May 2026 covering classes 36, 37 and 42, plus a registered THE ASSAY in
-class 9. Both of those are Sky Score's classes. Web search is not a
+class 9. Both of those are Underflight's classes. Web search is not a
 clearance instrument and should not be used as one.
 
 WHAT THIS AUTOMATES, AND WHAT IT DELIBERATELY DOES NOT
@@ -69,7 +69,7 @@ RELEVANT_SIC = {
     '74909': 'Other professional and technical activities',
 }
 
-# The two classes Sky Score would file in. Named here so the manual step
+# The two classes Underflight would file in. Named here so the manual step
 # below cannot drift from what the business actually needs.
 IPO_CLASSES = {
     '9': 'downloadable software and mobile apps (the iOS/Android app)',

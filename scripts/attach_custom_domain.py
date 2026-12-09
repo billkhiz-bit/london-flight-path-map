@@ -1,8 +1,12 @@
 """
-One-shot script to attach a custom domain (skyscore.co.uk + www) to the
-existing CloudFront distribution EGSSPJKLFL33M.
+One-shot script to attach the site's names to the existing CloudFront
+distribution EGSSPJKLFL33M: underflight.app, and every name its viewer
+function forwards there (www, the .co.uk and .io endings, and skyscore.co.uk
+for its forwarding year).
 
-Pre-requisite: an ACM certificate in us-east-1 covering both names,
+Pre-requisite: an ACM certificate in us-east-1 covering EVERY name in
+ALT_DOMAIN_NAMES (a distribution takes one certificate, so it names the old
+site too),
 status `Issued`. The user requests this via the AWS Console — see
 the runbook in the README of this commit. Once the cert ARN is known,
 run this script to wire it up.
@@ -32,7 +36,18 @@ import sys
 import time
 
 DISTRIBUTION_ID = 'EGSSPJKLFL33M'
-ALT_DOMAIN_NAMES = ['skyscore.co.uk', 'www.skyscore.co.uk']
+# underflight.app and install_cloudfront_index_rewrite.FORWARD_HOSTS, in that order;
+# tests/test_cloudfront_function.py holds the two lists equal.
+ALT_DOMAIN_NAMES = [
+    'underflight.app',
+    'www.underflight.app',
+    'underflight.co.uk',
+    'www.underflight.co.uk',
+    'underflight.io',
+    'www.underflight.io',
+    'skyscore.co.uk',
+    'www.skyscore.co.uk',
+]
 
 
 def main():
@@ -133,14 +148,16 @@ def patch_viewer_cert(config, cert_arn):
 def print_final_steps():
     print('')
     print('User action remaining (Cloudflare DNS dashboard):')
-    print('  1. Add CNAME: skyscore.co.uk     -> d1oe4ftwutjpf.cloudfront.net  (proxy OFF)')
-    print('  2. Add CNAME: www.skyscore.co.uk -> d1oe4ftwutjpf.cloudfront.net  (proxy OFF)')
+    print('  For each new name (skyscore.co.uk and its www already point there):')
+    for name in ALT_DOMAIN_NAMES:
+        if not name.endswith('skyscore.co.uk'):
+            print(f'    CNAME {name} -> d1oe4ftwutjpf.cloudfront.net  (proxy OFF)')
     print('')
     print('Cloudflare DNS supports CNAME flattening at the apex, so the @')
     print('CNAME works fine — no need for ALIAS or ANAME.')
     print('Verify in ~5 minutes:')
-    print('  curl -sS -I https://skyscore.co.uk')
-    print('  curl -sS -I https://www.skyscore.co.uk')
+    for name in ALT_DOMAIN_NAMES:
+        print(f'  curl -sS -I https://{name}')
 
 
 if __name__ == '__main__':

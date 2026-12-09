@@ -79,7 +79,7 @@ const cityOf = (url) => url.split('/')[2];
 // --- sitemap agreement, both directions ------------------------------------
 const sitemap = readFileSync(join(ROOT, 'sitemap.xml'), 'utf8');
 const listed = new Set(
-  [...sitemap.matchAll(/<loc>https:\/\/skyscore\.co\.uk(\/area\/[^<]*)<\/loc>/g)].map((m) => m[1]),
+  [...sitemap.matchAll(/<loc>https:\/\/underflight\.app(\/area\/[^<]*)<\/loc>/g)].map((m) => m[1]),
 );
 const generated = new Set(pages.map((p) => p.url));
 
@@ -171,7 +171,7 @@ for (const pg of pages) {
   // unmeasured ones). It renders nothing, the facts stay in the served HTML (checked below), and any
   // other script, or a second tag, still fails here.
   if (/<script/i.test(html.replace(COUNT_TAG, '').replace(BREADCRUMB_LD, ''))) noScript.push(pg.url);
-  if (!/Sky Score out of 10/.test(html)) noScore.push(pg.url);
+  if (!/Underflight out of 10/.test(html)) noScore.push(pg.url);
   // THE CALL-TO-ACTION MUST CARRY THE BOROUGH (2026-08-31, audit D1). Every
   // page links to `/?city=<key>&borough=<Name>`, and index.html read `city`
   // and never `borough` - so the one link the whole SEO surface exists to
@@ -331,7 +331,7 @@ check(
 
 // A MAP LINK MUST NAME A CITY THE MAP CAN OPEN (2026-09-30).
 //
-// Every page carried "Open <borough> on the Sky Score map" -> /?city=<city>,
+// Every page carried "Open <borough> on the Underflight map" -> /?city=<city>,
 // the eleven preview pages included, and bootFromQuery() IGNORES a city that
 // CITY_DATA does not hold - so Norwich's link opened LONDON's map, the exact
 // complaint a Norwich user had written in about. The cities the site can open

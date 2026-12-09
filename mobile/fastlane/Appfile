@@ -1,4 +1,4 @@
-# fastlane Appfile — identifies the Sky Score apps for both stores.
+# fastlane Appfile — identifies the Underflight apps for both stores.
 #
 # These values are NOT secrets and are safe to commit. Secrets (API keys,
 # JSON service account credentials) live in env vars per the Fastfile.

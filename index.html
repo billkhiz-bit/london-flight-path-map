@@ -12,33 +12,33 @@
          attack surface remains the escapeHtml / safeUrl coverage already audited end-to-end. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://skyscore.co.uk https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com https://api.skyscore.co.uk https://hazards.fema.gov https://gispub.epa.gov https://tiles.arcgis.com https://cubitt33.goatcounter.com; connect-src 'self' https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com https://api.postcodes.io https://hazards.fema.gov https://gispub.epa.gov https://raw.githubusercontent.com https://cubitt33.goatcounter.com; base-uri 'self'; form-action 'self';"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://underflight.app https://skyscore.co.uk https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com https://api.underflight.app https://api.skyscore.co.uk https://hazards.fema.gov https://gispub.epa.gov https://tiles.arcgis.com https://cubitt33.goatcounter.com; connect-src 'self' https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com https://api.postcodes.io https://hazards.fema.gov https://gispub.epa.gov https://raw.githubusercontent.com https://cubitt33.goatcounter.com; base-uri 'self'; form-action 'self';"
     />
     <meta http-equiv="X-Content-Type-Options" content="nosniff" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-    <title>Sky Score: noise and liveability map</title>
+    <title>Underflight: noise and liveability map</title>
 
     <!-- OG Meta Tags for social sharing -->
     <meta
       name="description"
       content="Noise, liveability and affordability data for property in UK city regions, New York and the Bay Area. Independent of estate agents. Free, open method."
     />
-    <meta property="og:title" content="Sky Score, independent property quality data" />
+    <meta property="og:title" content="Underflight, independent property quality data" />
     <meta
       property="og:description"
       content="The noise + liveability data UK listings sites have a structural reason not to show. Free postcode-level scores for UK city regions, New York and San Francisco Bay Area cities. Open methodology, reproducible."
     />
     <!-- The full map is served at /map/ since 2026-10-06; / is the front page (home/index.html). -->
-    <link rel="canonical" href="https://skyscore.co.uk/map/" />
+    <link rel="canonical" href="https://underflight.app/map/" />
     <meta name="theme-color" content="#141414" />
     <meta name="robots" content="index,follow" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Sky Score",
-        "url": "https://skyscore.co.uk/",
+        "name": "Underflight",
+        "url": "https://underflight.app/",
         "description": "Noise, liveability and affordability data for property in UK city regions, New York and the San Francisco Bay Area. Independent of estate agents and listings sites.",
         "applicationCategory": "RealEstateApplication",
         "operatingSystem": "Any",
@@ -47,18 +47,18 @@
       }
     </script>
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://skyscore.co.uk/map/" />
-    <meta property="og:image" content="https://skyscore.co.uk/preview.png" />
-    <meta property="og:site_name" content="Sky Score" />
+    <meta property="og:url" content="https://underflight.app/map/" />
+    <meta property="og:image" content="https://underflight.app/preview.png" />
+    <meta property="og:site_name" content="Underflight" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Sky Score, UK property quality data API" />
+    <meta name="twitter:title" content="Underflight, UK property quality data API" />
     <meta
       name="twitter:description"
       content="Noise, liveability and affordability scores for UK city regions, New York and San Francisco Bay Area cities. Free consumer site; B2B API for integrators."
     />
-    <meta name="twitter:image" content="https://skyscore.co.uk/preview.png" />
+    <meta name="twitter:image" content="https://underflight.app/preview.png" />
 
     <!-- Favicon (2026-10-08). The same three links are on every page; tests/test_favicons.py
          holds them there. favicon.svg is a simplified mark (the app icon's rings vanish at
@@ -86,7 +86,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Sky Score" />
+    <meta name="apple-mobile-web-app-title" content="Underflight" />
 
     <!-- d3 IS NO LONGER FETCHED HERE. The tag moved to the foot of <body>,
          immediately above the inline script that uses it - see the note there.
@@ -3675,7 +3675,7 @@
         /* AT PEEK, THE SPACE BELONGS TO THE PRODUCT (2026-08-24). The install
            prompt sits above the tab bar so it survives sidebar-content
            rebuilds - correct - but at a 220px peek that made it the last
-           visible slot, evicting the one sentence that says what Sky Score
+           visible slot, evicting the one sentence that says what Underflight
            does and the quick-search chips that get a first-time user to a
            result. It reappears the moment the sheet is opened, which is also
            the moment the user has decided the product is worth installing. */
@@ -3962,7 +3962,7 @@
         }
         /* Audit F-A11Y-7: hide the subtitle at ≤480px to free ~25px of
            vertical space. display:none removes it from screen readers
-           too, which is intentional here - the H1 "Sky Score" already
+           too, which is intentional here - the H1 "Underflight" already
            identifies the page, and the subtitle is decorative chrome. */
         .map-title .subtitle {
           display: none;
@@ -4982,7 +4982,7 @@
            and double-tap natively. The locate button (#locate-me, the
            App Store 4.2 GPS feature) survives as a floating circular
            button at the bottom-right, above the layer chips.
-           The map-title (large "SKY SCORE" mark) is taken off the SCREEN
+           The map-title (large "UNDERFLIGHT" mark) is taken off the SCREEN
            to give the map the space - but not out of the accessibility
            tree (audit M32, 2026-09-14). It was display:none, under a
            justification that the brand "is already in the PWA chrome / tab
@@ -5193,7 +5193,7 @@
                applyCityChrome() sets the heading's textContent, which would erase a link inside it. -->
           <!-- The page's one heading says what the page is (the SEO audit, 2026-11-11): the brand shows, the rest is for
                screen readers and search engines. True in every city, so no coverage claim (that is the coverage sentence's). -->
-          <a class="map-title-home" href="/"><h1 id="map-title-text">Sky Score<span class="sr-only">: noise and liveability map</span></h1></a>
+          <a class="map-title-home" href="/"><h1 id="map-title-text">Underflight<span class="sr-only">: noise and liveability map</span></h1></a>
           <div class="subtitle" id="map-subtitle">INDEPENDENT NOISE + LIVEABILITY DATA</div>
         </div>
         <!-- Country first, then the cities within it. A flat row put New York
@@ -5423,7 +5423,7 @@
                  was this one aircraft group, and the five dB swatches are only
                  ~70px of that - the rest was this paragraph. So a phone user
                  opening the legend got a fragment of prose mid-sentence,
-                 overlapping the SKY SCORE wordmark, and the road/flood/air
+                 overlapping the UNDERFLIGHT wordmark, and the road/flood/air
                  legends below never appeared at all.
 
                  Same treatment the extension panel already gives its own
@@ -5639,11 +5639,11 @@
           role="img"
           aria-label="Map of the selected city's boroughs, with overlay toggles for aircraft noise, road noise, flood risk and air quality. Not every overlay carries data in every city. The map is mouse-only; use the search box, the ranking list, the layer toggles or the city switcher to explore by keyboard."
         >
-          <title>Sky Score borough map</title>
+          <title>Underflight borough map</title>
         </svg>
         <!-- A <nav>, not a <footer> (audit M-16, 2026-11-23): a footer inside <main> or <aside> is no landmark, and
-             naming one is not allowed, so its "Sky Score links" was dropped. Classes and contents are unchanged. -->
-        <nav class="site-footer" aria-label="Sky Score links">
+             naming one is not allowed, so its "Underflight links" was dropped. Classes and contents are unchanged. -->
+        <nav class="site-footer" aria-label="Underflight links">
           <!-- The way back (audit 2026-10-06, I1): every "Full map" link and the installed app land
                here, and the footer reached neither the front page nor reports nor open data. -->
           <a href="/">Front page</a>
@@ -5652,9 +5652,9 @@
           <span class="sep">·</span>
           <a href="/open-data/">Open data</a>
           <span class="sep">·</span>
-          <a class="for-devs" href="/api/" title="The Sky Score API: what it is, and how to start">For developers</a>
+          <a class="for-devs" href="/api/" title="The Underflight API: what it is, and how to start">For developers</a>
           <span class="sep">·</span>
-          <a href="/pricing" data-event="pricing-footer-click" title="Sky Score B2B pricing and paid pilot">Pricing</a>
+          <a href="/pricing" data-event="pricing-footer-click" title="Underflight B2B pricing and paid pilot">Pricing</a>
           <span class="sep">·</span>
           <a href="/changes" data-event="changes-footer-click" title="Quarter-on-quarter borough score movement">
             What changed
@@ -5681,12 +5681,12 @@
             data-event="appstore-footer-click"
             target="_blank"
             rel="noopener"
-            title="Sky Score on the App Store (iOS)"
+            title="Underflight on the App Store (iOS)"
           >
             App Store
           </a>
           <span class="sep">·</span>
-          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Sky Score on LinkedIn">LinkedIn</a>
+          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
           <span class="sep">·</span>
           <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
           <span class="sep">·</span>
@@ -5771,7 +5771,7 @@
         <div class="install-prompt" id="install-prompt" hidden>
           <button type="button" class="install-chip" id="install-chip" hidden>
             <span aria-hidden="true">&#x21E9;</span>
-            Install Sky Score
+            Install Underflight
           </button>
           <div class="ios-install-hint" id="ios-install-hint" hidden>
             <span class="ios-install-text">
@@ -5898,7 +5898,7 @@
              the map, through the Luton and Stansted labels. The two legal links stay
              one tap away (tests/mobile-legal-links.mjs); the other seven open from
              "More". The front page carries the full set. -->
-        <!-- Named apart from the desktop's "Sky Score links" (html-validate's unique-landmark): only one shows at a time,
+        <!-- Named apart from the desktop's "Underflight links" (html-validate's unique-landmark): only one shows at a time,
              but two landmarks of one name cannot be told apart. This one holds Privacy, Terms and More. -->
         <nav class="sheet-footer" aria-label="Privacy, terms and more">
           <a href="/privacy">Privacy</a>
@@ -5950,7 +5950,7 @@
             App Store
           </a>
           <span class="sep">·</span>
-          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Sky Score on LinkedIn">LinkedIn</a>
+          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
           <span class="sep">·</span>
           <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
           <span class="sep">·</span>
@@ -6027,7 +6027,7 @@
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('/sw.js').catch((err) => {
-            console.warn('[Sky Score] SW registration failed:', err);
+            console.warn('[Underflight] SW registration failed:', err);
           });
         });
       }
@@ -6152,13 +6152,13 @@
           try {
             const { Share } = cap.Plugins;
             await Share.share({
-              title: 'Sky Score',
-              text: `${data.name}: ${data.score}/10 - ${data.persona || 'Buyer'} score on Sky Score`,
-              url: 'https://skyscore.co.uk/',
+              title: 'Underflight',
+              text: `${data.name}: ${data.score}/10 - ${data.persona || 'Buyer'} score on Underflight`,
+              url: 'https://underflight.app/',
               dialogTitle: 'Share this score',
             });
           } catch (e) {
-            console.warn('[Sky Score] Share cancelled or failed:', e);
+            console.warn('[Underflight] Share cancelled or failed:', e);
           }
         };
       })();
@@ -6238,7 +6238,7 @@
                 sayLocate(LOCATE_SAID.none);
               }
             } catch (e) {
-              console.error('[Sky Score] Locate-me failed:', e);
+              console.error('[Underflight] Locate-me failed:', e);
               sayLocate(LOCATE_SAID.failed);
             } finally {
               locateBtn.textContent = original;
@@ -9856,7 +9856,7 @@
           FLIGHT_GEO_STATE = 'ready';
         } catch (e) {
           FLIGHT_GEO_STATE = 'failed';
-          console.warn('[Sky Score] flight geometry not loaded:', e);
+          console.warn('[Underflight] flight geometry not loaded:', e);
         }
       }
       async function hydrateFlightGeometryUs() {
@@ -9868,7 +9868,7 @@
           FLIGHT_GEO_US_STATE = 'ready';
         } catch (e) {
           FLIGHT_GEO_US_STATE = 'failed';
-          console.warn('[Sky Score] FAA flight procedures not loaded:', e);
+          console.warn('[Underflight] FAA flight procedures not loaded:', e);
         }
       }
       // The plane altitude, from the geometry above. Its own function because a
@@ -10823,7 +10823,7 @@
         const timedOut = failure === 'timeout';
         panelSubject = { kind: 'none' };
         document.getElementById('sidebar-title').textContent = 'CONNECTION ISSUE';
-        document.title = 'Connection issue - Sky Score';
+        document.title = 'Connection issue - Underflight';
         announceResult(
           timedOut
             ? 'The lookup took too long to respond. Check your connection and try again.'
@@ -10907,7 +10907,7 @@
         if (card) {
           const borough = escapeHtml(card.borough);
           document.getElementById('sidebar-title').textContent = 'NOT ON THE MAP';
-          document.title = `${result.postcode || 'Postcode'} - not on the map - Sky Score`;
+          document.title = `${result.postcode || 'Postcode'} - not on the map - Underflight`;
           announceResult(
             `${result.postcode || 'This postcode'} is in ${card.borough}, which is not on the map. A borough scorecard is available.`
           );
@@ -10923,11 +10923,11 @@
           return;
         }
         document.getElementById('sidebar-title').textContent = 'NOT COVERED YET';
-        document.title = `${result.postcode || 'Postcode'} - not covered yet - Sky Score`;
-        announceResult(`${result.postcode || 'This postcode'} is in ${result.admin_district}, which Sky Score does not cover yet.`);
+        document.title = `${result.postcode || 'Postcode'} - not covered yet - Underflight`;
+        announceResult(`${result.postcode || 'This postcode'} is in ${result.admin_district}, which Underflight does not cover yet.`);
         document.getElementById('sidebar-content').innerHTML = `
       <div class="empty-state">
-        <p><strong>${pc}</strong> is in ${place}, outside the areas Sky Score covers so far.</p>
+        <p><strong>${pc}</strong> is in ${place}, outside the areas Underflight covers so far.</p>
         <p>We only score places where we hold the local airports, flight paths and noise maps, so we
           won't show a noise figure here.</p>
         <p>Covered today: ${covered.map(escapeHtml).join(', ')}.</p>
@@ -11803,7 +11803,7 @@
         // supplies nothing - the defect CITY_PROVENANCE exists to prevent.
         const attribution = extra.crimeVintage
           ? `Source: ${extra.crimeVintage}, on mid-2024 population.`
-          : 'Sky Score estimate - ONS publishes no recorded-crime rate for this area, so this figure is our own and is not attributable to them.';
+          : 'Underflight estimate - ONS publishes no recorded-crime rate for this area, so this figure is our own and is not attributable to them.';
         return figures ? `${rate} recorded offences per 1,000 residents${scale}.${why} ${attribution}` : `${why} ${attribution}`.trim();
       }
 
@@ -11920,14 +11920,14 @@
       // renders inside the native app at capacitor://localhost, where a
       // relative /badge resolves to nothing. One holder, so the copy a site
       // owner takes is what the preview above it showed.
-      const BADGE_BASE = 'https://skyscore.co.uk/badge';
+      const BADGE_BASE = 'https://underflight.app/badge';
       function embedSnippet(postcode) {
         const pc = encodeURIComponent(postcode);
-        const site = 'https://skyscore.co.uk';
+        const site = 'https://underflight.app';
         return (
           `<a href="${site}/?postcode=${pc}" target="_blank" rel="noopener">` +
           `<img src="${BADGE_BASE}?postcode=${pc}" ` +
-          `width="220" height="64" alt="Sky Score for ${escapeHtml(postcode)}"></a>`
+          `width="220" height="64" alt="Underflight for ${escapeHtml(postcode)}"></a>`
         );
       }
 
@@ -12117,7 +12117,7 @@
             json('/data/aurn-sites.json'),
           ]).catch((e) => {
             _airNearbyLoad = null; // a failed load is retried on the next search
-            console.warn('[Sky Score] air measured nearby not loaded:', e);
+            console.warn('[Underflight] air measured nearby not loaded:', e);
             return null;
           });
         }
@@ -12230,7 +12230,7 @@
           section.hidden = false;
         } catch (e) {
           // A module from an older cache without these functions: say nothing rather than half a line.
-          console.warn('[Sky Score] air nearby not shown:', e);
+          console.warn('[Underflight] air nearby not shown:', e);
         }
       }
 
@@ -12587,7 +12587,7 @@
       // at TW9 3PZ listed beside £1.2m-£1.5m flats and asked whether it was rent. It is a SALE, of
       // Land Registry property type 'other' (a shop or its lease), in its non-standard category B;
       // every type-'other' row is category B (build_city_neighbourhoods.py, PPD_CATEGORY_A), and
-      // Sky Score's price figures use category A only. The Lambda sends the type as Land Registry
+      // Underflight's price figures use category A only. The Lambda sends the type as Land Registry
       // labels it (`_pref_label`); an unknown or missing type shows nothing rather than a guess.
       const SOLD_PROPERTY_TYPE = {
         'flat-maisonette': 'flat',
@@ -12680,11 +12680,11 @@
             })
             .join('') +
           (soldData.some((s) => s.type === 'other')
-            ? '<div class="info-note" style="margin-top:6px;">&quot;Not a home&quot;: Land Registry records the sale as another kind of property, such as a shop or its lease, outside its standard category of house sales. Sky Score&#39;s price figures leave such sales out.</div>'
+            ? '<div class="info-note" style="margin-top:6px;">&quot;Not a home&quot;: Land Registry records the sale as another kind of property, such as a shop or its lease, outside its standard category of house sales. Underflight&#39;s price figures leave such sales out.</div>'
             : '') +
           // The note's test is the label's own, so it never explains a label no row carries.
           (soldData.some((s) => soldRowKind(s).endsWith(', not a standard sale'))
-            ? '<div class="info-note" style="margin-top:6px;">&quot;Not a standard sale&quot;: Land Registry records the sale outside its standard category, as it does for repossessions, sales to companies and buy-to-let purchases with a mortgage. Sky Score&#39;s price figures leave such sales out.</div>'
+            ? '<div class="info-note" style="margin-top:6px;">&quot;Not a standard sale&quot;: Land Registry records the sale outside its standard category, as it does for repossessions, sales to companies and buy-to-let purchases with a mortgage. Underflight&#39;s price figures leave such sales out.</div>'
             : '') +
           '<div class="info-note" style="margin-top:6px;">Source: HM Land Registry Price Paid Data (Open Government Licence).</div>';
       }
@@ -13021,10 +13021,10 @@
           // (audit I-16): a profile change brought the previous postcode back over this message.
           panelSubject = { kind: 'none' };
           document.getElementById('sidebar-title').textContent = 'NOT FOUND';
-          announceResult('No results. Sky Score covers New York and San Francisco Bay Area ZIP codes, and UK postcodes.');
+          announceResult('No results. Underflight covers New York and San Francisco Bay Area ZIP codes, and UK postcodes.');
           document.getElementById('sidebar-content').innerHTML = `
       <div class="empty-state">
-        <p>Sky Score covers ZIPs in New York City and in four San Francisco Bay Area counties (San Francisco, San Mateo, Santa Clara and Alameda). For UK postcodes try e.g. SW11 1AA.</p>
+        <p>Underflight covers ZIPs in New York City and in four San Francisco Bay Area counties (San Francisco, San Mateo, Santa Clara and Alameda). For UK postcodes try e.g. SW11 1AA.</p>
       </div>`;
           return;
         }
@@ -13215,7 +13215,7 @@
           }
           panelSubject = { kind: 'none' };
           document.getElementById('sidebar-title').textContent = 'NOT FOUND';
-          document.title = 'Not found - Sky Score';
+          document.title = 'Not found - Underflight';
           announceResult('No results found for that search.');
           document.getElementById('sidebar-content').innerHTML = `
       <div class="empty-state">
@@ -13543,7 +13543,7 @@
         // visual fix-LAYER-LABELS: in-map SVG captions removed (used to be a
         // 9px purple "DEFRA ROAD NOISE BY BOROUGH" at x=10 y=20, alongside
         // sibling captions for flood + AQ). Two problems: (1) at default
-        // zoom they overlapped the SKY SCORE map title and the LONDON/NYC
+        // zoom they overlapped the UNDERFLIGHT map title and the LONDON/NYC
         // city-selector buttons in the top-left corner; (2) they were
         // redundant - the bottom-left HTML legend already shows a clear
         // colour-keyed entry for each toggled layer (legend-{road,flood,
@@ -14052,7 +14052,7 @@
       // The browser tab, the window list, the bookmark name and the history
       // entry all read `document.title`, and it never changed (audit D8,
       // measured 2026-09-01 at 1440x900 and 390x844 with a borough selected:
-      // still "Sky Score, UK property quality data ...").
+      // still "Underflight, UK property quality data ...").
       //
       // That is a real cost, not a tidiness point: a user with the map open in
       // three tabs sees three identical tabs, and the back button offers three
@@ -14067,7 +14067,7 @@
       function setPanelSubject(subject) {
         const el = document.getElementById('sidebar-title');
         if (el) el.textContent = subject ? String(subject).toUpperCase() : 'PROPERTY INTELLIGENCE';
-        document.title = subject ? `${subject} - Sky Score` : BASE_DOCUMENT_TITLE;
+        document.title = subject ? `${subject} - Underflight` : BASE_DOCUMENT_TITLE;
       }
 
       // WHAT THE PANEL IS SHOWING (2026-09-13 audit, I19). A persona change
@@ -14104,7 +14104,7 @@
         panelSubject = { kind: 'borough' };
         // The council's full name, as its outline and its area page give it (councilFullName): "Barking" is London's key
         // for Barking and Dagenham, and /area/london/barking/ never existed (found 2026-11-20 by tests/uk-city-panel.mjs).
-        // Every word a reader sees uses it, the tab title and the announcement too (the tab read "Barking - Sky Score"
+        // Every word a reader sees uses it, the tab title and the announcement too (the tab read "Barking - Underflight"
         // until 2026-11-23); `data.name` stays the key for lookups, favourites and redraws.
         const features = cityOf(currentCity).features() || [];
         const fullName = councilFullName(data.name, features);
@@ -14212,7 +14212,7 @@
           const council = fullName; // the reader's name for it (data.name stays the lookup key)
           const schoolText = extra ? schoolBadge(extra).text : null;
           const findings = [
-            ['aircraft', m.councilAircraftFinding({ band: data.impact, council, area, note: data.note || null, source: uk ? 'Sky Score estimate from published flight routes' : null, basis: aircraftBasis(currentCity) })],
+            ['aircraft', m.councilAircraftFinding({ band: data.impact, council, area, note: data.note || null, source: uk ? 'Underflight estimate from published flight routes' : null, basis: aircraftBasis(currentCity) })],
             ['road', m.roadFinding({ council, band: extra && extra.roadNoise, abovePct: extra && extra.roadNoiseAboveWhoPct, area, spot: uk ? 'postcode' : 'ZIP code', source: uk ? 'DEFRA noise map (modelled)' : null, whole: true })],
             ['air', m.ratingFinding('air', 'Air quality', extra && extra.airQuality, { council, area, source: uk ? 'DEFRA air quality model' : null })],
             ['flood', m.ratingFinding('flood', 'Flood risk', extra && extra.flood, {
@@ -14486,7 +14486,7 @@
         if (!_findingsLoad) {
           _findingsLoad = import('/js/panel-findings.mjs').catch((e) => {
             _findingsLoad = null; // a failed load is retried on the next search
-            console.warn('[Sky Score] panel findings not loaded:', e);
+            console.warn('[Underflight] panel findings not loaded:', e);
             const fold = document.getElementById('panel-all');
             if (fold) fold.open = true;
             return null;
@@ -14532,7 +14532,7 @@
         if (!_detailLoad) {
           _detailLoad = import('/js/detail-near.mjs').catch((e) => {
             _detailLoad = null; // a failed load is retried on the next search
-            console.warn('[Sky Score] detail cards not worded:', e);
+            console.warn('[Underflight] detail cards not worded:', e);
             return null;
           });
         }
@@ -14984,7 +14984,7 @@
           // fillFindings() waits for the geometry before asking (ensureFlightGeometry), so the UK routes are held here.
           return p.planesModel(file, info, postcode, undefined, p.planesNearest(FLIGHT_GEO?.proc, lat, lon));
         } catch (e) {
-          console.warn('[Sky Score] planes overhead not shown:', e);
+          console.warn('[Underflight] planes overhead not shown:', e);
           return null;
         }
       }
@@ -15376,7 +15376,7 @@
       analysis.postcode && !analysis.isOutcode
         ? detailRow('Put this on your site', `
       <p class="info-note" style="margin-top:0;">A badge for ${escapeHtml(analysis.postcode)}, free to embed. It is an image, so it works anywhere HTML does.</p>
-      <img class="badge-preview" src="${BADGE_BASE}?postcode=${encodeURIComponent(analysis.postcode)}" width="220" height="64" alt="Sky Score badge for ${escapeHtml(analysis.postcode)}" loading="lazy" />
+      <img class="badge-preview" src="${BADGE_BASE}?postcode=${encodeURIComponent(analysis.postcode)}" width="220" height="64" alt="Underflight badge for ${escapeHtml(analysis.postcode)}" loading="lazy" />
       <label class="sr-only" for="badge-embed">Embed code for this badge</label>
       <textarea id="badge-embed" class="badge-embed" rows="3" readonly>${escapeHtml(embedSnippet(analysis.postcode))}</textarea>
       <button id="badge-copy" type="button" class="badge-copy">Copy embed code</button>
@@ -17375,7 +17375,7 @@
         return (
           '<p class="property-note" style="margin:10px 0 0;font-size:11px;">Scores: home values, US Census Bureau American Community Survey 5-year estimates (' +
           escapeHtml(top) +
-          "+ is its top code); crime, California DOJ OpenJustice over US Census Bureau population estimates; rail access, US Department of Transportation, Bureau of Transportation Statistics, National Transit Map (CC BY 3.0 US); road noise, USDOT Bureau of Transportation Statistics, National Transportation Noise Map 2022, which BTS says should not be used for an individual location; flood risk, FEMA National Flood Hazard Layer; residents, US Census Bureau 2020 Census blocks; the county price trend, Federal Housing Finance Agency, with no FHFA endorsement implied. The aircraft estimate is fitted to SFO's noise monitors (DataSF, PDDL 1.0) and San Jose airport's, with runway use counted by Sky Score from aircraft positions via adsb.lol (ODbL 1.0).</p>"
+          "+ is its top code); crime, California DOJ OpenJustice over US Census Bureau population estimates; rail access, US Department of Transportation, Bureau of Transportation Statistics, National Transit Map (CC BY 3.0 US); road noise, USDOT Bureau of Transportation Statistics, National Transportation Noise Map 2022, which BTS says should not be used for an individual location; flood risk, FEMA National Flood Hazard Layer; residents, US Census Bureau 2020 Census blocks; the county price trend, Federal Housing Finance Agency, with no FHFA endorsement implied. The aircraft estimate is fitted to SFO's noise monitors (DataSF, PDDL 1.0) and San Jose airport's, with runway use counted by Underflight from aircraft positions via adsb.lol (ODbL 1.0).</p>"
         );
       }
 
@@ -17420,7 +17420,7 @@
           if (!p.impact) return '';
           const band = p.impact.charAt(0).toUpperCase() + p.impact.slice(1);
           const ink = { low: 'good', high: 'bad', severe: 'bad' }[p.impact] || 'mid';
-          return tile('Aircraft noise', band, ink, 'An estimate, not a measurement', "<p class=\"t-say\">The aircraft band of the city's residents, estimated from the FAA's published routes and fitted to SFO's and San Jose's noise monitors. A published route is not a busy one: the estimate weighs each runway end by how it is flown.</p>", 'Sky Score estimate from FAA Coded Instrument Flight Procedures, supplied "as is"');
+          return tile('Aircraft noise', band, ink, 'An estimate, not a measurement', "<p class=\"t-say\">The aircraft band of the city's residents, estimated from the FAA's published routes and fitted to SFO's and San Jose's noise monitors. A published route is not a busy one: the estimate weighs each runway end by how it is flown.</p>", 'Underflight estimate from FAA Coded Instrument Flight Procedures, supplied "as is"');
         }
         // A compared share the city does not hold: said withheld, with its reader's reason, never filled.
         const field = BAY_TILE_SOURCE[key];
@@ -17584,7 +17584,7 @@
             ? `A neighbourhood of San Francisco, California (DataSF's analysis neighbourhoods). <strong>Not scored:</strong> a neighbourhood has no score of its own; San Francisco's is on the city's card. These are the flight-path facts from the Bay Area page.`
             : scored
               ? `${escapeHtml(p.county)} County, California.`
-              : `${escapeHtml(p.county)} County, California. <strong>Not scored:</strong> these are the flight-path facts from the Bay Area page, not a Sky Score.`;
+              : `${escapeHtml(p.county)} County, California. <strong>Not scored:</strong> these are the flight-path facts from the Bay Area page, not an Underflight score.`;
         const zipBlock = zip
           ? `<h3 class="place-facts-head">ZIP ${escapeHtml(zip.code)}</h3>
       <dl class="place-facts">
@@ -18697,7 +18697,7 @@
       // reader". Half of it did. Every generated page links to
       // `/?city=<key>&borough=<Name>` - grep returns 99 of 99 - and this
       // function read `city` and `postcode` and never `borough`, so
-      // "Open Camden on the Sky Score map" switched to the right CITY and then
+      // "Open Camden on the Underflight map" switched to the right CITY and then
       // showed the empty state: "Search by area, postcode or borough - or click
       // the map". Measured at 390 and 1366: `selectedBorough: null`, no panel.
       //

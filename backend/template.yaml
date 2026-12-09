@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Sky Score - Backend API
+Description: Underflight - Backend API
 
 Globals:
   Function:
@@ -15,7 +15,7 @@ Globals:
     Environment:
       Variables:
         # '*' — NOT the CloudFront URL. The site's canonical origin has been
-        # https://skyscore.co.uk since May 2026; pinning this to the legacy
+        # https://underflight.app since May 2026; pinning this to the legacy
         # CloudFront domain made browsers on the canonical origin (and the
         # native app's WebView origin) silently block every consumer data
         # panel (epc, sold-prices, transport, nhs, favourites) — found by the
@@ -49,7 +49,7 @@ Resources:
     Type: AWS::Serverless::Api
     Properties:
       StageName: prod
-      Description: Sky Score API
+      Description: Underflight API
       # HSTS + nosniff on API Gateway's OWN error responses (2026-09-29). The
       # Lambdas set both since the ZAP baseline that day, but a request for a
       # path with no route (/robots.txt, /prod/) is answered 403 by API
@@ -140,7 +140,7 @@ Resources:
         # Per-method override on /epc. This route is intentionally
         # unauthenticated — the consumer site calls it from the browser with
         # no API key, so ApiKeyRequired here would go straight to a dark EPC
-        # panel on skyscore.co.uk. Do NOT "fix" the open proxy that way.
+        # panel on underflight.app. Do NOT "fix" the open proxy that way.
         # Throttling is the control instead.
         #
         # 3 RPS / 6 burst. The Lambda makes exactly one upstream MHCLG call
@@ -242,7 +242,7 @@ Resources:
         #
         # It cannot be key-gated: the consumer site calls it from the browser
         # with an X-Device-Token and no API key, so ApiKeyRequired would break
-        # saving on skyscore.co.uk. Throttling is the control, as it is for
+        # saving on underflight.app. Throttling is the control, as it is for
         # /epc, /v1/environment and /badge.
         #
         # POST and DELETE are the writes, and POST is the one that matters:
@@ -453,7 +453,7 @@ Resources:
   # The LiveFlightsFunction (proxy to OpenSky Network /api/states/all)
   # was removed in May 2026 because OpenSky's terms require a written
   # agreement for any operational / commercial use, and a consumer
-  # surface on skyscore.co.uk falls under that even though the consumer
+  # surface on underflight.app falls under that even though the consumer
   # site is free. The Lambda code lives in git history (last working
   # commit: a214ba0); restore by reverting that commit and adding back
   # OpenSkyClientId / OpenSkyClientSecret parameters once a licence is
@@ -917,7 +917,7 @@ Resources:
           SIGNUP_VERIFY: !Ref SignupVerify
           PENDING_TABLE: !Ref SignupPendingTable
           SES_FROM: !Ref SignupSenderAddress
-          # The links in our emails go through skyscore.co.uk, never the raw API host (ConfirmUrlBase, 2026-11-22).
+          # The links in our emails go through underflight.app, never the raw API host (ConfirmUrlBase, 2026-11-22).
           CONFIRM_URL_BASE: !Ref ConfirmUrlBase
           # News by email (Bill, 2026-11-22; the area updates list of 2026-11-10 grown into it). ON since his approval
           # of privacy.html s2a's "News by email" paragraph, which ships in the SAME deploy; it also needs SignupVerify
@@ -1161,8 +1161,8 @@ Resources:
                 - dynamodb:DeleteItem
               Resource: !GetAtt MailTable.Arn
         # SES's From-address condition waits for Bill's first preview, which tests it live (M-4): the sender is
-        # "Sky Score <noreply@skyscore.co.uk>", so a condition on that whole parameter would refuse every send, and
-        # the deploy user cannot invoke this function to try one first. skyscore.co.uk is the account's only identity.
+        # "Underflight <noreply@skyscore.co.uk>", so a condition on that whole parameter would refuse every send, and
+        # the deploy user cannot invoke this function to try one first. underflight.app is the account's only identity.
         # That first preview (2026-12-01) was refused ses:SendRawEmail: the sender passes its own MIME
         # (Content={'Raw': ...}, for the RFC 8058 unsubscribe headers), which SES checks as a raw send. Nothing was sent.
         - Statement:
@@ -1392,7 +1392,7 @@ Parameters:
   # consent-by-link wording (OPERATIONS.md s3.9 step 4): the page and the flag
   # describe one behaviour, so a fresh stack matches its pages and merging
   # that branch is the flip. Before it, `off` and a deploy that changed
-  # nothing. Requires skyscore.co.uk verified in SES eu-west-2 and the
+  # nothing. Requires underflight.app verified in SES eu-west-2 and the
   # account out of the sandbox, or every signup 503s at the send; rollback
   # is `--parameter-overrides SignupVerify=off` on the next deploy AND a
   # revert of the pages (s3.9 "Rollback"). At a rename the sender below
@@ -1411,15 +1411,15 @@ Parameters:
     Description: 'on = /v1/signup accepts source "updates" (news by email), only while SignupVerify is also on. Ships with privacy.html s2a "News by email" in the same deploy.'
   SignupSenderAddress:
     Type: String
-    Default: 'Sky Score <noreply@skyscore.co.uk>'
+    Default: 'Underflight <noreply@skyscore.co.uk>'
     AllowedPattern: '^.+$'
     Description: 'From address for the confirmation email. Must belong to a verified SES identity.'
-  # Where the links in our emails point (2026-11-22). The raw execute-api host in a token link from skyscore.co.uk
+  # Where the links in our emails point (2026-11-22). The raw execute-api host in a token link from underflight.app
   # mail is the shape phishing takes: SES delivered the first confirmations to Hotmail, into Junk. CloudFront routes /v1/signup/* on the site's own domain to this API (published 2026-11-22), so the links say
-  # skyscore.co.uk. Empty falls back to the request's own host. SAM keeps a live value: pass it explicitly.
+  # underflight.app. Empty falls back to the request's own host. SAM keeps a live value: pass it explicitly.
   ConfirmUrlBase:
     Type: String
-    Default: 'https://skyscore.co.uk'
+    Default: 'https://underflight.app'
     AllowedPattern: '^(https://[a-z0-9.-]+)?$'
     Description: 'Base of the confirm and unsubscribe links in our emails: the site (CloudFront routes /v1/signup/* to this API). Empty = the request host.'
 

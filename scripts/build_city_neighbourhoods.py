@@ -615,7 +615,7 @@ DEFAULT_MIN_SALES = 30
 # today nothing asked how much of a postcode district we actually held.
 #
 # WA8 was the case that exposed it. **4%** of its 1,591 live postcodes are in
-# Knowsley; 1,500 are in Halton, which Sky Score does not cover at all. So the
+# Knowsley; 1,500 are in Halton, which Underflight does not cover at all. So the
 # entry carried the label "Widnes" (the post town of the 94% we do not price),
 # the borough Knowsley (true of the 4%), a median of GBP345k resting on 32
 # sales from that 4% - which made it Merseyside's FOURTH PRICIEST entry - and a

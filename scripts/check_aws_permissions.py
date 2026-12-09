@@ -198,7 +198,7 @@ def build_probes(session):
     }
 
 
-SES_IDENTITY = 'skyscore.co.uk'
+SES_IDENTITY = 'underflight.app'
 
 
 def i17_readiness(session):

@@ -1,5 +1,21 @@
 # Changelog
 
+<!-- RENAME-DATE: this entry's date is the switch day -->
+## 2026-12-09 - Sky Score is now Underflight
+
+- **The product has a new name and a new web address: Underflight, at underflight.app.** Nothing else changes: the
+  same company (CUBITT33 LTD) runs the same service, with the same scores, data, API and terms.
+- **Every old link still works.** skyscore.co.uk, and its www, forward to the same page on underflight.app in one
+  step, query included, as do underflight.co.uk and underflight.io. The app-link and security.txt files are served
+  on every name, never forwarded, because Apple does not follow a redirect when it fetches its file.
+- **Where the name meant the score, it says so.** "Its Underflight score", "Underflight score 5.8 / 10" on the Bay
+  Area page, the score row on every area page and "How an Underflight score is worked out".
+- **The terms and privacy policy name the company's new trading name** ("Underflight (formerly Sky Score)"), with a
+  dated notice on /changes. Email addresses stay at skyscore.co.uk until the new mailbox is working.
+- **Rebuilt with the new name:** the area pages, the Bay Area page, the sample street report and its picture, the
+  talks handout, the link-preview pictures (now drawn by `scripts/render_preview_png.mjs`, which keeps the map and
+  redraws the words) and the Google Play feature graphic.
+
 ## 2026-12-07 - The full map on a phone, fixed where a tap did nothing
 
 - **The legend shows "Legend" on a phone held on its side.** On the smallest landscape screens its closed box was

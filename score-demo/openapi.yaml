@@ -1,8 +1,8 @@
 openapi: 3.0.3
 info:
-  title: Sky Score API
+  title: Underflight API
   description: |
-    Sky Score is a noise + livability data API for UK property. The score
+    Underflight is a noise + livability data API for UK property. The score
     is a 0-10 holistic property quality signal computed from five
     components: Quiet (aircraft noise only), Affordability (price against a
     NATIONAL band), Growth (price-trend signal), Liveability (schools, crime,
@@ -28,7 +28,7 @@ info:
     arithmetic product of quota and multiplier it was until 2026-08-21;
     Professional's remains a contractual cap set below what its request quota
     alone would permit.
-    Contact via the [consumer site](https://skyscore.co.uk/) for a key.
+    Contact via the [consumer site](https://underflight.app/) for a key.
 
     **Methodology.** Every numeric threshold and weight is anchored to a
     published source or explicit editorial decision in the
@@ -54,8 +54,8 @@ info:
     list and needs no API key.
   version: "1.1"
   contact:
-    name: Sky Score
-    url: https://skyscore.co.uk/
+    name: Underflight
+    url: https://underflight.app/
   license:
     name: Proprietary
     url: https://github.com/billkhiz-bit/london-flight-path-map/blob/master/LICENSE
@@ -84,7 +84,7 @@ paths:
         the entry point — the form on `/score-demo/index.html` POSTs here).
         One key per email; subsequent calls with the same email return 409.
         Per-route APIGW throttle of 1 RPS / 5 burst gates abuse; CORS is
-        allow-listed to `https://skyscore.co.uk` and the legacy CloudFront
+        allow-listed to `https://underflight.app` and the legacy CloudFront
         URL only.
 
         The returned `apiKey` is shown ONCE — store it immediately. There is
@@ -197,7 +197,7 @@ paths:
                     description: Reminder that the key is shown once.
                   docs:
                     type: string
-                    example: 'https://skyscore.co.uk/score-demo/api-docs.html'
+                    example: 'https://underflight.app/score-demo/api-docs.html'
         '400':
           description: Invalid email or oversized fields.
           content:
@@ -254,7 +254,7 @@ paths:
         the balanced persona, current vs previous quarterly data vintage,
         sorted by size of score change, with a summary (risers, fallers,
         largest movers). This powers the public page at
-        `https://skyscore.co.uk/changes`. Updated with each quarterly
+        `https://underflight.app/changes`. Updated with each quarterly
         refresh; `note` documents any methodology caveat for the period.
 
         Every borough also carries **why** it moved. The score is a weighted
@@ -273,7 +273,7 @@ paths:
 
         **Growth is pool-relative, which explains large swings.** It is
         scored against the strongest-growing (and steepest-falling) borough
-        across every borough Sky Score covers in the same currency (methodology
+        across every borough Underflight covers in the same currency (methodology
         v5.2; the same city until then), so a change in the pool's extremes can
         move a score without anything changing here — and an area that IS the
         benchmark scores the maximum by definition, leaving it nowhere to go
@@ -340,11 +340,11 @@ paths:
       security: []
       summary: Environmental readings for a point (no API key).
       description: |
-        Turns a coordinate into the nearest UK postcode and returns what Sky
-        Score holds for it: DEFRA's modelled road and aircraft noise (Lden)
+        Turns a coordinate into the nearest UK postcode and returns what
+        Underflight holds for it: DEFRA's modelled road and aircraft noise (Lden)
         and air pollution (modelled annual means on a 1 km grid), each beside its
         WHO guideline, and, where DEFRA does not map a postcode's aircraft
-        noise, Sky Score's estimate, labelled as one. No score, weights or
+        noise, Underflight's estimate, labelled as one. No score, weights or
         persona: the scoring engine stays behind the key. Every key is absent
         where its figure is not held, never null or zero, and `notices` says
         why in words.
@@ -417,9 +417,9 @@ paths:
   /v1/score:
     get:
       tags: [Score]
-      summary: Get Sky Score for a single postcode or borough.
+      summary: Get Underflight for a single postcode or borough.
       description: |
-        Returns the 0-10 Sky Score for a given UK postcode (resolved via
+        Returns the 0-10 Underflight for a given UK postcode (resolved via
         postcodes.io to a London borough) or a borough name in a supported
         city. Optionally accepts a persona preset or a custom weights
         override.
@@ -673,7 +673,7 @@ paths:
   /v1/score/batch:
     post:
       tags: [Score]
-      summary: Bulk Sky Score lookup (up to 100 queries per call).
+      summary: Bulk Underflight lookup (up to 100 queries per call).
       description: |
         Submits up to 100 score queries in a single API call. Each query is
         independent, failures do not abort the batch; failed queries return
@@ -796,7 +796,7 @@ components:
           format: float
           minimum: 0
           maximum: 10
-          description: Headline Sky Score (one decimal precision).
+          description: Headline Underflight (one decimal precision).
           example: 6.1
         components:
           $ref: '#/components/schemas/Components'
@@ -844,7 +844,7 @@ components:
             Per-component data lineage, in prose. Each property describes the
             source and methodology for that component. `quiet` comes from the
             tier that answered (`context.quietResolution`): DEFRA's aircraft
-            noise map read at the postcode (`raster`), Sky Score's estimate
+            noise map read at the postcode (`raster`), Underflight's estimate
             from published flight routes (`postcode`), or a borough-wide band
             (`borough`). The same lineage per value, machine-readable, is in
             `provenance`. The `/v1/score` endpoint does NOT depend on the
@@ -894,10 +894,10 @@ components:
             noise and air maps, the Environment Agency's flood map);
             `statistic` an official statistic;
             `register` an official register or publication;
-            `curated` assembled by Sky Score from public sources;
-            `estimated` Sky Score's own model, where no published figure
+            `curated` assembled by Underflight from public sources;
+            `estimated` Underflight's own model, where no published figure
             covers the place;
-            `derived` computed by Sky Score from the sources named;
+            `derived` computed by Underflight from the sources named;
             `reference` a guideline value, not a figure about this place.
             A source's own figure also carries `resolution` and `period`;
             `components.quiet` carries `basis` (its tier, as
@@ -1588,7 +1588,7 @@ components:
               description: Quiet Skies, 0-10 (10 = quietest), from aircraftNoiseLdenDb.
             aircraftQuietEstimated:
               type: number
-              description: Sky Score's 0-10 estimate from published flight paths where DEFRA does not map the postcode. An estimate, not a noise reading.
+              description: Underflight's 0-10 estimate from published flight paths where DEFRA does not map the postcode. An estimate, not a noise reading.
             aircraftQuietBasis:
               type: string
               description: What the estimate rests on, as a noun phrase.
@@ -1649,7 +1649,7 @@ components:
           type: string
         distanceKm:
           type: number
-          description: From the point asked (not the postcode's centre), as Sky Score shows it - to 10 m under 1 km, to 0.1 km from 1 km - so a caller who formats it the same way never rounds twice.
+          description: From the point asked (not the postcode's centre), as Underflight shows it - to 10 m under 1 km, to 0.1 km from 1 km - so a caller who formats it the same way never rounds twice.
         setting:
           type: string
           description: The network's classification, in lower case (for example urban background, roadside, kerbside, suburban industrial).
@@ -1665,7 +1665,7 @@ components:
         period:
           type: object
           description: >-
-            A sensor: the 12 whole months before Sky Score's latest fetch, each
+            A sensor: the 12 whole months before Underflight's latest fetch, each
             mean resting on at least 75% of the hours. A monitor: the calendar
             year (to its closing day for a site that closed in it), ratified;
             `from` and `to` say which.

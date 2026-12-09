@@ -9,7 +9,7 @@
 
    What it reads, all served by this site: the borough outlines, borough-extra,
    flight-procedures and the noise pictures the live map uses, plus the open
-   data CSV (/open-data/) for every council area's Sky Score - so a borough
+   data CSV (/open-data/) for every council area's Underflight - so a borough
    tap shows a real score without an API key and without spending anyone's
    quota. A postcode goes to postcodes.io and then the key-free
    /v1/environment. The runway geometry is js/flight_geometry.mjs, the one
@@ -849,7 +849,7 @@ function boroughTipHtml(d) {
   const row = rowFor(name);
   const x = (state.extra[state.city] || {})[name] || {};
   const bits = [];
-  if (row && row.score !== '') bits.push(`Sky Score ${esc(row.score)} of 10`);
+  if (row && row.score !== '') bits.push(`Underflight ${esc(row.score)} of 10`);
   if (x.roadNoiseAboveWhoPct != null) bits.push(`${Math.round(x.roadNoiseAboveWhoPct)}% of postcodes over WHO's road-noise guideline`);
   bits.push('Click for the council area\'s figures');
   return `<b>${esc(name)}</b>${bits.join('<br>')}`;
@@ -1123,7 +1123,7 @@ function boroughCardHtml(row, f) {
   return `${closeButton}
     <h2 tabindex="-1">${esc(row.borough)}</h2>
     <p class="where">${row.city === 'nyc' ? 'Borough of' : 'Council area in'} ${esc(cityName)}${onMap ? '' : '. Not on the map: figures only'}.</p>
-    ${score == null ? '<p class="score"><span>Not scored: too few inputs</span></p>' : `<p class="score"><strong>${score}</strong><span>Sky Score out of 10, balanced weighting, method ${esc(row.methodology_version)}</span></p>`}
+    ${score == null ? '<p class="score"><span>Not scored: too few inputs</span></p>' : `<p class="score"><strong>${score}</strong><span>Underflight out of 10, balanced weighting, method ${esc(row.methodology_version)}</span></p>`}
     <div class="rows">${bars}</div>
     <dl class="facts">${facts}${routesFactHtml(f)}</dl>
     ${row.note ? `<p class="where">${esc(row.note)}</p>` : ''}
@@ -1135,7 +1135,7 @@ function boroughCardHtml(row, f) {
 function bayScoreHtml(row, zip) {
   const score = fmt1(row.score);
   const scoredAs = zip?.cityMajority ? `<p class="where">ZIP ${esc(zip.code)} is scored as ${esc(row.borough)}, where half or more of its residents live.</p>` : '';
-  return `<p class="score"><strong>${score}</strong><span>Sky Score out of 10, balanced weighting, method ${esc(row.methodology_version)}</span></p>
+  return `<p class="score"><strong>${score}</strong><span>Underflight out of 10, balanced weighting, method ${esc(row.methodology_version)}</span></p>
     <p class="where">${esc(state.bayFront.us_scales)}</p>${scoredAs}
     <div class="rows">${scoreBarsHtml(row)}</div>`;
 }
@@ -1186,7 +1186,7 @@ function placeCardHtml(f, zip) {
   return `${closeButton}
     <h2 tabindex="-1"${lead ? ` data-lead="${esc(lead)}"` : ''}>${esc(name)}</h2>
     <p class="where">${esc(f.properties.county)} County, California.${row ? '' : ' Its score could not be loaded just now.'}</p>
-    ${row ? `${bayCompareHtml(row)}${bayGlanceHtml(row)}<h3 class="bay-score-h">Its Sky Score</h3>${bayScoreHtml(row, zip)}` : ''}
+    ${row ? `${bayCompareHtml(row)}${bayGlanceHtml(row)}<h3 class="bay-score-h">Its Underflight score</h3>${bayScoreHtml(row, zip)}` : ''}
     ${row ? `<details class="ans-fold bay-detail"><summary data-hint="Every figure with its source and year, and the flight paths">All the detail</summary>${facts}</details>` : facts}
     <p class="more">${row ? `<a href="${esc(row.area_page)}">Full scorecard</a> &middot; ` : ''}<a href="${MAP_PATH}?city=bayarea&amp;borough=${encodeURIComponent(name)}">Open on the full map</a> &middot; <a href="/bay-area/">The Bay Area page</a></p>`;
 }
@@ -1534,7 +1534,7 @@ async function search(raw, { example = false } = {}) {
   if (region.length) {
     const areas = region.map((r) => r.borough).sort();
     const list = areas.length > 1 ? `${areas.slice(0, -1).join(', ')} or ${areas.at(-1)}` : areas[0];
-    say(`${region[0].city_name} is scored by the Sky Score API but not drawn on this map yet. Search one of its council areas (${list}) for its figures, or a postcode there.`);
+    say(`${region[0].city_name} is scored by the Underflight API but not drawn on this map yet. Search one of its council areas (${list}) for its figures, or a postcode there.`);
     return;
   }
 
@@ -1962,7 +1962,7 @@ function render(postcode, district, city, e, lat, lon, prov = {}, { example = fa
     const row = city ? rowFor(district) : null;
     area.innerHTML = row
       // A small card (Bill's pick A, 2026-11-10): the council, its score and flood share as chips, then its two links.
-      ? `<span class="area-k">Council area</span> <b>${esc(row.borough)}</b><span class="area-chips">${row.score !== '' ? `<span class="area-chip">Sky Score ${esc(row.score)} / 10</span> ` : ''}${row.flood_medium_or_high_pct !== '' ? `<span class="area-chip">${esc(row.flood_medium_or_high_pct)}% of postcodes at medium or high flood risk</span>` : ''}</span><span class="area-links"><button type="button" class="linkish" id="ans-open-area">Its figures</button> &middot; <a href="/how-it-works/">How it is worked out</a></span>`
+      ? `<span class="area-k">Council area</span> <b>${esc(row.borough)}</b><span class="area-chips">${row.score !== '' ? `<span class="area-chip">Underflight ${esc(row.score)} / 10</span> ` : ''}${row.flood_medium_or_high_pct !== '' ? `<span class="area-chip">${esc(row.flood_medium_or_high_pct)}% of postcodes at medium or high flood risk</span>` : ''}</span><span class="area-links"><button type="button" class="linkish" id="ans-open-area">Its figures</button> &middot; <a href="/how-it-works/">How it is worked out</a></span>`
       : '';
     area.querySelector('#ans-open-area')?.addEventListener('click', () => selectBorough(row.borough, { scroll: true, focus: true }));
   }
@@ -2051,17 +2051,17 @@ export function fitOf(row, chosen, budget) {
   return { missed, unknown };
 }
 
-// Highest Sky Score first, then cheapest: the order the list says it is in.
+// Highest Underflight first, then cheapest: the order the list says it is in.
 const byScore = (a, b) => (Number(b.score || -1) - Number(a.score || -1)) || (Number(a.avg_price_gbp) - Number(b.avg_price_gbp));
 
 // A row: the name (the control, stretched over the row), its region when the list spans several,
-// its average price and its Sky Score. A near miss says what it misses, with the figure.
+// its average price and its Underflight score. A near miss says what it misses, with the figure.
 function findRow(row, showRegion, missed = '') {
   return `<li class="find-row" data-city="${esc(row.city)}" data-name="${esc(norm(row.borough))}">`
     + `<span class="find-name"><button type="button" data-borough="${esc(row.borough)}">${esc(row.borough)}<span class="vh">: open its figures</span></button>`
     + `${showRegion ? `<span class="find-sub">${esc(row.city_name)}</span>` : ''}</span>`
     + `<span class="find-price"><span class="vh">average </span>${esc(gbpShort(Number(row.avg_price_gbp)))}</span>`
-    + `<span class="find-score">${row.score === '' ? '<small>not scored</small>' : `${esc(row.score)}<span class="vh"> Sky Score</span>`}</span>`
+    + `<span class="find-score">${row.score === '' ? '<small>not scored</small>' : `${esc(row.score)}<span class="vh"> Underflight score</span>`}</span>`
     + (missed ? `<span class="find-miss">Misses: <em>${esc(missed)}</em></span>` : '')
     + '</li>';
 }
@@ -2110,8 +2110,8 @@ function updateFit() {
     items = near.sort((a, b) => byScore(a.r, b.r)).slice(0, FIT_SHOWN).map((j) => findRow(j.r, region, j.missed[0]));
   }
   // One heading for the columns, so each row's figures stay on one line. Hidden from assistive
-  // tech, because each row says its own ("average £453k", "7.1 Sky Score").
-  const head = items.length ? '<li class="find-head" aria-hidden="true"><span>Council area</span><span>Average</span><span>Sky Score</span></li>' : '';
+  // tech, because each row says its own ("average £453k", "7.1 Underflight").
+  const head = items.length ? '<li class="find-head" aria-hidden="true"><span>Council area</span><span>Average</span><span>Score</span></li>' : '';
   list.innerHTML = head + items.join('');
 
   const lines = [];
@@ -2119,7 +2119,7 @@ function updateFit() {
     const names = maybe.slice(0, 4).map((j) => `${j.r.borough} (no ${j.unknown.join(' or ')} figure)`);
     lines.push(`${maybe.length} more might fit but ${maybe.length === 1 ? 'does' : 'do'} not publish every figure you asked about: ${names.join(', ')}${maybe.length > 4 ? ', and others' : ''}.`);
   }
-  lines.push('Highest Sky Score first. These are council-area figures and streets differ, so check a postcode before a viewing.');
+  lines.push('Highest Underflight first. These are council-area figures and streets differ, so check a postcode before a viewing.');
   // The map can be on a city this list does not hold: say so, and do not offer to "see them" there.
   const mapHolds = fitRows().some((r) => r.city === state.city);
   const undrawn = Boolean(where) && !isMapCity(where);

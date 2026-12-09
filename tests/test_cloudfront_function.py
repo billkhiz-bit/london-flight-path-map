@@ -98,7 +98,7 @@ def handle(requests, tmp_path):
 
 
 def www(uri, querystring=None):
-    return {'uri': uri, 'headers': {'host': {'value': 'www.skyscore.co.uk'}}, 'querystring': querystring or {}}
+    return {'uri': uri, 'headers': {'host': {'value': 'www.underflight.app'}}, 'querystring': querystring or {}}
 
 
 def test_www_goes_to_the_bare_name_with_its_path_and_query(tmp_path):
@@ -113,25 +113,61 @@ def test_www_goes_to_the_bare_name_with_its_path_and_query(tmp_path):
     locations = [r['headers']['location']['value'] for r in got]
     assert all(r['statusCode'] == 301 for r in got)
     assert locations == [
-        'https://skyscore.co.uk/',
-        'https://skyscore.co.uk/area/london/camden/',
-        'https://skyscore.co.uk/map/?city=london&borough=Ealing',
-        'https://skyscore.co.uk/?postcode=SW11%201AA',
-        'https://skyscore.co.uk/x?a=1&a=2&flag',
+        'https://underflight.app/',
+        'https://underflight.app/area/london/camden/',
+        'https://underflight.app/map/?city=london&borough=Ealing',
+        'https://underflight.app/?postcode=SW11%201AA',
+        'https://underflight.app/x?a=1&a=2&flag',
     ]
 
 
 def test_www_and_an_old_name_is_one_hop(tmp_path):
     got = handle([www('/privacy.html')], tmp_path)[0]
-    assert got['headers']['location']['value'] == 'https://skyscore.co.uk/privacy'
+    assert got['headers']['location']['value'] == 'https://underflight.app/privacy'
 
 
 def test_the_bare_name_is_never_redirected_for_its_host(tmp_path):
-    bare = {'uri': '/pricing', 'headers': {'host': {'value': 'skyscore.co.uk'}}, 'querystring': {}}
+    bare = {'uri': '/pricing', 'headers': {'host': {'value': 'underflight.app'}}, 'querystring': {}}
     cloudfront = {'uri': '/map/', 'headers': {'host': {'value': 'd1oe4ftwutjpf.cloudfront.net'}}, 'querystring': {}}
     got = handle([bare, cloudfront], tmp_path)
     assert got[0].get('statusCode') is None and got[0]['uri'] == '/pricing/index.html'
     assert got[1].get('statusCode') is None and got[1]['uri'] == '/map/index.html'
+
+
+def test_every_other_name_goes_to_the_same_page_in_one_hop(tmp_path):
+    # The rename (2026-12): the old name, www and the other endings all land on the page itself.
+    assert installer.CANONICAL_HOST not in installer.FORWARD_HOSTS
+    assert {'www.' + installer.CANONICAL_HOST, 'skyscore.co.uk', 'www.skyscore.co.uk'} <= set(installer.FORWARD_HOSTS)
+    reqs = []
+    for host in installer.FORWARD_HOSTS:
+        reqs.append({'uri': '/area/london/camden/', 'headers': {'host': {'value': host}},
+                     'querystring': {'ref': {'value': 'x'}}})
+        reqs.append({'uri': '/terms.html', 'headers': {'host': {'value': host}}, 'querystring': {}})
+    got = handle(reqs, tmp_path)
+    canonical = 'https://' + installer.CANONICAL_HOST
+    for i, host in enumerate(installer.FORWARD_HOSTS):
+        page, old = got[2 * i], got[2 * i + 1]
+        assert page['statusCode'] == 301, host
+        assert page['headers']['location']['value'] == canonical + '/area/london/camden/?ref=x', host
+        assert old['headers']['location']['value'] == canonical + '/terms', host
+
+
+def test_well_known_files_are_served_on_every_name(tmp_path):
+    # Apple fetches its app-link file without following a redirect; security.txt belongs to its own name.
+    reqs = [{'uri': f'/.well-known/{name}', 'headers': {'host': {'value': host}}, 'querystring': {}}
+            for host in installer.FORWARD_HOSTS for name in ('apple-app-site-association', 'security.txt')]
+    for req, got in zip(reqs, handle(reqs, tmp_path), strict=True):
+        assert got.get('statusCode') is None, req
+        assert got['uri'] == req['uri'], req
+
+
+def test_the_attach_script_names_exactly_the_hosts_the_function_serves():
+    spec = importlib.util.spec_from_file_location(
+        'attach_custom_domain', REPO_ROOT / 'scripts' / 'attach_custom_domain.py'
+    )
+    attach = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(attach)
+    assert attach.ALT_DOMAIN_NAMES == [installer.CANONICAL_HOST, *installer.FORWARD_HOSTS]
 
 
 def test_the_comment_fits_cloudfronts_limit():

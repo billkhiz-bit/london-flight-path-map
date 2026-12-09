@@ -1,5 +1,5 @@
 """
-Sky Score self-service signup Lambda.
+Underflight self-service signup Lambda.
 
   POST /v1/signup
   Body: {"email": "user@example.com", "name": "Optional Display Name"}
@@ -79,13 +79,13 @@ SIGNUPS_TABLE = os.environ.get('SIGNUPS_TABLE', 'london-flight-map-signups')
 # the module docstring for why the flip is a runbook step, not a deploy.
 SIGNUP_VERIFY = os.environ.get('SIGNUP_VERIFY', 'off').strip().lower() == 'on'
 PENDING_TABLE = os.environ.get('PENDING_TABLE', 'london-flight-map-signup-pending')
-SES_FROM = os.environ.get('SES_FROM', 'Sky Score <noreply@skyscore.co.uk>')
+SES_FROM = os.environ.get('SES_FROM', 'Underflight <noreply@skyscore.co.uk>')
 # Replies reach a person (2026-11-22, after Bill's Hotmail put every confirmation in Junk): a no-reply address with
 # nowhere to answer reads as bulk mail to Microsoft's filters. The privacy page's published contact; the From and its
 # DKIM/DMARC alignment are unchanged.
-SES_REPLY_TO = 'Sky Score <support@skyscore.co.uk>'
+SES_REPLY_TO = 'Underflight <support@skyscore.co.uk>'
 # NEWS BY EMAIL (Bill, 2026-11-22: the front page's strip, mock-up claude.ai/artifact/XFr75aGp5ziqBEeFFNCCmu v6; it
-# grew out of the area updates list built 2026-11-10, which it replaces). Sky Score news, AT MOST ONE EMAIL A MONTH, and
+# grew out of the area updates list built 2026-11-10, which it replaces). Underflight news, AT MOST ONE EMAIL A MONTH, and
 # only after the emailed link is confirmed (his P11 answers). News only since news-v2 (Bill, 2026-11-22): the strip's
 # postcode box is gone, the request is source 'updates' with no postcode, and one sent anyway is dropped.
 # It lives in ITS OWN table, not the signups table: that table holds one row per address under rules that refuse a
@@ -171,7 +171,7 @@ class SignupLookupError(Exception):
 EMAIL_PATTERN = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 
 # Origins allowed to call the signup endpoint from a browser. Locked
-# down from '*' (audit N-Sec-4): the form lives on skyscore.co.uk and
+# down from '*' (audit N-Sec-4): the form lives on underflight.app and
 # the legacy CloudFront URL only. Server-side abuse isn't gated by
 # CORS but the per-route APIGW throttle handles that case.
 #
@@ -188,6 +188,8 @@ EMAIL_PATTERN = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
 # `test_native_webview_origins_match_capacitor_config` derives both
 # from the Capacitor config, so a scheme change there reds here.
 ALLOWED_ORIGINS = {
+    'https://underflight.app',
+    'https://www.underflight.app',
     'https://skyscore.co.uk',
     'https://www.skyscore.co.uk',
     'https://d1oe4ftwutjpf.cloudfront.net',
@@ -205,7 +207,7 @@ def _origin_for_request(event):
     origin = headers.get('Origin') or headers.get('origin') or ''
     if origin in ALLOWED_ORIGINS:
         return origin
-    return 'https://skyscore.co.uk'
+    return 'https://underflight.app'
 
 
 def cors_headers(event):
@@ -266,7 +268,7 @@ _HOP_S = 4
 _SEQUENTIAL_HOPS = 6
 apigw = boto3.client('apigateway', region_name=AWS_REGION, config=_ONCE_CONFIG)
 ddb = boto3.client('dynamodb', region_name=AWS_REGION, config=_DB_CONFIG)
-# SES in the home region. The identity (skyscore.co.uk) is verified there;
+# SES in the home region. The identity (underflight.app) is verified there;
 # SUBPROCESSORS.md row 1 names it. Built at import like its two siblings.
 ses = boto3.client('sesv2', region_name=AWS_REGION, config=_ONCE_CONFIG)
 
@@ -400,7 +402,7 @@ def create_api_key(email, name):
 
     safe_email = email.replace('@', '_at_').replace('.', '_')
     key_name = f'{KEY_NAME_PREFIX}{safe_email}'
-    description = f'Sky Score self-service signup. Email: {email}'
+    description = f'Underflight self-service signup. Email: {email}'
     if name:
         description += f'. Name: {name[:80]}'
 
@@ -619,7 +621,7 @@ def complete_signup(email, name, source, postcode, event):
                 {
                     'status': 'already-registered',
                     'message': (
-                        'This email already holds a Sky Score API key; use a '
+                        'This email already holds an Underflight API key; use a '
                         'different address for score updates, or contact '
                         'support to switch this one.'
                     ),
@@ -821,7 +823,7 @@ def complete_signup(email, name, source, postcode, event):
                 'retrieved after this response. Pass it as the X-Api-Key '
                 'header on /v1/score requests.'
             ),
-            'docs': 'https://skyscore.co.uk/score-demo/api-docs.html',
+            'docs': 'https://underflight.app/score-demo/api-docs.html',
         },
         event,
     )
@@ -830,7 +832,7 @@ def complete_signup(email, name, source, postcode, event):
 def confirm_url_base(event):
     """Where the confirm link points, DERIVED from the request that asked for
     it rather than configured: the API's own domain and stage, so a custom
-    domain (api.skyscore.co.uk, mapped to the stage at its root) and the raw
+    domain (api.underflight.app, mapped to the stage at its root) and the raw
     execute-api host both produce a link that resolves. CONFIRM_URL_BASE in
     the environment overrides both, for the day the link should go through
     the site's distribution instead."""
@@ -1129,7 +1131,7 @@ def send_decision(email, day=None):
 
 
 CONFIRM_SMALL_PRINT = 'The link works for 24 hours. If this was not you, ignore this email and nothing is stored.'
-CONFIRM_FOOTER = 'Sky Score - https://skyscore.co.uk'
+CONFIRM_FOOTER = 'Underflight - https://underflight.app'
 # The Junk line (Bill's ask and pick A, 2026-11-23; mock-up claude.ai/artifact/BbnnMwCUrpmkBHcDa4tgSz: under the button,
 # in body text): a new domain's first emails to Outlook
 # and Hotmail land in Junk (his own did, 22 Nov), and marking one "not junk" is what brings the next one to the inbox.
@@ -1157,7 +1159,7 @@ def confirmation_html(source, what, link):
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">'
-        f'<title>{e(tag)} - Sky Score</title></head>'
+        f'<title>{e(tag)} - Underflight</title></head>'
         '<body style="margin:0;padding:0;background:#f4f3ef">'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f3ef" '
         'style="background:#f4f3ef"><tr><td align="center" style="padding:24px 12px">'
@@ -1166,7 +1168,7 @@ def confirmation_html(source, what, link):
         # The band: the brand on the left, the kind of sign-up on the right, the promise under them.
         '<tr><td bgcolor="#dbe4e8" style="background:#dbe4e8;padding:18px 24px;border-radius:18px 18px 0 0">'
         '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>'
-        f'<td style="font:700 17px/1.3 {font};color:#141414">Sky Score</td>'
+        f'<td style="font:700 17px/1.3 {font};color:#141414">Underflight</td>'
         f'<td align="right" style="font:400 13px/1.3 {font};color:#3a4448">{e(tag)}</td></tr></table>'
         f'{band_line}</td></tr>'
         f'<tr><td style="padding:22px 24px 0;font:700 22px/1.3 {font};color:#141414">Confirm your email</td></tr>'
@@ -1184,8 +1186,8 @@ def confirmation_html(source, what, link):
         f'If the button does not work, open this link: <a href="{e(link, quote=True)}" style="color:#141414">'
         f'{e(link)}</a></td></tr>'
         '</table>'
-        f'<div style="padding:16px 12px 0;font:400 13px/1.5 {font};color:#55554f">Sky Score - '
-        '<a href="https://skyscore.co.uk" style="color:#55554f">https://skyscore.co.uk</a></div>'
+        f'<div style="padding:16px 12px 0;font:400 13px/1.5 {font};color:#55554f">Underflight - '
+        '<a href="https://underflight.app" style="color:#55554f">https://underflight.app</a></div>'
         '</td></tr></table></body></html>'
     )
 
@@ -1195,23 +1197,23 @@ def send_confirmation_email(email, source, postcode, link):
     part in the site's look (confirmation_html). No tracking, no images, no personal data beyond the address it is
     sent to; the link carries the token alone. News by email names no postcode since news-v2."""
     if source == 'consumer':
-        subject = 'Confirm your Sky Score updates'
+        subject = 'Confirm your Underflight updates'
         # Only a real postcode shape reaches the body; anything else could be
         # a domain a mail client turns into a link inside OUR email.
         shown = postcode if UK_POSTCODE.match(postcode or '') else 'an area'
         what = (
-            f'Someone - probably you - asked for an email when the Sky Score for '
+            f'Someone - probably you - asked for an email when the Underflight for '
             f'{shown} changes. Confirm it here:'
         )
     elif source == 'updates':
-        subject = 'Confirm your Sky Score news'
+        subject = 'Confirm your Underflight news'
         what = (
-            'Someone - probably you - asked for Sky Score news by email: new cities and new data, at most one '
+            'Someone - probably you - asked for Underflight news by email: new cities and new data, at most one '
             'email a month. Confirm it here:'
         )
     else:
-        subject = 'Confirm your Sky Score API key request'
-        what = 'Someone - probably you - asked for a free Sky Score API key. Confirm the address here:'
+        subject = 'Confirm your Underflight API key request'
+        what = 'Someone - probably you - asked for a free Underflight API key. Confirm the address here:'
     junk = f'{JUNK_HINT}\n\n' if source in JUNK_HINT_SOURCES else ''
     body = f'{what}\n\n{link}\n\n{junk}{CONFIRM_SMALL_PRINT}\n\n{CONFIRM_FOOTER}\n'
     ses.send_email(
@@ -1238,7 +1240,7 @@ _PAGE = (
     '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
     '<meta name="viewport" content="width=device-width,initial-scale=1">'
     '<meta name="robots" content="noindex">'
-    '<title>{title} - Sky Score</title>'
+    '<title>{title} - Underflight</title>'
     '<style>'
     'body{{margin:0;background:#f4f3ef;color:#141414;'
     'font:16px/1.55 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}}'
@@ -1254,8 +1256,8 @@ _PAGE = (
     'code{{display:block;padding:12px;background:#f4f3ef;border-radius:8px;word-break:break-all;font-size:15px}}'
     '.foot{{text-align:center;font-size:13px;color:#55554f;margin-top:16px}}.foot a{{color:#55554f}}'
     '</style></head>'
-    '<body><main><div class="card"><div class="band">Sky Score</div><div class="in"><h1>{title}</h1>{body}</div></div>'
-    '<p class="foot"><a href="https://skyscore.co.uk/">skyscore.co.uk</a></p></main>{script}</body></html>'
+    '<body><main><div class="card"><div class="band">Underflight</div><div class="in"><h1>{title}</h1>{body}</div></div>'
+    '<p class="foot"><a href="https://underflight.app/">underflight.app</a></p></main>{script}</body></html>'
 )
 
 # ONE CLICK for news by email (Bill's pick 1, 2026-11-22): the confirm page posts its own form as it opens, so a person
@@ -1301,16 +1303,16 @@ _INVALID_LINK = ('That link is not valid',
                  '<p>The confirmation link is incomplete. Open it exactly as it appears in the email.</p>')
 _EXPIRED_LINK = ('That link has expired or was already used',
                  '<p>Confirmation links work once, for 24 hours. Sign up again where you started: '
-                 '<a href="https://skyscore.co.uk/">the front page</a> for news by email, '
-                 '<a href="https://skyscore.co.uk/map/">the full map</a> for score alerts, or '
-                 '<a href="https://skyscore.co.uk/score-demo/">the API page</a> for a key.</p>')
+                 '<a href="https://underflight.app/">the front page</a> for news by email, '
+                 '<a href="https://underflight.app/map/">the full map</a> for score alerts, or '
+                 '<a href="https://underflight.app/score-demo/">the API page</a> for a key.</p>')
 
 # Where each kind of sign-up starts again (2026-11-10 review: an area-updates sign-up was sent to the API-key page).
 _AGAIN = {
-    'updates': ('https://skyscore.co.uk/', 'Sign up again on the front page'),
-    'consumer': ('https://skyscore.co.uk/map/', 'Sign up again from the map'),
+    'updates': ('https://underflight.app/', 'Sign up again on the front page'),
+    'consumer': ('https://underflight.app/map/', 'Sign up again from the map'),
 }
-_AGAIN_DEFAULT = ('https://skyscore.co.uk/score-demo/', 'Request a new link')
+_AGAIN_DEFAULT = ('https://underflight.app/score-demo/', 'Request a new link')
 
 
 def _form_token(event):
@@ -1358,13 +1360,13 @@ def handle_confirm_get(event):
         # One click (see _AUTO_CONFIRM_JS): the form posts itself as the page opens; the button is the fallback.
         return html_page(
             200, 'Confirming your email',
-            '<p>One moment: confirming this address for Sky Score news by email, at most one email a month.</p>'
+            '<p>One moment: confirming this address for Underflight news by email, at most one email a month.</p>'
             '<p>If nothing happens, press Confirm.</p>' + form,
             script=_AUTO_CONFIRM_JS,
         )
     # API keys and the map's list keep the button: a key is shown ONCE (a scanner running script would take it), and
     # that list's privacy paragraph says "Opening the link alone confirms nothing".
-    what = 'email updates' if source == 'consumer' else 'a free Sky Score API key'
+    what = 'email updates' if source == 'consumer' else 'a free Underflight API key'
     return html_page(
         200, 'Confirm your email address',
         f'<p>Press the button to confirm this address for {html.escape(what)}.</p>' + form,
@@ -1406,12 +1408,12 @@ def handle_confirm(event):
     status = result.get('statusCode', 500)
     if status == 201 and data.get('apiKey'):
         return html_page(
-            200, 'Your Sky Score API key',
+            200, 'Your Underflight API key',
             f'<p>Address confirmed. This key is shown <strong>once</strong> - copy it now.</p>'
             f'<code>{html.escape(data["apiKey"])}</code>'
             f'<p>Send it as the <code>X-Api-Key</code> header on <code>/v1/score</code>. '
             f'{html.escape(str(data.get("limits", {}).get("monthlyQuota", "")))} requests a month on the free tier. '
-            f'<a href="https://skyscore.co.uk/score-demo/api-docs.html">Docs</a>.</p>',
+            f'<a href="https://underflight.app/score-demo/api-docs.html">Docs</a>.</p>',
         )
     if status in (200, 201):
         if data.get('status') == 'already-subscribed':
@@ -1502,7 +1504,7 @@ def subscribe_updates(email, event):
             {
                 'status': 'already-subscribed',
                 'message': (
-                    'This address was already on the list for Sky Score news, so there is nothing more to do. At most '
+                    'This address was already on the list for Underflight news, so there is nothing more to do. At most '
                     'one email a month, and every email has a link to stop them.'
                 ),
             },
@@ -1513,7 +1515,7 @@ def subscribe_updates(email, event):
         {
             'status': 'subscribed',
             'message': (
-                'Thanks. You are on the list for Sky Score news. At most one email a month, and every email has '
+                'Thanks. You are on the list for Underflight news. At most one email a month, and every email has '
                 'a link to stop them.'
             ),
         },
@@ -1536,7 +1538,7 @@ def handle_unsubscribe_get(event):
                          '<p>The unsubscribe link is incomplete. Open it exactly as it appears in the email.</p>')
     return html_page(
         200, 'Stop these emails',
-        '<p>Press the button and we will stop Sky Score news, and not email this address again.</p>'
+        '<p>Press the button and we will stop Underflight news, and not email this address again.</p>'
         f'<form method="post"><input type="hidden" name="token" value="{html.escape(token)}">'
         '<button type="submit">Unsubscribe</button></form>',
     )

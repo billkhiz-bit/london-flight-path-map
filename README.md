@@ -1,8 +1,11 @@
-# Sky Score
+# Underflight
+
+*Formerly Sky Score: renamed in December 2026. Old skyscore.co.uk links forward to the same page on
+underflight.app.*
 
 **A noise + livability data API for UK and NYC property.**
 
-Sky Score scores any UK postcode or NYC ZIP from 0-10 across five components, quiet, affordability, growth, liveability and **environment** (added v3.9, 2026-08-26, gaining road noise at v4.0, 2026-08-29; growth is weighted for the `investor` persona only since v3.3 — it describes the market rather than the property), surfacing the hidden quality factors (aircraft noise, road noise, **air quality, flood risk**, schools, crime, transport, healthcare) that listings sites are commercially incentivised not to show. For renters and buyers on the consumer side; for property-data aggregators, conveyancers, and Sharia-compliant home-finance providers on the B2B side.
+Underflight scores any UK postcode or NYC ZIP from 0-10 across five components, quiet, affordability, growth, liveability and **environment** (added v3.9, 2026-08-26, gaining road noise at v4.0, 2026-08-29; growth is weighted for the `investor` persona only since v3.3 — it describes the market rather than the property), surfacing the hidden quality factors (aircraft noise, road noise, **air quality, flood risk**, schools, crime, transport, healthcare) that listings sites are commercially incentivised not to show. For renters and buyers on the consumer side; for property-data aggregators, conveyancers, and Sharia-compliant home-finance providers on the B2B side.
 
 > Methodology v5.7 · API v1.0 · Live in production · **97 council areas in 13 UK city regions, plus New York's 5 boroughs and 50 Bay Area cities** - the one coverage sentence for every public surface (2026-10-12) · the front page and `/v1/score` cover all 13 UK city regions plus New York; the full map draws 11 (91 boroughs, compared site-vs-Lambda on the rendered score), the other 3 being API-and-front-page only (Cardiff, Nottingham, Greater Norwich) · Per-postcode Haversine quiet resolution (v3.0) with DEFRA raster scaffold (v3.1)
 >
@@ -64,10 +67,10 @@ Sky Score scores any UK postcode or NYC ZIP from 0-10 across five components, qu
 ## Try it in 30 seconds
 
 Browser demo (no setup):
-> <https://skyscore.co.uk/score-demo/index.html>
+> <https://underflight.app/score-demo/index.html>
 
 Interactive API reference (Swagger UI):
-> <https://skyscore.co.uk/score-demo/api-docs.html>
+> <https://underflight.app/score-demo/api-docs.html>
 
 Or one curl:
 
@@ -82,42 +85,42 @@ curl 'https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/v1/score?postc
 
 | What | URL |
 |---|---|
-| Front page: search beside the live map, the API shown working (since 2026-10-06, rebuilt 2026-11-04) | <https://skyscore.co.uk/> |
-| Full map (the consumer app; `/` until 2026-10-06): a postcode opens on an answer card, each finding a tile with a plain explanation (since 2026-11-08), and a council area on the same card, headlined as its area page (since 2026-11-19) | <https://skyscore.co.uk/map/> |
-| Free street report: one page of official figures for your own home, made in the browser | <https://skyscore.co.uk/reports/street/> |
-| Reports (samples; their prices are on /pricing) | <https://skyscore.co.uk/reports/> |
-| Pricing (every price since 2026-10-06: councils, platforms, firms' reports) | <https://skyscore.co.uk/pricing> |
-| Privacy policy | <https://skyscore.co.uk/privacy> |
-| Area pages (152: 102 UK and New York, 50 Bay Area cities; static, opening on an answer card (a headline and pills, since 2026-11-13; the Bay Area's since 2026-11-26), then findings with bars and rating strips) | <https://skyscore.co.uk/area/> |
-| Open data (every council area's figures in one CSV) | <https://skyscore.co.uk/open-data/> |
-| Bay Area: 50 cities scored on US scales (since 2026-11-08), each opening on its answer against California's own figures on the front page, the full map and its area page (since 2026-11-26), and the flight paths of San Francisco, Oakland and San Jose | <https://skyscore.co.uk/bay-area/> |
-| Sky Score Radar (3D prototype) | <https://skyscore.co.uk/prototype/> |
-| API landing page (send a real request from the page) | <https://skyscore.co.uk/api/> |
-| API browser demo | <https://skyscore.co.uk/score-demo/index.html> |
-| API reference (Swagger UI) | <https://skyscore.co.uk/score-demo/api-docs.html> |
-| OpenAPI 3.0 spec | <https://skyscore.co.uk/score-demo/openapi.yaml> |
+| Front page: search beside the live map, the API shown working (since 2026-10-06, rebuilt 2026-11-04) | <https://underflight.app/> |
+| Full map (the consumer app; `/` until 2026-10-06): a postcode opens on an answer card, each finding a tile with a plain explanation (since 2026-11-08), and a council area on the same card, headlined as its area page (since 2026-11-19) | <https://underflight.app/map/> |
+| Free street report: one page of official figures for your own home, made in the browser | <https://underflight.app/reports/street/> |
+| Reports (samples; their prices are on /pricing) | <https://underflight.app/reports/> |
+| Pricing (every price since 2026-10-06: councils, platforms, firms' reports) | <https://underflight.app/pricing> |
+| Privacy policy | <https://underflight.app/privacy> |
+| Area pages (152: 102 UK and New York, 50 Bay Area cities; static, opening on an answer card (a headline and pills, since 2026-11-13; the Bay Area's since 2026-11-26), then findings with bars and rating strips) | <https://underflight.app/area/> |
+| Open data (every council area's figures in one CSV) | <https://underflight.app/open-data/> |
+| Bay Area: 50 cities scored on US scales (since 2026-11-08), each opening on its answer against California's own figures on the front page, the full map and its area page (since 2026-11-26), and the flight paths of San Francisco, Oakland and San Jose | <https://underflight.app/bay-area/> |
+| Underflight Radar (3D prototype) | <https://underflight.app/prototype/> |
+| API landing page (send a real request from the page) | <https://underflight.app/api/> |
+| API browser demo | <https://underflight.app/score-demo/index.html> |
+| API reference (Swagger UI) | <https://underflight.app/score-demo/api-docs.html> |
+| OpenAPI 3.0 spec | <https://underflight.app/score-demo/openapi.yaml> |
 | `/v1/score` endpoint | <https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/v1/score> |
 | Methodology | [METHODOLOGY.md](./METHODOLOGY.md), the document that closes B2B audits |
 
 ## Install
 
-Sky Score runs as a website, an installable PWA, and a native iOS / Android app — same code, three install paths.
+Underflight runs as a website, an installable PWA, and a native iOS / Android app — same code, three install paths.
 
 | Platform | How |
 |---|---|
-| Browser | Visit <https://skyscore.co.uk/> — no install needed |
-| Desktop / Android Chrome | Click the install icon in the address bar, or "Install Sky Score" button inside the app |
+| Browser | Visit <https://underflight.app/> — no install needed |
+| Desktop / Android Chrome | Click the install icon in the address bar, or "Install Underflight" button inside the app |
 | iOS Safari (16+) | Tap **Share → Add to Home Screen** |
 | iOS App Store | **v1.0.21 live** (<https://apps.apple.com/gb/app/sky-score/id6768118116>) — the native mobile redesign, approved after the 2026-05-29 submission. |
 | Google Play Store | Not yet listed — AAB is stale relative to master; rebuild then resume the Play Console flow in `HANDOFF_2026_05_16_play_submission.md` |
 
 A "Score where I am" button on the full map scores your current location in one tap: through your phone's GPS in the native app, and through your browser's location on the website (since 7 December 2026), each asking your permission first. See [`mobile/`](./mobile/) for the Capacitor + Codemagic build setup.
 
-## Why Sky Score exists
+## Why Underflight exists
 
 UK property listings sites make money when transactions close. A listing that flags risks, aircraft noise, road noise, poor schools, is a bug in their funnel, not a feature. The data that materially affects whether a property is right for a buyer is systematically absent from the buyer-facing UI.
 
-Sky Score is the ethical alternative data layer:
+Underflight is the ethical alternative data layer:
 
 - **For buyers and renters**: a free site that shows the hidden quality factors *before* a viewing decision.
 - **For B2B integrators**, property-data aggregators (Landmark, TM Group), conveyancers, surveyors, build-to-rent operators, and Sharia-compliant home-finance providers (Al Rayan, StrideUp, Gatehouse), a documented, audit-defensible API.
@@ -415,7 +418,7 @@ API Gateway ── Lambda × 8 active ── DynamoDB (favourites, signups, DEFR
 .
 ├── index.html # The full map, served at /map/ (the source keeps this name: a dozen scripts write blocks into it)
 ├── home/ # The front page (served at /), the reports pages (/reports/, /reports/street/) and the /preview/ forwarding pages
-├── prototype/ # Sky Score Radar, 3D Three.js prototype
+├── prototype/ # Underflight Radar, 3D Three.js prototype
 ├── score-demo/ # B2B API browser demo + Swagger UI + OpenAPI spec
 ├── bay-area/ # The Bay Area flight-path page (generated by scripts/build_bay_area_page.py)
 ├── open-data/ # The open data page and the council-area CSV
@@ -457,7 +460,7 @@ Frontend deploy commands are in [`CLAUDE.md`](./CLAUDE.md).
 
 Proprietary. See [LICENSE](./LICENSE). Source-available for inspection and methodology audit; commercial use requires a licence agreement.
 
-For licensing, integration, or partnership enquiries, contact via the [live site](https://skyscore.co.uk/).
+For licensing, integration, or partnership enquiries, contact via the [live site](https://underflight.app/).
 
 ## Acknowledgements
 

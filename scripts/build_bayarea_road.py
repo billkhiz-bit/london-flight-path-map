@@ -47,7 +47,7 @@ MIN_ZOOM = 6  # a 404 is proven empty by climbing to the first parent that answe
 TILE = 256
 COUNT_FROM_DB = 45  # the band holding WHO's 53 dB Lden (46.6 dB LAeq); see the docstring
 PAUSE_S = 0.05
-UA = {'User-Agent': 'Sky Score data fetch (skyscore.co.uk; public-domain BTS noise map)'}
+UA = {'User-Agent': 'Underflight data fetch (underflight.app; public-domain BTS noise map)'}
 
 
 def _load(name):

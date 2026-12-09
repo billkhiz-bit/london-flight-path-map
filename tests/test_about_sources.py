@@ -1,7 +1,7 @@
 """The About page names only publishers we really use (2026-10-24, Bill: "What you can hold us to").
 
 /about/ names the organisations its figures come from, each in a `<span class="src">`. A name there is a public
-claim that Sky Score uses that publisher's data, so each must map to a source in LICENSING.md's live tables (the
+claim that Underflight uses that publisher's data, so each must map to a source in LICENSING.md's live tables (the
 API's and the site's, never "Removed sources", which lists what we stopped using). The map below is the one place
 a new name is added; a name on the page that it does not know fails, so neither side can drift from the other.
 """

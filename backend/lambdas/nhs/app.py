@@ -1,5 +1,5 @@
 """
-Sky Score NHS Lambda, nearby NHS-relevant services for a given lat/lon.
+Underflight NHS Lambda, nearby NHS-relevant services for a given lat/lon.
 
 Returns hospitals, pharmacies, GP surgeries (and clinics) within 1.5 km of a
 property location. Used by the consumer site to surface "what's nearby"
@@ -285,7 +285,7 @@ def format_address(tags):
 
 
 def normalise_element(el, origin_lat, origin_lon):
-    """Convert an OSM element to a Sky Score response item, or None if it
+    """Convert an OSM element to an Underflight response item, or None if it
     lacks essential fields (no name, no coordinates)."""
     tags = el.get('tags') or {}
     name = tags.get('name')

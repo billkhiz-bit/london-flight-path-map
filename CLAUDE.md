@@ -40,14 +40,14 @@ When context fills up, always preserve:
 - AWS deployment details (API URL, CloudFront ID, S3 bucket, region)
 - The current task the user is working on
 - Any file changes made during this session that haven't been committed
-- Branding: always "Sky Score", never "London Flight Path Map" in user-facing text
+- Branding: always "Underflight", never "London Flight Path Map" in user-facing text
 
 ## Session rhythm
 
 **On conversation start** (first message, greeting, or "what can I do"), display:
 
 ```
-Sky Score
+Underflight
 
 Available commands:
   /project:deploy-frontend Upload to S3 + invalidate CloudFront
@@ -75,13 +75,13 @@ Or just describe what you need, I have full context of this project.
 - **Echo-work**: after a substantial change, propagate to README, ROADMAP, LICENSING, METHODOLOGY,
   AUDIT_REPORT, memory, `.env.example`, tests, the lesson file, and the deployed surfaces. **Bill's
   cross-project state is `%USERPROFILE%\OneDrive\Desktop\NOW.md`** (imported by the global CLAUDE.md): when
-  a Sky Score item listed there closes or changes, update its line, then add one dated line to the "Daily
+  an Underflight item listed there closes or changes, update its line, then add one dated line to the "Daily
   Progress Log" of `90_DAY_ROADMAP.md` (strategic only; search it, never read all 278 KB).
 - **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-04.md`; suggest `/audit` when it is >7 days old.
 
 ## The product, in facts safe to repeat
 
-- **Sky Score**: property noise and liveability data. The consumer site is the marketing engine; the B2B
+- **Underflight**: property noise and liveability data. The consumer site is the marketing engine; the B2B
   `/v1/score` API is the product. Pivoted May 2026 from "AI-powered" to data-first.
 - **THE public coverage sentence, the only one to quote**: "97 council areas in 13 UK city regions, plus New
   York's 5 boroughs and 50 Bay Area cities" ("(facts only)" left it 2026-11-07, when the site began to score the Bay
@@ -102,8 +102,11 @@ Or just describe what you need, I have full context of this project.
 - **Scale direction**: scores rise = better and are labelled with the good thing (`Quiet Skies 8/10`);
   measurements rise = worse and are labelled with the bad thing (`Aircraft noise 2/10`). The site/extension
   "disagreement" is one value under two labels: do NOT harmonise it.
-- **Branding**: "Sky Score" in all public text (rebrand decided; the new name stays OUT of this public repo
-  until Bill files the UK mark, though its domains are bought: Bill, 8 Dec; the switch waits on a local branch). "Sky Score Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
+- **Branding**: "Underflight" in all public text (renamed from Sky Score in December 2026; never say why
+  in this public repo; "formerly Sky Score" only on the terms and privacy entity lines, the /changes notice and the README;
+  skyscore.co.uk forwards page for page through the CloudFront function's `FORWARD_HOSTS`, `/.well-known/`
+  excepted; its email addresses stay until the new mailbox works). Where the name means the score, say
+  "Underflight score" ("its Underflight score", never "its Underflight"). "Underflight Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
   `terms.html` ONLY. **Cubitt33 is not VAT-registered: never write "+ VAT".**
 - **Wording rules**: never call the whole product "open government data"/OGL (UK routes come from the UK AIP,
   credit "UK AIP (NATS)"); FAA routes carry the FAA's "as is, without warranty" line wherever shown; shares
@@ -422,9 +425,9 @@ Or just describe what you need, I have full context of this project.
   A route row past a final's far end says "past its far end", no height, and the line under the table says where that airport's lines stop (`finalHeightCell()`, `routesNear()`'s `beyond`: not beside is TWO places; until 2026-11-30 central London read "at the runway", 18 km from Heathrow). A neighbour's road reading (`resolvedAs`) is never this postcode's, as on the map; "Under 1 a day" carries the planes' rules
   and credit like a chart; no "Have your say" label without verified links (audit I-4 to I-6, 2026-11-12, `tests/street-report.mjs` 6).
 - **A built page's title fits 60 characters and its description 160, with share tags** (the SEO audit, 2026-11-11):
-  `build_area_pages.page_title()` keeps " | Sky Score" only where it fits, `fit()` takes the longest of a description's
+  `build_area_pages.page_title()` keeps " | Underflight" only where it fits, `fit()` takes the longest of a description's
   versions that fits, never a cut; both builders use them, `tests/test_page_meta.py` reads every built page. /map/'s one
-  heading is the brand on screen and "Sky Score: noise and liveability map" to a reader: `applyCityChrome` must not set it.
+  heading is the brand on screen and "Underflight: noise and liveability map" to a reader: `applyCityChrome` must not set it.
 - **A sitemap never lists a page that asks not to be indexed** (2026-11-09, Search Console): `write_sitemap()` refuses one, `tests/test_sitemap_noindex.py` holds
   `sitemap.xml`. `/score-demo/status.html` and `/talks/` stay noindex and unlisted.
 - **Breadcrumb JSON-LD comes only from `build_area_pages.breadcrumb_ld()`** (area pages, /open-data/, every planes
@@ -475,7 +478,7 @@ Or just describe what you need, I have full context of this project.
   nothing had said why a listed address hears no email); a re-join KEEPS the old unsubscribe tokens, so every link already sent still works (I-2), and an
   unsubscribe deletes every member and token at the INBOX, `alice+news@` with `alice@` (`_forget_inbox`, audit M-3, 2026-12-04); the button
   ships `disabled` until the module binds it; its count passes `engaged(way, { acts: false })`, or a sign-up before the
-  example lands leaves the answer empty (code review 2026-11-22). **Every link in our emails says skyscore.co.uk**
+  example lands leaves the answer empty (code review 2026-11-22). **Every link in our emails says underflight.app**
   (`ConfirmUrlBase` -> `CONFIRM_URL_BASE`; CloudFront routes `/v1/signup/*` to the API; `backend/tests/test_confirm_link_host.py`),
   and SPF aligns through SES's custom MAIL FROM `mail.skyscore.co.uk` (verified 2026-11-22). Hotmail put the first
   confirmations in JUNK (found there after being called lost: the folder sorted by sender); a new domain's first mail to
@@ -500,7 +503,7 @@ Or just describe what you need, I have full context of this project.
   "Use a different address" cannot offer an inbox a send the Lambda would skip. The map's alert, once asked for, stays
   asked for through a redraw (`notifyAsked`, M-7); the masked address is said in words to a screen reader (M-20).
 - **News by email's issues go out from `NewsFunction`, which BILL runs** (no route; the console's Test tab; OPERATIONS s3.11;
-  Bill's picks 2026-11-23: the fixed subject "Sky Score news: <Month YYYY>", links tagged for totals only; LAYOUT D since
+  Bill's picks 2026-11-23: the fixed subject "Underflight news: <Month YYYY>", links tagged for totals only; LAYOUT D since
   2026-12-01, Stitch's layout rebuilt, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU: the orange on the dark masthead only, each
   item's optional `topic`, `fact` and `factNote`, and `load_issue()` refuses a fact or note that is not its item's own words). An issue is
   `backend/lambdas/news/issues/<YYYY-MM>.json`, read by the wording gate like a page; the list gets it only once `"approved":
@@ -731,7 +734,7 @@ Or just describe what you need, I have full context of this project.
 
 - **API Gateway**: `https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/` (use this for checks:
   `api.skyscore.co.uk` does NOT resolve, its Cloudflare CNAME was never added)
-- **CloudFront**: `https://d1oe4ftwutjpf.cloudfront.net`, distribution `EGSSPJKLFL33M`; site `skyscore.co.uk`
+- **CloudFront**: `https://d1oe4ftwutjpf.cloudfront.net`, distribution `EGSSPJKLFL33M`; site `underflight.app`
 - **S3 bucket**: `london-flight-map-frontend` (eu-west-2)
 - **DynamoDB** (PAY_PER_REQUEST, eu-west-2): `london-flight-map-favourites`, `-signups`, `-signup-pending`,
   `-noise-raster`, `-postcodes` (NSPL Aug 2026 edition). Verify a load with `get-item`, never `ItemCount`.
@@ -762,7 +765,7 @@ Or just describe what you need, I have full context of this project.
 - **Extension** (`extension/`): unlisted MV3 demo on Rightmove, reads `/v1/environment`.
 - **Native**: Capacitor wrap in `mobile/`; iOS built by Codemagic (`codemagic.yaml`), Android locally. iOS
   v1.0.21 live (App Store ID `6768118116`); Android pending; Capacitor 7.6.9 iOS rebuild is Bill's.
-- **Prototype** "Sky Score Radar": `prototype/index.html`, standalone Three.js.
+- **Prototype** "Underflight Radar": `prototype/index.html`, standalone Three.js.
 
 ## Git
 

@@ -1,7 +1,7 @@
 """Building heights from the Environment Agency's lidar survey: a pilot for one council area (2026-10-23, Bill).
 
 WHY. The audience at a talk asked "is it the land or the building? A flat on a high floor hears a road
-differently." Sky Score's figures are for a postcode at street level, and a building's height cannot say which
+differently." Underflight's figures are for a postcode at street level, and a building's height cannot say which
 floor a flat is on, so a height is NEVER scored (DEFRA's road model already accounts for buildings; planes are
 1,000 ft and more above any roof). It may become a plain fact beside a street: "most homes here are in buildings of
 1-2 storeys". OS's own building heights cannot feed the API or reports (its licence; ROADMAP), so this is the OPEN

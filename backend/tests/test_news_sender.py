@@ -3,7 +3,7 @@
   - layout D (Bill's pick 2026-12-01, which replaced layout A) with the fixed subject, every link ours and tagged for
     totals only, nothing remote, the orange only on the dark masthead, the same words in the plain-text part, and an
     item's large fact and its note refused unless they are its own words;
-  - an issue file is refused unless its id is its month, its subject is the fixed form and every link is a skyscore.co.uk
+  - an issue file is refused unless its id is its month, its subject is the fixed form and every link is an underflight.app
     page; an issue with nothing new is never sent;
   - a preview goes to ONE address and never reads the list;
   - a send needs the exact confirm words, an approved file and its own month (at most one email a month);
@@ -85,14 +85,14 @@ class FakeMail:
 
 
 ISSUE = {
-    'id': '2026-12', 'approved': True, 'subject': 'Sky Score news: December 2026', 'heading': "What's new this month",
+    'id': '2026-12', 'approved': True, 'subject': 'Underflight news: December 2026', 'heading': "What's new this month",
     'intro': 'Two changes.',
     'items': [
         {'topic': 'Planes overhead', 'title': 'Planes overhead now runs to September 2026', 'fact': 'September 2026',
          'factNote': 'nine airports', 'body': 'Nine airports.',
-         'link': 'https://skyscore.co.uk/planes-overhead/', 'label': 'See the planes'},
+         'link': 'https://underflight.app/planes-overhead/', 'label': 'See the planes'},
         {'title': 'House prices to September 2026', 'body': 'The UK House Price Index for September.',
-         'link': 'https://skyscore.co.uk/area/', 'label': 'Browse council areas'},
+         'link': 'https://underflight.app/area/', 'label': 'Browse council areas'},
     ],
 }
 TOKEN_A = 'A' * 43
@@ -134,7 +134,7 @@ class NewsBase(unittest.TestCase):
 class RenderTests(NewsBase):
     def test_layout_d_every_link_ours_and_tagged_nothing_remote(self):
         subject, text, page = self.app.render(ISSUE, TOKEN_A)
-        self.assertEqual(subject, 'Sky Score news: December 2026')
+        self.assertEqual(subject, 'Underflight news: December 2026')
         for item in ISSUE['items']:
             for key in ('title', 'body', 'label', 'fact', 'factNote'):
                 if key in item:
@@ -152,12 +152,12 @@ class RenderTests(NewsBase):
         hrefs = re.findall(r'href="([^"]+)"', page)
         self.assertTrue(hrefs)
         for h in hrefs:
-            self.assertTrue(h.startswith('https://skyscore.co.uk'), h)
+            self.assertTrue(h.startswith('https://underflight.app'), h)
         for item in ISSUE['items']:
             self.assertIn(item['link'] + '?utm_source=news&amp;utm_medium=email&amp;utm_campaign=2026-12', page)
         for banned in ('<img', 'src=', 'url(', '@import', '<script', '<link'):
             self.assertNotIn(banned, page.lower(), banned)
-        self.assertIn(f'https://skyscore.co.uk/v1/signup/unsubscribe?token={TOKEN_A}', text)
+        self.assertIn(f'https://underflight.app/v1/signup/unsubscribe?token={TOKEN_A}', text)
 
     def test_every_word_is_escaped(self):
         issue = {**ISSUE, 'items': [{**ISSUE['items'][0], 'body': '<b>bold</b> & more'}]}
@@ -210,12 +210,12 @@ class IssueFileTests(NewsBase):
         self.assertEqual(self.app.load_issue('2026-12')['id'], '2026-12')
 
     def test_refusals(self):
-        self.refused({**ISSUE, 'subject': 'Big news from Sky Score!'})
+        self.refused({**ISSUE, 'subject': 'Big news from Underflight!'})
         self.refused({**ISSUE, 'id': '2026-11'})
         self.refused({**ISSUE, 'items': []})
         self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'link': 'https://example.com/'}]})
-        self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'link': 'http://skyscore.co.uk/'}]})
-        self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'link': 'https://skyscore.co.uk/?x=1'}]})
+        self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'link': 'http://underflight.app/'}]})
+        self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'link': 'https://underflight.app/?x=1'}]})
         self.refused({**ISSUE, 'items': [{**ISSUE['items'][0], 'label': ''}]})
         with self.assertRaises(self.app.Refused):
             self.app.load_issue('December')
@@ -250,7 +250,7 @@ class PreviewTests(NewsBase):
         self.assertEqual(out['sent'], 1)
         sent = self.sent()
         self.assertEqual([to for to, _ in sent], ['bill@example.com'])
-        self.assertTrue(sent[0][1]['Subject'].startswith('[Preview] Sky Score news: December 2026'))
+        self.assertTrue(sent[0][1]['Subject'].startswith('[Preview] Underflight news: December 2026'))
         self.assertFalse([e for e in self.db.log if e[0] == 'scan'], 'a preview must never read the list')
 
     def test_a_preview_needs_an_address(self):
@@ -262,7 +262,7 @@ class PreviewTests(NewsBase):
         # Audit 2026-12-04 M-2: an empty ConfirmUrlBase (OPERATIONS s3.9's rollback) would leave every unsubscribe link
         # relative, in the page, the text and List-Unsubscribe: no click and no one-click would work.
         self.db.member('a@example.com', TOKEN_A)
-        for site in ('', 'http://skyscore.co.uk', '/v1'):
+        for site in ('', 'http://underflight.app', '/v1'):
             with patch.object(self.app, 'SITE', site):
                 with self.assertRaises(self.app.Refused):
                     self.app.preview(ISSUE, 'bill@example.com')
@@ -370,10 +370,10 @@ class SendTests(NewsBase):
         by = dict(self.sent())
         for who, mine, theirs in (('a@example.com', TOKEN_A, TOKEN_E), ('e@example.com', TOKEN_E, TOKEN_A)):
             msg = by[who]
-            self.assertEqual(msg['List-Unsubscribe'], f'<https://skyscore.co.uk/v1/signup/unsubscribe?token={mine}>')
+            self.assertEqual(msg['List-Unsubscribe'], f'<https://underflight.app/v1/signup/unsubscribe?token={mine}>')
             self.assertEqual(msg['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click')
-            self.assertEqual(msg['Reply-To'], 'Sky Score <support@skyscore.co.uk>')
-            self.assertEqual(msg['Subject'], 'Sky Score news: December 2026')
+            self.assertEqual(msg['Reply-To'], 'Underflight <support@skyscore.co.uk>')
+            self.assertEqual(msg['Subject'], 'Underflight news: December 2026')
             for kind in ('plain', 'html'):
                 body = self.part(msg, kind)
                 self.assertIn(mine, body)
@@ -389,7 +389,7 @@ class SendTests(NewsBase):
         for raw, token in zip(raws, (TOKEN_A, TOKEN_E), strict=True):
             head = raw.split(b'\r\n\r\n', 1)[0].decode('ascii')
             self.assertNotIn('=?', head, 'no encoded words in any header')
-            want = f'List-Unsubscribe: <https://skyscore.co.uk/v1/signup/unsubscribe?token={token}>'
+            want = f'List-Unsubscribe: <https://underflight.app/v1/signup/unsubscribe?token={token}>'
             self.assertIn(want, head.split('\r\n'), 'the whole header on one line')
             self.assertIn('List-Unsubscribe-Post: List-Unsubscribe=One-Click', head.split('\r\n'))
             for line in raw.split(b'\r\n'):

@@ -1,4 +1,4 @@
-# Codemagic CI/CD config for Sky Score iOS builds.
+# Codemagic CI/CD config for Underflight iOS builds.
 #
 # iOS only. Android is built locally via Android Studio (or `gradlew
 # bundleRelease` on the command line) — see mobile/ANDROID_BUILD.md.
@@ -18,7 +18,7 @@
 
 workflows:
   ios-workflow:
-    name: Sky Score iOS
+    name: Underflight iOS
     instance_type: mac_mini_m2
     max_build_duration: 60
     # Signing + publishing both read from explicit env vars, not the
@@ -31,7 +31,7 @@ workflows:
     # import below is what actually exposes them to the build — without
     # it, the variables exist in the dashboard but the workflow can't see
     # them, and Codemagic silently falls back to the Developer Portal pool
-    # for signing (where Noor's key may get picked over Sky Score's).
+    # for signing (where Noor's key may get picked over Underflight's).
     environment:
       groups:
         - asc
@@ -99,7 +99,7 @@ workflows:
         script: |
           # Capacitor 7 generates a Universal target (TARGETED_DEVICE_FAMILY = "1,2")
           # which makes App Store Connect demand both iPhone AND iPad screenshots at
-          # submission. Sky Score is a phone-first GPS app — limiting to iPhone halves
+          # submission. Underflight is a phone-first GPS app — limiting to iPhone halves
           # the screenshot burden for v1. Can be relaxed later by deleting this step
           # and re-uploading with iPad screenshots in place.
           cd mobile/ios/App
@@ -110,7 +110,7 @@ workflows:
         script: |
           # @capacitor/geolocation links CLLocationManager symbols that reference
           # both when-in-use and always-authorisation APIs, so Apple's static
-          # analysis demands purpose strings for BOTH keys even though Sky Score
+          # analysis demands purpose strings for BOTH keys even though Underflight
           # only ever calls requestWhenInUseAuthorization. Apple's ITMS-90683
           # warning will block App Store submission (TestFlight still works).
           # Add: PlistBuddy -c "Add" fails if the key already exists; "Set" fails
@@ -121,9 +121,9 @@ workflows:
           cd mobile/ios/App
           PLIST=App/Info.plist
           /usr/libexec/PlistBuddy -c "Delete :NSLocationWhenInUseUsageDescription" "$PLIST" || true
-          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Sky Score uses your location only when you tap Score where I am, to find the postcode you are in (looked up with postcodes.io). It does not store your location." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string Underflight uses your location only when you tap Score where I am, to find the postcode you are in (looked up with postcodes.io). It does not store your location." "$PLIST"
           /usr/libexec/PlistBuddy -c "Delete :NSLocationAlwaysAndWhenInUseUsageDescription" "$PLIST" || true
-          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string Sky Score reads your location only while you use the app, when you tap Score where I am, never in the background. It does not store your location." "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSLocationAlwaysAndWhenInUseUsageDescription string Underflight reads your location only while you use the app, when you tap Score where I am, never in the background. It does not store your location." "$PLIST"
       - name: Fetch signing files via ASC API (reuses persisted cert)
         script: |
           keychain initialize

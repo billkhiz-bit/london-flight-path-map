@@ -695,7 +695,7 @@ def render(m: dict, packs: list[tuple[str, str]] = (), until: str = '') -> str:
             f'Planes over {d} on a day {airports} {fly} west, east or both ways.',
         )),
         canonical=f'{area.SITE}{URL_ROOT}{m["slug"]}/',
-        crumbs_ld=area.breadcrumb_ld([('Sky Score', '/'), ('Planes overhead', URL_ROOT),
+        crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT),
                                       (m['district'], f'{URL_ROOT}{m["slug"]}/')]),
         district=e(d), city_label=e(m['city_label']), where=e(where),
         measured=e(measured), period=e(first_period), example=e(m['example']),
@@ -849,7 +849,7 @@ HEAD = """<!doctype html>
 <meta property="og:description" content="{description}" />
 <meta property="og:url" content="{canonical}" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Sky Score" />
+<meta property="og:site_name" content="Underflight" />
 <meta name="twitter:card" content="summary" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -860,13 +860,13 @@ HEAD = """<!doctype html>
 </head>
 <body>
 <!-- The site bar, the same on every page since 2026-10-06 (the front page's header.top). -->
-<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Sky Score</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
+<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Underflight</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
 <div class="wrap">
 """
 
 FOOT = """
 <footer>
-<p><a href="/">Sky Score</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/planes-overhead/">Planes overhead</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+<p><a href="/">Underflight</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/planes-overhead/">Planes overhead</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
 </footer>
 </div>
 <script type="module" src="/js/count.mjs"></script>
@@ -874,7 +874,7 @@ FOOT = """
 </html>
 """
 
-PAGE = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; {city_label}</nav>
+PAGE = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; {city_label}</nav>
 {crumbs_ld}
 <main data-district="{district}">
 <h1>Planes overhead in {district}</h1>
@@ -907,7 +907,7 @@ PAGE = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Sco
 </main>
 """ + FOOT
 
-INDEX = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; Planes overhead</nav>
+INDEX = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; Planes overhead</nav>
 {crumbs_ld}
 <main>
 <h1>Planes overhead, district by district</h1>
@@ -960,11 +960,11 @@ def render_index(models: list[dict], index: dict, pack: bool = False) -> str:
                           for borough, districts in councils_)
         body.append(f'<h2 id="{area.slug(label)}">{e(label)}</h2>\n<ul class="councils">\n{items}\n</ul>')
     periods = sorted({p for m in models for p in m['periods']})
-    return INDEX.format(extra_style=EXTRA_STYLE, title=e('Planes overhead, district by district | Sky Score'),
+    return INDEX.format(extra_style=EXTRA_STYLE, title=e('Planes overhead, district by district | Underflight'),
                         description=e(f'How many planes pass over {len(models)} postcode districts, by the way '
                                       'each airport flies. Counted from flight tracking.'),
                         canonical=f'{area.SITE}{URL_ROOT}', count=len(models),
-                        crumbs_ld=area.breadcrumb_ld([('Sky Score', '/'), ('Planes overhead', URL_ROOT)]), period=e('; '.join(periods)),
+                        crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT)]), period=e('; '.join(periods)),
                         page_from=PAGE_FROM, jump=jump, body='\n'.join(body),
                         pack=('<p class="respond"><a href="/planes-overhead/heathrow-consultation/">For Heathrow\'s '
                               'expansion consultation: the planes from Heathrow, council by council</a></p>\n'
@@ -1042,13 +1042,13 @@ def pack_councils(models: list[dict], index: dict, airport: str = PACK_AIRPORT) 
 
 PACK_LEAD = ('These are the figures for {borough} now: the planes from Heathrow counted '
              "over each of its postcode districts, and the borough's noise, air and flood figures from official data. "
-             "They are today's flights on today's routes, not those of a third runway. Sky Score takes no side in "
+             "They are today's flights on today's routes, not those of a third runway. Underflight takes no side in "
              'the consultation.')
 CELLS_SAID = ('Each cell gives the most planes over any one postcode of the district on that kind of day, and '
               'counts its postcodes in the busiest band reached; the bar splits all of them by how many planes pass '
               "over them a day. Each district's own page goes sector by sector.")
 
-PACK = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; <a href="/planes-overhead/heathrow-consultation/">Heathrow consultation</a> &rsaquo; {borough}</nav>
+PACK = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; <a href="/planes-overhead/heathrow-consultation/">Heathrow consultation</a> &rsaquo; {borough}</nav>
 {crumbs_ld}
 <main>
 <h1>Planes over {borough} today</h1>
@@ -1088,12 +1088,12 @@ PACK = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Sco
 </main>
 """ + FOOT
 
-PACK_HUB = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; Heathrow consultation</nav>
+PACK_HUB = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; <a href="/planes-overhead/">Planes overhead</a> &rsaquo; Heathrow consultation</nav>
 {crumbs_ld}
 <main>
 <h1>Planes from Heathrow, council by council</h1>
 <p class="sub">For Heathrow's expansion consultation, {state}.</p>
-<p>Each page below sets out the figures for one council now: the planes from Heathrow counted over each of its postcode districts, and the borough's noise, air and flood figures from official data. They are today's flights on today's routes, not those of a third runway. Sky Score takes no side in the consultation.</p>
+<p>Each page below sets out the figures for one council now: the planes from Heathrow counted over each of its postcode districts, and the borough's noise, air and flood figures from official data. They are today's flights on today's routes, not those of a third runway. Underflight takes no side in the consultation.</p>
 <p class="respond"><a href="{href}">Heathrow's consultation page</a>: how to respond, and Heathrow's own documents.</p>
 <h2>The {count} councils Heathrow's flights cross</h2>
 <p class="note-p">A council is here when one or more of its postcode districts has a planes overhead page counting Heathrow's planes, {period}.</p>
@@ -1152,7 +1152,7 @@ def render_pack(lad: str, ms: list[dict], c: dict, today: str, facts: dict | Non
             f'Heathrow\'s planes over each postcode district in {borough}, with its noise, air and flood figures.',
         )),
         canonical=f'{area.SITE}{URL_ROOT}{PACK_DIR}/{area.slug(borough)}/',
-        crumbs_ld=area.breadcrumb_ld([('Sky Score', '/'), ('Planes overhead', URL_ROOT),
+        crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT),
                                       ('Heathrow consultation', f'{URL_ROOT}{PACK_DIR}/'),
                                       (borough, f'{URL_ROOT}{PACK_DIR}/{area.slug(borough)}/')]),
         borough=e(borough), state=e(pack_state(c['until'], today)), lead=e(PACK_LEAD.format(borough=area.in_sentence(borough))),
@@ -1184,7 +1184,7 @@ def render_pack_hub(packs: dict[str, list[dict]], c: dict, today: str) -> str:
             f"with noise, air and flood figures, for Heathrow's consultation.",
         )),
         canonical=f'{area.SITE}{URL_ROOT}{PACK_DIR}/', state=e(pack_state(c['until'], today)), href=e(c['href']),
-        crumbs_ld=area.breadcrumb_ld([('Sky Score', '/'), ('Planes overhead', URL_ROOT),
+        crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT),
                                       ('Heathrow consultation', f'{URL_ROOT}{PACK_DIR}/')]),
         count=len(entries), period=e('; '.join(periods)), items=items)
 
@@ -1368,7 +1368,7 @@ def home_band(index: dict, today: str) -> list[str]:
         '    </div>',
         '    <div class="band-card">',
         f'      <h3>The {n} councils</h3>',
-        '      <p>The same figures for anyone responding. Sky Score takes no side in the consultation.</p>',
+        '      <p>The same figures for anyone responding. Underflight takes no side in the consultation.</p>',
         '      <ul>',
         *(f'        <li><a href="{e(path)}">{e(name)}</a></li>' for name, path in named),
         '      </ul>',

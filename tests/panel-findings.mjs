@@ -183,7 +183,7 @@ check('with no band the comparison is the finding, and the figure appears once',
 });
 check("an estimate says so, and never says recorded", () => {
   const f = crimeFinding({ band: 'high', rate: 190, median: 87.6, estimated: true });
-  assert.match(f.detail, /Sky Score's estimate/);
+  assert.match(f.detail, /Underflight's estimate/);
   assert.doesNotMatch(JSON.stringify(f), /recorded/i);
   assert.match(crimeFinding({ rate: 190, median: 87.6, estimated: true }).head, /^Estimated crime is/);
 });
@@ -341,7 +341,7 @@ check('aircraft noise: a yearly average says so, and a high one is not softened'
   const high = aircraftFinding({ score: 8, word: 'High', modelled: true }).tile;
   assert.equal(high.say[1], null);
   assert.equal(high.source, null, 'modelled with no source given prints none');
-  assert.equal(aircraftFinding({ score: 2, word: 'Low' }).tile.source, 'Sky Score estimate from published flight routes');
+  assert.equal(aircraftFinding({ score: 2, word: 'Low' }).tile.source, 'Underflight estimate from published flight routes');
 });
 const LAYER = [{ step: 1, from: 10 }, { step: 2, from: 50 }, { step: 3, from: 100 }, { step: 4, from: 200 }];
 const planesFile = (figs) => planesModel(

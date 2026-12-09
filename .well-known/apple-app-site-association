@@ -6,7 +6,7 @@
         "components": [
           {
             "/": "/*",
-            "comment": "Match every path on skyscore.co.uk and route to the app when installed; falls back to the web site when the app is not installed."
+            "comment": "Match every path on underflight.app and route to the app when installed; falls back to the web site when the app is not installed."
           }
         ]
       }

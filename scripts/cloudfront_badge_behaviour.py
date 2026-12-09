@@ -55,7 +55,7 @@ DISTRIBUTION_ID = 'EGSSPJKLFL33M'
 API_HOST = '2gjfdzg20c.execute-api.eu-west-2.amazonaws.com'
 ORIGIN_ID = 'APIGW-2gjfdzg20c-prod'
 PATH_PATTERN = '/badge'
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 # Two postcodes that score, in different cities, so the SVGs differ.
 VERIFY_POSTCODES = ('SW11 1AA', 'M1 1AE')
 

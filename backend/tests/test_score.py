@@ -694,7 +694,7 @@ class TrendsFeatureTests(unittest.TestCase):
         # prices falling.
         self.assertIn('Still rising', steps)
         # v5.2: the yardstick sentence names the pool, not the city.
-        self.assertIn('every borough Sky Score covers', steps)
+        self.assertIn('every borough Underflight covers', steps)
 
     def test_amplification_prose_when_a_rising_area_was_the_benchmark(self):
         """The rising tail's was-the-benchmark explanation, on a STUBBED cohort.
@@ -1892,7 +1892,7 @@ class PostcodeTableTests(_LocalTierFixture, unittest.TestCase):
         bd = app._borough_record('london', 'City of London')
         self.assertIsNotNone(bd)
         line = [x for x in app.build_sources('london', bd=bd) if 'Borough metadata' in x][0]
-        self.assertIn('Sky Score estimate', line)
+        self.assertIn('Underflight estimate', line)
         self.assertNotIn(
             'Table C4', line,
             'City of London credits ONS Table C4 for a rate ONS explicitly suppresses',
@@ -3873,7 +3873,7 @@ class RoadSurveyedQuietTests(unittest.TestCase):
 
     WANDSWORTH = {'postcode': 'SW11 1PX', 'ladCode': 'E09000032', 'adminDistrict': 'Wandsworth'}
     CARDIFF = {'postcode': 'CF10 1EP', 'ladCode': 'W06000015', 'adminDistrict': 'Cardiff'}
-    # Elmbridge: a real English LAD in no city Sky Score covers.
+    # Elmbridge: a real English LAD in no city Underflight covers.
     UNCOVERED = {'postcode': 'KT10 9AD', 'ladCode': 'E07000207', 'adminDistrict': 'Elmbridge'}
 
     def _environment(self, row, loc=WANDSWORTH):
@@ -3942,7 +3942,7 @@ class AircraftQuietCoverageTests(unittest.TestCase):
     """`aircraftQuietCoverage` names the basis of the aircraft figure, by machine.
 
     Until 2026-09-18 the extension decided its panel-wide caveat by matching
-    the PHRASE "outside every city Sky Score covers" in `aircraftQuietBasis`,
+    the PHRASE "outside every city Underflight covers" in `aircraftQuietBasis`,
     with an e2e probe of the live endpoint standing guard over the wording -
     a caveat keyed on prose is how audit I12's caveat deleted itself. The
     field is set in the same branch that chooses the sentence, and this class
@@ -3979,7 +3979,7 @@ class AircraftQuietCoverageTests(unittest.TestCase):
         # The prose the extension USED to match. Kept in step with the field
         # here, because panel.js still falls back to it for responses cached
         # before the field existed.
-        self.assertIn('outside every city Sky Score covers', env['aircraftQuietBasis'])
+        self.assertIn('outside every city Underflight covers', env['aircraftQuietBasis'])
 
     def test_every_value_is_declared(self):
         for row, loc in ((dict(self.NO_ROW, lden=61.2), self.WANDSWORTH),
@@ -4028,7 +4028,7 @@ class BadgeTests(unittest.TestCase):
         self.assertIn('max-age=300', res['headers']['Cache-Control'])
 
     def test_badge_is_script_inert_on_our_own_origin(self):
-        # Served from skyscore.co.uk since 2026-09-17, so an SVG opened as a
+        # Served from underflight.app since 2026-09-17, so an SVG opened as a
         # document shares the app's origin. Audit M-3, 2026-09-25: the CSP is
         # what keeps a future escaping regression from becoming script there,
         # on every branch - the covered one and the error ones.

@@ -96,14 +96,14 @@ def csv_text(meta, table):
 def readme(meta, table, names):
     classes = meta['classes']
     lines = [
-        'Sky Score: planes overhead, by postcode',
+        'Underflight: planes overhead, by postcode',
         '',
         'LICENCE',
         f'This database is made available under the Open Database License (ODbL) 1.0: {ODBL_URL}',
         'Any rights in individual contents of the database are licensed under the Database Contents License: '
         f'{DBCL_URL}',
         'It is built from adsb.lol flight tracks, themselves under the ODbL, so anything you make from it and publish as a '
-        'database is under the ODbL too. Credit "aircraft positions via adsb.lol (ODbL)" and "Sky Score (skyscore.co.uk)".',
+        'database is under the ODbL too. Credit "aircraft positions via adsb.lol (ODbL)" and "Underflight (underflight.app)".',
         '',
         'CREDITS',
         *[f'- {c}' for c in meta['credits']],

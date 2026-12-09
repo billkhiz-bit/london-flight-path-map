@@ -2,7 +2,7 @@
   "name": "sky-score-mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "Capacitor wrapper for Sky Score — bundles the web app as native iOS + Android apps via Codemagic.",
+  "description": "Capacitor wrapper for Underflight — bundles the web app as native iOS + Android apps via Codemagic.",
   "scripts": {
     "build:web": "node scripts/copy-web.mjs",
     "build:assets": "npx capacitor-assets generate --assetPath assets",

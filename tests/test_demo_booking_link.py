@@ -111,7 +111,7 @@ class DemoBookingLinkTests(unittest.TestCase):
         def rules(page):
             text = (ROOT / page).read_text(encoding='utf-8').replace('\r\n', '\n')
             start = text.find('/* Book a demo (Bill, 2026-10-29)')
-            end_marker = 'nav.top-nav a { padding-left: 7px; padding-right: 7px; } }'
+            end_marker = 'nav.top-nav a { padding-left: 6px; padding-right: 6px; } }'
             end = text.find(end_marker, max(start, 0))
             self.assertNotEqual(start, -1, f'{page}: the Book a demo rules are gone from its bar CSS')
             self.assertNotEqual(end, -1, f'{page}: the 760 px rule is gone from its bar CSS')

@@ -1,13 +1,13 @@
-# Sky Score Methodology
+# Underflight Methodology
 
 > Version 5.7, last updated 2026-10-17.
-> Public methodology for the Sky Score property scoring system. Maintained alongside the live API at `https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/`. This document is the canonical reference for B2B integrations and audit conversations. Every numeric threshold and scoring weight is anchored to a published source, an official government index, or an explicitly-acknowledged editorial decision.
+> Public methodology for the Underflight property scoring system. Maintained alongside the live API at `https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/`. This document is the canonical reference for B2B integrations and audit conversations. Every numeric threshold and scoring weight is anchored to a published source, an official government index, or an explicitly-acknowledged editorial decision.
 
 ---
 
 ## Contents
 
-1. [What Sky Score is](#1-what-sky-score-is)
+1. [What Underflight is](#1-what-sky-score-is)
 2. [Geographic coverage](#2-geographic-coverage)
 3. [Components](#3-components)
 4. [Component formulas, anchored values](#4-component-formulas--anchored-values)
@@ -32,18 +32,18 @@
 
 ---
 
-## 1. What Sky Score is
+## 1. What Underflight is
 
-Sky Score is a per-postcode (or per-borough) property quality score from 0 to 10, designed to surface noise, livability, and affordability factors that mainstream UK listings sites have a financial incentive to obscure.
+Underflight is a per-postcode (or per-borough) property quality score from 0 to 10, designed to surface noise, livability, and affordability factors that mainstream UK listings sites have a financial incentive to obscure.
 
 Two surfaces:
 
-- A **consumer site** at `https://skyscore.co.uk` that informs renters and buyers.
+- A **consumer site** at `https://underflight.app` that informs renters and buyers.
 - A **B2B API** (`/v1/score` for single postcode, `/v1/score/batch` for bulk) intended for property data aggregators, conveyancers, and Sharia-compliant home-finance providers whose customers benefit from accurate due-diligence data.
 
 The score is a transparent, weighted combination of five components, Quiet, Affordability, Growth, Liveability and Environment (added v3.9, 2026-08-26; road noise added to it at v4.0, 2026-08-29). It is not a market valuation, an EPC rating, or a regulatory rating; it is a holistic quality signal designed to *complement* those.
 
-The product exists to address a structural information asymmetry in UK property: estate agents and listings platforms make money when sales close, so they are not incentivised to surface signals that might cause a buyer to walk away. Sky Score is positioned as the "ethical alternative" data layer for buyers and the institutions that serve them.
+The product exists to address a structural information asymmetry in UK property: estate agents and listings platforms make money when sales close, so they are not incentivised to surface signals that might cause a buyer to walk away. Underflight is positioned as the "ethical alternative" data layer for buyers and the institutions that serve them.
 
 ## 2. Geographic coverage
 
@@ -68,7 +68,7 @@ Transactions are bucketed by the Land Registry **district** field, which is a
 local authority, but an entry is published as a **postcode district**, which is
 Royal Mail. Those geographies do not nest, and nothing had asked how much of a
 postcode district we actually held. WA8 was 4% inside Knowsley and 94% inside
-Halton, which Sky Score does not cover, so it published a Knowsley median of
+Halton, which Underflight does not cover, so it published a Knowsley median of
 £345k — Merseyside's fourth priciest entry, resting on 32 sales — under the
 label "Widnes", at a centroid averaged over the whole district and therefore
 sitting in Halton. 34 of 501 districts were under 75% contained and 8 under 20%.
@@ -211,11 +211,11 @@ IMPACT_TO_QUIET = {
 
 **The dB Lden bands are the official thresholds used by the UK Department for Environment, Food and Rural Affairs (DEFRA) in the Strategic Noise Mapping Round 4 (published 2022, data current as of 2021)**, see [Reference 1, §19](#19-references). DEFRA's published reporting bands are 5-dB-wide buckets (55-59, 60-64, 65-69, 70-74, ≥75); we round to whole 5-dB boundaries (55, 60, 65, etc.) for human readability, with no loss of precision since the underlying band assignments match.
 
-**Consumer-site overlay.** The aircraft-noise contour overlay shown on the consumer map at `https://skyscore.co.uk/` is a one-shot capture of the same DEFRA Round 4 WMS at a fixed Greater-London bbox (-0.85 to 0.40 lon, 51.10 to 51.78 lat) — covers the full LHR butterfly contour, LCY's eastern approach corridor, and LGW (Gatwick, whose contour reaches Croydon/Sutton/Bromley). Self-hosted on CloudFront for performance (DEFRA's GeoServer takes ~9 s to render the request live; the cached PNG serves in ~86 ms). Refresh procedure when DEFRA publishes Round 5 (~2027): see `OPERATIONS.md` §3.5. Stansted and Luton are excluded — their Lden ≥55 dB contours don't reach inhabited Greater London.
+**Consumer-site overlay.** The aircraft-noise contour overlay shown on the consumer map at `https://underflight.app/` is a one-shot capture of the same DEFRA Round 4 WMS at a fixed Greater-London bbox (-0.85 to 0.40 lon, 51.10 to 51.78 lat) — covers the full LHR butterfly contour, LCY's eastern approach corridor, and LGW (Gatwick, whose contour reaches Croydon/Sutton/Bromley). Self-hosted on CloudFront for performance (DEFRA's GeoServer takes ~9 s to render the request live; the cached PNG serves in ~86 ms). Refresh procedure when DEFRA publishes Round 5 (~2027): see `OPERATIONS.md` §3.5. Stansted and Luton are excluded — their Lden ≥55 dB contours don't reach inhabited Greater London.
 
 **The overlay's legend is the publisher's own scale (corrected 2026-09-25).** The overlay renders DEFRA's WMS style unchanged: ten 5 dB intervals from 40 dB (<=40 drawn white at 0.5 opacity, which the layer's multiply blend makes invisible, so nine are visible), in teal, green, peach and plum. Until 2026-09-25 the legend beside it showed five bands from 55 dB in a different palette, so the pale green 45-55 dB halo - the largest area on the London map - read as 60-64 dB. The legend now reproduces DEFRA's ColorMap (and, for New York, the BTS layer's own seven bands from 45 dB) and `scripts/check_noise_legend.py` holds it to both the served image and the publishers' live styles. The 55 dB reporting threshold above is unchanged: it governs what is SCORED, while the overlay shows everything DEFRA draws.
 
-Lden is the day-evening-night equivalent sound level, weighted to penalise evening (+5 dB) and night (+10 dB) noise, defined in **EU Environmental Noise Directive 2002/49/EC** (Reference 6), the regulatory framework DEFRA implements. Sky Score's quiet score is therefore methodologically anchored to a multi-decade EU regulatory standard, not to a Sky-Score-specific construct.
+Lden is the day-evening-night equivalent sound level, weighted to penalise evening (+5 dB) and night (+10 dB) noise, defined in **EU Environmental Noise Directive 2002/49/EC** (Reference 6), the regulatory framework DEFRA implements. Underflight's quiet score is therefore methodologically anchored to a multi-decade EU regulatory standard, not to a Sky-Score-specific construct.
 
 **The 0-10 score values are calibrated to the WHO Environmental Noise Guidelines (2018)**, see [Reference 2, §19](#19-references), which recommend keeping aviation Lden below 45 dB for residential areas to avoid adverse health effects, and identify 53 dB as the threshold above which annoyance and cardiovascular risk become measurable. Mapping:
 
@@ -238,7 +238,7 @@ The score values are spaced to reflect the inverse-square-ish relationship betwe
 > **The bands themselves are not wrong and no score has changed.** DEFRA publishes strategic noise
 > mapping only from 55 dB upward - its own bands, quoted above, begin at 55 - so **the 45-55 dB
 > range is not measured by this source at all**. A borough in `low` may sit at 54 dB or at 30 dB;
-> neither DEFRA nor Sky Score can tell you which, and inventing a boundary at 45 would assert a
+> neither DEFRA nor Underflight can tell you which, and inventing a boundary at 45 would assert a
 > precision the data does not carry.
 >
 > So `low` means **"below the level at which DEFRA is required to map"**, which is a statement
@@ -282,7 +282,7 @@ For the sterling pool at methodology v5.0 (94 boroughs across 12 city-regions):
 
 The borough average values are derived from **HM Land Registry's UK House Price Index (HPI)**, see [Reference 7, §19](#19-references), the official monthly publication of UK property prices. HPI is preferred over raw Price Paid Data here because it controls for compositional changes (mix of property types) and is the standard reference used by mortgage lenders, the Bank of England, and the Office for National Statistics for residential price tracking.
 
-**The pools are per currency, and that is a limit worth stating plainly.** Sterling prices and New York's curated USD medians are never pooled, so the USD band is computed over New York's five boroughs alone — New York being the only city Sky Score covers outside the UK. A US score and a UK score are therefore **not** comparable with each other, even though UK scores are now comparable with one another.
+**The pools are per currency, and that is a limit worth stating plainly.** Sterling prices and New York's curated USD medians are never pooled, so the USD band is computed over New York's five boroughs alone — New York being the only city Underflight covers outside the UK. A US score and a UK score are therefore **not** comparable with each other, even though UK scores are now comparable with one another.
 
 #### Why this replaced within-city min-max
 
@@ -476,7 +476,7 @@ April 2024 that there would be no replacement measure for those years. *Correcte
 terminal, which was a non sequitur and wrong - the cancelled baselines belong
 to the 2024/25 and 2025/26 cohorts, while the 2023/24 cohort sat KS2 in 2019
 and has a full measure, published by DfE in February 2025 (2023/24 Revised,
-LA-level).* **Sky Score serves 2023/24 Revised since 2026-08-27**, and 2023/24
+LA-level).* **Underflight serves 2023/24 Revised since 2026-08-27**, and 2023/24
 IS the last edition until 2026/27 publishes (~autumn 2027). This is disclosed per
 response in `sourceBreakdown`.
 
@@ -562,7 +562,7 @@ by *resident* population, so districts with large commuting, student or visitor
 populations are systematically overstated — the crime is counted, the people are
 not. ONS flags this explicitly and, for the same reason, **declines to publish a
 rate for the City of London at all** owing to its very small resident
-population. Sky Score currently carries an estimated figure there; treat it, and
+population. Underflight currently carries an estimated figure there; treat it, and
 Westminster's 355.5, as artefacts of the denominator rather than as statements
 about how safe those places are to live.
 
@@ -582,7 +582,7 @@ TRANSPORT_SCORE = {
 }
 ```
 
-**Why these tiers?** Transport for London publishes a Public Transport Accessibility Level (PTAL) score from 0 (worst) to 6b (best), see [Reference 5, §19](#19-references), combining frequency, walking time, and route count. Sky Score uses a simplified 4-tier mapping that approximates PTAL bands:
+**Why these tiers?** Transport for London publishes a Public Transport Accessibility Level (PTAL) score from 0 (worst) to 6b (best), see [Reference 5, §19](#19-references), combining frequency, walking time, and route count. Underflight uses a simplified 4-tier mapping that approximates PTAL bands:
 - 'excellent' ≈ PTAL 6a-6b (rare; central boroughs and some Crossrail nodes)
 - 'good' ≈ PTAL 4-5 (most inner London)
 - 'moderate' ≈ PTAL 2-3 (outer London with rail)
@@ -810,7 +810,7 @@ The chosen tier is reported in `context.quietResolution` (`'raster' | 'postcode'
 - **Helicopter noise IS modelled by the API** (since 2026-08-03). This line said it was not until 2026-08-31; see the correction under the divergence note below.
 
 **Known divergence: the consumer site scores heliports, the API does not (recorded 2026-08-03).**
-`skyscore.co.uk` adds a term this section does not describe: it measures distance to **five**
+`underflight.app` adds a term this section does not describe: it measures distance to **five**
 London rotary sites and adds a movement-weighted contribution to `noise_score`. `/v1/score`
 had no heliport term until 2026-08-03. The term touches **14.1% of Greater London's land area**; outside
 that, site and API now agree exactly.
@@ -1313,7 +1313,7 @@ balanced = { quiet: 0.32, afford: 0.27, growth: 0.00, live: 0.27, env: 0.14 }
 ```
 
 **Why these defaults?**
-- **Quiet 32%**, prominent because Sky Score's distinctive contribution to the property-data landscape is noise awareness; existing tools (Hometrack, Sprift, Rightmove) underweight noise, so we lead with it.
+- **Quiet 32%**, prominent because Underflight's distinctive contribution to the property-data landscape is noise awareness; existing tools (Hometrack, Sprift, Rightmove) underweight noise, so we lead with it.
 - **Affordability 27%**, material to most buyers but not dominant.
 - **Growth 0%** as of v3.3 — see below. Weighted only for `investor`.
 - **Liveability 27%**, composite of multiple factors, each individually important.
@@ -2178,14 +2178,14 @@ Both DEFRA dataset pages have an interactive "Download data by area of interest 
 
 ## 8. Attribution
 
-Live API responses include a `sources` array in the response body. Consumers redistributing Sky Score outputs are expected to preserve attribution.
+Live API responses include a `sources` array in the response body. Consumers redistributing Underflight outputs are expected to preserve attribution.
 
 > Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
 > Powered by TfL Open Data.
 
 ## 9. Suitability and intended use
 
-Sky Score **is** suitable for:
+Underflight **is** suitable for:
 - Property due-diligence layers within conveyancing search bundles
 - Per-property risk and quality signals in mortgage underwriting workflows (Sharia-compliant home purchase plans particularly)
 - Buy-side property platform overlays informing renters and buyers
@@ -2193,20 +2193,20 @@ Sky Score **is** suitable for:
 - Site selection for build-to-rent operators
 - Local authority and public-sector planning workflows
 
-Sky Score **is not** suitable for, and should not be used as:
+Underflight **is not** suitable for, and should not be used as:
 - A regulated property valuation (RICS Red Book or equivalent)
 - A substitute for a chartered surveyor's report, mortgage survey, or homebuyer's report
 - A guarantee of any particular financial outcome
 - An EPC certificate replacement
 - A flood, contamination, environmental, or legal-risk signal, for these use a dedicated provider (Landmark, Climate X)
 
-Customers integrating Sky Score are expected to surface this suitability statement (or an equivalent) in user-facing UI where the score is displayed.
+Customers integrating Underflight are expected to surface this suitability statement (or an equivalent) in user-facing UI where the score is displayed.
 
 ## 10. Bias and fairness considerations
 
 ### Inputs we do not use
 
-The following are **never** used as inputs to the Sky Score:
+The following are **never** used as inputs to the Underflight:
 - Race, ethnicity, religion, age, disability status, sexual orientation, or any protected characteristic
 - Current or historic ethnic or religious composition of the area
 - Income or wealth distributions of residents
@@ -2220,7 +2220,7 @@ The following are **never** used as inputs to the Sky Score:
 
 ### What the score is and is not
 
-The Sky Score is **descriptive** (what is observably true) and is not **prescriptive** (what should be true, what someone should value). The persona presets and `?weights=` override exist to keep the decision in the hands of the consumer.
+The Underflight is **descriptive** (what is observably true) and is not **prescriptive** (what should be true, what someone should value). The persona presets and `?weights=` override exist to keep the decision in the hands of the consumer.
 
 ### Geographic granularity
 
@@ -2228,7 +2228,7 @@ Borough-level data masks within-borough variation. Hounslow's borough-wide noise
 
 ### Reporting
 
-If a Sky Score output reflects bias or unfair input handling, contact via the GitHub repository's issue tracker. We log and review reported concerns.
+If an Underflight output reflects bias or unfair input handling, contact via the GitHub repository's issue tracker. We log and review reported concerns.
 
 ## 11. Editorial choices and why they're not arbitrary
 
@@ -2259,7 +2259,7 @@ A score component sits alongside Affordability and Growth, where higher is bette
 | `TRANSPORT_SCORE` 4-tier categorisation | Approximates TfL PTAL bands (PTAL 0-6b reduced to 4 tiers) for interpretability. Direct PTAL integration is on the v2.1 roadmap. |
 | `HEALTH_SCORE` 3-tier and 10% liveability weight | Healthcare has lower variance across London (most boroughs within 5 km of full A&E per NHS England target), so finer resolution would over-discriminate. Lower weight reflects lower variance. |
 | Liveability sub-weights 35/30/25/10 | Editorial, informed by Rightmove/Zoopla buyer-priority research showing schools and crime as top-2 factors, transport material in London, healthcare lower-variance. Customers wanting different sub-weights should use `?weights=` at the score-component level. |
-| Default component weights **38/31/0/31** (`balanced`, `app.py` `PERSONA_WEIGHTS`; growth is 0.00 outside the `investor` persona since v3.3) | Editorial, quiet weighted prominently because it is Sky Score's distinctive value (other tools underweight it). Customers wanting different defaults should use a persona preset or `?weights=`. |
+| Default component weights **38/31/0/31** (`balanced`, `app.py` `PERSONA_WEIGHTS`; growth is 0.00 outside the `investor` persona since v3.3) | Editorial, quiet weighted prominently because it is Underflight's distinctive value (other tools underweight it). Customers wanting different defaults should use a persona preset or `?weights=`. |
 | Persona preset weights | Each preset reflects typical-segment priority research (family ↔ schools-dominant; investor ↔ growth-and-affordability-dominant; etc.). Specific values are convention; customers should use `?weights=` for tailored profiles. |
 
 ### What we don't claim
@@ -2268,11 +2268,11 @@ A score component sits alongside Affordability and Growth, where higher is bette
 - We do not claim the score correlates with subjective happiness or reported wellbeing. We have not validated against survey data.
 - We do not claim that two boroughs with the same score offer equivalent quality of life. Components matter; aggregate scores hide trade-offs.
 - We do not claim the methodology is the only valid weighting. Customers with different priors should use `?weights=`.
-- We do not claim Sky Score is suitable as the *sole* decision input for any property purchase. It is one signal among many, and our suitability statement (§9) lists what it complements rather than replaces.
+- We do not claim Underflight is suitable as the *sole* decision input for any property purchase. It is one signal among many, and our suitability statement (§9) lists what it complements rather than replaces.
 
 ### Methodological alignment with established UK indices
 
-Sky Score's Liveability component covers similar ground to the **English Indices of Deprivation (IMD)**, see [Reference 9, §19](#19-references), the official UK government composite of seven deprivation domains (Income, Employment, Education, Health, Crime, Barriers to Housing, Living Environment). Sky Score's Liveability uses Education (schools), Crime, and Health-adjacent inputs that are also components of IMD, computed with similar methodologies but at borough rather than LSOA resolution. Customers wanting a finer geographic granularity for socioeconomic context should consult IMD directly; Sky Score is intended as a complementary buyer-facing signal rather than a deprivation index.
+Underflight's Liveability component covers similar ground to the **English Indices of Deprivation (IMD)**, see [Reference 9, §19](#19-references), the official UK government composite of seven deprivation domains (Income, Employment, Education, Health, Crime, Barriers to Housing, Living Environment). Underflight's Liveability uses Education (schools), Crime, and Health-adjacent inputs that are also components of IMD, computed with similar methodologies but at borough rather than LSOA resolution. Customers wanting a finer geographic granularity for socioeconomic context should consult IMD directly; Underflight is intended as a complementary buyer-facing signal rather than a deprivation index.
 
 ## 12. Accuracy and validation
 
@@ -2289,7 +2289,7 @@ Sky Score's Liveability component covers similar ground to the **English Indices
 
 - **Independent measured-noise validation**, comparing predicted DEFRA Lden bands to ground-truth dB measurements at known properties using a calibrated sound meter, across at least 30 sample sites. *Required before any underwriting integration.*
 - **Panel-of-experts review**, submission of the methodology document to chartered surveyors, RICS valuers, and noise consultants for independent critique.
-- **Outcome correlation study**, comparing Sky Score outputs against medium-term property outcomes (capital growth, void rates, transaction times) to assess predictive validity.
+- **Outcome correlation study**, comparing Underflight outputs against medium-term property outcomes (capital growth, void rates, transaction times) to assess predictive validity.
 
 These items are tracked in the public roadmap. Customer contracts will explicitly note the validation tier the methodology has reached at the time of contract execution.
 
@@ -2300,11 +2300,11 @@ These items are tracked in the public roadmap. Customer contracts will explicitl
 - **Price trend signal** is a simple linear trend; it does not capture cyclical effects or local development announcements.
 - **NYC support shipped (2026-05-05/06).** ~182 residential ZIPs supported via static lookup, ~110 with per-ZIP centroids for the v3.0 Haversine quiet path. Non-NYC US ZIPs return a structured 404.
 - **EPC service migration** is complete (2026-05-05) but the new service exposes a narrower per-search response than the legacy service; numeric ratings are synthesised from band midpoints.
-- **Sky Score is not regulated** under the Estate Agents Act 1979 or the Property Misdescriptions Act 1991. Customers integrating into regulated workflows are responsible for their own FCA, PRA, and ICO compliance.
+- **Underflight is not regulated** under the Estate Agents Act 1979 or the Property Misdescriptions Act 1991. Customers integrating into regulated workflows are responsible for their own FCA, PRA, and ICO compliance.
 
 ## 14. Comparison to alternative tools
 
-| Tool | Owner | Primary buyer | What they do | Overlap with Sky Score |
+| Tool | Owner | Primary buyer | What they do | Overlap with Underflight |
 |---|---|---|---|---|
 | **Hometrack** | Zoopla / DMGT | Mortgage lenders | UK-wide automated valuation models | None on noise/livability; valuation-focused |
 | **Climate X** | Independent (institutional Series A funding) | Lenders, insurers | Climate physical risk (flood, heat, subsidence) | Complementary domain; not competing |
@@ -2312,7 +2312,7 @@ These items are tracked in the public roadmap. Customer contracts will explicitl
 | **Sprift** | Independent | Surveyors, conveyancers | Multi-source property intelligence | Broader scope, lower depth on each input |
 | **TwentyCi** | Independent | Property marketing teams | Listing-stream and market intelligence | Different audience |
 
-Sky Score's positioning combines noise + livability composite scoring with halal-finance-aware framing and an "ethical alternative to incentive-misaligned listings platforms" stance. Aggregator partnerships are seen as complementary, not competing.
+Underflight's positioning combines noise + livability composite scoring with halal-finance-aware framing and an "ethical alternative to incentive-misaligned listings platforms" stance. Aggregator partnerships are seen as complementary, not competing.
 
 ## 15. Personal data and GDPR
 
@@ -2397,7 +2397,7 @@ A city that is scoreable but has no provenance entry is a test failure (`test_ev
 
 - **Source code**: <https://github.com/billkhiz-bit/london-flight-path-map>
 - **Live API**: `https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/`
-- **API browser demo**: <https://skyscore.co.uk/score-demo/index.html>
+- **API browser demo**: <https://underflight.app/score-demo/index.html>
 - **Methodology document** is committed to the repository and versioned with the codebase.
 - **Issues / methodology questions**: GitHub issues, or via the consumer site contact form.
 
@@ -2408,11 +2408,11 @@ A city that is scoreable but has no provenance entry is a test failure (`test_ev
 3. **Ofsted**, state-funded school inspection grades, management information published quarterly. Live distribution data: <https://www.gov.uk/government/collections/ofsted-publications>
 4. **Office for National Statistics**, *Crime in England and Wales*, quarterly bulletin with police-recorded crime by police-force area (numerator) and ONS mid-year population estimates (denominator): <https://www.ons.gov.uk/peoplepopulationandcommunity/crimeandjustice/bulletins/crimeinenglandandwales/latest>
 5. **Transport for London**, *Public Transport Accessibility Levels (PTAL)*. Methodology and 9-band classification (0, 1a, 1b, 2-6a, 6b): <https://tfl.gov.uk/info-for/urban-planning-and-construction/planning-with-webcat/webcat>
-6. **EU Environmental Noise Directive 2002/49/EC**, the regulatory framework that DEFRA implements via the Strategic Noise Mapping rounds. Defines Lden as the day-evening-night equivalent sound level, with weightings used by Sky Score's quiet component: <https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32002L0049>
+6. **EU Environmental Noise Directive 2002/49/EC**, the regulatory framework that DEFRA implements via the Strategic Noise Mapping rounds. Defines Lden as the day-evening-night equivalent sound level, with weightings used by Underflight's quiet component: <https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32002L0049>
 7. **HM Land Registry, UK House Price Index (HPI)**, the official monthly UK property price index, used as the source for the Affordability and Growth components: <https://www.gov.uk/government/collections/uk-house-price-index-reports>
    7a. **ONS, CPIH annual rate, all items (L55O, MM23)**, the deflator for the Growth component since v5.1: <https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/l55o/mm23>
 8. **Care Quality Commission (CQC)**, official healthcare regulator for England. Ratings use the same 4-tier structure as Ofsted (Outstanding / Good / Requires improvement / Inadequate). On the methodology roadmap as the anchor for the Healthcare component in v3.0: <https://www.cqc.org.uk/about-us/transparency-data-information/data-and-statistics>
-9. **English Indices of Deprivation 2019** (and successor 2024), the official UK government composite covering seven domains: Income, Employment, Education, Health, Crime, Barriers to Housing, Living Environment. Sky Score's Liveability component is methodologically aligned with IMD's Education, Crime, Health, and Living Environment domains: <https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019>
+9. **English Indices of Deprivation 2019** (and successor 2024), the official UK government composite covering seven domains: Income, Employment, Education, Health, Crime, Barriers to Housing, Living Environment. Underflight's Liveability component is methodologically aligned with IMD's Education, Crime, Health, and Living Environment domains: <https://www.gov.uk/government/statistics/english-indices-of-deprivation-2019>
 10. **UK GDPR / Data Protection Act 2018**, ICO guidance on legitimate-interest assessment for property due diligence: <https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/lawful-basis/legitimate-interests/>
 
 ## 20. Changelog

@@ -19,12 +19,13 @@ test.describe('Core loading', () => {
     expect(count).toBeGreaterThanOrEqual(20);
   });
 
-  test('title shows "Sky Score"', async ({ page }) => {
+  test('title shows "Underflight"', async ({ page }) => {
     await expect(page.locator('#loading')).toBeHidden({ timeout: 15_000 });
     // THIS SUITE READS THE LIVE SITE (playwright.config.js baseURL), so it holds what is true before and after a deploy:
-    // the heading starts with the brand. Its full name, "Sky Score: noise and liveability map" (2026-11-11), is held on
+    // the heading starts with the brand. Its full name, "Underflight: noise and liveability map" (2026-11-11), is held on
     // this clone's index.html by tests/search-guide.mjs.
-    await expect(page.locator('#map-title-text')).toHaveText(/^Sky Score/);
+    // RENAME-DATE: this reads the LIVE site, so it takes either name until the switch is deployed; then Underflight only.
+    await expect(page.locator('#map-title-text')).toHaveText(/^(Underflight|Sky Score)/);
   });
 
   test('the layer toggles are exactly the layers that render', async ({ page }) => {

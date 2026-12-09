@@ -83,9 +83,9 @@ class RobotsPolicyTests(unittest.TestCase):
             self.assertIn(agent.lower(), named)
 
     def test_the_sitemap_is_declared(self):
-        self.assertIn('Sitemap: https://skyscore.co.uk/sitemap.xml', self.text)
+        self.assertIn('Sitemap: https://underflight.app/sitemap.xml', self.text)
         # The planes district pages keep their own (scripts/build_planes_pages.py, 2026-10-28): one writer per file.
-        self.assertIn('Sitemap: https://skyscore.co.uk/sitemap-planes.xml', self.text)
+        self.assertIn('Sitemap: https://underflight.app/sitemap-planes.xml', self.text)
 
 
 if __name__ == '__main__':

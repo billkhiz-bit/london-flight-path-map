@@ -1,5 +1,5 @@
 /**
- * App Store screenshot generator for Sky Score (6.5" iPhone, en-GB).
+ * App Store screenshot generator for Underflight (6.5" iPhone, en-GB).
  *
  * Outputs PNGs at 1242×2688 (iPhone 11 Pro Max / Apple's APP_IPHONE_65 spec)
  * to `mobile/fastlane/screenshots/ios/en-GB/` — the path fastlane's
@@ -19,7 +19,7 @@ import { webkit, devices } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-const SITE = 'https://skyscore.co.uk/map/'; // the full map since 2026-10-06
+const SITE = 'https://underflight.app/map/'; // the full map since 2026-10-06
 const OUT = 'mobile/fastlane/screenshots/ios/en-GB';
 const DEVICE = devices['iPhone 11 Pro Max'];
 

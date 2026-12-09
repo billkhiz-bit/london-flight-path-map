@@ -17,7 +17,7 @@
 //   4. A Bay Area ZIP typed from London lands on that city's card, with the ZIP.
 //   5. A Bay Area city NAME typed from London does too.
 //   6. A ZIP in no drawn city says so, on screen.
-//   7. A ZIP in neither table names both places Sky Score covers.
+//   7. A ZIP in neither table names both places Underflight covers.
 //   8. A ?city=bayarea link ends with no inset, not England's arriving late.
 //   9. No page errors.
 //

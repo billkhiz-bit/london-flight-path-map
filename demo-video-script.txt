@@ -1,10 +1,10 @@
-Sky Score - Demo Video Script (2-3 minutes)
+Underflight - Demo Video Script (2-3 minutes)
 =============================================
 
 OPENING (10 seconds)
 Show the app loaded on London view.
 
-"Sky Score is a free AI-powered tool that helps property buyers assess aircraft noise before they commit. It covers London and New York with over 290 individually scored neighbourhoods. Whether you're a first-time buyer, a family, a renter, an investor, or just looking for a quiet life - Sky Score scores every area to match your priorities."
+"Underflight is a free AI-powered tool that helps property buyers assess aircraft noise before they commit. It covers London and New York with over 290 individually scored neighbourhoods. Whether you're a first-time buyer, a family, a renter, an investor, or just looking for a quiet life - Underflight scores every area to match your priorities."
 
 SEARCH A POSTCODE (20 seconds)
 Type TW3 (Hounslow) and hit search. Show the sidebar data loading - noise assessment, buyer score, crime, schools, transport.
@@ -51,7 +51,7 @@ Search a location, click Generate Report. Show the report modal opening with the
 CLOSING (10 seconds)
 Zoom out to show the full map.
 
-"Sky Score. Free, no sign-up, live now. Built with Amazon Nova on AWS."
+"Underflight. Free, no sign-up, live now. Built with Amazon Nova on AWS."
 
 Show the URL: d1oe4ftwutjpf.cloudfront.net
 

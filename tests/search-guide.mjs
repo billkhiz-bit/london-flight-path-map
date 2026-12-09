@@ -278,9 +278,9 @@ console.log('The panel before a search');
   });
   // What a search engine indexes is the text, exactly; the accessible name may carry a space before the colon, because
   // the clipped span is positioned and Chromium joins a positioned child's name with a space (heard the same).
-  ok(shown.text === 'Sky Score: noise and liveability map' && /heading "Sky Score ?: noise and liveability map" \[level=1\]/.test(heading)
-    && shown.brand === 'Sky Score' && shown.hidden,
-    'the heading says "Sky Score: noise and liveability map" after the city chrome has run, and shows the brand alone', JSON.stringify({ heading, shown }));
+  ok(shown.text === 'Underflight: noise and liveability map' && /heading "Underflight ?: noise and liveability map" \[level=1\]/.test(heading)
+    && shown.brand === 'Underflight' && shown.hidden,
+    'the heading says "Underflight: noise and liveability map" after the city chrome has run, and shows the brand alone', JSON.stringify({ heading, shown }));
   await ctx.close();
 }
 {

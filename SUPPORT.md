@@ -1,6 +1,6 @@
 # Support & Status
 
-How to reach Sky Score and where to check service health.
+How to reach Underflight and where to check service health.
 
 ---
 
@@ -15,7 +15,7 @@ How to reach Sky Score and where to check service health.
 | Press / partnership / pilots | `support@skyscore.co.uk` |
 
 `support@skyscore.co.uk` has been live since 2026-05-21 (Cloudflare Email
-Routing on the `skyscore.co.uk` zone; see `EMAIL_SETUP.md`).
+Routing on the `underflight.app` zone; see `EMAIL_SETUP.md`).
 
 Response targets (best-effort, single-founder operation):
 
@@ -28,10 +28,10 @@ Response targets (best-effort, single-founder operation):
 
 ## Service status
 
-The live status page is at <https://skyscore.co.uk/score-demo/status.html>
+The live status page is at <https://underflight.app/score-demo/status.html>
 (endpoint-by-endpoint probes, browser-side). Additional checks:
 
-1. The consumer site itself — `https://skyscore.co.uk`. If the home page
+1. The consumer site itself — `https://underflight.app`. If the home page
    is up, CloudFront and S3 are healthy.
 2. The API liveness probe — `curl https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/v1/regions`
    with an `X-Api-Key` header (the `/v1/*` endpoints are key-gated; any
@@ -48,8 +48,8 @@ The live status page is at <https://skyscore.co.uk/score-demo/status.html>
   Cloudflare Email Routing (`support@`, `info@`, `bilalkhizar@` all
   forward; outbound "Send mail as" configured in Gmail). See
   `EMAIL_SETUP.md` for the full setup + DKIM caveat.
-- **`status.skyscore.co.uk` subdomain.** Recommended stack: a free
-  StatusGator / Better Stack page CNAMEd to `status.skyscore.co.uk`. The
+- **`status.underflight.app` subdomain.** Recommended stack: a free
+  StatusGator / Better Stack page CNAMEd to `status.underflight.app`. The
   page would surface (a) home-page check (b) `/v1/regions` API probe
   (c) AWS eu-west-2 region status. ~30 min one-time setup.
 

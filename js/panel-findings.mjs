@@ -129,7 +129,7 @@ export function aircraftFinding({ score, word, modelled = false, source } = {}) 
         ? [`Averaged over a whole year, aircraft noise here is ${words(word)}.`,
           words(word) === 'high' ? null : 'An average spreads busy days over quiet ones, so some days are much louder than this.']
         : [`Our estimate from the published flight routes puts aircraft noise here at ${words(word)}.`],
-      source: source || (modelled ? null : 'Sky Score estimate from published flight routes'),
+      source: source || (modelled ? null : 'Underflight estimate from published flight routes'),
     },
   };
 }
@@ -286,7 +286,7 @@ export function crimeFinding({ band, rate, median, comparable = true, area = 'co
   if (!hasRate) return { key: 'crime', head: `Crime is ${words(band)}`, tile: tile([], [`A rating for ${place} as a whole.`]) };
   // ONS publishes no rate for the City of London: the figure is ours, and the sentence says so.
   const rateLine = estimated
-    ? `${rate} offences per 1,000 residents a year across the whole ${area}, Sky Score's estimate`
+    ? `${rate} offences per 1,000 residents a year across the whole ${area}, Underflight's estimate`
     : `${rate} recorded offences per 1,000 residents a year across the whole ${area}`;
   if (!comparable || !isNum(median) || median <= 0) {
     return { key: 'crime', head: band ? `Crime is ${words(band)}` : 'Recorded crime', detail: `${rateLine}.`, tile: tile([], [per]) };

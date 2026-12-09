@@ -10,7 +10,7 @@ Both Apple and Google reject submissions for tone/quality reasons surprisingly o
 
 | Field | Value |
 |---|---|
-| App Name | `Sky Score` |
+| App Name | `Underflight` |
 | Subtitle (30 char max) | `Postcode noise & livability` |
 | Bundle ID | `uk.co.skyscore.app` |
 | SKU | `skyscore-001` |
@@ -28,17 +28,17 @@ postcode,noise,property,livability,uk,london,flight,aircraft,affordability,score
 ### Promotional Text (170 char, can update without re-review)
 
 ```
-Find out how noisy and liveable any UK postcode is. Tap your location for an instant Sky Score: noise, affordability, growth, and liveability — all on the map.
+Find out how noisy and liveable any UK postcode is. Tap your location for an instant Underflight: noise, affordability, growth, and liveability — all on the map.
 ```
 
 ### Description (4,000 char max)
 
 ```
-Sky Score is the property data tool listings sites have a structural reason not to show you. Search any UK postcode, area, or borough — or tap your current location — and get an honest, independent score on the four things that actually shape life in a property: how quiet the skies are, how affordable it is, whether prices are growing, and how livable the area is overall.
+Underflight is the property data tool listings sites have a structural reason not to show you. Search any UK postcode, area, or borough — or tap your current location — and get an honest, independent score on the four things that actually shape life in a property: how quiet the skies are, how affordable it is, whether prices are growing, and how livable the area is overall.
 
-WHY USE SKY SCORE
+WHY USE UNDERFLIGHT
 
-Estate agents and listings sites earn from completed transactions. Showing you that a flat is on a Heathrow descent path doesn't help close the deal, so they don't show it. Sky Score is built outside that incentive. The data is public — DEFRA Strategic Noise Maps, HM Land Registry Price Paid Data, EPC certificates, NHS/TfL — and our job is to combine it into a postcode-level score you can trust.
+Estate agents and listings sites earn from completed transactions. Showing you that a flat is on a Heathrow descent path doesn't help close the deal, so they don't show it. Underflight is built outside that incentive. The data is public — DEFRA Strategic Noise Maps, HM Land Registry Price Paid Data, EPC certificates, NHS/TfL — and our job is to combine it into a postcode-level score you can trust.
 
 WHAT YOU GET
 
@@ -69,19 +69,19 @@ DEFRA · Office for National Statistics · HM Land Registry · Department for En
 ### Support URL
 
 ```
-https://skyscore.co.uk/
+https://underflight.app/
 ```
 
 ### Marketing URL (optional)
 
 ```
-https://skyscore.co.uk/
+https://underflight.app/
 ```
 
 ### Privacy Policy URL
 
 ```
-https://skyscore.co.uk/privacy
+https://underflight.app/privacy
 ```
 
 ### Copyright (one-line)
@@ -92,12 +92,12 @@ https://skyscore.co.uk/privacy
 
 ### Age Rating Questionnaire
 
-All "No" / "None" — Sky Score has no age-restricted content (no profanity, no realistic violence, no drugs, no horror, no sexual content, no gambling, no tobacco/alcohol, no controversial themes). Result: **4+**.
+All "No" / "None" — Underflight has no age-restricted content (no profanity, no realistic violence, no drugs, no horror, no sexual content, no gambling, no tobacco/alcohol, no controversial themes). Result: **4+**.
 
 ### What's New in This Version (release notes — first version)
 
 ```
-First release of Sky Score for iOS. Features:
+First release of Underflight for iOS. Features:
 • Live noise + livability scores for any UK postcode
 • Tap-to-score map with aircraft, road, and air-quality overlays
 • Personalised buyer profiles (family, first-time, later-life, etc.)
@@ -128,7 +128,7 @@ A redesigned mobile experience, built for one hand.
 
 | Field | Value |
 |---|---|
-| App Name (50 char) | `Sky Score: postcode noise data` |
+| App Name (50 char) | `Underflight: postcode noise data` |
 | Short Description (80 char) | `Independent UK postcode noise + livability data. Score where you are.` |
 | Default Language | English (United Kingdom) |
 | Application Type | Application |
@@ -156,12 +156,12 @@ Answer "No" to every restricted-content question. Result: **PEGI 3 / Everyone**.
 
 ### Data Safety form (Play Console)
 
-Sky Score collects:
+Underflight collects:
 - **Approximate location** — to suggest the nearest postcode when the user taps "Score where I am"
 - **Precise location** — same purpose, optional, requires user consent at run time
 - **App activity** — anonymous interactions (button taps, searches) for service improvement (handled by GoatCounter, no cookies, no tracking IDs)
 
-Sky Score does **NOT**:
+Underflight does **NOT**:
 - Track users across other apps or websites
 - Share data with third parties for advertising
 - Sell any data
@@ -186,7 +186,7 @@ Each data type must be marked as: **Collected**, **Optional**, **Not shared**.
 
 - Support email: `support@skyscore.co.uk` (set up an alias before submission)
 - Public-facing contact name: `Bilal Khizar`
-- Privacy policy URL: `https://skyscore.co.uk/privacy`
+- Privacy policy URL: `https://underflight.app/privacy`
 
 ### Subprocessors disclosed in privacy policy
 
@@ -224,6 +224,6 @@ Before tapping "Submit for review":
 
 ## Naming notes
 
-**Always use "Sky Score" — never "London Flight Path Map"** in any consumer-facing surface. The latter is the legacy GitHub project name; the consumer brand is Sky Score.
+**Always use "Underflight" — never "London Flight Path Map"** in any consumer-facing surface. The latter is the legacy GitHub project name; the consumer brand is Underflight.
 
-The "Sky Score Radar" prototype (3D view) is currently a sister product but planned to merge into the main app long-term. Don't list Radar as a separate app.
+The "Underflight Radar" prototype (3D view) is currently a sister product but planned to merge into the main app long-term. Don't list Radar as a separate app.

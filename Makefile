@@ -1,4 +1,4 @@
-# Sky Score — CLI orchestration for web + PWA + native iOS/Android.
+# Underflight — CLI orchestration for web + PWA + native iOS/Android.
 #
 # Wraps the deploy / build / submit commands behind short targets so the
 # whole release pipeline is `make` away. Most targets shell out to the
@@ -54,7 +54,7 @@ CMG_APP_ID    ?=
 
 .PHONY: help
 help:
-	@echo "Sky Score Makefile — common targets:"
+	@echo "Underflight Makefile — common targets:"
 	@echo ""
 	@echo "  Web / PWA"
 	@echo "    fonts-deploy        Upload self-hosted fonts/ (runs FIRST in web-deploy-all: sw.js precaches them)"
@@ -64,7 +64,7 @@ help:
 	@echo "    pwa-deploy          Upload manifest, sw.js, icons (PWA assets)"
 	@echo "    deeplinks-deploy    Upload .well-known/apple-app-site-association + assetlinks.json"
 	@echo "    demo-deploy         Upload score-demo/ (Swagger UI, openapi.yaml, status)"
-	@echo "    prototype-deploy    Upload prototype/index.html (Sky Score Radar)"
+	@echo "    prototype-deploy    Upload prototype/index.html (Underflight Radar)"
 	@echo "    meta-deploy         Upload robots.txt, sitemap.xml, .well-known/security.txt, preview.png"
 	@echo "    area-deploy         Sync the 99 borough pages + area/index.html (rebuild them first)"
 	@echo "    talks-deploy        Sync talks/ PDFs + index.html (the write-ups; standalone, not in web-deploy-all)"
@@ -126,7 +126,7 @@ web-deploy: booking-link-check
 	# js/api-base.js is the shared API base URL (window.API_BASE) that
 	# index.html and both score-demo pages load. It had no make target until
 	# 2026-07-25 — editable but never actually deployed, which matters most
-	# for the pending api.skyscore.co.uk switchover. Uploaded first so a
+	# for the pending api.underflight.app switchover. Uploaded first so a
 	# fresh index.html never reads a stale base. no-cache keeps browsers
 	# revalidating; sw.js serves it network-first for the same reason.
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp js/api-base.js \
@@ -610,7 +610,7 @@ demo-deploy: booking-link-check
 		--distribution-id $(CF_DISTRIBUTION) --paths '/score-demo/*'
 
 .PHONY: prototype-deploy
-# Sky Score Radar. Standalone page, no shared assets, so it deploys alone.
+# Underflight Radar. Standalone page, no shared assets, so it deploys alone.
 # Also hand-uploaded until now (most recently 2026-08-04, adding the DEFRA
 # vintage disclosure to its noise panel).
 prototype-deploy:

@@ -86,7 +86,7 @@ NAMED_BOROUGH_BODY = dict(OUTSIDE_BOROUGH_BODY, attemptedBorough='Slough')
 
 UNSUPPORTED_ZIP_BODY = {
     'error': 'ZIP not currently supported: 99999',
-    'note': 'Sky Score supports NYC ZIPs only at present.',
+    'note': 'Underflight supports NYC ZIPs only at present.',
     'supportedNycBoroughs': ['Bronx', 'Brooklyn', 'Manhattan'],
 }
 

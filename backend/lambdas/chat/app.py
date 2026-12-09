@@ -1,5 +1,5 @@
 """
-Sky Score chat Lambda — RETRIEVAL-ONLY.
+Underflight chat Lambda — RETRIEVAL-ONLY.
 
 Restored 2026-08-06 from the pre-6bad8ce Bedrock Lambdas, deliberately NOT as
 the free-form assistant that was removed. The difference is the whole point.
@@ -121,7 +121,7 @@ _BOTO_CONFIG = Config(
 _SEQUENTIAL_HOPS = 2
 logger.setLevel(logging.INFO)
 
-SYSTEM_PROMPT = """You answer questions about UK and NYC property locations for Sky Score.
+SYSTEM_PROMPT = """You answer questions about UK and NYC property locations for Underflight.
 
 You will be given a JSON object containing the ONLY data you may use.
 

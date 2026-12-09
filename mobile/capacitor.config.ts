@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
-// Sky Score Capacitor configuration.
+// Underflight Capacitor configuration.
 //
 // `webDir` is where Capacitor expects the static web assets to live;
 // our `npm run build:web` script copies index.html, manifest, sw.js,
@@ -19,7 +19,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'uk.co.skyscore.app',
-  appName: 'Sky Score',
+  appName: 'Underflight',
   webDir: 'www',
   // Allow the WebView to reach the AWS API endpoints. Without this,
   // mixed-origin fetches from the capacitor:// scheme can be blocked.

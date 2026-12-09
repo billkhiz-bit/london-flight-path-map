@@ -131,7 +131,7 @@ MSYS_NO_PATHCONV=1 python scripts/make.py data-deploy >> "$LOG" 2>&1 \
 # VERIFY FROM THE ORIGIN, not from the exit codes above (audit M19). An
 # upload that succeeded and a cache that still serves the old bytes look the
 # same from here; the hash the edge returns is the only thing a user gets.
-CF="https://skyscore.co.uk"
+CF="https://underflight.app"
 for f in data/aircraft-quiet-london.json data/aircraft-quiet-regions.json; do
   local_hash=$(sha256sum "$f" | cut -c1-16)
   live_hash=$(curl -sf -H "Cache-Control: no-cache" "$CF/$f" | sha256sum | cut -c1-16)

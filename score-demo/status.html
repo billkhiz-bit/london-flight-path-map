@@ -9,13 +9,13 @@
      because the status page itself doesn't load the tracker. We don't
      want analytics on the "is the API up" surface - it adds noise to
      real failure investigations. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://skyscore.co.uk https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com; base-uri 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://underflight.app https://skyscore.co.uk https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com; base-uri 'self';">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
-<title>Sky Score API, Status</title>
-<meta name="description" content="Live status of the Sky Score API endpoints.">
-<link rel="canonical" href="https://skyscore.co.uk/score-demo/status.html">
+<title>Underflight API, Status</title>
+<meta name="description" content="Live status of the Underflight API endpoints.">
+<link rel="canonical" href="https://underflight.app/score-demo/status.html">
 <meta name="theme-color" content="#06070d">
 <!-- noindex: status pages don't belong in search results, surfaces would
      pollute results with "is the API up?" hits and reduce real-page rank. -->
@@ -204,7 +204,7 @@
 
 <header>
   <div class="top">
-    <a class="brand" href="/">Sky Score</a>
+    <a class="brand" href="/">Underflight</a>
     <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
     <nav class="top-nav" id="site-nav" aria-label="Site" popover>
       <button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button>
@@ -216,8 +216,8 @@
       <a href="/about/">About</a>
     </nav>
   </div>
-  <h1>Sky Score API <span class="accent">, Status</span></h1>
-  <p class="tag">Live status of public Sky Score endpoints. Auto-refreshed every 5 minutes. <a href="./index.html">← Demo</a> · <a href="./api-docs.html">Reference</a></p>
+  <h1>Underflight API <span class="accent">, Status</span></h1>
+  <p class="tag">Live status of public Underflight endpoints. Auto-refreshed every 5 minutes. <a href="./index.html">← Demo</a> · <a href="./api-docs.html">Reference</a></p>
 </header>
 
 <main>
@@ -241,13 +241,13 @@
     <strong>Methodology version</strong>: <span id="methodologyVersion">Loading…</span><br>
     <strong>API version</strong>: <span id="apiVersion">Loading…</span><br>
     <strong>Region</strong>: AWS eu-west-2 (London)<br>
-    <strong>SLA</strong>: relies on AWS API Gateway and Lambda published SLAs (~99.95% target). No published Sky Score SLA yet.<br>
-    <strong>Issues / questions</strong>: email <a href="mailto:support@skyscore.co.uk?subject=Sky%20Score%20API%20status">support@skyscore.co.uk</a>.
+    <strong>SLA</strong>: relies on AWS API Gateway and Lambda published SLAs (~99.95% target). No published Underflight SLA yet.<br>
+    <strong>Issues / questions</strong>: email <a href="mailto:support@skyscore.co.uk?subject=Underflight%20API%20status">support@skyscore.co.uk</a>.
   </div>
 </main>
 
 <footer>
-  Sky Score &middot; <a href="https://skyscore.co.uk/">Main site</a> &middot; <a href="./api-docs.html">API reference</a>
+  Underflight &middot; <a href="https://underflight.app/">Main site</a> &middot; <a href="./api-docs.html">API reference</a>
 </footer>
 
 <script src="../js/api-base.js"></script>
@@ -299,12 +299,12 @@
     // not whether an internal control is holding.
     {
       name: 'API browser demo',
-      url: 'https://skyscore.co.uk/score-demo/index.html',
+      url: 'https://underflight.app/score-demo/index.html',
       method: 'GET',
     },
     {
       name: 'OpenAPI spec',
-      url: 'https://skyscore.co.uk/score-demo/openapi.yaml',
+      url: 'https://underflight.app/score-demo/openapi.yaml',
       method: 'GET',
     },
   ];

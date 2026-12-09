@@ -1,5 +1,5 @@
 """
-Sky Score B2B API.
+Underflight B2B API.
 
 Endpoints:
   GET /v1/score, single-postcode/borough score
@@ -763,7 +763,7 @@ FACTOR_MEANINGS = {
     # cohort-relative, so it keeps its comparison and gains the city it is
     # actually relative to.
     'afford': 'How cheap this area is, against borough prices across the whole country.',
-    'growth': 'How fast property prices are rising here after inflation, against every borough Sky Score covers in this currency.',
+    'growth': 'How fast property prices are rising here after inflation, against every borough Underflight covers in this currency.',
     'live': 'Schools, crime and transport, combined.',
 }
 
@@ -954,7 +954,7 @@ def _yardstick_sentence(cur_bm, prev_bm):
     lead = 'Growth is scored against the strongest real-terms riser in the sterling pool'
     if prev_bm.get('strongestGrowthStandIn'):
         return (
-            f'{lead}, now {now}. Sky Score holds the earlier vintage for London only, so the '
+            f'{lead}, now {now}. Underflight holds the earlier vintage for London only, so the '
             'comparison reads boroughs outside London at their current figures and cannot say '
             'whether that yardstick moved. '
         )
@@ -1185,7 +1185,7 @@ def build_why(
             if cur_scored < 0:
                 fall_note = (
                     f'The growth score puts a flat market — prices neither rising nor falling{rt} — at 5 out of 10. '
-                    f'Prices falling{rt} score below 5, scaled against the steepest fall among every borough Sky Score '
+                    f'Prices falling{rt} score below 5, scaled against the steepest fall among every borough Underflight '
                     'covers in this currency: the borough falling fastest scores 0, and every other falling borough sits between.'
                 )
                 if was_top:
@@ -1211,7 +1211,7 @@ def build_why(
                 share = cur_scored / cur_bm['strongestGrowthTrendPct']
                 model = (
                     f'The growth score puts a flat market — prices neither rising nor falling{rt} — at 5 out of 10. '
-                    f'Prices rising{rt} score above 5, scaled against the fastest riser among every borough Sky Score '
+                    f'Prices rising{rt} score above 5, scaled against the fastest riser among every borough Underflight '
                     'covers in this currency, which takes the full 10.'
                 )
                 if was_top:
@@ -1702,7 +1702,7 @@ LONDON_BOROUGHS = {
     },
     'City of London': {
         # ONS declines to publish a recorded-crime rate here (Table C4 note 8,
-        # small resident population), so the 190 below is Sky Score's own
+        # small resident population), so the 190 below is Underflight's own
         # estimate and must never be attributed to them. Flagged in the data
         # rather than in a name list so the fact travels with the row.
         # METHODOLOGY 11 records it as an open decision.
@@ -2931,7 +2931,7 @@ def bayarea_zip_record(zip5):
     it is scored as a city, and one plain sentence. Raises KeyError for a ZIP the table does not hold."""
     place, kind, share, majority, others = BAYAREA_ZIPS[zip5]
     if place is None:
-        note = f'No city or community Sky Score holds has residents in ZIP {zip5} (2020 Census).'
+        note = f'No city or community Underflight holds has residents in ZIP {zip5} (2020 Census).'
     else:
         where = place if kind in ('city', 'town') else f'{place}, an unincorporated community'
         rest = ''.join(f'; {round(s * 100)}% in {name}' for name, s in others)
@@ -7682,7 +7682,7 @@ def _afford_breakdown_line(city, bd=None):
     else:
         # Every non-sterling city is its own pool (decision 2: one per US metro), so the sentence names this
         # pool's members and every OTHER pool it must not be compared with, derived rather than written: it
-        # said "New York is the only city Sky Score covers outside the United Kingdom", which the Bay Area's
+        # said "New York is the only city Underflight covers outside the United Kingdom", which the Bay Area's
         # entry made false in New York's own response.
         own = CITY_PROVENANCE[city]
         others = sorted(
@@ -8103,7 +8103,7 @@ def _london_borough_metadata_line(bd=None):
         parts.append('ONS (Crime in England and Wales, Police Force Area data tables, Table C4)')
     else:
         parts.append(
-            'the crime rate is a Sky Score estimate, because ONS publishes no rate for this area'
+            'the crime rate is an Underflight estimate, because ONS publishes no rate for this area'
         )
     if schools_is_dfe:
         parts.append('Department for Education (Key Stage 4 Progress 8)')
@@ -8278,7 +8278,7 @@ def _env_breakdown_line(city, bd=None):
 # (scripts/build_aircraft_bands.py), so no tier rule describes every city.
 
 _AIP_SOURCE_LINE = (
-    'Flight routes: UK Aeronautical Information Publication (NATS), derived by Sky Score '
+    'Flight routes: UK Aeronautical Information Publication (NATS), derived by Underflight '
     'for the aircraft noise estimate; public but not openly licensed, and not for navigation'
 )
 
@@ -8301,13 +8301,13 @@ def _aip_source_line(city):
 
 # US flight routes and runway use (2026-10-16). A city whose quiet geometry is the
 # FITTED US one - it carries 'runway_lobes': New York, and the Bay Area once it is served -
-# scores from the FAA's coded routes and from runway use Sky Score counted from adsb.lol
+# scores from the FAA's coded routes and from runway use Underflight counted from adsb.lol
 # flight tracks. The FAA supplies its procedures "as is", without warranty, and asks for
 # that to travel with them; adsb.lol is ODbL, whose produced works must say so. Both are
 # derived from the geometry the engine scores with, like the AIP line above, and None
 # (dropped) everywhere else, so no UK response can carry them.
 _FAA_ROUTES_LINE = (
-    'Flight routes: FAA Coded Instrument Flight Procedures, derived by Sky Score for the '
+    'Flight routes: FAA Coded Instrument Flight Procedures, derived by Underflight for the '
     'aircraft noise estimate; supplied "as is", without warranty, and not for navigation'
 )
 
@@ -8322,7 +8322,7 @@ def _runway_use_source_line(city):
     period = (CITY_GEOMETRY.get(city) or {}).get('runway_use_period')
     if not period:
         return None
-    return (f'Runway use: counted by Sky Score from aircraft positions via adsb.lol (ODbL 1.0), '
+    return (f'Runway use: counted by Underflight from aircraft positions via adsb.lol (ODbL 1.0), '
             f'{period}; the counts are offered under the ODbL')
 
 
@@ -8341,7 +8341,7 @@ def _quiet_breakdown_with_routes(static):
             return static
         return (
             f"{static} The geometry estimate's flight routes and runway alignments "
-            f"({', '.join(codes)}) are derived by Sky Score from the UK Aeronautical "
+            f"({', '.join(codes)}) are derived by Underflight from the UK Aeronautical "
             'Information Publication (NATS), and are not for navigation.'
         )
 
@@ -9066,7 +9066,7 @@ def env_resolution(bd):
 # reader would rank them. 'modelled': DEFRA's raster has this postcode (it read 'measured' until 2026-11-04, against
 # this file's own rule that only an instrument's reading is measured: a strategic noise map is a model).
 # 'city': estimated from the resolved city's own airports and flight paths.
-# 'outside': the postcode resolved to no city Sky Score covers, so the estimate
+# 'outside': the postcode resolved to no city Underflight covers, so the estimate
 # is the loudest of every geometry held - a weaker claim, and the one state the
 # extension's panel-wide caveat is about. The key is absent when there is no
 # aircraft figure at all. Declared as a tuple so a test can assert the handler
@@ -9089,7 +9089,7 @@ _COVERAGE_NOTICES = {
     # OUTSIDE EVERY COVERED CITY (2026-09-07, audit I4). The 'postcode' notice
     # above says "DEFRA publishes contours for part of this area", which is a
     # claim about a city we cover. For a coordinate in no covered city it was
-    # served beside `aircraftQuietBasis` reading "outside every city Sky Score
+    # served beside `aircraftQuietBasis` reading "outside every city Underflight
     # covers" - one payload asserting both. Measured live at TR1 1DT (Truro).
     #
     # This is 68% of live UK postcodes by the file's own count, and it is the
@@ -9099,7 +9099,7 @@ _COVERAGE_NOTICES = {
     'postcode-uncovered': (
         'Aircraft noise here is estimated from distance to the nearest airports '
         'we hold and from flight-path geometry, not measured. This location is '
-        'outside every city Sky Score covers, so no measured contour applies.'
+        'outside every city Underflight covers, so no measured contour applies.'
     ),
     # New York gets its own sentence: the one above names DEFRA, a UK
     # regulator with no product covering any US city - the same city-blind
@@ -9180,7 +9180,7 @@ def _road_absence_notice(city):
     false for Cardiff, where DEFRA's Round 4 road map is an ENGLAND-ONLY
     coverage (`NO_ROAD_COVERAGE` in build_borough_bands.py) and the load will
     never happen; false outside the eleven mosaics, where the map exists and
-    Sky Score simply does not hold it; and stale inside them, where "still
+    Underflight simply does not hold it; and stale inside them, where "still
     being loaded" described the 10 Sep run. Whether a city HAS road coverage
     is read off its borough records through _env_inputs_present - the same
     holder the provenance reads - so no city is named here, and New York
@@ -9188,7 +9188,7 @@ def _road_absence_notice(city):
     """
     if not city:
         return (
-            "Sky Score holds DEFRA's road-noise map for the city-regions it "
+            "Underflight holds DEFRA's road-noise map for the city-regions it "
             'scores, and this postcode is outside all of them. No figure is '
             'shown rather than an assumed one.'
         )
@@ -9196,11 +9196,11 @@ def _road_absence_notice(city):
     if 'roadNoise' not in _env_inputs_present(city):
         return (
             f"Road noise is not mapped for {name}: DEFRA's Round 4 road-noise "
-            'map is an England-only coverage and Sky Score holds no equivalent '
+            'map is an England-only coverage and Underflight holds no equivalent '
             'here. No figure is shown rather than an assumed one.'
         )
     return (
-        "Road noise has not been loaded for this postcode. Sky Score holds DEFRA's "
+        "Road noise has not been loaded for this postcode. Underflight holds DEFRA's "
         f'road map for {name}, so this is a gap in the load - a postcode newer than '
         'it, or ground the map leaves unmapped - not a measurement. No figure is '
         'shown rather than an assumed one.'
@@ -9434,7 +9434,7 @@ def live_resolution(bd, english=True):
     # `_live_sources_line` for the `sources` array, and read by NOTHING here.
     #
     # The consequence was a response contradicting itself: `sources` said "crime
-    # rate is a Sky Score estimate ... must not be attributed to them" while
+    # rate is an Underflight estimate ... must not be attributed to them" while
     # `liveResolution` in the same payload said `measured`, and the estimate
     # carried its full 30% of a live headline score - about 0.9 points.
     #
@@ -9477,7 +9477,7 @@ def live_resolution(bd, english=True):
         return 'measured'
     if estimated and present + len(estimated) == total:
         return (
-            f'partial — {present}/{total} inputs measured; the crime rate is a Sky Score '
+            f'partial — {present}/{total} inputs measured; the crime rate is an Underflight '
             'estimate, not an ONS measurement, and it carries its full weight'
         )
     # Wording corrected 2026-08-09. These strings said "defaulted to 5.0" and
@@ -9492,7 +9492,7 @@ def live_resolution(bd, english=True):
         )
     if estimated:
         return (
-            f'partial — {present}/{total} inputs measured; the crime rate is a Sky Score '
+            f'partial — {present}/{total} inputs measured; the crime rate is an Underflight '
             'estimate carrying its full weight, and the remaining absent inputs have '
             'theirs redistributed'
         )
@@ -9750,7 +9750,7 @@ def weighted_total(parts, weights):
 
 def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=None, boroughs_override=None,
                point_readings=True):
-    """Compute Sky Score for a borough/postcode.
+    """Compute Underflight for a borough/postcode.
 
     point_readings=False leaves out the postcode-level readings (build_environment) for a TERMINATED postcode: every
     air reload runs --live-only, so its stored air figures were the first load's (DEFRA's 2022 maps) and went out under
@@ -10821,7 +10821,7 @@ def build_air_nearby(lat, lon, city=None, today=None):
         data = held[kind]
         if data is None:
             if kind == 'monitor' or near_london:
-                notices.append(f'{_AIR_MISSING[kind]} is missing from this answer: Sky Score could not read its copy '
+                notices.append(f'{_AIR_MISSING[kind]} is missing from this answer: Underflight could not read its copy '
                                'of their readings just now. Try again shortly.')
             continue
         near = nearest_within(data['sites'], lat, lon)
@@ -10855,9 +10855,9 @@ PROVENANCE_METHODS = {
     'modelled': "an official body's published model output (a noise, air-pollution or flood map)",
     'statistic': 'an official statistic, compiled from records by its publisher',
     'register': 'an official register or publication (stations, GP practices, postcodes, flight procedures)',
-    'curated': 'assembled by Sky Score from public sources',
-    'estimated': "Sky Score's own model, where no published figure covers the place",
-    'derived': 'computed by Sky Score from the sources named (a score, a rank, a real-terms trend)',
+    'curated': 'assembled by Underflight from public sources',
+    'estimated': "Underflight's own model, where no published figure covers the place",
+    'derived': 'computed by Underflight from the sources named (a score, a rank, a real-terms trend)',
     'reference': 'a guideline value, not a figure about this place',
 }
 
@@ -10874,7 +10874,7 @@ PROVENANCE_PERIODS = {
 }
 NOT_RECORDED = None  # a continuously updated register or a map with no edition: when we last pulled it is not stored
 # Said beside every NOT_RECORDED period, so an agent can tell "not stored yet" from "does not apply".
-_NOT_RECORDED_NOTE = 'updated continuously; the date Sky Score last took its copy is not recorded yet'
+_NOT_RECORDED_NOTE = 'updated continuously; the date Underflight last took its copy is not recorded yet'
 
 PROVENANCE_SOURCES = {
     'hmlr-hpi': {'publisher': 'HM Land Registry', 'dataset': 'UK House Price Index', 'licence': OGL,
@@ -10921,16 +10921,16 @@ PROVENANCE_SOURCES = {
     'faa-cifp': {'publisher': 'Federal Aviation Administration', 'dataset': 'Coded Instrument Flight Procedures',
                  'licence': 'not copyrighted; supplied as is, without warranty; not for navigation',
                  'method': 'register', 'resolution': 'flight procedures', 'period': PROVENANCE_PERIODS['faa-cifp']},
-    'adsb-runway-use': {'publisher': 'Sky Score, from adsb.lol aircraft positions', 'dataset': 'Runway use counted',
+    'adsb-runway-use': {'publisher': 'Underflight, from adsb.lol aircraft positions', 'dataset': 'Runway use counted',
                         'licence': 'ODbL 1.0', 'method': 'derived', 'resolution': 'airport', 'period': NOT_RECORDED,
                  'note': _NOT_RECORDED_NOTE},
-    'nyc-curated': {'publisher': 'Sky Score', 'dataset': 'New York borough inputs, from public New York City sources',
+    'nyc-curated': {'publisher': 'Underflight', 'dataset': 'New York borough inputs, from public New York City sources',
                     'method': 'curated', 'resolution': 'borough', 'period': NOT_RECORDED,
                  'note': _NOT_RECORDED_NOTE},
     'nypd-compstat': {'publisher': 'NYPD', 'dataset': 'CompStat-derived offence rates per 1,000', 'method': 'statistic',
                       'resolution': 'borough', 'period': NOT_RECORDED,
                  'note': _NOT_RECORDED_NOTE},
-    'nyc-faa-estimate': {'publisher': 'Sky Score', 'dataset': 'Aircraft estimate from FAA routes, fitted to Port '
+    'nyc-faa-estimate': {'publisher': 'Underflight', 'dataset': 'Aircraft estimate from FAA routes, fitted to Port '
                          'Authority of New York and New Jersey monitors (January-July 2026)', 'method': 'estimated',
                          'resolution': 'computed for the place', 'period': 'January-July 2026'},
     'census-acs': {'publisher': 'US Census Bureau', 'dataset': 'ACS 2020-2024 population by ZCTA',
@@ -10958,7 +10958,7 @@ PROVENANCE_SOURCES = {
     'fema-nfhl': {'publisher': 'FEMA', 'dataset': 'National Flood Hazard Layer, Special Flood Hazard Area (1% annual '
                   'chance)', 'licence': 'public domain', 'method': 'modelled', 'resolution': 'share of the residents',
                   'period': NOT_RECORDED, 'note': _NOT_RECORDED_NOTE},
-    'bayarea-faa-estimate': {'publisher': 'Sky Score', 'dataset': 'Aircraft estimate from the FAA routes of San '
+    'bayarea-faa-estimate': {'publisher': 'Underflight', 'dataset': 'Aircraft estimate from the FAA routes of San '
                              "Francisco, Oakland and San Jose, fitted to SFO's and San Jose's noise monitors",
                              'method': 'estimated', 'resolution': 'computed for the place',
                              'period': 'July 2025-June 2026'},
@@ -10969,7 +10969,7 @@ PROVENANCE_SOURCES = {
     # /v1/environment's airMeasuredNearby (2026-11-18): the API's first instrument readings. Each reading's period
     # comes from the copy that answered (the entry's own `period`), so the record holds none.
     'breathe-london': {'publisher': 'Greater London Authority', 'dataset': 'Breathe London sensor network, hourly '
-                       'NO2 and PM2.5 averaged by Sky Score over the period given', 'licence': OGL,
+                       'NO2 and PM2.5 averaged by Underflight over the period given', 'licence': OGL,
                        'method': 'measured', 'resolution': f'the nearest sensor within {AIR_SCOPE_KM} km',
                        'period': None, 'note': 'given with each reading', 'caveat': 'low-cost sensors: provisional '
                        'values, recalibrated over time'},
@@ -10999,7 +10999,7 @@ PROVENANCE_LINE_IDS = (
     (r'Aviation noise context: Estimated from .*published in the UK AIP', ('uk-aip', 'defra-noise-aircraft')),
     (r'Aviation noise context: Estimated from .*runway \S+ geometry', ('ourairports', 'defra-noise-aircraft')),
     (r'Flight routes: FAA Coded Instrument Flight Procedures', ('faa-cifp',)),
-    (r'Runway use: counted by Sky Score from aircraft positions', ('adsb-runway-use',)),
+    (r'Runway use: counted by Underflight from aircraft positions', ('adsb-runway-use',)),
     (r'Aviation noise context: DEFRA', ('defra-noise-aircraft',)),
     (r'Aviation noise context: Estimated from the FAA routes of JFK', ('nyc-faa-estimate',)),
     (r'Aviation noise context: Estimated from the FAA routes of San Francisco', ('bayarea-faa-estimate',)),
@@ -11108,7 +11108,7 @@ def _quiet(body, sources):
     aviation = _ids_for(sources, ('Aviation noise context', 'Flight routes', 'Runway use', 'Borough aircraft band',
                                   'Residents'))
     if tier == 'raster':
-        # DEFRA's map read at the postcode, through Sky Score's ramp (METHODOLOGY 4.5).
+        # DEFRA's map read at the postcode, through Underflight's ramp (METHODOLOGY 4.5).
         return {**_derived([i for i in aviation if i.startswith('defra-noise')]), 'basis': 'raster'}
     if tier == 'postcode':
         estimate = [i for i in aviation if not i.startswith('defra-noise') and i != 'census-acs']
@@ -11487,7 +11487,7 @@ def resolve_query(query):
                 return _not_found({
                     'error': f'ZIP not currently supported: {postcode}',
                     'note': (
-                        'Sky Score resolves New York City ZIPs and the ZIPs of the four San Francisco Bay Area '
+                        'Underflight resolves New York City ZIPs and the ZIPs of the four San Francisco Bay Area '
                         'counties it covers (San Francisco, San Mateo, Santa Clara, Alameda). Bay Area cities are '
                         'also scored by name: borough=<city>&city=bayarea, the 50 cities listed by /v1/regions.'
                     ),
@@ -11594,7 +11594,7 @@ def resolve_query(query):
             # a NYC or Bay Area ZIP or a UK postcode reaches here (any other ZIP returned above), and those ZIPs
             # always resolve to a held borough, so this is a UK postcode outside every city derive_city knows.
             return _not_found({
-                'error': f'Not covered yet: {location_meta.get("postcode") or postcode} is outside every city Sky Score scores.',
+                'error': f'Not covered yet: {location_meta.get("postcode") or postcode} is outside every city Underflight scores.',
                 'attemptedBorough': location_meta.get('borough'),
                 'supportedCities': sorted(CITIES.keys()),
             }, 'not-covered')
@@ -12144,7 +12144,7 @@ def handle_environment(event):
             # this one is the sentence a user actually sees.
             basis = (
                 'the nearest airports we hold, not measured - this postcode is '
-                'outside every city Sky Score covers'
+                'outside every city Underflight covers'
             )
             coverage = 'outside'
         if estimated is not None:
@@ -12257,11 +12257,11 @@ def _badge_svg(postcode, score, band_label, colour, dark=False):
     label = _svg_escape(band_label)
     # role="img" plus <title> is what gives a screen reader something to say;
     # an <img> embed also carries the alt text the embedder writes.
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-label="Sky Score {pc}: {score} out of 10, {label}">
-  <title>Sky Score {pc}: {score} out of 10 ({label})</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-label="Underflight {pc}: {score} out of 10, {label}">
+  <title>Underflight {pc}: {score} out of 10 ({label})</title>
   <rect x="0.5" y="0.5" width="219" height="63" rx="6" fill="{bg}" stroke="{line}"/>
   <rect x="1" y="1" width="6" height="62" rx="3" fill="{colour}"/>
-  <text x="20" y="24" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="{sub}">SKY SCORE</text>
+  <text x="20" y="24" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="{sub}">UNDERFLIGHT</text>
   <text x="20" y="50" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="700" fill="{fg}">{score}</text>
   <text x="60" y="50" font-family="Helvetica,Arial,sans-serif" font-size="11" fill="{sub}">/ 10</text>
   <text x="92" y="42" font-family="Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="{colour}">{label}</text>
@@ -12290,7 +12290,7 @@ def _svg_response(svg, status=200, cache_seconds=86400):
             # allowing it would only widen what can read this.
             'X-Content-Type-Options': 'nosniff',
             'Strict-Transport-Security': 'max-age=31536000',
-            # SINCE 2026-09-17 THIS SVG IS SERVED FROM skyscore.co.uk ITSELF
+            # SINCE 2026-09-17 THIS SVG IS SERVED FROM underflight.app ITSELF
             # (the /badge edge-cache behaviour), so it shares an origin with the
             # app and an SVG opened as a document can run script. Escaping was
             # the only barrier; this makes one regression in it inert rather

@@ -81,8 +81,8 @@
   "Licence note: Open Government Licence v3.0 covers UK Crown copyright and does NOT apply to any data in this response",
   "Road noise: USDOT Bureau of Transportation Statistics, National Transportation Noise Map 2022 (road, 24-hour LAeq), a US government work; BTS says it should not be used to evaluate noise levels at individual locations",
   "Flood risk: FEMA National Flood Hazard Layer, Special Flood Hazard Area (1% annual chance), public domain",
-  "Flight routes: FAA Coded Instrument Flight Procedures, derived by Sky Score for the aircraft noise estimate; supplied \"as is\", without warranty, and not for navigation",
-  "Runway use: counted by Sky Score from aircraft positions via adsb.lol (ODbL 1.0), 2026-07-01 to 2026-08-31; the counts are offered under the ODbL"
+  "Flight routes: FAA Coded Instrument Flight Procedures, derived by Underflight for the aircraft noise estimate; supplied \"as is\", without warranty, and not for navigation",
+  "Runway use: counted by Underflight from aircraft positions via adsb.lol (ODbL 1.0), 2026-07-01 to 2026-08-31; the counts are offered under the ODbL"
  ],
  "sourceBreakdown": {
   "quiet": "ESTIMATED from the FAA's coded routes of San Francisco (SFO), Oakland (OAK) and San Jose (SJC): the runway directions flown, counted from aircraft positions, with each airport's size and the route weight fitted to SFO's 29 noise monitors (their aircraft-only ANEEM CNEL) and San Jose's 13 (CNEL), July 2025-June 2026, so that the estimate reads louder than the monitors at every airport on average. NOT DEFRA and not a measurement at this address: no published Lden survey covers the Bay Area. A city query reads a band derived from the same estimate at every 2020 Census resident block, averaged over the city's residents and published at the band at or below that average, so it never reads quieter. The chosen resolution is reported in context.quietResolution.",

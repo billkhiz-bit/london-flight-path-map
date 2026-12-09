@@ -562,7 +562,7 @@ function decidePresentation(listing) {
 }
 
 // The one state this caveat is about: a postcode that resolved, but to no
-// city Sky Score covers, so the aircraft estimate came from a union of every
+// city Underflight covers, so the aircraft estimate came from a union of every
 // geometry we hold rather than from this area's own airports and flight paths.
 //
 // /v1/environment names it by machine since 2026-09-18: `aircraftQuietCoverage`
@@ -577,7 +577,7 @@ function decidePresentation(listing) {
 // `aircraftQuietCoverage` at all. Absent field -> fall back to the prose;
 // present field -> the field decides, whatever the prose says. Never test the
 // field for truthiness: a missing key is "older response", not "not outside".
-const OUTSIDE_COVERAGE_PHRASE = 'outside every city Sky Score covers';
+const OUTSIDE_COVERAGE_PHRASE = 'outside every city Underflight covers';
 
 function isOutsideCoverage(env) {
   if (typeof env.aircraftQuietCoverage === 'string') {
@@ -602,7 +602,7 @@ function coverageCaveat(envResult) {
   const env = (envResult.data || {}).environment || {};
   if (!isOutsideCoverage(env)) return null;
   return (
-    'This address is outside every area Sky Score covers, so the aircraft ' +
+    'This address is outside every area Underflight covers, so the aircraft ' +
     'figure is estimated from the nearest airports we hold rather than from ' +
     "this area's own flight paths. Other figures here are unaffected."
   );
@@ -1375,7 +1375,7 @@ function buildPanel(listing, plan) {
   const panel = el('div', null);
   panel.id = PANEL_ID;
   panel.setAttribute('role', 'complementary');
-  panel.setAttribute('aria-label', 'Sky Score property data');
+  panel.setAttribute('aria-label', 'Underflight property data');
   // tabindex="-1" makes the panel focusable by script but NOT a tab stop, which
   // is what lets the badge hand focus over on open. Without it, opening the
   // panel destroys the element the keyboard was on and focus resets to <body> -
@@ -1404,7 +1404,7 @@ function buildPanel(listing, plan) {
   toggle.type = 'button';
   toggle.setAttribute('aria-expanded', 'true');
   toggle.appendChild(badgeMark());
-  toggle.appendChild(el('span', 'c33-title', 'Sky Score'));
+  toggle.appendChild(el('span', 'c33-title', 'Underflight'));
   // Drawn, not the '⌄' character. That glyph has no consistent metrics across
   // the system-ui stack and rendered as a small lowercase "v" sitting off the
   // baseline - visible in the 2026-08-08 screenshot. A path has the shape it
@@ -1437,7 +1437,7 @@ function buildPanel(listing, plan) {
 
   const close = el('button', 'c33-close', '×');
   close.type = 'button';
-  close.setAttribute('aria-label', 'Close Sky Score panel');
+  close.setAttribute('aria-label', 'Close Underflight panel');
   close.addEventListener('click', () => {
     removePanel();
     // The badge is what replaces the panel, so it is where focus belongs. The
@@ -1704,8 +1704,8 @@ function showBadge(listing, { focus = false } = {}) {
   badge.id = BADGE_ID;
   badge.type = 'button';
   badge.appendChild(badgeMark());
-  badge.appendChild(el('span', 'c33-badge-word', 'Sky Score'));
-  badge.setAttribute('aria-label', 'Show Sky Score property data for this listing');
+  badge.appendChild(el('span', 'c33-badge-word', 'Underflight'));
+  badge.setAttribute('aria-label', 'Show Underflight property data for this listing');
 
   badge.addEventListener('click', () => {
     const plan = decidePresentation(listing);
