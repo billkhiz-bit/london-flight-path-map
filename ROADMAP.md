@@ -26,6 +26,29 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-09)
+>
+> **THE SITE IS UNDERFLIGHT, AT underflight.app, LIVE.** The switch (`f09c0b41`, merged `--no-ff` as `2444a4cc`, pushed;
+> preflight PASS on exactly that tree) is deployed everywhere: the backend through a reviewed changeset (confirm links to
+> `https://underflight.app`, sender "Underflight"; both named, as SAM keeps live values), every web target (drift PASS),
+> and last the CloudFront function, which forwards www, the .co.uk and .io names and skyscore.co.uk (+ www) to the same
+> page in one 301, `/.well-known/`, `/v1/signup/` and `/badge` excepted (21 of 21 checks from outside). One certificate
+> covers all 8 names. Email still goes from skyscore.co.uk.
+>
+> **This follow-up** (branch `rename-followups`): Bill's pick B, a strip above the front page's bar until 9 March 2027 and
+> the old name as `alternateName` until 7 June 2027; `OLD_HOST_FORWARD_UNTIL`; `tests/test_rename_transition.py` (each
+> end date red the day after); the wording gate holds "Sky Score" to the five places that explain the change, which found
+> the Norwich sample PDF still saying it (regenerated); comments, runbooks and `check_aws_permissions.py`'s
+> `SES_IDENTITY` put back to skyscore.co.uk; the switch-day markers removed. Story: `docs/lessons/product-rules.md`
+> (Branding) and `docs/lessons/deploy.md` (a new domain on the distribution).
+>
+> **Bill's, next:** Search Console change of address (add underflight.app as a property, then Change of address on
+> skyscore.co.uk); rename the LinkedIn Page (then `LINKEDIN_URL` in `js/count.mjs` and its test) and the Calendly link
+> (then `DEMO_BOOKING_URL`); the iOS build with the new name (review notes still say 1.0.22); a mailbox on
+> underflight.app, then `brand_switch.py --emails` and a new SES identity once it has a history. The superseded
+> worktree `london-flight-path-map-rename` (branch `rename-switch`) can go on his word. **Claude's next:** the October
+> planes roll with the NSPL roll (~14 Dec, unchanged), and the 62 px result window mock-up.
+
 > ## START HERE (2026-12-08)
 >
 > **Nothing shipped; the rename is prepared.** Bill's calls (8 Dec): the rename runs AS SOON AS POSSIBLE, on the day he

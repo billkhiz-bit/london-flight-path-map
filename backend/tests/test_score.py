@@ -4028,7 +4028,7 @@ class BadgeTests(unittest.TestCase):
         self.assertIn('max-age=300', res['headers']['Cache-Control'])
 
     def test_badge_is_script_inert_on_our_own_origin(self):
-        # Served from underflight.app since 2026-09-17, so an SVG opened as a
+        # Served from the site's own origin since 2026-09-17, so an SVG opened as a
         # document shares the app's origin. Audit M-3, 2026-09-25: the CSP is
         # what keeps a future escaping regression from becoming script there,
         # on every branch - the covered one and the error ones.

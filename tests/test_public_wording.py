@@ -420,6 +420,18 @@ FREQUENCY = [
 
 OLD_BRAND = r'Flight Path Map'
 
+# The name until 9 December 2026. Said only where a reader learns that Underflight is the same service, each place
+# with its reason. The front page's two come down on their own days (tests/test_rename_transition.py). The rename
+# found a PDF no text swap reaches: the Norwich sample still said "Compiled with Sky Score" until this rule.
+FORMER_NAME = r'Sky\s+Score'
+FORMER_NAME_ALLOWED = [
+    ('privacy.html', r'Underflight \(formerly Sky Score\)', 'the entity line: who runs the service, under both names'),
+    ('terms.html', r'Underflight \(formerly Sky Score\)', 'the entity line: who runs the service, under both names'),
+    ('changes.html', r'Sky Score is now called Underflight', 'the notice of the rename'),
+    ('home/index.html', r'Sky Score is now Underflight', "the front page's strip (Bill's pick B), until 9 March 2027"),
+    ('home/index.html', r'"alternateName": "Sky Score"', 'the search data, until the old address stops forwarding'),
+]
+
 
 def fmt(found):
     return '\n'.join(f'  {path}: ...{s}...' for path, snippets in sorted(found.items()) for s in snippets)
@@ -539,6 +551,11 @@ class WordingTests(unittest.TestCase):
         found = hits(OLD_BRAND, everything(), re.I)
         self.assertEqual(found, {}, 'the old name in public text (always "Underflight"):\n' + fmt(found))
 
+    def test_the_former_name_only_where_the_rename_is_explained(self):
+        found = hits(FORMER_NAME, everything(), re.I, allowed=FORMER_NAME_ALLOWED)
+        self.assertEqual(found, {}, '"Sky Score" outside the places that explain the rename (always "Underflight"):\n'
+                         + fmt(found))
+
     def test_the_heathrow_comparison_is_never_two_models(self):
         # One model on two years: Heathrow's Noise Action Plan 2024-2028 pp. 9 and 38, ERCD Reports 2201 and 2601 (2026-11-06).
         found = hits(r'\bdifferent models\b', everything(), re.I)
@@ -612,6 +629,11 @@ class RulesCatchTheirDefectsTests(unittest.TestCase):
         (WordingTests, 'test_no_vat_is_added', 'api/index.html', '<p>Professional, a month + VAT</p>'),
         (WordingTests, 'test_cubitt33_only_on_privacy_and_terms', 'about/index.html', '<p>Made by Cubitt33 Ltd.</p>'),
         (WordingTests, 'test_the_old_name_is_gone', 'home/index.html', '<a title="London Flight Path Map">x</a>'),
+        (WordingTests, 'test_the_former_name_only_where_the_rename_is_explained', 'about/index.html',
+         '<p>Sky Score maps aircraft noise.</p>'),
+        # An allowed phrase on one page is not allowed on another.
+        (WordingTests, 'test_the_former_name_only_where_the_rename_is_explained', 'pricing.html',
+         '<p>Underflight (formerly Sky Score) is a trading name.</p>'),
         (WordingTests, 'test_ai_only_as_an_event_or_where_it_is_not_used', 'home/index.html',
          '<h1>AI-powered property insight</h1>'),
         (WordingTests, 'test_ai_only_as_an_event_or_where_it_is_not_used', 'about/index.html',

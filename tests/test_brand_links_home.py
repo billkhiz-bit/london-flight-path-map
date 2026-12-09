@@ -23,6 +23,12 @@ NO_BRAND = {
     'talks/how-sky-score-works.html': 'printed handout: "Underflight" is in the document title, and a PDF has no site bar',
 }
 SKIP = ('script', 'style', 'title', 'template', 'noscript')
+# Elements, by class, whose "Underflight" is a sentence naming the brand, not the brand itself, and why. Each must be
+# on some page (test below), so an entry cannot outlive its element.
+SENTENCES = {
+    'renamed': "the front page's rename strip (Bill's pick B, 2026-12-09, until 9 Mar 2027): it says the old name is now "
+               "Underflight, and the bar's brand straight after it links home",
+}
 VOID = ('area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr')
 
 
@@ -32,10 +38,16 @@ class FirstBrand(html.parser.HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.stack, self.skipping, self.links_home = [], 0, None
+        self.sentences_seen = set()
 
     def handle_starttag(self, tag, attrs):
         if tag in SKIP:
             self.skipping += 1
+        named = SENTENCES.keys() & set((dict(attrs).get('class') or '').split())
+        if named and tag not in VOID:
+            self.sentences_seen |= named
+            self.skipping += 1
+            attrs = attrs + [('data-sentence', '1')]
         if tag not in VOID:
             self.stack.append((tag, dict(attrs)))
 
@@ -44,6 +56,7 @@ class FirstBrand(html.parser.HTMLParser):
             self.skipping = max(0, self.skipping - 1)
         for i in range(len(self.stack) - 1, -1, -1):
             if self.stack[i][0] == tag:
+                self.skipping -= sum(1 for _t, a in self.stack[i:] if a.get('data-sentence'))
                 del self.stack[i:]
                 break
 
@@ -56,6 +69,12 @@ def first_brand(path):
     parser = FirstBrand()
     parser.feed(path.read_text(encoding='utf-8'))
     return parser.links_home
+
+
+def sentences_on(path):
+    parser = FirstBrand()
+    parser.feed(path.read_text(encoding='utf-8'))
+    return parser.sentences_seen
 
 
 def pages():
@@ -73,6 +92,19 @@ class TheBrandGoesHome(unittest.TestCase):
     def test_the_declared_pages_still_have_no_brand_link(self):
         stale = {p for p in NO_BRAND if (REPO / p).exists() and first_brand(REPO / p) is True}
         self.assertEqual(stale, set(), 'these now link their brand home: remove them from NO_BRAND')
+
+    def test_each_declared_sentence_is_still_on_a_page(self):
+        seen = set().union(*(sentences_on(REPO / p) for p in pages()))
+        self.assertEqual(set(SENTENCES) - seen, set(), 'no page has these any more: remove them from SENTENCES')
+
+    def test_a_sentence_skips_only_its_own_element(self):
+        page = '<aside class="renamed"><p>X is now Underflight. <a href="/c">Why</a></p></aside><span>Underflight</span>'
+        parser = FirstBrand()
+        parser.feed(page)
+        self.assertIs(parser.links_home, False, 'text after the declared element is read again')
+        parser = FirstBrand()
+        parser.feed(page.replace('<span>Underflight</span>', '<a href="/">Underflight</a>'))
+        self.assertIs(parser.links_home, True)
 
     def test_the_two_pages_fixed_on_19_october(self):
         # The full map's title (whose text applyCityChrome() rewrites, so the link wraps the heading) and the

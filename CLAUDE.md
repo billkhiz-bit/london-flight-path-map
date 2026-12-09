@@ -102,10 +102,14 @@ Or just describe what you need, I have full context of this project.
 - **Scale direction**: scores rise = better and are labelled with the good thing (`Quiet Skies 8/10`);
   measurements rise = worse and are labelled with the bad thing (`Aircraft noise 2/10`). The site/extension
   "disagreement" is one value under two labels: do NOT harmonise it.
-- **Branding**: "Underflight" in all public text (renamed from Sky Score in December 2026; never say why
-  in this public repo; "formerly Sky Score" only on the terms and privacy entity lines, the /changes notice and the README;
-  skyscore.co.uk forwards page for page through the CloudFront function's `FORWARD_HOSTS`, `/.well-known/`
-  excepted; its email addresses stay until the new mailbox works). Where the name means the score, say
+- **Branding**: "Underflight" in all public text (renamed from Sky Score on 9 December 2026; never say why
+  in this public repo, not even in a comment: one slipped into a script comment and came out the same day). The old name is
+  SHOWN only on the terms and privacy entity lines, the /changes notice (`#renamed`), the front page's strip (Bill's
+  pick B, to 9 Mar 2027) and its `alternateName` (to 7 Jun 2027), held by `test_the_former_name_only_where_the_rename_is_explained`
+  (the README may say it too). skyscore.co.uk forwards page for page through the CloudFront function's `FORWARD_HOSTS`,
+  `/.well-known/` excepted, until `OLD_HOST_FORWARD_UNTIL` (2027-06-07); `tests/test_rename_transition.py` is red the
+  day after each of the three dates while its piece remains. Email addresses and the SES identity stay on skyscore.co.uk
+  until the new mailbox works (`SES_IDENTITY` in `check_aws_permissions.py` moves then). Where the name means the score, say
   "Underflight score" ("its Underflight score", never "its Underflight"). "Underflight Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
   `terms.html` ONLY. **Cubitt33 is not VAT-registered: never write "+ VAT".**
 - **Wording rules**: never call the whole product "open government data"/OGL (UK routes come from the UK AIP,

@@ -268,7 +268,7 @@ _HOP_S = 4
 _SEQUENTIAL_HOPS = 6
 apigw = boto3.client('apigateway', region_name=AWS_REGION, config=_ONCE_CONFIG)
 ddb = boto3.client('dynamodb', region_name=AWS_REGION, config=_DB_CONFIG)
-# SES in the home region. The identity (underflight.app) is verified there;
+# SES in the home region. The identity (skyscore.co.uk, the sender's domain) is verified there;
 # SUBPROCESSORS.md row 1 names it. Built at import like its two siblings.
 ses = boto3.client('sesv2', region_name=AWS_REGION, config=_ONCE_CONFIG)
 

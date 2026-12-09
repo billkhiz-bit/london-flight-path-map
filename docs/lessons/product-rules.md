@@ -19,7 +19,60 @@ The rule is not "noise always goes up" — it is that direction must agree with 
 
 ## Branding
 
-Always use "Sky Score" in all public-facing files and UI text.
+Always "Underflight" in all public-facing files and UI text, since 9 December 2026 ("Sky Score" before; "London
+Flight Path Map" before that, refused by `test_the_old_name_is_gone`). The reason for the change never goes in this
+public repo, comments included.
+
+### The switch (9 December 2026)
+
+One reviewed step, `scripts/brand_switch.py`, typed the new name and address in on the day: CHANGE what a visitor
+reads, KEEP internal ids (the app ID, plan names, file and cache names), WAIT on others (email addresses, LinkedIn,
+Calendly, the App Store), LEAVE the record. Then the builders, the PDFs and the pictures were rebuilt, and one
+CloudFront function forwards every other name to the same page in one 301 (`FORWARD_HOSTS`, never `/.well-known/`).
+
+What the first preflight caught, all in text the swap never saw as the name:
+- the name URL-ENCODED (`Sky%20Score` in /api/'s mailto subject: its click counter fell back to "other") and the
+  domain REGEX-ESCAPED (`skyscore\.co\.uk` in `tests/street-report.mjs`);
+- "N Sky Score" swapped to "N Underflight" in a test, where the page rightly says "N Underflight score";
+- a longer name moved a layout: "Underflight" is two letters longer, and at 681 px /pricing's and /api/'s seven bar
+  links wrapped under it (629 px needed, 627 there). Link padding 7 to 6 px in their 760 px rule.
+
+What it caught only after: a blanket text swap rewrites FACTS in comments and runbooks. Every "the SES identity
+skyscore.co.uk is verified" became "underflight.app is verified", and `check_aws_permissions.py`'s `SES_IDENTITY`
+became a domain with no identity, so its readiness probe would have reported the sign-up email unset. Email stays on
+the old domain until a mailbox on the new one has a history: a line about SES, DKIM, SPF or a mailbox is a by-hand
+line, never a swap.
+
+And the one no text swap can reach: a published PDF made from a script. The Norwich sample area summary on
+/reports/ was made on 6 Oct and still said "Compiled with Sky Score (skyscore.co.uk)"; the script had been switched,
+its output had not. `test_the_former_name_only_where_the_rename_is_explained` reads what is SHOWN on every uploaded
+page, PDF, module and JSON (the wording gate's reader), so it saw it the day it was written. Gate the old name on
+the shown text, never on the source.
+
+### Saying "formerly" (Bill's pick B, 2026-12-09)
+
+Five places may show the old name, each with its reason in `FORMER_NAME_ALLOWED`: the terms and privacy entity
+lines ("Underflight (formerly Sky Score) is a trading name of ..."), the /changes notice (`#renamed`), and two on
+the front page only: a strip above the top bar until 9 March 2027, linking the notice, and the old name as the
+Organization's `alternateName` in its JSON-LD until 7 June 2027, so a search for the old name still finds the site.
+The mock-ups were a line under the heading (A), the strip (B) and a footer line (C):
+claude.ai/artifact/CVtV4V6grH6ZWiL4AppgQd. The strip is an `aside` landmark AFTER the skip link (axe's "region"
+rule refuses text outside landmarks; the skip link stays the first Tab stop), in the page's own tint, `--dark` text.
+
+Each temporary piece has its last day in code, never in a reminder: `tests/test_rename_transition.py` is red the
+day after while the piece is still there (the strip, `alternateName`, and the old host in `FORWARD_HOSTS` against
+`OLD_HOST_FORWARD_UNTIL` in `install_cloudfront_index_rewrite.py`), and its own test moves `today()` to prove each
+date bites. Forwarding longer is a decision, not a default.
+
+The strip met two earlier rules on its first preflight, both red:
+- **The first "Underflight" on a page links home** (`test_brand_links_home.py`, Bill 2026-10-19). The strip's sentence
+  names the brand before the bar's brand link. It is declared in that test's `SENTENCES` with its reason (the brand
+  link follows straight after), never a looser rule; the test refuses an entry no page still has.
+- **The news sign-up's button sits in the first screen at 1366 x 900** (`tests/news-signup.mjs`, Bill's v6 of
+  2026-11-22). The strip's 37 px put it 21 px past the fold while the consultation's "New" pill (gone after 22 Dec 2026,
+  forced by `build_planes_pages.py --check`) is also above the heading. Until then the test takes off the strip's own
+  height and nothing else, so the page without the strip must still fit; from 23 Dec the plain rule holds. Shrinking
+  the strip or the bar to fit was measured (21 px needs the bar's padding nearly gone) and not done.
 
 ## Do NOT add Co-Authored-By lines to git commits
 

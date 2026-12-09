@@ -160,9 +160,18 @@ try {
         boxes: news.querySelectorAll('input[type=checkbox]').length,
         sentHidden: document.getElementById('news-sent').hidden,
         overflow: document.documentElement.scrollWidth - innerWidth,
+        renamedH: Math.round(document.querySelector('.renamed')?.getBoundingClientRect().height || 0),
+        pill: !!document.querySelector('.hero .news'),
       };
     }, { ORANGE });
-    ok(m.button.bottom <= 900, 'desktop: the box and button end inside the first screen (1366 x 900)', JSON.stringify(m.button));
+    // THE RENAME STRIP (2026-12-09, Bill's pick B) sits above the bar until 9 Mar 2027, and the consultation's "New" pill
+    // above the heading until 22 Dec 2026, when it goes with the consultation (build_planes_pages.py --check forces it).
+    // With both, the button ends 21 px past 900. Until then the strip's own height, and only that, is taken off: the
+    // page without the strip must still fit, so nothing else may grow. From 23 Dec the plain rule holds again.
+    const today = new Date().toLocaleDateString('en-CA');
+    const allowance = m.renamedH && m.pill && today <= '2026-12-22' ? m.renamedH : 0;
+    ok(m.button.bottom - allowance <= 900, 'desktop: the box and button end inside the first screen (1366 x 900)'
+      + (allowance ? `, the rename strip's ${allowance} px aside while the consultation pill is up` : ''), JSON.stringify(m.button));
     ok(Math.abs(m.form.left - m.map.left) <= 1, 'desktop: the form starts on the map column\'s own edge', `${m.form.left} vs ${m.map.left}`);
     ok(Math.abs(m.words.left - (m.panel.left + 20)) <= 1 && Math.abs(m.news.left - m.panel.left) <= 1 && Math.abs(m.news.right - m.map.right) <= 1,
       'desktop: the strip spans both columns, its words on the search column', JSON.stringify({ news: m.news, words: m.words, panel: m.panel, map: m.map }));
