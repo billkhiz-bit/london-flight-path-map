@@ -3883,7 +3883,7 @@ paperwork.**
 | **ICO data protection fee** | Sole traders electronically processing personal data must pay unless *wholly* exempt; the exemptions apply only where processing is for those purposes **only**, and signup email also serves abuse prevention and rate limiting. **Tier 1 £52/yr**; non-payment risks up to £4,000, typically ~£400 at that tier. Nothing in the repo mentions registration | **SELF-ASSESSMENT COMPLETED 2026-08-05. Outcome: fee payable, TIER 1, £52/yr** (£47 by direct debit). Answers on file: public authority no · currently trading **yes** (the test is commercial *purpose*, not income) · not-for-profit no · using personal information yes · electronically yes · controller yes · legal/financial no · health/education no · **property services no** (the listed activities all turn on holding tenant/resident data; scoring places is not providing property services) · software development yes · sole trader · not a charity · no existing registration. **NOT YET PAID. The stated blocker no longer exists (revised 2026-08-07)** — it was "sequenced after incorporation", and there is nothing to incorporate; Cubitt33 Ltd has existed since 2021. ~~**What it is actually waiting on is the controller decision**~~ — **SETTLED 2026-08-07 and this row did not say so until 2026-08-26: the controller is CUBITT33 LTD (13651304).** Verified live the same day: `skyscore.co.uk/privacy` already names the company as controller. So the fee is due **in the company's name, now**, and it does **not** wait on the IP assignment deed — controllership turns on who determines the purposes and means of processing, which a sole director decides today; companies routinely control processing using software they license rather than own. **This stale row sat on a £52 payment for nineteen days while the answer was already recorded in `memory/project-legal-liability-gaps.md`.** Third time this same ghost has been re-raised as open work. That single answer also decides the three entity lines in `privacy.html` §1, `terms.html` §1 and `SUBPROCESSORS.md` §1 (replacement text already commented out beneath each), and whether the IP assignment deed needs to be signed first — the company cannot honestly be named as controller of a service whose IP it does not yet own and does not operate. Registering the wrong entity is worse than registering late, because the ICO register is **public** and an entry naming Bill personally publishes a home address. Tier 1 £52 either way. **Every day unregistered is live exposure**, so this decision is now the whole cost of the item |
 | ~~**Incorporate**~~ | Already the documented entity gate on the kickoff invoice (`OUTREACH_DRAFTS.md`). **Caps liability going forward only** — no retroactive cover for anything already published, and no shield from data-protection enforcement where you are the controller. `privacy.html` names Bill personally as operator and controller | **SUPERSEDED same day — see "Entity SETTLED 2026-08-05" below.** There is nothing to incorporate: **Cubitt33 Ltd (13651304) already exists**, carries no liabilities, and Sky Score becomes a trading name of it. This row sat unamended for two days saying incorporation was "the FIRST legal action" while the section below said it was unnecessary, which left the ICO row blocked on a task that had already evaporated. The real gate it was standing in for is the **controller decision** — see the ICO row |
 | **Legitimate Interests Assessment** | `privacy.html` relies on Article 6(1)(f) and `METHODOLOGY.md` cites the ICO's LIA guidance, but **no LIA document existed** | **DRAFTED 2026-08-05** as `LIA.md`. **Narrower than recorded here**: `privacy.html` relies primarily on **6(1)(b)** for key issuance, so the assessment covers only the 6(1)(f) processing (one-key-per-email, rate limiting, abuse investigation). Its §6 records that the balancing test is **conditional until log retention is actually bounded**, rather than asserting a conclusion the infrastructure does not support |
-| **Trade mark search on "Sky Score"** | Sky Ltd defends "Sky" marks aggressively (*Sky v SkyKick* reached the UK Supreme Court). The name is now on the App Store, a domain, and about to go in front of financial institutions — a free UK IPO search before the next pitch round is cheap insurance | **DONE.** Bill searched SKY SCORE on 2026-08-05 (result: one letter from `SKY STORE`, Sky Ltd, classes 9 and 42 — rebrand decided). The CUBITT33 side was searched 2026-08-27: **both class-9 "blockers" are audio equipment and neither is in class 42**, so the recorded "borderline" basis dissolved. **Next step is unchanged: attorney opinion, never file first.** Not a clearance search — a word-level sweep and a class-42 check remain. |
+| **Trade mark search on the name** | Moved out of this public repo 2026-12-09 | **CLOSED: the product is Underflight since 2026-12-09.** |
 | ~~Patent~~ | **Settled 2026-08-04: no.** `METHODOLOGY.md` has been public for months and the UK/EU apply **absolute novelty** with no grace period, so the window closed on publication. Likely excluded anyway under Patents Act 1977 s.1(2) (mathematical methods, programs for computers "as such"), and secrecy fights the "audit-defensible methodology" positioning that *is* the B2B pitch | **CLOSED, no action** |
 
 **Data exposure itself is genuinely low and well designed** — the only personal
@@ -3927,91 +3927,9 @@ controller, so the company is the entity that owes a registration.
 | **PI insurance** | **DECIDED 2026-10-06: NOT BOUGHT** - Bill: no conventional insurance, for the same reason as no conventional lenders. Options (data-supplier contracts with a liability cap, takaful enquiry, a company reserve, low-risk design): OUTREACH_TARGETS.md "Without conventional insurance". Original note: **NEW GATE.** A £2,500 engagement producing a day-90 written evidence report is advisory-shaped. A liability cap says "no more than X"; PI is what makes X payable, and procurement may ask for evidence of cover |
 | **Apple Developer account** | Personal, not corporate — the iOS app belongs to Bill. Moving it needs Cubitt33 enrolled as an *organisation* (D-U-N-S number) then Apple's app transfer. **Longest lead time on the legal list** |
 
-### Rebrand DECIDED 2026-08-05 — Sky Score must go; CUBITT33 named as the likely choice 2026-08-08
+### The rename (decided 2026-08-05, done 2026-12-09)
 
-**2026-12-08, Bill's call (supersedes the attorney lines and the timing below): no attorney for now; Bill files the UK
-word mark himself (he has done it before), and the switch runs on his filing day, as soon as possible.** The new name is
-chosen and its domains bought; it stays out of this repo until the filing. The switch is prepared on a local branch (see
-START HERE, 2026-12-08). CUBITT33 stays the company name only.
-
-**2026-08-08: Bill named CUBITT33 as the likely name.** Recorded as a direction,
-not an execution: nothing is renamed and nothing should be filed yet.
-
-**The premise needs one qualification.** "Free to be trademarked" is stronger
-than the search found. `cubitt33` **as one string** returned nothing on
-similarity search — that part is real and is why it beat ~80 alternatives. But
-its **components are occupied in class 9**: `Cubitt` (UK00004145719, Jan 2025)
-and bare `33` (UK00003649225, 2021). The 5 August verdict was **"borderline, not
-clean"**, and the distinction changes what to do next, because filing is
-irreversible in a way searching is not.
-
-**Order of operations, and it matters:**
-
-1. **Read `UK00004145719`** — who owns `Cubitt` in class 9, and for what goods.
-   Free, private, notifies nobody, and still not done. If the goods are distant
-   (spectacles was the guess) that is a strong argument and it changes what the
-   attorney is being asked. Automated fetch returns **403**; open it by hand.
-2. **Buy `cubitt33.co.uk/.com/.io`** (~£30, private). All three showed no A
-   record on 8 Aug — but DNS proves nobody is *using* them, not that nobody has
-   *registered* them, so confirm at a registrar.
-3. **Then** the attorney opinion (£150–300), with the class 9 goods in hand so
-   the spend buys judgement rather than a lookup.
-4. **Do NOT file first.** The UK IPO notifies earlier rights holders when an
-   application publishes, so filing `CUBITT33` in class 9 puts a notice in front
-   of whoever owns `CUBITT` and opens a two-month opposition window. The cheap
-   test is also the one move that summons the most likely opponent.
-
-**Do not execute the rename before 13 August.** Stay Sky Score through the 10
-and 13 Aug events — those are conversations, not contracts, and Deen Developers
-have publicly named it. The deadline is **before outreach begins**. Execution is
-a one-word swap across ~560 occurrences with AWS untouched, so it is cheap
-whenever it happens and there is no gain in going early.
-
-**No legal work waits on this.** ICO, IP assignment, SIC codes, pilot contract
-and insurance all proceed as Sky Score / Cubitt33 Ltd.
-
-
-**On Bill's own IPO search:** `SKY SCORE` is **one letter from `SKY STORE`**,
-which **Sky Ltd** holds registered in **classes 9, 16, 28, 35, 36, 38, 41, 42
-and 45**. Classes 9 and 42 are ours. Same shape as **SkyDrive → OneDrive** and
-**Skyscape → UKCloud**, both forced rebrands. Secondary reason independent of
-law: the name describes aircraft noise while the product scores five components.
-
-**Work this decision GATES — check this list before starting anything that puts
-the name somewhere new (added 2026-08-07).** The rebrand was decided on 5 August
-but the open-task lists elsewhere in this file were never re-triaged against it,
-so items kept surfacing as "ready" that should not be done at all. Two were
-caught on 7 August only because they were questioned:
-
-| Held item | Why the rebrand gates it |
-|---|---|
-| **Play Store / Android release** | Play is the one platform the mark is not yet published on. Submitting extends a contested mark to a new surface for a binary carrying nothing the web app does not already serve. |
-| **`api.skyscore.co.uk` DNS CNAME** | The point of a branded API hostname is that integrators hardcode it, so it only pays once customers depend on it, which is exactly when the name must already be final. Publishing it now means migrating customers twice, and a customer's hardcoded base URL is far harder to change than an app update. Nothing public references it today (checked 7 Aug: no HTML, no OpenAPI spec, no JS), the raw execute-api URL keeps working, and the unused APIGW custom domain costs nothing to leave sitting. |
-
-**Rule of thumb:** if a task's value comes from *other people depending on the
-name*, it is gated. If the value is internal or the name is incidental, it is not
-(the retention work, the IAM grants and the MFA device were all correctly done
-while the name is unsettled).
-
-**Full detail, method, kill list and taste profile: `memory/project-rebrand-sky-score.md`.**
-Headlines:
-
-- **Leading candidate `CUBITT33`** — company already owned, all domains free,
-  clean as a whole string, but `CUBITT` and `33` are separately registered in
-  class 9, so it is **borderline rather than clean**.
-- **DO NOT FILE any mark before an attorney opinion.** The IPO notifies earlier
-  rights holders when an application publishes, so filing is what alerts them.
-  This is the one candidate worth £150-300 of attorney time.
-- **Buy `cubitt33.co.uk/.com/.io` regardless** — private, ~£30, nobody notified.
-- **Timing: stay Sky Score for the 10 + 13 Aug events; rename before outreach
-  begins.** Cold approaches to Tier 1 aggregators are a resource spent once, and
-  renaming after signed pilots means novating contracts.
-- **No legal work waits on the name.** Execution is a one-word swap across ~560
-  occurrences; AWS is untouched (all `london-flight-map-*`); the App Store
-  rename rides a future native build for free.
-- Tooling built this session: **`scripts/check_name.py`** screens domains and
-  Companies House by SIC code. The IPO register is the authoritative step and
-  has **no public API**. Search the **root**, filter to **classes 9 and 42**.
+The product has been Underflight since 9 December 2026: how the switch was run is in `docs/lessons/product-rules.md` (Branding) and `docs/lessons/deploy.md`. The reasoning and the name research are private and were moved out of this public repo on 2026-12-09.
 
 ### Outreach — NOTHING HAS EVER BEEN SENT (measured 2026-08-08)
 
@@ -4059,7 +3977,7 @@ drafts landing in spam folders spends them for nothing.
 | **Second MFA device** | — | Recorded in `memory/project-aws-console-lockout.md` as **the top outstanding action** and not previously in this table. One factor with no fallback on the account that holds S3, DynamoDB, Lambda and CloudFront. ~5 minutes in IAM |
 | **v1.1 native release** (iOS + Android) | **post-Apple-approval** | iPad widths addressed in Wave 13.20 (2026-05-18). Still open for v1.1: (1) iPhone-width layer-toggle UX (legend cramps map on mobile, ~32% of 414px viewport) (2) app icon redesign deferred until conversion data is available (current orange-radar shipping in v1.0.1+). See `memory/project_mobile_ux_redesign_v1_1.md`. |
 | **Codemagic cert persistence** | **before build 13** | Apple's 2-cert-per-Personal-Account limit hit during v1.0 ship (build 11 failed, build 12 succeeded after revocation). Generate cert private key once, store base64-encoded as Codemagic env var. Otherwise next signed build hits the wall. Pattern documented in `memory/feedback_codemagic_personal_account_signing.md` ("Future iteration to plan for"). |
-| **Play Store / Android side** | **HELD until the rename lands (decided 2026-08-07)** | Build AAB locally via Android Studio per `mobile/ANDROID_BUILD.md`. Same `index.html`; reuse v1.0 metadata + screenshots. **Technically unblocked** — keystore, Android Studio JBR and `mobile/node_modules` all verified present on this machine, and `mobile/www/` is stale by exactly the 6 Aug wave. **Deliberately not built.** Play Store is the one surface "Sky Score" is *not* yet published on, and the mark is being retired because it sits one letter from Sky Ltd's registered `SKY STORE` in classes 9 and 42. Submitting would extend the contested mark to a new platform while the exposure is open, for a binary that adds nothing the web app is not already serving. Revisit the day a name is chosen; the build itself is under an hour. |
+| **Play Store / Android side** | **HELD until the rename lands (decided 2026-08-07)** | Build AAB locally via Android Studio per `mobile/ANDROID_BUILD.md`. Same `index.html`; reuse v1.0 metadata + screenshots. **Technically unblocked** — keystore, Android Studio JBR and `mobile/node_modules` all verified present on this machine, and `mobile/www/` is stale by exactly the 6 Aug wave. **Deliberately not built.** Play Store was the one surface the old name was not yet published on, so it waited for the new name (Underflight since 2026-12-09); the build itself is under an hour. |
 | Consumer-site granularity-wall pass | 2026-06-15 | Protects API channel before serious sales |
 
 ### Deferred from 2026-05-07 session — full list in [`AUDIT_REPORT.md`](./AUDIT_REPORT.md#deferred--kept-in-mind-for-future-sessions)
