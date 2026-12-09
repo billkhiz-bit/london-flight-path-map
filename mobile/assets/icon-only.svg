@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Sky Score master icon source for capacitor-assets. 1024x1024 SVG;
+  Underflight master icon source for capacitor-assets. 1024x1024 SVG;
   capacitor-assets rasterises and resizes this into every iOS icon
   variant (Apple applies its own corner mask on top of the baked rx).
 
@@ -8,7 +8,7 @@
   glyph that Apple flagged under guideline 2.3.8 in the v1.0/build 12
   rejection on 2026-05-12):
 
-    Concentric rings = noise contours, the data Sky Score actually
+    Concentric rings = noise contours, the data Underflight actually
     visualises. The brand orange #F27D26 sits on a deep navy radial
     gradient (sky-at-night). A solid orange disc at the centre carries
     a top-down white aircraft silhouette — top-down because that's the
@@ -20,7 +20,7 @@
 
   Run via: cd mobile && npx capacitor-assets generate
 -->
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sky Score">
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Underflight">
   <defs>
     <radialGradient id="bgGrad" cx="50%" cy="42%" r="68%">
       <stop offset="0%" stop-color="#1c2944"/>

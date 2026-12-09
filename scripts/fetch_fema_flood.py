@@ -72,7 +72,7 @@ GENERALISE_DEG = (0.00001, 0.00005, 0.0002)
 MAX_REFUSED = 25  # near the cities; a systemic failure refuses thousands (run 4 refused 3 near, all tiny)
 # A refused polygon whose extent touches no city's box cannot hold a city resident: it is recorded apart
 # and does not count towards MAX_REFUSED (a box that misses every city box misses every city).
-UA = {'User-Agent': 'Sky Score data fetch (skyscore.co.uk; public-domain FEMA NFHL)'}
+UA = {'User-Agent': 'Underflight data fetch (underflight.app; public-domain FEMA NFHL)'}
 
 
 class Ledger:

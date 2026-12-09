@@ -29,7 +29,7 @@ THREE THINGS THAT ARE NOT OBVIOUS:
      including a postcode it does not cover". IT DOES NOT (audit 2026-10-09 I-2, measured live):
      an uncovered postcode's badge is an SVG with status 404, by design in handle_badge, and this
      mapping replaces that body with /404.html, so the badge is a broken image on a partner's
-     page (skyscore.co.uk/badge?postcode=EX11HS -> 404 text/html; the API origin -> 404
+     page (underflight.app/badge?postcode=EX11HS -> 404 text/html; the API origin -> 404
      image/svg+xml). An error response cannot be scoped to a path, so the fix is to stop
      mapping 404 at all (above). --verify fetched a COVERED badge only, which is why it passed;
      it fetches an uncovered one too now. 429s are not mapped, so a throttled badge stays a 429.
@@ -56,7 +56,7 @@ import boto3
 
 DISTRIBUTION_ID = 'EGSSPJKLFL33M'
 BUCKET = 'london-flight-map-frontend'
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 PAGE = '/404.html'
 TTL = 60
 # 403 only: see "403 ONLY, NOT 404" above. A 404 here could only ever come from the badge.

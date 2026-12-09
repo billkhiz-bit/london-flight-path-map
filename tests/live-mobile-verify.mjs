@@ -1,7 +1,7 @@
 import { chromium } from '@playwright/test';
 
 // Verify the LIVE deployed WEB layout across phone widths - what real
-// skyscore.co.uk / PWA users see.
+// underflight.app / PWA users see.
 //
 // HEADER CORRECTED 2026-08-31 (audit F31). It still described the 2026-05-29
 // split, under which the redesign was NATIVE-ONLY and the website served the

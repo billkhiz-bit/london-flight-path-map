@@ -707,7 +707,7 @@ ok(/Under the Heathrow 27[LR] final approach, .* aircraft at about [\d,]+ ft/.te
     const box = p.getBoundingClientRect();
     return [...p.querySelectorAll('.area-chip')].map((c) => { const r = c.getBoundingClientRect(); return { text: c.textContent, inside: r.top >= box.top && r.bottom <= box.bottom && r.left >= box.left && r.right <= box.right }; });
   });
-  ok(card.length === 2 && card.every((c) => c.inside) && /^Sky Score [\d.]+ \/ 10$/.test(card[0].text),
+  ok(card.length === 2 && card.every((c) => c.inside) && /^Underflight [\d.]+ \/ 10$/.test(card[0].text),
     "the council card's two chips sit inside the card", JSON.stringify(card));
   const map = await page.locator('#ans-link').evaluate((a) => ({ bg: getComputedStyle(a).backgroundColor, h: Math.round(a.getBoundingClientRect().height) }));
   ok(map.bg !== 'rgba(0, 0, 0, 0)' && map.bg !== 'transparent' && map.h >= 44, 'the map hand-off is a filled button at least 44 px tall', JSON.stringify(map));
@@ -840,7 +840,7 @@ ok(await page.locator('.promises').isVisible() && await page.locator('.covers').
 }
 const area = await page.locator('#ans-area').textContent();
 const richmond = csvRow('Richmond upon Thames');
-ok(area.includes('Richmond upon Thames') && area.includes(`Sky Score ${richmond.score}`) && area.includes(`${richmond.flood_medium_or_high_pct}% of postcodes at medium or high flood risk`), 'the council-area line carries the CSV score and flood share', area);
+ok(area.includes('Richmond upon Thames') && area.includes(`Underflight ${richmond.score}`) && area.includes(`${richmond.flood_medium_or_high_pct}% of postcodes at medium or high flood risk`), 'the council-area line carries the CSV score and flood share', area);
 ok((await page.locator('#map .pin').count()) === 1, 'a pin is drawn at the postcode');
 ok((await page.locator('#ans-link').getAttribute('href')) === '/map/?city=london&postcode=TW9%203PZ', 'the hand-off link carries city and postcode to the full map at /map/');
 ok(await page.evaluate(() => location.search) === '?city=london&postcode=TW9+3PZ', 'URL carries ?city=&postcode=');
@@ -853,9 +853,9 @@ ok(await page.evaluate(() => location.search) === '?city=london&postcode=TW9+3PZ
   const sent = await page.evaluate(async () => {
     const m = await import('/js/count.mjs');
     const before = document.title;
-    document.title = 'TW9 3PZ - Sky Score';
+    document.title = 'TW9 3PZ - Underflight';
     const ctx = m.pageContext();
-    const view = m.countUrl({}, { ...ctx, referrer: m.withoutQuery('https://skyscore.co.uk/map/?postcode=TW9+3PZ#x') });
+    const view = m.countUrl({}, { ...ctx, referrer: m.withoutQuery('https://underflight.app/map/?postcode=TW9+3PZ#x') });
     const event = m.countUrl({ path: 'event/front-search', title: 'front-search', event: true }, ctx);
     document.title = before;
     return { view, event, wired: typeof window.goatcounter?.count === 'function' };
@@ -864,7 +864,7 @@ ok(await page.evaluate(() => location.search) === '?city=london&postcode=TW9+3PZ
   const params = (u) => Object.fromEntries(new URL(u).searchParams);
   const v = params(sent.view);
   ok(
-    sent.wired && !leaks(sent.view) && !leaks(sent.event) && v.p === '/' && v.r === 'https://skyscore.co.uk/map/' && !/TW9/.test(v.t),
+    sent.wired && !leaks(sent.view) && !leaks(sent.event) && v.p === '/' && v.r === 'https://underflight.app/map/' && !/TW9/.test(v.t),
     'the counter sends the path, the served title and a bare referrer: no postcode, no query (audit I-1)',
     JSON.stringify({ view: sent.view, event: sent.event })
   );
@@ -1464,13 +1464,13 @@ ok(pdfs.length >= 2 && pdfs.every((p) => fetched.has(p) && p.startsWith('/report
 {
   const map = await page.request.get(`${BASE}map/`);
   const mapHtml = await map.text();
-  ok(map.status() === 200 && mapHtml.includes('id="app"') && mapHtml.includes('<link rel="canonical" href="https://skyscore.co.uk/map/" />'), '/map/ serves the full map, which names /map/ as its address');
+  ok(map.status() === 200 && mapHtml.includes('id="app"') && mapHtml.includes('<link rel="canonical" href="https://underflight.app/map/" />'), '/map/ serves the full map, which names /map/ as its address');
   ok(mapHtml.includes('<script src="/js/api-base.js"></script>'), 'the map loads the API base by an absolute path (relative, it broke at /map/)');
   const old = await (await page.request.get(`${BASE}preview/`)).text();
   const oldReports = await (await page.request.get(`${BASE}preview/reports/`)).text();
   ok(/http-equiv="refresh" content="0; url=\/"/.test(old) && /http-equiv="refresh" content="0; url=\/reports\/"/.test(oldReports), 'the trial\'s old addresses forward to / and /reports/');
   const front = await (await page.request.get(BASE)).text();
-  ok(!/noindex/.test(front) && front.includes('<link rel="canonical" href="https://skyscore.co.uk/" />') && !/class="mock"/.test(front), 'the front page is indexable, names / as its address and carries no preview badge');
+  ok(!/noindex/.test(front) && front.includes('<link rel="canonical" href="https://underflight.app/" />') && !/class="mock"/.test(front), 'the front page is indexable, names / as its address and carries no preview badge');
 }
 
 // 16. EVERY PRICE LIVES ON /pricing (Bill, 2026-10-06: "one pricing page, in the top bar"). The reports
@@ -1675,7 +1675,7 @@ for (const [path, here] of BAR_PAGES) {
     return link.evaluate((a) => ({ fill: getComputedStyle(a).backgroundColor, line: getComputedStyle(a).textDecorationLine }));
   };
   const hovered = {
-    // Not the brand: the generated pages put "Sky Score" INSIDE the site nav (the hand-written
+    // Not the brand: the generated pages put "Underflight" INSIDE the site nav (the hand-written
     // ones beside it), and the brand is not a menu item (first run read it as a missed underline).
     plain: await hoverLook('nav[aria-label="Site"] a:not(.nav-cta):not([aria-current]):not(.site-brand)'),
     cta: await hoverLook('nav[aria-label="Site"] a.nav-cta'),
@@ -1788,7 +1788,7 @@ ok(statusStub.count > 0, 'the status page\'s API probes were answered by the stu
   // 2. A whole response, answered here for one request (still no live call, no quota), then back to the shared stub.
   const WHOLE = { score: 6.2, persona: 'balanced', location: { borough: 'Hackney', postcode: 'N1 7SX' },
     components: { quiet: 7.1, afford: 4.2, growth: 5.0, live: 6.8, env: 5.5 }, weights: { quiet: 0.3, afford: 0.2, growth: 0.1, live: 0.25, env: 0.15 },
-    context: { avgPriceGbp: 650000, priceTrendPct: 1.2, noiseImpactBand: 'low' }, methodologyVersion: '5.7', apiVersion: '1', methodologyUrl: 'https://skyscore.co.uk/how-it-works/' };
+    context: { avgPriceGbp: 650000, priceTrendPct: 1.2, noiseImpactBand: 'low' }, methodologyVersion: '5.7', apiVersion: '1', methodologyUrl: 'https://underflight.app/how-it-works/' };
   const whole = (url) => new URL(url).pathname.includes('/v1/score');
   await page.route(whole, (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(WHOLE) }));
   await page.locator('.examples button').first().click();
@@ -1869,8 +1869,8 @@ ok(JSON.stringify(barsWithBooking.sort()) === JSON.stringify(['/api/', '/pricing
 await page.goto(`http://127.0.0.1:${PORT}/pricing`, { waitUntil: 'domcontentloaded' });
 const offSite = await page.evaluate(async () => {
   const { navSlug } = await import('/js/count.mjs');
-  return [navSlug('https://calendly.com/bilal-khizar'), navSlug('https://calendly.com/pricing'), navSlug('/pricing'), navSlug('https://skyscore.co.uk/api/'),
-    navSlug('https://www.skyscore.co.uk/about/'), navSlug('https://d1oe4ftwutjpf.cloudfront.net/how-it-works/'), navSlug('https://skyscore.co.uk.evil.example/api/')];
+  return [navSlug('https://calendly.com/bilal-khizar'), navSlug('https://calendly.com/pricing'), navSlug('/pricing'), navSlug('https://underflight.app/api/'),
+    navSlug('https://www.underflight.app/about/'), navSlug('https://d1oe4ftwutjpf.cloudfront.net/how-it-works/'), navSlug('https://underflight.app.evil.example/api/')];
 });
 // Every host that serves the site counts as this site (www answers 200; 2026-10-30 review), and a look-alike does not.
 ok(JSON.stringify(offSite) === JSON.stringify(['', '', 'pricing', 'api', 'about', 'how-it-works', '']),
@@ -2119,7 +2119,7 @@ const makeReport = async (pc) => {
       events: m ? d.defaultView.getComputedStyle(m).pointerEvents : '',
       ref: (box?.textContent.match(/Reference ([A-Z2-9]{4}-[A-Z2-9]{4})/) || [])[1] || '',
       link: box?.querySelector('a')?.getAttribute('href') || '',
-      terms: /section 4, skyscore\.co\.uk\/terms/.test(box?.textContent || ''),
+      terms: /section 4, underflight\.app\/terms/.test(box?.textContent || ''),
     };
   });
   // Nothing of the report is cut off: the frame is as tall as its content once the fonts are in.
@@ -2154,7 +2154,7 @@ const makeReport = async (pc) => {
     'the free copy is watermarked with its postcode and date, out of the way of screen readers and the pointer',
     JSON.stringify(free)
   );
-  const wantLink = `https://skyscore.co.uk/reports/street/?postcode=TW9%203PZ&made=${today}&ref=${free.ref.replace('-', '')}`;
+  const wantLink = `https://underflight.app/reports/street/?postcode=TW9%203PZ&made=${today}&ref=${free.ref.replace('-', '')}`;
   ok(free.ref !== '' && free.link === wantLink && free.terms, 'the free copy carries a reference, a check link for that reference and day, and the terms line', `${free.ref} ${free.link}`);
   // WHOLE DEVICE PIXELS PER MODULE, CRISP EDGES (2026-10-09). At a fixed 132 px a module was 2.69 px and
   // anti-aliased, and the decode below failed on some days' patterns and not others: it went red on an
@@ -2495,8 +2495,8 @@ const makeReport = async (pc) => {
   ok((await fp.locator('#fit-count').textContent()).startsWith(`${want.length} of the 33 council areas in London`), 'find: the count says how many of how many', await fp.locator('#fit-count').textContent());
   const firstRow = fp.locator('#fit-list .find-row').first();
   const top = csvRow(want[0]);
-  ok((await firstRow.locator('.find-score').textContent()) === `${top.score} Sky Score` && (await firstRow.locator('.find-price').textContent()) === `average £${Math.round(Number(top.avg_price_gbp) / 1000)}k`,
-    'find: a row carries its average price and Sky Score from the CSV', `${await firstRow.locator('.find-price').textContent()} / ${await firstRow.locator('.find-score').textContent()}`);
+  ok((await firstRow.locator('.find-score').textContent()) === `${top.score} Underflight score` && (await firstRow.locator('.find-price').textContent()) === `average £${Math.round(Number(top.avg_price_gbp) / 1000)}k`,
+    'find: a row carries its average price and Underflight score from the CSV', `${await firstRow.locator('.find-price').textContent()} / ${await firstRow.locator('.find-score').textContent()}`);
   const shaded = (await shadedNames()).sort();
   ok(JSON.stringify(shaded) === JSON.stringify([...want].sort()), 'find: the map shades exactly the areas listed, as the choices are made, and says so in their labels', shaded.join(', '));
   const toggleFit = fp.locator('#toggle-fit');

@@ -1,6 +1,6 @@
-# Codemagic setup for Sky Score (iOS only)
+# Codemagic setup for Underflight (iOS only)
 
-The `codemagic.yaml` at the repo root defines a single workflow (`ios-workflow`). Codemagic only handles iOS for Sky Score, mirroring the Noor pattern: cloud Mac is essential because there's no local Mac, but Android builds locally on Windows via Android Studio (see [`ANDROID_BUILD.md`](./ANDROID_BUILD.md)).
+The `codemagic.yaml` at the repo root defines a single workflow (`ios-workflow`). Codemagic only handles iOS for Underflight, mirroring the Noor pattern: cloud Mac is essential because there's no local Mac, but Android builds locally on Windows via Android Studio (see [`ANDROID_BUILD.md`](./ANDROID_BUILD.md)).
 
 This guide reflects the **actual working configuration as of Wave 13.8.14** (2026-05-10). The path here is the result of 12 iterations of debugging Codemagic's Personal Account signing model — read the gotchas section before reproducing on another app.
 
@@ -8,7 +8,7 @@ This guide reflects the **actual working configuration as of Wave 13.8.14** (202
 
 ## Account type: Personal vs Team
 
-**Personal Account** (what Sky Score uses):
+**Personal Account** (what Underflight uses):
 - Single Apple Developer Portal "key pool" — multiple API keys stored together
 - No named integrations; the `integrations.app_store_connect: <name>` yaml pattern doesn't resolve
 - Pre-flight signing auto-picks from the pool with logic we can't observe or override
@@ -29,19 +29,19 @@ If you have a Team Account, our yaml will need different wiring than what's docu
 3. Project type: **Ionic** (Capacitor inherits Ionic's build pattern)
 4. Codemagic auto-detects `codemagic.yaml` at root → finishes the wizard
 
-You should see `Sky Score iOS` (the `name:` from the yaml) on your apps dashboard.
+You should see `Underflight iOS` (the `name:` from the yaml) on your apps dashboard.
 
 ---
 
-## 2. Apple Developer Portal — add the Sky Score Fastlane key to the pool
+## 2. Apple Developer Portal — add the Underflight Fastlane key to the pool
 
-Sky Score uses a **separate API key from Noor's** to avoid scope conflicts. Generate it once in App Store Connect, then add to Codemagic.
+Underflight uses a **separate API key from Noor's** to avoid scope conflicts. Generate it once in App Store Connect, then add to Codemagic.
 
 ### Generate the API key (one-off, at App Store Connect)
 
 1. [appstoreconnect.apple.com](https://appstoreconnect.apple.com) → **Users and Access** → **Integrations** → **App Store Connect API**
 2. Click **Generate API Key** (blue `+`)
-3. Name: `Sky Score Fastlane` (or whatever — it's just for your reference)
+3. Name: `Underflight Fastlane` (or whatever — it's just for your reference)
 4. Access role: **App Manager**
 5. **Download the `.p8` file IMMEDIATELY** — Apple shows the download button only once. Save it to `%USERPROFILE%\OneDrive\Desktop\SkyScore\Secrets\AuthKey_<KeyID>.p8`
 6. Note down the **Key ID** (10 chars, also embedded in the .p8 filename) and **Issuer ID** (UUID at the top of the page)
@@ -51,18 +51,18 @@ Sky Score uses a **separate API key from Noor's** to avoid scope conflicts. Gene
 1. Codemagic → **Personal Account Settings** → **Integrations**
 2. Find **Apple Developer Portal** → **Manage keys** → **Add another key**
 3. Fill in:
-   - **Name**: `Sky Score Fastlane` (matches what you named it in ASC)
+   - **Name**: `Underflight Fastlane` (matches what you named it in ASC)
    - **Issuer ID**: from step above
    - **Key ID**: from step above
    - **API Key (.p8)**: upload the file from your Secrets folder
 
-Green dot = authenticated. Don't delete the existing Noor key — it can coexist with Sky Score's.
+Green dot = authenticated. Don't delete the existing Noor key — it can coexist with Underflight's.
 
 ---
 
 ## 3. App-level environment variables (THIS IS THE CRITICAL STEP)
 
-Sky Score's signing bypasses Codemagic's pre-flight signing and uses explicit credentials passed via env vars. **Without these set, the build fails immediately at the signing step with "No matching profiles found".**
+Underflight's signing bypasses Codemagic's pre-flight signing and uses explicit credentials passed via env vars. **Without these set, the build fails immediately at the signing step with "No matching profiles found".**
 
 Codemagic dashboard → your **london-flight-path-map** app → **Environment variables** tab. Add four variables, all in a group called `asc`:
 
@@ -119,9 +119,9 @@ Before any build, these must exist on Apple's side:
 | Item | Where | Notes |
 |---|---|---|
 | **Bundle ID** `uk.co.skyscore.app` | developer.apple.com → Identifiers | App IDs → App → Explicit → uncheck all capabilities |
-| **App record** "Sky Score" | App Store Connect → My Apps → + → New App | Link to the Bundle ID above |
+| **App record** "Underflight" | App Store Connect → My Apps → + → New App | Link to the Bundle ID above |
 | **App Review Information saved** | App Store Connect → 1.0 Prepare for Submission | Required at least ONCE before fastlane lanes work (see fastlane gotchas memory) |
-| **Distribution profile** | developer.apple.com → Profiles | `Sky Score App Store` — manually created once, the build script reuses |
+| **Distribution profile** | developer.apple.com → Profiles | `Underflight App Store` — manually created once, the build script reuses |
 
 The `app-store-connect fetch-signing-files --create` script step will auto-create the profile if missing, but having it pre-created makes the first build smoother.
 
@@ -129,7 +129,7 @@ The `app-store-connect fetch-signing-files --create` script step will auto-creat
 
 ## 5. First iOS build
 
-1. Codemagic dashboard → **Sky Score iOS** app → blue **Start new build** button
+1. Codemagic dashboard → **Underflight iOS** app → blue **Start new build** button
 2. Modal: **Build branch** → master → ⬛ Enable SSH/VNC unchecked → **Start new build**
 3. Wait ~12 minutes. The 9 build stages:
    1. Preparing build machine (boots Mac mini M2)
@@ -154,7 +154,7 @@ These are documented in detail in `~/.claude/projects/.../memory/feedback_fastla
 
 1. **`node: 20.x` syntax fails** — Codemagic's `n` version manager rejects `.x` wildcards. Use bare major: `node: 20`.
 2. **`integrations.app_store_connect: <name>` doesn't work on Personal Accounts** — there are no named integrations. Use env vars instead (the pattern in this doc).
-3. **`environment.ios_signing` block triggers pre-flight signing** that uses the Developer Portal pool with opaque selection logic. For multi-key pools (e.g. Noor + Sky Score keys both present), pre-flight may pick the wrong key. Removing the `ios_signing` block disables pre-flight; scripts do signing manually with explicit env-var credentials.
+3. **`environment.ios_signing` block triggers pre-flight signing** that uses the Developer Portal pool with opaque selection logic. For multi-key pools (e.g. Noor + Underflight keys both present), pre-flight may pick the wrong key. Removing the `ios_signing` block disables pre-flight; scripts do signing manually with explicit env-var credentials.
 4. **`fetch-signing-files` needs the cert private key passed via `--certificate-key=@file:<path>`** — without it, the CLI tool can't save signing certificates ("Cannot save Signing Certificates without certificate private key"). Note the `@file:` prefix is required; plain `@<path>` fails as "Provided value not valid". (Earlier waves tried `--certificate-key-path`, which the live CLI rejects.)
 5. **(Resolved — Wave 13.17/13.18.)** Earlier waves generated a fresh RSA key per build with `openssl genrsa`, so every build created a new Distribution cert and Apple's Personal Account 2-cert ceiling capped builds after ~2 runs. Now the cert private key is persisted as the `CERT_PRIVATE_KEY` Codemagic env var (see section 3) — same public key every time, so `fetch-signing-files` matches and reuses the existing cert instead of creating a new one. Initially attempted in 13.17 with base64 encoding; the Git Bash → clip.exe → web-textarea transfer silently corrupted bytes, so 13.18 switched to raw multi-line PEM (same format `APP_STORE_CONNECT_PRIVATE_KEY` already uses, no encoding round-trip).
 6. **`environment.groups: [asc]` must be in the yaml** — variables set in the dashboard's Environment Variables panel are invisible to the build unless the group is explicitly imported.
@@ -202,7 +202,7 @@ The only thing left to upload manually is **screenshots** (5 PNGs per device siz
 
 ## 10. Apple Section 4.2 — surviving the review
 
-The "Score where I am" GPS button is Sky Score's defence against Apple's Section 4.2 Minimum Functionality rejection. The full review notes are auto-pushed to ASC by the fastlane `metadata_only` lane (from `mobile/fastlane/metadata/ios/review_information/notes.txt`). Rejection counter-argument scripts live in `APPLE_REVIEW_NOTES.md`.
+The "Score where I am" GPS button is Underflight's defence against Apple's Section 4.2 Minimum Functionality rejection. The full review notes are auto-pushed to ASC by the fastlane `metadata_only` lane (from `mobile/fastlane/metadata/ios/review_information/notes.txt`). Rejection counter-argument scripts live in `APPLE_REVIEW_NOTES.md`.
 
 ---
 

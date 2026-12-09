@@ -37,7 +37,7 @@ def test_every_bay_area_city_has_a_page_with_the_apis_score_on_us_scales():
     for name in app.CITIES['bayarea']['boroughs']:
         body, _ = app.resolve_query({'borough': name, 'city': 'bayarea'})
         shown = text(page(name))
-        assert f'{body["score"]} Sky Score out of 10' in shown, name
+        assert f'{body["score"]} Underflight out of 10' in shown, name
         assert scales in shown, f'{name}: the US-scales line is missing'
         assert "New York's five boroughs" not in shown and 'the only US prices held' not in shown, name
 

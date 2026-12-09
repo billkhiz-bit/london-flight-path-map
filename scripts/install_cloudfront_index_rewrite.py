@@ -45,7 +45,9 @@ import time
 DISTRIBUTION_ID = 'EGSSPJKLFL33M'
 FUNCTION_NAME = 'sky-score-rewrite-index'
 # CloudFront caps Comment at 64 chars, keep it terse.
-FUNCTION_COMMENT = 'index.html for subdirs; 301 www and old .html names (Sky Score)'
+# No brand in it: CloudFront caps a comment at 64 characters, and the brand in brackets left one
+# to spare, so a longer name would have been refused at the next install (rehearsal, 2026-12-08).
+FUNCTION_COMMENT = 'index.html for subdirs; 301 other names and old .html names'
 # THE OLD .html NAMES (website audit 2026-10-06, I15). These four pages are SOURCE files named
 # <page>.html, uploaded to <page>/index.html because this function serves extensionless paths
 # from there. So /privacy.html, the name in the repo and in old links, was a dead key that
@@ -59,7 +61,25 @@ FUNCTION_COMMENT = 'index.html for subdirs; 301 www and old .html names (Sky Sco
 # hop: www + an old name goes straight to the page, never to the old name first. The query string
 # rides along as CloudFront received it (its values arrive unchanged, so already percent-encoded).
 # Only the default behaviour runs this function; /badge has its own and is not redirected.
-CANONICAL_HOST = 'skyscore.co.uk'
+CANONICAL_HOST = 'underflight.app'
+# EVERY OTHER NAME GOES TO THE SAME PAGE ON IT (the rename, 2026-12). The distribution answers to
+# each of these too, and each answers 301 to CANONICAL_HOST in one hop, path and query kept: www,
+# the .co.uk and .io endings, and the old name for its forwarding year (Sky agreed the transition,
+# 8 Dec 2026). scripts/attach_custom_domain.py attaches exactly these names and CANONICAL_HOST, and
+# tests/test_cloudfront_function.py holds the two lists equal. The cloudfront.net name is never
+# forwarded: the deploy checks read the origin through it. Nor is anything under /.well-known/:
+# Apple fetches its app-link file without following a redirect, and security.txt belongs to the
+# name it is served on.
+FORWARD_HOSTS = (
+    'www.underflight.app',
+    'underflight.co.uk',
+    'www.underflight.co.uk',
+    'underflight.io',
+    'www.underflight.io',
+    'skyscore.co.uk',
+    'www.skyscore.co.uk',
+)
+FORWARD_JS = ', '.join(f"'{host}': true" for host in FORWARD_HOSTS)
 FUNCTION_CODE = """var MOVED = {
     '/privacy.html': '/privacy',
     '/terms.html': '/terms',
@@ -67,6 +87,7 @@ FUNCTION_CODE = """var MOVED = {
     '/changes.html': '/changes'
 };
 var CANONICAL = 'https://""" + CANONICAL_HOST + """';
+var FORWARD = { """ + FORWARD_JS + """ };
 
 function query(q) {
     var parts = [];
@@ -92,7 +113,7 @@ function handler(event) {
     var uri = request.uri;
     var host = request.headers && request.headers.host ? request.headers.host.value : '';
     var target = Object.prototype.hasOwnProperty.call(MOVED, uri) ? MOVED[uri] : null;
-    if (host === 'www.""" + CANONICAL_HOST + """') {
+    if (Object.prototype.hasOwnProperty.call(FORWARD, host) && uri.indexOf('/.well-known/') !== 0) {
         return moved(CANONICAL + (target || uri) + query(request.querystring || {}));
     }
     if (target) {

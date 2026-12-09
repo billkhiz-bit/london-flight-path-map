@@ -1,7 +1,7 @@
-# Operations Runbook — Sky Score
+# Operations Runbook — Underflight
 
 Operational procedures for running, monitoring, recovering, and debugging the
-production Sky Score stack. Audience: future-you, an SRE-shaped reviewer
+production Underflight stack. Audience: future-you, an SRE-shaped reviewer
 during enterprise due-diligence, anyone covering for the founder.
 
 Companion to:
@@ -23,10 +23,10 @@ Companion to:
 | Compute | **8** Lambdas (`score`, `chat`, `signup`, `favourites`, `epc`, `sold_prices`, `transport`, `nhs`) | eu-west-2 |
 | State | **4** DynamoDB tables (signups, noise-raster, **postcodes**, favourites), all on-demand | eu-west-2 |
 | Secrets | `EPC_BEARER_TOKEN` via SAM `NoEcho` parameter; `.env` locally | local + CFN |
-| Custom domain | `skyscore.co.uk` → CloudFront | DNS at registrar |
+| Custom domain | `underflight.app` → CloudFront | DNS at registrar |
 
 API Gateway endpoint: `https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/`
-CloudFront URL: `https://d1oe4ftwutjpf.cloudfront.net` (canonical: `https://skyscore.co.uk`)
+CloudFront URL: `https://d1oe4ftwutjpf.cloudfront.net` (canonical: `https://underflight.app`)
 
 ---
 
@@ -279,7 +279,7 @@ on 2026-09-08 and again on 2026-09-18, and `scripts/check_aws_permissions.py`
 now probes the list verb so the paste landing is visible from here.
 `UpdateDistribution` was already granted. **Two behaviours get the policy, not
 one**: `--verify` found the `/badge` behaviour (added 2026-09-17) carrying NO
-response-headers policy at all, so the badge SVG answered on skyscore.co.uk
+response-headers policy at all, so the badge SVG answered on underflight.app
 with no HSTS and no X-Frame-Options; the script repoints it too. The manual
 steps stay below as the reference for what the config says.
 
@@ -688,7 +688,7 @@ is what caused the 2026-09-03 outage.
 
 > **STATUS 2026-11-21: steps 1 to 4 DONE; the flip is branch `signup-verify-on`, waiting on Bill's OK of the
 > privacy wording, then step 5.** Re-probed 21 Nov (`check_aws_permissions.py`, "I17 readiness"): sandbox exit DONE
-> (`ProductionAccessEnabled=True`, granted 10 Nov), identity `skyscore.co.uk` VERIFIED, DKIM SUCCESS; DMARC live 10 Nov.
+> (`ProductionAccessEnabled=True`, granted 10 Nov), identity `underflight.app` VERIFIED, DKIM SUCCESS; DMARC live 10 Nov.
 > **The 5 Oct residual (audit M-3) is BUILT on that branch**: `mailbox_key()` counts `name+tag@` as `name@` for every
 > domain and drops dots only for gmail.com / googlemail.com (one inbox there, two people anywhere else); a day ceiling,
 > `SEND_CEILING_PER_DAY` (200, env-settable), counts only emails really sent, so one script hammering a capped address
@@ -763,12 +763,12 @@ for the count. The detail below is kept as the reasoning.
 
 **STATUS 2026-09-28: step 1 DONE except SPF/DMARC; step 3 DONE; step 2 NOT YET.
 **UPDATE 2026-11-10: DMARC LIVE** (`v=DMARC1; p=none; rua=` Cloudflare's report address; seen on Cloudflare's and
-Google's resolvers). Keep `p=none` while Bill's own mail leaves as skyscore.co.uk through Gmail's "Send mail as"
+Google's resolvers). Keep `p=none` while Bill's own mail leaves as underflight.app through Gmail's "Send mail as"
 (signed gmail.com, so not aligned). **Step 2 DONE 2026-11-10:** Bill submitted the request in the console (the form now has no use-case box: mail type
 Transactional, website, language, terms); GRANTED within minutes, case 179433521300094, 50,000 a day at 14 a second.
 Nothing sends while `SignupVerify` is off. BEFORE the flip (step 5) the 3.9 residual matters more now that SES can
 send 50,000 a day: a global daily send ceiling and sub-address normalisation for the per-address cap.**
-Identity `skyscore.co.uk` created in eu-west-2, Easy DKIM RSA-2048; the three
+Identity `underflight.app` created in eu-west-2, Easy DKIM RSA-2048; the three
 DKIM CNAMEs were published in Cloudflare (DNS only) and the identity reads
 **verified, DKIM SUCCESS** the same hour. The DMARC record is Bill's: the
 auto-mode classifier refuses DNS changes from Claude's session.
@@ -780,7 +780,7 @@ auto-mode classifier refuses DNS changes from Claude's session.
 > you". Our record only matters with a CUSTOM MAIL FROM domain, and
 > `get-email-identity` shows none is configured (`MailFromAttributes` holds
 > no `MailFromDomain`). DMARC passes through aligned DKIM (Easy DKIM,
-> `d=skyscore.co.uk`). Leave `v=spf1 include:_spf.mx.cloudflare.net ~all`
+> `d=underflight.app`). Leave `v=spf1 include:_spf.mx.cloudflare.net ~all`
 > alone. If a custom MAIL FROM is ever set up, it needs its OWN SPF and MX
 > on that subdomain, not an edit to this record.
 The IAM paste of step 3 landed (23 granted, 0 denied). Step 2 (sandbox exit)
@@ -790,7 +790,7 @@ alone proves the two verbs on a deploy that changes no behaviour, instead of
 first meeting them inside the flip.
 
 1. **SES identity (console, eu-west-2).** SES -> Identities -> Create ->
-   Domain `skyscore.co.uk`, Easy DKIM. Publish the three DKIM CNAMEs SES
+   Domain `underflight.app`, Easy DKIM. Publish the three DKIM CNAMEs SES
    prints at Cloudflare (DNS only), and a DMARC TXT if none exists
    (`v=DMARC1; p=none; rua=mailto:support@skyscore.co.uk`). No SPF edit:
    see the 2026-10-07 correction above.
@@ -865,8 +865,8 @@ first meeting them inside the flip.
    later: the folder sorted by sender). A token link to a bare AWS host is still the shape phishing takes, and SPF now
    aligns through SES's custom MAIL FROM `mail.skyscore.co.uk` (Cloudflare MX + TXT, verified 2026-11-22). CloudFront's `/v1/signup/*` behaviour (published 2026-11-22: the `/badge` APIGW origin, CachingDisabled,
    AllViewerExceptHostHeader, the site's response headers, no viewer function) serves the confirm and unsubscribe
-   pages at `https://skyscore.co.uk/v1/signup/...`; the template's `ConfirmUrlBase` (default the site) sets
-   `CONFIRM_URL_BASE`. Pass `ConfirmUrlBase=https://skyscore.co.uk` with the other two flags; rollback is
+   pages at `https://underflight.app/v1/signup/...`; the template's `ConfirmUrlBase` (default the site) sets
+   `CONFIRM_URL_BASE`. Pass `ConfirmUrlBase=https://underflight.app` with the other two flags; rollback is
    `ConfirmUrlBase=` (empty: the request's own host). `backend/tests/test_confirm_link_host.py` holds it.
 
 **Rollback** is `SignupVerify=off` on the next deploy AND `git revert` of the
@@ -939,10 +939,10 @@ paragraph (given 22 Nov in the session, from his P11 answers: at most monthly, c
    `home-deploy` (the strip), then the drift check.
 4. Verify from the origin: `GET /v1/signup/unsubscribe?token=<43 made-up characters>` answers the button page;
    the live front page draws the strip; the live Lambda shows `UPDATES_LIST=on` and `CONFIRM_URL_BASE`; a GET of
-   `https://skyscore.co.uk/v1/signup/confirm?token=<made-up>` answers 410 (since v2 the news confirm page carries
+   `https://underflight.app/v1/signup/confirm?token=<made-up>` answers 410 (since v2 the news confirm page carries
    `script-src 'sha256-...'` in its CSP; an API key's does not). (Until v2 a bad postcode answered 400; news now drops
    any postcode and answers 201.) Then end to end with addresses Bill owns, Gmail AND Hotmail: the strip, the
-   confirmation email ("Confirm your Sky Score news", S2 design), one click to "You're signed up", the `updates#` item,
+   confirmation email ("Confirm your Underflight news", S2 design), one click to "You're signed up", the `updates#` item,
    and later the unsubscribe link from a test email. A Hotmail copy in Junk is expected for a new domain: check there.
 
 **Rollback:** deploy with `UpdatesList=off` (the POST answers 403 "News by email is not open yet."; a link pressed after
@@ -955,14 +955,14 @@ The sender is s3.11 (built 2026-11-23).
 
 The monthly issue goes out from `NewsFunction` (`backend/lambdas/news/app.py`), which has NO route: Bill runs it from
 the AWS console, Lambda > the `london-flight-map-NewsFunction-...` function > Test. The fixed subject
-"Sky Score news: <Month YYYY>", links tagged `utm_source=news&utm_medium=email&utm_campaign=<YYYY-MM>` (totals only),
+"Underflight news: <Month YYYY>", links tagged `utm_source=news&utm_medium=email&utm_campaign=<YYYY-MM>` (totals only),
 no images, nothing remote (Bill's picks, mock-up claude.ai/artifact/LDJ4ZV7JW5vjSDFwDvDnFn). Layout D since 2026-12-01
 (Bill's pick of Stitch's layout, rebuilt: claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU): a dark masthead with the month,
 "In this issue" on blue-grey, then a card per change on alternating grounds, each with its fact in large type and a
 full-width button. It replaced layout A, the letter.
 
 1. **Write the issue:** `backend/lambdas/news/issues/<YYYY-MM>.json` with `"approved": false`: id, subject, heading,
-   intro, and items (title, body, a `https://skyscore.co.uk/...` page without a query, a link label, and for layout D a
+   intro, and items (title, body, a `https://underflight.app/...` page without a query, a link label, and for layout D a
    `topic` of a word or two, a `fact` and a `factNote`). The fact and its note are set apart in large type, so
    `load_issue()` refuses either unless it is the item's own words (its title or sentence, case aside). New cities and new
    data only (the strip's promise); a month with nothing new sends nothing. `tests/test_public_wording.py` reads it like a
@@ -983,7 +983,7 @@ Each email: confirmed members only (`updates#` with a consent), the do-not-email
 member's own unsubscribe link and RFC 8058 `List-Unsubscribe` / `List-Unsubscribe-Post` headers (the signup Lambda's
 `/v1/signup/unsubscribe` POST), From `SignupSenderAddress`, Reply-To support@. Held by `backend/tests/test_news_sender.py`
 (10 mutants red, 2026-11-23). OPEN, Bill's call: a company line (this note's earlier spec said the email names "Cubitt33
-Ltd, Sky Score"; UK trading-disclosure rules generally expect a company's name and number on its business email).
+Ltd, Underflight"; UK trading-disclosure rules generally expect a company's name and number on its business email).
 
 ## 4. Disaster Recovery
 
@@ -1121,7 +1121,7 @@ subscription and force a transition, or the alarms are decorative.
 **Gaps (deferred, see `AUDIT_REPORT.md`):**
 - No centralised dashboard.
 - No latency / error-rate SLO tracking.
-- No external uptime checker (`status.skyscore.co.uk` subdomain
+- No external uptime checker (`status.underflight.app` subdomain
   recommended; not yet provisioned).
 - ~~No DLQ on async Lambdas (audit item I6).~~ **Closed 2026-07-24 as moot** —
   all 8 API Lambdas are APIGW-synchronous (the 9th, NewsFunction, is run by hand), so there is no async invocation for a
@@ -1233,7 +1233,7 @@ subscription and force a transition, or the alarms are decorative.
 **CORS errors in browser:**
 - `Globals.Function.Environment.CORS_ORIGIN` is `'*'` since 2026-07-24 (audit
   A-0724-C1: it had been pinned to the legacy CloudFront URL, silently
-  breaking all five consumer data panels on skyscore.co.uk for ~2 months).
+  breaking all five consumer data panels on underflight.app for ~2 months).
 - `signup` is the exception and keeps its own stricter in-code allow-list in
   `_origin_for_request`; `score` overrides to `'*'`. Check the specific
   Lambda before assuming which rule applies.

@@ -50,7 +50,7 @@
  * more place to forget, and forgetting is what shipped this.
  *
  *   node tests/uk-city-panel.mjs
- *   node tests/uk-city-panel.mjs https://skyscore.co.uk/   (verify a deploy)
+ *   node tests/uk-city-panel.mjs https://underflight.app/   (verify a deploy)
  */
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
@@ -637,7 +637,7 @@ console.log("A borough's answer card");
     .then((h) => h.jsonValue())
     .catch(() => null);
   check('Barking (london): the tab and the panel heading name Barking and Dagenham, as the card does',
-    !!named && named.tab === 'Barking and Dagenham - Sky Score' && named.heading === 'BARKING AND DAGENHAM', JSON.stringify(named));
+    !!named && named.tab === 'Barking and Dagenham - Underflight' && named.heading === 'BARKING AND DAGENHAM', JSON.stringify(named));
   // THE AIRCRAFT TILE NAMES DEFRA ONLY WHERE THE AREA PAGE DOES (audit I-3, 2026-11-23): the card said "each airport's
   // DEFRA noise map" in every city. The expected sentence is read off the built page's caption (aircraft_note, from the
   // Lambda's _defra_contour_status), one city of each kind: mapped, unmapped, no airport, and New York (no caption).

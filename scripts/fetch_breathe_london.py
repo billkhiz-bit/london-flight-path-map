@@ -88,7 +88,7 @@ BOROUGHS = REPO / 'data' / 'london-boroughs.json'
 ENV_FILE = REPO / '.env'
 KEY_NAME = 'BREATHE_LONDON_API_KEY'
 BASE = 'https://breathe-london-7x54d7qf.ew.gateway.dev'
-UA = 'skyscore-data-fetch/1 (+https://skyscore.co.uk)'
+UA = 'skyscore-data-fetch/1 (+https://underflight.app)'
 
 CAPTURE_FLOOR = 0.75
 # Our key -> the API's Species value.

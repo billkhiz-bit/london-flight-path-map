@@ -1,5 +1,5 @@
 """
-Sky Score favourites Lambda, DynamoDB CRUD for saved properties.
+Underflight favourites Lambda, DynamoDB CRUD for saved properties.
 
 Audit C3 mitigation: opaque device-token auth.
 

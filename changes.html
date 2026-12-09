@@ -10,16 +10,16 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
-<title>Sky Score · What changed this quarter</title>
-<meta name="description" content="How Sky Score's London borough scores moved this quarter: which rose, which fell, and what the official price data did. Updated with each quarterly refresh.">
-<link rel="canonical" href="https://skyscore.co.uk/changes">
+<title>Underflight · What changed this quarter</title>
+<meta name="description" content="How Underflight's London borough scores moved this quarter: which rose, which fell, and what the official price data did. Updated with each quarterly refresh.">
+<link rel="canonical" href="https://underflight.app/changes">
 <meta name="theme-color" content="#06070d">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://skyscore.co.uk/changes">
-<meta property="og:title" content="Sky Score · What changed this quarter">
+<meta property="og:url" content="https://underflight.app/changes">
+<meta property="og:title" content="Underflight · What changed this quarter">
 <meta property="og:description" content="Which London boroughs rose, which fell, and what the official price data did - most property sites bury falling markets; we headline them.">
-<meta property="og:site_name" content="Sky Score">
+<meta property="og:site_name" content="Underflight">
 
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -247,7 +247,7 @@
 
 <header>
   <div class="top">
-    <a class="brand" href="/">Sky Score</a>
+    <a class="brand" href="/">Underflight</a>
     <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
     <nav class="top-nav" id="site-nav" aria-label="Site" popover>
       <button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button>
@@ -260,7 +260,7 @@
     </nav>
   </div>
   <h1>What changed this quarter</h1>
-  <p class="tagline">Quarter-on-quarter movement in London borough scores, driven by the official UK House Price Index. Most property sites bury falling markets; we headline them - the point of Sky Score is the data listings sites won't show you. Every row can tell you <em>why</em> it moved.</p>
+  <p class="tagline">Quarter-on-quarter movement in London borough scores, driven by the official UK House Price Index. Most property sites bury falling markets; we headline them - the point of Underflight is the data listings sites won't show you. Every row can tell you <em>why</em> it moved.</p>
   <p class="period" id="period-line"></p>
   <p class="vintage" id="vintage-line">Loading vintages…</p>
 </header>
@@ -305,6 +305,11 @@
   <section class="notices" id="policy-notices" aria-labelledby="policy-notices-h">
     <h2 id="policy-notices-h">Policy notices</h2>
     <ul>
+      <!-- RENAME-DATE: set this notice and the terms and privacy dates to the switch day -->
+      <li><time datetime="2026-12-09">9 December 2026</time> - Sky Score is now called Underflight. The privacy
+        policy and the terms of use now use the new name and web address, <a href="/">underflight.app</a>, and old
+        skyscore.co.uk links take you to the same page. Nothing else has changed: the same company runs the same
+        service, keeps the same data and you have the same rights.</li>
       <li><time datetime="2026-12-07">7 December 2026</time> - Privacy policy s2b: <a href="/privacy#score-where-i-am">"Score
         where I am"</a> now works on the website's full map as well as in the iOS app. When you press it, your browser asks
         your permission; your location is then sent once to postcodes.io to find your nearest postcode, and is not stored.
@@ -549,7 +554,7 @@
       // when the vintage rolls.
       document.getElementById('period-line').textContent =
         'Comparing ' + nowLabel + ' with ' + thenLabel + '.';
-      document.title = 'Sky Score · What changed in ' + nowLabel;
+      document.title = 'Underflight · What changed in ' + nowLabel;
 
       // Self-describing columns: "Score Q1 2026" beats "Score then", and it
       // means a screenshot of this table still says which quarters it covers.

@@ -218,9 +218,9 @@ class JoinTests(UpdatesBase):
             (row,) = self.db.tables[self.app.PENDING_TABLE].values()
             self.assertEqual(row['postcode']['S'], '', area)
             mail = self.ses.send_email.call_args.kwargs['Content']['Simple']
-            self.assertEqual(mail['Subject']['Data'], 'Confirm your Sky Score news', area)
+            self.assertEqual(mail['Subject']['Data'], 'Confirm your Underflight news', area)
             for part in ('Text', 'Html'):
-                self.assertNotIn(area.upper(), mail['Body'][part]['Data'].upper().replace('SKYSCORE.CO.UK', ''), (area, part))
+                self.assertNotIn(area.upper(), mail['Body'][part]['Data'].upper().replace('UNDERFLIGHT.APP', ''), (area, part))
 
     def test_news_only_needs_no_postcode_and_names_none(self):
         r = self.app.handler(post({'email': 'a@example.com', 'source': 'updates', 'postcode': ''}), None)
@@ -229,7 +229,7 @@ class JoinTests(UpdatesBase):
         self.assertEqual(row['source']['S'], 'updates')
         self.assertEqual(row.get('postcode', {}).get('S', ''), '')
         mail = self.ses.send_email.call_args.kwargs['Content']['Simple']
-        self.assertEqual(mail['Subject']['Data'], 'Confirm your Sky Score news')
+        self.assertEqual(mail['Subject']['Data'], 'Confirm your Underflight news')
         self.assertIn('new cities and new data', mail['Body']['Text']['Data'])
         self.assertIn('one email a month', mail['Body']['Text']['Data'])
         self.assertNotIn('figures for', mail['Body']['Text']['Data'])
@@ -237,7 +237,7 @@ class JoinTests(UpdatesBase):
     def test_a_news_only_member_stores_no_postcode_and_the_words_agreed(self):
         page = self.join(area='')
         self.assertEqual(page['statusCode'], 200, page['body'])
-        self.assertIn('Sky Score news', page['body'])
+        self.assertIn('Underflight news', page['body'])
         member = self.mail('updates', 'a@example.com')
         self.assertNotIn('area', member, 'no postcode is stored')
         self.assertEqual(member['consent']['S'], self.app.consent_wording())
@@ -347,7 +347,7 @@ class JoinTests(UpdatesBase):
         again = self.app.handler(form_post('/v1/signup/confirm', token), None)
         self.assertEqual(again['statusCode'], 200, again['body'])
         self.assertIn('You&#x27;re already signed up', again['body'])
-        self.assertIn('already on the list for Sky Score news', again['body'])
+        self.assertIn('already on the list for Underflight news', again['body'])
         self.assertEqual(self.mail('updates', 'a@example.com')['consent']['S'], self.app.consent_wording())
 
     def test_a_refused_alert_signup_says_nothing_was_saved(self):
@@ -358,7 +358,7 @@ class JoinTests(UpdatesBase):
             'token': {'S': token}, 'email': {'S': 'k@example.com'}, 'source': {'S': 'consumer'},
             'postcode': {'S': 'M1 1AE'}, 'expiresAt': {'N': str(int(time.time()) + 3600)}}
         refused = self.app.response(200, {'status': 'already-registered',
-                                          'error': 'This email already holds a Sky Score API key; use a different address.'})
+                                          'error': 'This email already holds an Underflight API key; use a different address.'})
         with patch.object(self.app, 'complete_signup', return_value=refused):
             page = self.app.handler(form_post('/v1/signup/confirm', token), None)
         self.assertIn('Nothing was saved', page['body'])
@@ -367,7 +367,7 @@ class JoinTests(UpdatesBase):
     def test_the_junk_line_goes_where_a_next_email_is_coming(self):
         # Bill's ask, 2026-11-23: a new domain's first emails to Outlook land in Junk; whoever finds ours there is asked
         # to mark it, so the next one arrives. News and the map's alerts send a next one; an API key request does not.
-        link = 'https://skyscore.co.uk/v1/signup/confirm?token=' + 'x' * 43
+        link = 'https://underflight.app/v1/signup/confirm?token=' + 'x' * 43
         for source, want in (('updates', True), ('consumer', True), ('api', False)):
             self.ses.reset_mock()
             self.app.send_confirmation_email('a@example.com', source, 'M1 1AE', link)
@@ -400,7 +400,7 @@ class JoinTests(UpdatesBase):
         self.db.fail.add(('put', 'updates#'))
         page = self.app.handler(form_post('/v1/signup/confirm', token), None)
         self.assertEqual(page['statusCode'], 503)
-        self.assertIn('href="https://skyscore.co.uk/"', page['body'])
+        self.assertIn('href="https://underflight.app/"', page['body'])
         self.assertNotIn('score-demo', page['body'], 'an updates sign-up is never sent to the API-key page')
 
     def test_a_link_pressed_after_the_list_closes_saves_nothing(self):
@@ -414,7 +414,7 @@ class JoinTests(UpdatesBase):
     def test_the_expired_link_page_offers_every_way_back(self):
         page = self.app.handler(get('/v1/signup/confirm', 'x' * 43), None)
         self.assertEqual(page['statusCode'], 410)
-        for href in ('https://skyscore.co.uk/', 'https://skyscore.co.uk/map/', 'https://skyscore.co.uk/score-demo/'):
+        for href in ('https://underflight.app/', 'https://underflight.app/map/', 'https://underflight.app/score-demo/'):
             self.assertIn(f'href="{href}"', page['body'])
 
     def test_a_link_emailed_before_an_unsubscribe_and_pressed_after_it_rejoins(self):

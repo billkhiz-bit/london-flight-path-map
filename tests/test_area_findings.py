@@ -212,7 +212,7 @@ def test_the_city_of_londons_figure_is_called_an_estimate_never_recorded():
     crime = next(f for f in data['facts'] if f['label'] == 'Recorded crime')
     assert crime['estimated'] is True
     html = pages.finding(crime, True)
-    assert 'Estimated crime is' in html and "Sky Score's estimate" in html.replace('&#x27;', "'")
+    assert 'Estimated crime is' in html and "Underflight's estimate" in html.replace('&#x27;', "'")
     assert 'Recorded crime' not in html and 'recorded offences' not in html
 
 

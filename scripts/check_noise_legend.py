@@ -79,7 +79,7 @@ DEFRA_INVISIBLE = {'#FFFFFF'}
 # A rendered image carries a few stray pixels at band edges; a colour must
 # cover more than this share of the opaque area to count as painted.
 MIN_SHARE = 0.0005
-UA = {'User-Agent': 'Mozilla/5.0 (Sky Score noise-legend check)'}
+UA = {'User-Agent': 'Mozilla/5.0 (Underflight noise-legend check)'}
 # DEFRA'S STYLE SERVER DOES NOT ALWAYS ANSWER (2026-11-08/09): three full preflights went red here on a 30 s read that
 # passed alone each time; one probe answered in 0.2 s and the next hung 90 s. A server that does not answer says nothing
 # about the legend, so it gets one retry and then INCONCLUSIVE, which preflight names and never calls PASS. Anything that

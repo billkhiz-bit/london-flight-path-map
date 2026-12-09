@@ -1,5 +1,5 @@
 /**
- * Sky Score iPad-layout verification.
+ * Underflight iPad-layout verification.
  *
  * Renders the local index.html via a local HTTP server at iPad Air 11"
  * M3 (Apple's review device) plus a desktop and phone for regression.

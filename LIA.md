@@ -1,6 +1,6 @@
 # Legitimate Interests Assessment
 
-**Controller:** CUBITT33 LTD (company number 13651304), trading as Sky Score, registered office 50 Pembroke Road, London W8 6NX
+**Controller:** CUBITT33 LTD (company number 13651304), trading as Underflight, registered office 50 Pembroke Road, London W8 6NX
 **Assessment date:** 2026-08-05
 **Controller changed:** 2026-08-07, from Bilal Khizar as a sole trader
 **Next review:** 2027-08-05, or on any change to the signup flow, whichever is sooner
@@ -28,7 +28,7 @@
 | Retaining the email so that check stays possible, and contacting the holder about abuse or deprecation | Art 6(1)(f) | **Yes** |
 | Retaining server logs, including source IP addresses, to investigate suspected abuse | Art 6(1)(f) | **Yes** |
 
-Everything else Sky Score does involves no personal data at all. Browsing and
+Everything else Underflight does involves no personal data at all. Browsing and
 scoring require no account, favourites are keyed to an opaque device token, and
 the analytics provider sets no cookies and stores aggregate counts only.
 
@@ -48,7 +48,7 @@ mint unlimited keys and take an unlimited share of a service funded personally b
 a sole developer. The quota exists to keep the free tier available to everyone
 who wants it; the one-key-per-email check is what makes the quota mean anything.
 
-**Who benefits.** Sky Score, by keeping running costs predictable and the service
+**Who benefits.** Underflight, by keeping running costs predictable and the service
 available. Other users of the free tier, who would otherwise be crowded out.
 Individual key holders, who can be told if their key is being deprecated or has
 been compromised rather than discovering it through failure.
@@ -92,7 +92,7 @@ and the address is never used for marketing.
 
 ## 4. Balancing test: do the individual's interests override?
 
-**Relationship.** The individual has approached Sky Score and asked for an API
+**Relationship.** The individual has approached Underflight and asked for an API
 key. This is not data obtained from a third party or scraped.
 
 **Nature of the data.** An email address, usually a developer or work address,

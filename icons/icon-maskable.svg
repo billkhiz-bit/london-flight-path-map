@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Sky Score maskable PWA icon. Same radar-rings + plane mark as
+  Underflight maskable PWA icon. Same radar-rings + plane mark as
   icon.svg, but all meaningful content sits inside the inner 80% safe
   zone (a circle of radius 205 around centre 256) so Android launchers
   applying circular / squircle / teardrop shape masks don't clip the
   outer ring or cardinal ticks. Background colour bleeds to all edges.
   Spec: https://web.dev/maskable-icon/
 -->
-<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sky Score">
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Underflight">
   <defs>
     <radialGradient id="bgGrad" cx="50%" cy="42%" r="68%">
       <stop offset="0%" stop-color="#1c2944"/>

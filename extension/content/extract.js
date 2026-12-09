@@ -68,7 +68,7 @@ const UK_BOUNDS = { minLat: 49.8, maxLat: 61.0, minLon: -8.7, maxLon: 1.8 };
 //    repo. Verified against the live endpoint on 2026-08-23:
 //
 //      Watford  WD17 2RA  inside the box, and /v1/environment answers
-//                         "outside every city Sky Score covers" -> the caveat
+//                         "outside every city Underflight covers" -> the caveat
 //                         was HIDDEN exactly where it was true
 //      Dartford DA1 1DR   same
 //      M3 4EN             outside the box, and a covered city with its own

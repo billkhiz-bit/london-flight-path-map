@@ -37,7 +37,7 @@
  * that number was three while the app had nine. City ten needs no edit here.
  *
  *   node tests/city-switch.mjs
- *   node tests/city-switch.mjs https://skyscore.co.uk/   (verify a deploy)
+ *   node tests/city-switch.mjs https://underflight.app/   (verify a deploy)
  *
  * With no argument it serves the working tree, which is what preflight runs and
  * what gates a deploy. Given a URL it checks that URL instead, so the same

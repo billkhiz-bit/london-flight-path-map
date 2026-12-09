@@ -133,7 +133,7 @@ async function make(raw, check = null) {
     // nothing nearby. Say so and stop, as the front page and the map do.
     if (env.aircraftQuietCoverage === 'outside') {
       say(
-        `${esc(loc.postcode)}${loc.admin_district ? ` (${esc(loc.admin_district)})` : ''} is outside the city regions Sky Score covers, so there is no report for it yet. <a href="/area/">See the areas we cover</a>.`
+        `${esc(loc.postcode)}${loc.admin_district ? ` (${esc(loc.admin_district)})` : ''} is outside the city regions Underflight covers, so there is no report for it yet. <a href="/area/">See the areas we cover</a>.`
       );
       return;
     }
@@ -237,7 +237,7 @@ async function make(raw, check = null) {
         '@media screen { body { padding: 13mm 15mm; position: relative; } }' +
         // On screen only: printing the frame itself (the browser's route to "Save as PDF")
         // gets the firms note, not the report.
-        '@media print { body > * { display: none !important; } body::before { content: "A printed or PDF copy of a report is part of the service for firms: skyscore.co.uk/pricing"; font: 14pt system-ui, sans-serif; } }' +
+        '@media print { body > * { display: none !important; } body::before { content: "A printed or PDF copy of a report is part of the service for firms: underflight.app/pricing"; font: 14pt system-ui, sans-serif; } }' +
         // The watermark: faint enough to read through, there on every screenshot.
         // A tiled image, not text (audit 2026-10-09 M-10): as text, axe's contrast rule read it at 1.2:1.
         '.free-copy-mark { position: absolute; inset: 0; pointer-events: none; z-index: 5; background-repeat: repeat; }' +
@@ -306,7 +306,7 @@ async function make(raw, check = null) {
       block.innerHTML =
         qr.createSvgTag({ cellSize: CELL, margin: 4 * CELL, alt: 'QR code to check this report' }) +
         `<p><strong>Reference ${esc(ref)}</strong>, made ${esc(longDate(made))}. To check a copy against today's figures, scan the code or open <a href="${esc(link)}">${esc(link.replace('https://', ''))}</a>.` +
-        ' <strong>Free copy for personal use, not for use with clients</strong>, under our terms (section 4, skyscore.co.uk/terms). Reports for firms: skyscore.co.uk/pricing.</p>';
+        ' <strong>Free copy for personal use, not for use with clients</strong>, under our terms (section 4, underflight.app/terms). Reports for firms: underflight.app/pricing.</p>';
       const code = block.querySelector('svg');
       code.dataset.modules = String(qr.getModuleCount() + 8); // the side in modules, quiet zone included
       const sizeCode = () => {

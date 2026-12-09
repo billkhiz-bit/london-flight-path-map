@@ -1,7 +1,7 @@
-# Sky Score for Claude (local MCP server)
+# Underflight for Claude (local MCP server)
 
 A small [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude Desktop or Claude Code
-call the live Sky Score API as tools. It runs on your own machine over stdio, only while Claude has it open.
+call the live Underflight API as tools. It runs on your own machine over stdio, only while Claude has it open.
 Nothing is hosted and nothing is public.
 
 Every figure Claude gives comes from the API's own response, and each response carries its `sources`, which
@@ -17,7 +17,7 @@ Claude is told to cite (`INSTRUCTIONS` in `sky_score_mcp.py` holds the product's
 | `score_changes` | `/v1/changes`: London's quarter-on-quarter movement | no |
 | `environment_at` | `/v1/environment`: DEFRA's modelled air quality and road and aircraft noise at a coordinate (no flood value) | no |
 
-All five are read-only. A place Sky Score does not cover is said to be NOT COVERED YET, never scored.
+All five are read-only. A place Underflight does not cover is said to be NOT COVERED YET, never scored.
 
 ## Setup
 
@@ -46,7 +46,7 @@ since the app may not see your shell's PATH, then restart Claude Desktop:
 }
 ```
 
-Then ask, for example: "What is Sky Score's view of TW9 3PZ for a family, and why?"
+Then ask, for example: "What is Underflight's view of TW9 3PZ for a family, and why?"
 
 ## Tests
 

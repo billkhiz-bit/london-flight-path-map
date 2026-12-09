@@ -120,7 +120,7 @@ const count = (s, needle) => s.split(needle).length - 1;
       && /\.cap \{ font-size: 9\.5pt;/.test(css) && /\.key \.l \{ font-size: 9\.5pt;/.test(css) && /footer \{[^}]*font-size: 8\.5pt;/.test(css),
     'the bigger text Bill asked for: body and table 10.5 pt, notes 10.5, labels and captions 9.5, sources 8.5');
   ok(!/font-size: [0-7](\.\d+)?pt/.test(css), 'no type under 8 pt anywhere in the stylesheet', (css.match(/font-size: [0-7](\.\d+)?pt/) || [''])[0]);
-  ok(body.includes('A desktop report from published data: no site visit or survey.') && body.includes('It is not a conveyancing search under the Search Code. Our terms: skyscore.co.uk/terms.'),
+  ok(body.includes('A desktop report from published data: no site visit or survey.') && body.includes('It is not a conveyancing search under the Search Code. Our terms: underflight.app/terms.'),
     'it says it is a desktop report, and not a conveyancing search');
 }
 
@@ -231,8 +231,8 @@ const cardsOf = (body) => [...body.matchAll(/<div class="card (\w+)" data-card="
 
 // ---- 8. The details box, the page footer and the reference
 {
-  const { body, css } = m.reportParts({ postcode: 'TW9 3PZ', place: 'Kew', made: '2026-11-12', ref: 'HCH7-V2UJ', check: 'https://skyscore.co.uk/reports/street/?postcode=TW9%203PZ&made=2026-11-12&ref=HCH7V2UJ' }, base());
-  ok(/<div class="details"><b>Report details<\/b> TW9 3PZ, Kew, Richmond upon Thames · prepared 12 November 2026 · reference HCH7-V2UJ<br><b>How current<\/b> [^<]*flight routes AIRAC 2026-10-29 · planes counted January to August 2026 · air: DEFRA's model for 2024<br><b>Check this report<\/b> <a href="https:\/\/skyscore\.co\.uk\/reports\/street\/\?postcode=TW9%203PZ/.test(body),
+  const { body, css } = m.reportParts({ postcode: 'TW9 3PZ', place: 'Kew', made: '2026-11-12', ref: 'HCH7-V2UJ', check: 'https://underflight.app/reports/street/?postcode=TW9%203PZ&made=2026-11-12&ref=HCH7V2UJ' }, base());
+  ok(/<div class="details"><b>Report details<\/b> TW9 3PZ, Kew, Richmond upon Thames · prepared 12 November 2026 · reference HCH7-V2UJ<br><b>How current<\/b> [^<]*flight routes AIRAC 2026-10-29 · planes counted January to August 2026 · air: DEFRA's model for 2024<br><b>Check this report<\/b> <a href="https:\/\/underflight\.app\/reports\/street\/\?postcode=TW9%203PZ/.test(body),
     'the details box names the place, the day, the reference, how current each source is, and the check link', (body.match(/<div class="details">[\s\S]*?<\/div>/) || [''])[0].slice(0, 400));
   ok(css.includes('@bottom-left { content: "Reference HCH7-V2UJ  ·  TW9 3PZ  ·  Prepared 12 November 2026  ·  AIRAC 2026-10-29";') && css.includes('content: "Page " counter(page) " of " counter(pages);'),
     'every printed page carries the reference, the postcode, the day and the AIRAC, and "Page x of 3"');

@@ -1,7 +1,7 @@
 """
 Replace user-facing references to the CloudFront distribution URL
 (d1oe4ftwutjpf.cloudfront.net) with the canonical custom domain
-(skyscore.co.uk) across the repo.
+(underflight.app) across the repo.
 
 Selective on purpose: infrastructure references (script docstrings
 hardcoding the distribution, NHS User-Agent header, e2e test config,
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 OLD = 'd1oe4ftwutjpf.cloudfront.net'
-NEW = 'skyscore.co.uk'
+NEW = 'underflight.app'
 
 # Files where every occurrence is user-facing — full replace.
 USER_FACING = [

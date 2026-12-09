@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>How a score is worked out - Sky Score</title>
-    <meta name="description" content="Where each Sky Score number comes from: the five scores out of 10, which one is our estimate, how they add up, and what none of them can tell you." />
-    <link rel="canonical" href="https://skyscore.co.uk/how-it-works/" />
+    <title>How a score is worked out - Underflight</title>
+    <meta name="description" content="Where each Underflight number comes from: the five scores out of 10, which one is our estimate, how they add up, and what none of them can tell you." />
+    <link rel="canonical" href="https://underflight.app/how-it-works/" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://skyscore.co.uk/how-it-works/" />
-    <meta property="og:title" content="How a score is worked out - Sky Score" />
+    <meta property="og:url" content="https://underflight.app/how-it-works/" />
+    <meta property="og:title" content="How a score is worked out - Underflight" />
     <meta property="og:description" content="Five scores out of 10, one overall score, and where every number comes from." />
-    <meta property="og:site_name" content="Sky Score" />
+    <meta property="og:site_name" content="Underflight" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cubitt33.goatcounter.com; connect-src https://cubitt33.goatcounter.com; base-uri 'self'; form-action 'self';" />
     <!--
       How a score is worked out, served at /how-it-works/ since 2026-10-22 (Bill: a plain-English page beside
@@ -340,7 +340,7 @@
   </head>
   <body>
     <header class="top">
-      <a class="brand" href="/">Sky Score</a>
+      <a class="brand" href="/">Underflight</a>
       <button type="button" class="menu-btn" popovertarget="site-nav">Menu</button>
       <nav class="top-nav" id="site-nav" aria-label="Site" popover>
         <button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button>
@@ -353,7 +353,7 @@
       </nav>
     </header>
     <main>
-      <h1>How a Sky Score is worked out</h1>
+      <h1>How an Underflight score is worked out</h1>
       <p class="lead">Type a postcode and you get five scores out of 10, and one overall score. This page shows where each number comes from, which one we estimate ourselves, and what none of them can tell you.</p>
       <!-- On this page, straight under the opening words (Bill, 2026-10-26: "links to different sections of the page
            like we do for the about page"): the About page's pills, and the way past the approach strip below. -->
@@ -598,10 +598,10 @@ enders\strip_v7_site\HANDOFF.md); its
           <li><b>Flood risk:</b> Environment Agency, Risk of Flooding from Rivers and Sea. Open Government Licence v3.0.</li>
           <li><b>Postcodes:</b> Office for National Statistics, National Statistics Postcode Lookup, under the Open Government Licence v3.0. Contains OS data &copy; Crown copyright and database right; Royal Mail data &copy; Royal Mail copyright and database right; National Statistics data &copy; Crown copyright and database right.</li>
           <li><b>Council and borough outlines:</b> Office for National Statistics, local authority district boundaries (December 2013, generalised), via the UK-GeoJSON project, under the Open Government Licence v3.0. Contains National Statistics data &copy; Crown copyright and database right; contains OS data &copy; Crown copyright and database right. New York's boroughs: NYC Department of City Planning, via Click That Hood (&copy; Code for America, MIT licence).</li>
-          <li><b>Flight routes:</b> UK Aeronautical Information Publication (NATS), drawn by Sky Score for the aircraft noise estimate. Public, but not openly licensed, and not for navigation.</li>
+          <li><b>Flight routes:</b> UK Aeronautical Information Publication (NATS), drawn by Underflight for the aircraft noise estimate. Public, but not openly licensed, and not for navigation.</li>
           <li><b>Planes overhead:</b> aircraft positions from adsb.lol, under the Open Database License (ODbL) 1.0, so the counts we make from them are under the ODbL too. Weather at each airport from the Iowa Environmental Mesonet (Iowa State University). Ground heights from OS Terrain 50: Contains OS data &copy; Crown copyright and database right, Open Government Licence v3.0. Checked against the Civil Aviation Authority's monthly airport figures.</li>
         </ul>
-        <p class="read quiet">Each licence covers its own dataset, not Sky Score as a whole.</p>
+        <p class="read quiet">Each licence covers its own dataset, not Underflight as a whole.</p>
         </details>
       </section>
 
@@ -626,7 +626,7 @@ enders\strip_v7_site\HANDOFF.md); its
         <h2 id="coverage-h">Places we don't cover yet</h2>
         <div class="read">
           <!-- HOW-IT-WORKS-COVERAGE:BEGIN (scripts/build_how_it_works.py --write; never edit by hand) -->
-          <p>Sky Score covers 97 council areas in 13 UK city regions, plus New York's 5 boroughs and 50 Bay Area cities.</p>
+          <p>Underflight covers 97 council areas in 13 UK city regions, plus New York's 5 boroughs and 50 Bay Area cities.</p>
           <!-- HOW-IT-WORKS-COVERAGE:END -->
           <p>Outside these places a postcode answers "not covered yet", and we don't guess. A score built from another city's figures would be wrong in a way you couldn't see.</p>
           <p>For every threshold and its source, read <a href="https://github.com/billkhiz-bit/london-flight-path-map/blob/master/METHODOLOGY.md">the full methodology</a>. Developers can get the same scores, with their sources, from <a href="/api/">the API</a>.</p>

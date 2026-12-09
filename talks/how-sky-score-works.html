@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How Sky Score works, in plain English</title>
+<title>How Underflight works, in plain English</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -78,10 +78,10 @@
 </head>
 <body>
 
-<h1>How Sky Score works, in plain English</h1>
+<h1>How Underflight works, in plain English</h1>
 <p class="sub">The full guide: what it is, what happens when you type a postcode, where the numbers come from, the Amazon pieces, the checks, the money &middot; 2026-09-21</p>
 
-<div class="callout"><b>In one breath:</b> Sky Score turns a postcode into a score out of ten for how liveable that spot is, using eight kinds of official government data. The website does the sums on your own laptop. Businesses get the same sums from a service on Amazon.</div>
+<div class="callout"><b>In one breath:</b> Underflight turns a postcode into a score out of ten for how liveable that spot is, using eight kinds of official government data. The website does the sums on your own laptop. Businesses get the same sums from a service on Amazon.</div>
 
 <h3>What's in this guide</h3>
 <div class="toc">
@@ -121,7 +121,7 @@
 <p class="big">Before you have typed anything, the page has already fetched everything it will need to draw the map and score a search. Here is that first second, measured on a fresh browser with nothing stored: thirteen requests, quiet after 1.3 seconds.</p>
 
 <div class="chat">
-  <div class="msg you"><b>Your browser -&gt; skyscore.co.uk</b><span class="q">"The page, please."</span><br><span class="a">The nearest of Amazon's copies hands over one file. The whole website is that file; everything else it needs, it asks for next.</span></div>
+  <div class="msg you"><b>Your browser -&gt; underflight.app</b><span class="q">"The page, please."</span><br><span class="a">The nearest of Amazon's copies hands over one file. The whole website is that file; everything else it needs, it asks for next.</span></div>
 
   <div class="msg you"><b>Your browser, to itself</b><span class="q">"I need the drawing tool, the typefaces, and the address of the API."</span><br><span class="a">Three small fetches from the website's own shelf: the library that draws maps, two font files (ours, not Google's, so no visit is reported to a third party), and a one-line file holding the API's address, so every page agrees on where it is.</span></div>
 
@@ -250,7 +250,7 @@
 <p class="big">The website does the sums itself. A business cannot - its software has no table of numbers - so it asks the API, and the sums are done on Amazon. Same conversation format, different building.</p>
 
 <div class="chat">
-  <div class="msg web"><b>The business's software &rarr; api.skyscore.co.uk</b><span class="q">"Score for SW11 1AA, please. Here is my pass."</span><br><span class="a">The "pass" is an API key - a long code that says who is calling. Sent with every request.</span></div>
+  <div class="msg web"><b>The business's software &rarr; api.underflight.app</b><span class="q">"Score for SW11 1AA, please. Here is my pass."</span><br><span class="a">The "pass" is an API key - a long code that says who is calling. Sent with every request.</span></div>
 
   <div class="msg aws"><b>The receptionist (API Gateway)</b><span class="q">"Pass is valid. That's your 4,212th call this month, under the 10,000 free. You're not calling too fast. Sending you to the score worker."</span><br><span class="a">Amazon runs this receptionist. It also refuses calls from a pass that is over its allowance, and slows down anyone hammering the door.</span></div>
 
@@ -269,11 +269,11 @@
 
 <h2 class="part">6 - The assistant</h2>
 
-<p class="big">The API also offers an optional assistant (<code>/v1/chat</code>) that explains a score in a sentence, from that score's own numbers; the question and those numbers are processed by Amazon in Virginia, in the United States, the only part of Sky Score outside the UK - see the <a href="https://skyscore.co.uk/privacy">privacy policy</a>.</p>
+<p class="big">The API also offers an optional assistant (<code>/v1/chat</code>) that explains a score in a sentence, from that score's own numbers; the question and those numbers are processed by Amazon in Virginia, in the United States, the only part of Underflight outside the UK - see the <a href="https://underflight.app/privacy">privacy policy</a>.</p>
 
 <h2 class="part">7 - The Amazon pieces, and why each one is there</h2>
 
-<p class="big">Sky Score runs on Amazon Web Services (AWS) - Amazon's business of renting out computers and storage by the minute. We rent nine kinds of thing: the eight below, and the service behind the assistant in Part 6. None of them is a computer that sits switched on all day. Each is described the same way: <b>what it is</b>, in everyday terms; <b>what we use it for</b>; and <b>why</b> this and not something else.</p>
+<p class="big">Underflight runs on Amazon Web Services (AWS) - Amazon's business of renting out computers and storage by the minute. We rent nine kinds of thing: the eight below, and the service behind the assistant in Part 6. None of them is a computer that sits switched on all day. Each is described the same way: <b>what it is</b>, in everyday terms; <b>what we use it for</b>; and <b>why</b> this and not something else.</p>
 
 <div class="why"><h3>S3 <small>the filing cabinet</small></h3><dl>
   <dt>What it is</dt><dd>A place to keep files. You put a file in; it stays there until you take it out.</dd>
@@ -283,7 +283,7 @@
 
 <div class="why"><h3>CloudFront <small>photocopies in every city</small></h3><dl>
   <dt>What it is</dt><dd>A network of Amazon buildings around the world that each keep a copy of your files. A visitor gets the copy nearest to them.</dd>
-  <dt>What we use it for</dt><dd>Serving skyscore.co.uk. Someone in Manchester gets the page from a copy in the UK, not from the filing cabinet in London every time. It also keeps a copy of the little score badge that other websites can embed.</dd>
+  <dt>What we use it for</dt><dd>Serving underflight.app. Someone in Manchester gets the page from a copy in the UK, not from the filing cabinet in London every time. It also keeps a copy of the little score badge that other websites can embed.</dd>
   <dt>Why</dt><dd>Speed and cost: copies close to the visitor arrive faster, and the filing cabinet is bothered less. It also lets us add the security settings every serious website needs, in one place.</dd>
 </dl></div>
 
@@ -337,7 +337,7 @@
   <thead><tr><th style="width:26%">Dataset</th><th style="width:22%">How often it changes</th><th>What a "roll" involves</th></tr></thead>
   <tbody>
     <tr><td>House prices (Land Registry index)</td><td>Monthly, mid-month</td><td>Download the new month; recompute every borough's price and growth; add the month's inflation figure; deploy the API first, then the site, so the two never disagree in between.</td></tr>
-    <tr><td>Postcodes (ONS register)</td><td>Every three months (Feb, May, Aug, Nov)</td><td>Reload the 2.7-million-card box (about an hour), then re-run every script that reads the file, because several of the borough numbers are shares of postcodes. Sky Score reloads when an edition's changes are worth it - the August 2026 one added 5,494 postcodes and moved 72,554 a few metres.</td></tr>
+    <tr><td>Postcodes (ONS register)</td><td>Every three months (Feb, May, Aug, Nov)</td><td>Reload the 2.7-million-card box (about an hour), then re-run every script that reads the file, because several of the borough numbers are shares of postcodes. Underflight reloads when an edition's changes are worth it - the August 2026 one added 5,494 postcodes and moved 72,554 a few metres.</td></tr>
     <tr><td>Crime (ONS)</td><td>Quarterly</td><td>Download the table; compare every borough's rate against it; update and deploy.</td></tr>
     <tr><td>Schools (DfE)</td><td>Yearly</td><td>Same pattern. The 2023/24 figures are the last with a "Progress 8" score for some years, because the pandemic removed the baseline tests.</td></tr>
     <tr><td>Noise and air maps (DEFRA), flood (EA), stations (DfT), GPs (NHS)</td><td>Rarely (noise every five years)</td><td>Re-sample the maps at every postcode; recompute the shares.</td></tr>
@@ -356,7 +356,7 @@
 
 <h2 class="part">9 - The 57 checks</h2>
 
-<p class="big">Before any change to Sky Score is saved, a checklist of 57 automatic checks runs. 45 must pass or the change is refused; 12 only warn. I call it "preflight". It takes about a quarter of an hour.</p>
+<p class="big">Before any change to Underflight is saved, a checklist of 57 automatic checks runs. 45 must pass or the change is refused; 12 only warn. I call it "preflight". It takes about a quarter of an hour.</p>
 
 <table class="keep">
   <thead><tr><th style="width:28%">Kind of check</th><th>What it does, in plain terms</th></tr></thead>
@@ -381,7 +381,7 @@
 <p>Because nothing is switched on until asked, a quiet month costs very little: file storage is pennies, the workers and the index cards are paid per job and per lookup, and the copies-in-every-city are paid per visit. The one figure worth remembering is the assistant: about <b>25p per thousand questions</b>.</p>
 
 <h3>What it charges</h3>
-<p>The website and the phone app are free, with no account. Businesses use the API: a free tier to try it, then paid plans for larger allowances, batch requests and pilots. The plans and their prices are on the pricing page, <a href="https://skyscore.co.uk/pricing">skyscore.co.uk/pricing</a>.</p>
+<p>The website and the phone app are free, with no account. Businesses use the API: a free tier to try it, then paid plans for larger allowances, batch requests and pilots. The plans and their prices are on the pricing page, <a href="https://underflight.app/pricing">underflight.app/pricing</a>.</p>
 <p>Each dataset underneath is credited to the body that publishes it, under its own licence: most are published under the Open Government Licence, which allows commercial use as long as the source is credited, and the UK flight routes come from the UK AIP (NATS). That is why every API answer carries its sources, and why the terms require customers to pass them on.</p>
 
 <h2 class="part">11 - Privacy, safety and the phone app</h2>
@@ -407,7 +407,7 @@
 
 <h2 class="part">12 - How to show Part 2b live in 30 seconds</h2>
 <ol class="steps">
-  <li>Open skyscore.co.uk in Chrome. Press <b>F12</b>. A panel opens: click <b>Network</b> at the top of it, then the <b>Fetch/XHR</b> button so only data requests are shown. Click the small &#128465; icon to empty the list.</li>
+  <li>Open underflight.app in Chrome. Press <b>F12</b>. A panel opens: click <b>Network</b> at the top of it, then the <b>Fetch/XHR</b> button so only data requests are shown. Click the small &#128465; icon to empty the list.</li>
   <li>Type <b>N1 7SX</b> in the search box and press Enter.</li>
   <li>Watch the list fill: three files, postcodes.io, then the four helpers landing together. Read them out. Then: "and notice there is no request for the score."</li>
   <li>Tip: drag the panel to the right-hand side (the three dots in its corner &rarr; Dock side) so the map and the list are visible together. Zoom the page to 150% at most on a 1366-wide screen, or it switches to its phone layout.</li>
@@ -434,7 +434,7 @@
 <dl class="glossary">
   <dt>Browser</dt><dd>Chrome, Safari, Edge - the program you view websites in. It does more than display pages; it can do sums and ask questions of other computers.</dd>
   <dt>Request</dt><dd>One question the browser sends over the internet, and the one answer that comes back.</dd>
-  <dt>API</dt><dd>A way for one program to ask another for data, without a person or a screen in between. Sky Score's API: send a postcode, get numbers back.</dd>
+  <dt>API</dt><dd>A way for one program to ask another for data, without a person or a screen in between. Underflight's API: send a postcode, get numbers back.</dd>
   <dt>API key / pass</dt><dd>A long code that identifies who is calling, so their usage can be counted.</dd>
   <dt>Component</dt><dd>One of the five marks out of ten (Quiet Skies, Affordability, Growth, Liveability, Environment) that are blended into the score.</dd>
   <dt>Weights / profile</dt><dd>How much each component counts. A profile is a named set of weights: Balanced, Family, Investor, and so on.</dd>
@@ -442,11 +442,11 @@
   <dt>Deploy</dt><dd>Put a new version live.</dd>
   <dt>Roll</dt><dd>Bringing in a new edition of a dataset and recomputing everything that depends on it.</dd>
   <dt>Check / gate</dt><dd>One of the 57 automatic tests that run before a change is saved. "Red" means it failed; "green" means it passed.</dd>
-  <dt>Region</dt><dd>One of Amazon's clusters of buildings. Sky Score uses London; only the assistant uses Virginia.</dd>
+  <dt>Region</dt><dd>One of Amazon's clusters of buildings. Underflight uses London; only the assistant uses Virginia.</dd>
   <dt>Open Government Licence</dt><dd>The licence most UK public data is published under: free to use, including commercially, if you say where it came from.</dd>
 </dl>
 
-<p class="foot">Sky Score &middot; requests captured live and panel values for N1 7SX read from the live site, 2026-09-21. Weights from the scoring engine; prices from the pricing page; data-roll rhythms from the operations runbook. Methodology version 5.2.</p>
+<p class="foot">Underflight &middot; requests captured live and panel values for N1 7SX read from the live site, 2026-09-21. Weights from the scoring engine; prices from the pricing page; data-roll rhythms from the operations runbook. Methodology version 5.2.</p>
 
 </body>
 </html>

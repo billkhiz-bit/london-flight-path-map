@@ -166,7 +166,7 @@ const grid = (page) => page.evaluate(() => {
 const RIGHT = 'M0 0l10 6L0 12z', DOWN = 'M0 0h12L6 10z';
 const near = (a, b, by = 1.5) => Math.abs(a - b) <= by;
 const mid = (x) => (x.left + x.right) / 2;
-const STORY = ['The first map', 'Sky Score Radar', 'Data first', 'An iPhone app', 'Beyond London', "Deen Developers' Build Night", 'AI Tinkerers London', 'Flight paths from the official routes', 'The Bay Area, and the air nearby', 'London Geo Meetup'];
+const STORY = ['The first map', 'Underflight Radar', 'Data first', 'An iPhone app', 'Beyond London', "Deen Developers' Build Night", 'AI Tinkerers London', 'Flight paths from the official routes', 'The Bay Area, and the air nearby', 'London Geo Meetup'];
 for (const width of [1920, 1366, 1100, 1000]) {
   const page = await open('/about/', width);
   const g = await grid(page);

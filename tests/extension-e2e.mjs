@@ -567,7 +567,7 @@ if (hasRent) {
 // evidence.
 //
 // What it asserts now is the inverse, and it is the direction that can only be
-// checked against the live endpoint: M3 4EN resolves to a city Sky Score
+// checked against the live endpoint: M3 4EN resolves to a city Underflight
 // covers, so no panel-wide coverage caveat is due.
 const manchester = readFileSync(join(HERE, 'fixtures', 'rightmove-manchester.html'), 'utf8');
 await page.locator('#cubitt33-panel .c33-close').click();
@@ -590,7 +590,7 @@ check(
   'covered non-London city: no out-of-coverage caveat',
   (await page
     .locator('#cubitt33-panel .c33-caveat')
-    .filter({ hasText: /outside every area Sky Score covers/i })
+    .filter({ hasText: /outside every area Underflight covers/i })
     .count()) === 0,
   mcr.includes('outside every area') ? 'caveat present on a covered city' : ''
 );
@@ -642,7 +642,7 @@ check(
   'outside coverage: caveat shown',
   (await page
     .locator('#cubitt33-panel .c33-caveat')
-    .filter({ hasText: /outside every area Sky Score covers/i })
+    .filter({ hasText: /outside every area Underflight covers/i })
     .count()) === 1
 );
 
@@ -668,7 +668,7 @@ const outsideByField = envProbe.coverage === 'outside';
 const outsideByProse =
   envProbe.coverage === null &&
   typeof envProbe.basis === 'string' &&
-  envProbe.basis.includes('outside every city Sky Score covers');
+  envProbe.basis.includes('outside every city Underflight covers');
 check(
   'endpoint classifies WD17 as outside coverage',
   outsideByField || outsideByProse,

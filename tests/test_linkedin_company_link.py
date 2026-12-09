@@ -1,6 +1,6 @@
 """The company's LinkedIn page: one holder, the declared pages only, and Google told it is us (2026-11-03).
 
-Bill made a "Sky Score" company page on LinkedIn on 2026-11-02 and asked for it on the website. Placement, his pick
+Bill made an "Underflight" company page on LinkedIn on 2026-11-02 and asked for it on the website. Placement, his pick
 of three on 2026-11-03: the front page's footer and its Organization data (sameAs, which tells search engines the
 page and the site are one organisation), both of the full map's footers (desktop and phone link the same places) and
 /about/'s "Get in touch". NOT the generated area and planes pages: a footer change there re-dates every one of them

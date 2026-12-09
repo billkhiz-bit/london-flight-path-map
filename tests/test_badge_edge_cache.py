@@ -72,7 +72,7 @@ def test_the_csp_allows_the_badge_origin_where_self_is_not_it():
     m = re.search(r"img-src ([^;]+);", index)
     assert m, 'no img-src directive in the CSP meta tag'
     assert origin in m.group(1).split(), (
-        f"{origin} is not in img-src; 'self' covers it on skyscore.co.uk only, not on the cloudfront.net "
+        f"{origin} is not in img-src; 'self' covers it on underflight.app only, not on the cloudfront.net "
         'hostname or inside the native app'
     )
 

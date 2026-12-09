@@ -26,5 +26,5 @@ Disallow: /data/
 User-agent: CCBot
 Disallow: /data/
 
-Sitemap: https://skyscore.co.uk/sitemap.xml
-Sitemap: https://skyscore.co.uk/sitemap-planes.xml
+Sitemap: https://underflight.app/sitemap.xml
+Sitemap: https://underflight.app/sitemap-planes.xml

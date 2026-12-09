@@ -140,7 +140,7 @@ class VerifyOnPostTests(unittest.TestCase):
         send = self.ses.send_email.call_args.kwargs
         self.assertEqual(send['Destination']['ToAddresses'], ['a@example.com'])
         # A reply reaches a person (2026-11-22): the privacy page's published contact, never the no-reply sender.
-        self.assertEqual(send['ReplyToAddresses'], ['Sky Score <support@skyscore.co.uk>'])
+        self.assertEqual(send['ReplyToAddresses'], ['Underflight <support@skyscore.co.uk>'])
         text = send['Content']['Simple']['Body']['Text']['Data']
         link = f'https://x.execute-api.eu-west-2.amazonaws.com/prod/v1/signup/confirm?token={token}'
         self.assertIn(link, text)

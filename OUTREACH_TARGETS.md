@@ -1,6 +1,6 @@
 # Outreach targets
 
-Who would value Sky Score's data, especially in **aggregated** form (borough and
+Who would value Underflight's data, especially in **aggregated** form (borough and
 district scores, rankings, change over time, and the joined dataset itself), and
 how to write to each. Drafted 2026-09-28. Use this to start any outreach email;
 log every send and reply in `OUTREACH_LOG.md`.
@@ -61,7 +61,7 @@ about the data, not the brand. Order matters - each one's reply makes the next e
 | L5 | **Breathe London (GLA)** | Its sensors fill the gap our data admits (roadside air). **Its API data is OGL v3.0** (terms effective 2025-06-23, read 2026-10-01): commercial use, including a paid API, is allowed with the attribution "Contains Breathe London data licensed under the Open Government License v3.0" linked to breathelondon.org, no implied endorsement, within rate limits. Keys are approved at the GLA's discretion and revocable, so never make a paid feature depend on one without a fallback. **The site now names "the new Breathe London team"**, with delivery partners Global Action Plan, CERC, Airly, Vodafone, Scotswolds and Ricardo - not Imperial | Ask L1 for an introduction first (L1 works with Breathe London and has a node on Warwick Road); failing that, apply for the API key (organisation type "Other"), describing BOTH the free map and the paid API in "intended use". Never ask permission to commercialise: the licence answers it, and asking implies it does not. **THERE ARE TWO BREATHE LONDON APIS (read from both pages 2026-10-06).** The above is breathelondon.org/developers (the GLA's network): "All data made available through the API is licensed under the UK Open Government Licence v3.0". The OTHER is **breathelondon-communities.org/developers**, run by Imperial Projects (IPROJ) for the Communities network (Clarity sensors): free for NON-commercial use only; "with prior written approval from IPROJ, exploit the Information for commercial purposes ... by combining it with other Information, or by including it in User's own product or application"; attribution "Powered by Breathe London Communities" hyperlinked. For THAT one, asking permission is not optional: its terms require it, and the free map is part of a commercial company's product | **Introduced by L1, 2026-10-01** (three team members, by email). **2026-10-06: a team member replied ("an amazing site") with the COMMUNITIES API's link** - the one needing written approval. Next: ask which network carries the Earl's Court nodes (Warwick Road); use the GLA's OGL API where it has them, and ask IPROJ's written approval for anything only the Communities network holds |
 | L6 | **Imperial College Environmental Research Group** | Ran Breathe London's second phase; since 2025 the network appears to have a new delivery team (L5), so Imperial is no longer the route in. Still a research contact: draft 3B in the research outreach file | Send 3B as a research contact, not as the Breathe London route | After the L1 call (1 Oct) |
 | L7 | **The university hosting the survey** (the form runs on City St George's, University of London's survey platform) | Suggests an academic partner analysing the results | Ask L1 who, rather than guessing; offer the dataset for the analysis | After L1 |
-| L8 | **Geovation (Ordnance Survey)** | Clinic held 2026-09-30 (cut short; the lead offered a follow-up video call). Its accelerator is run with OS and HM Land Registry, and a 2026 priority theme is "Risk & Resilience" - property-level environmental risk, close to what Sky Score is - with up to GBP 20k equity-free funding and partner introductions (search summaries; confirm on geovation.uk) | **Follow-up video call HELD 2026-10-02** (OUTREACH_LOG): advice was to narrow to the flight-path niche, keep freemium (it sets us apart from Crystal Roof, which is part of Geovation), keep going with community groups; Bill invited to Geovation's Slack. Still to ask: next intake and what makes a strong PropTech application, partner introductions, OS/HMLR data licences | Now: join the Slack, thank-you note |
+| L8 | **Geovation (Ordnance Survey)** | Clinic held 2026-09-30 (cut short; the lead offered a follow-up video call). Its accelerator is run with OS and HM Land Registry, and a 2026 priority theme is "Risk & Resilience" - property-level environmental risk, close to what Underflight is - with up to GBP 20k equity-free funding and partner introductions (search summaries; confirm on geovation.uk) | **Follow-up video call HELD 2026-10-02** (OUTREACH_LOG): advice was to narrow to the flight-path niche, keep freemium (it sets us apart from Crystal Roof, which is part of Geovation), keep going with community groups; Bill invited to Geovation's Slack. Still to ask: next intake and what makes a strong PropTech application, partner introductions, OS/HMLR data licences | Now: join the Slack, thank-you note |
 
 **Clean-air campaign groups:** usable, carefully. Unlike Heathrow expansion, "cleaner air"
 has no opposing side, so neutrality is not at stake the same way - but keep to supplying
@@ -73,7 +73,7 @@ context for a large development) and so waits for the rename like rows 5-10.
 ## Community plan (agreed 2026-09-29)
 
 **Goal: be the trusted local source for "what is it like to live here", so B2B
-conversations can say "as used by".** A residents' group citing Sky Score in a
+conversations can say "as used by".** A residents' group citing Underflight in a
 funding bid is worth more to a lender than any advert.
 
 Three strands feeding one loop:
@@ -113,9 +113,9 @@ service brings Online Safety Act duties), Discord/Slack, giveaways, paid ads.
 The working tracker is Bill's spreadsheet (Desktop, not the repo, because it
 holds contact details): Contacts, Community and Insiders tabs.
 
-## Search platforms (row 6): how Sky Score could be on them (added 2026-10-06)
+## Search platforms (row 6): how Underflight could be on them (added 2026-10-06)
 
-Bill asked whether Sky Score could sit on the platforms conveyancers order searches
+Bill asked whether Underflight could sit on the platforms conveyancers order searches
 through, what that needs and what it costs. Researched 2026-10-06; organisations only.
 
 **Who is who.**
@@ -130,7 +130,7 @@ through, what that needs and what it costs. Researched 2026-10-06; organisations
   Property Codes Compliance Board). Lenders increasingly require searches from Code
   subscribers.
 
-**Yes, Sky Score could be on them, by two routes.**
+**Yes, Underflight could be on them, by two routes.**
 - **B, lead with this: our data inside an existing environmental report**, under an API
   licence. The section is in every report, so there is no take-up problem, at a small fee
   per address. What we add that the open DEFRA maps do not: the published flight routes
@@ -284,11 +284,11 @@ current status checked, with a source, before anything is written** (the air-tax
 insolvent). The gates in "Before any email goes out" apply in full, and so does the discipline rule above: nothing
 new starts until one invoice is paid.
 
-| Fit | Who | What Sky Score offers them |
+| Fit | Who | What Underflight offers them |
 |---|---|---|
 | Strongest | eVTOL and vertiport developers (Vertical Aerospace, Skyports, Joby; UK Future Flight Challenge consortia) | Today's aircraft noise around a proposed site, street by street, as a baseline for community consultation |
 | Strongest | Airspace-change sponsors: UK airports consulting under the CAA's CAP1616 process; ACOG, which coordinates the national airspace modernisation programme | A public "what changes on my street" view of routes and noise, which those consultations lack |
-| Channel | Noise-monitoring vendors (Envirosuite / WebTrak, HBK, Casper) | Coverage between their monitors: their readings are points, Sky Score covers every address |
+| Channel | Noise-monitoring vendors (Envirosuite / WebTrak, HBK, Casper) | Coverage between their monitors: their readings are points, Underflight covers every address |
 | Research | ISVR Southampton, Salford Acoustics, the Aerospace Technology Institute, EU Clean Aviation, NASA (air-taxi noise), FAA ASCENT | A validated, open street-level estimate to test against their measurements |
 | Policy | Aviation Environment Federation, Sustainable Aviation (noise road-map), CAA ERCD, HACAN, GACC | Plain-English noise facts per area, from official sources |
 | Lowest | Manufacturers: Airbus, Rolls-Royce, Boeing, CFM (RISE open fan), ZeroAvia | Research or sponsorship at most: they measure at certification points and do not buy street-level estimates |
@@ -300,7 +300,7 @@ that pass the CAA check (see "Never say"); for any other airport, pitch noise le
 
 Heathrow's third-runway consultation runs **27 October to 22 December 2026** (Heathrow's own consultation page, read
 2026-10-31: "From 27 October to 22 December 2026"; it shows no flight paths). For those eight weeks, people under and
-around Heathrow will ask how many planes pass over them. Sky Score is NOT the only source that counts them (corrected
+around Heathrow will ask how many planes pass over them. Underflight is NOT the only source that counts them (corrected
 2026-10-31: a free site already counts flights passing within 2 km of an address from ADS-B tracks, and a paid
 "flight blight" score exists), so never say "only" or "first". Say what is ours: the count by kind of day (west vs
 east), checked against the CAA's monthly totals, beside the official noise, air and flood figures. Bill's call
@@ -380,7 +380,7 @@ Replace everything in [brackets]. Keep them short: one finding, one ask.
 > [One-sentence finding with the number.] It comes from comparing DEFRA's official
 > 2021 noise map, drawn during lockdown, with the CAA's 2025 figures.
 >
-> I built Sky Score (skyscore.co.uk), a free map joining official public data on
+> I built Underflight (underflight.app), a free map joining official public data on
 > noise, air, flood, crime, schools and prices for [N] city regions. I can share
 > the borough-level table and the method behind the finding. The government
 > datasets are under the Open Government Licence; the flight routes come from the
@@ -392,7 +392,7 @@ Replace everything in [brackets]. Keep them short: one finding, one ask.
 
 > Subject: Joined official data on noise, air and flood by area - free for research
 >
-> Sky Score (skyscore.co.uk) joins DEFRA noise and air-quality maps, Environment
+> Underflight (underflight.app) joins DEFRA noise and air-quality maps, Environment
 > Agency flood risk and ONS, DfE and HM Land Registry data on one geography for
 > [N] UK city regions, with the method published, and the crime, price and flood
 > figures checked against their publishers before every release.
@@ -414,7 +414,7 @@ send gates). Lead with one measured fact relevant to their risk, not the product
 
 ## What would make every row easier
 
-**The downloadable dataset is LIVE since 2026-09-28**: `https://skyscore.co.uk/open-data/`
+**The downloadable dataset is LIVE since 2026-09-28**: `https://underflight.app/open-data/`
 (one CSV, 97 UK areas, every column documented and sourced). Link it in every
 journalist, researcher and public-health email. Licence: CC BY-NC 4.0 plus an
 explicit grant for journalism and academic research; bulk resale or product use

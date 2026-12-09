@@ -1,4 +1,4 @@
-# Sky Score security contact (RFC 9116)
+# Underflight security contact (RFC 9116)
 #
 # If you've found a security issue (XSS, IDOR, IAM gap, secret leak,
 # data-source licensing concern, abuse vector — anything you'd want
@@ -9,7 +9,7 @@
 Contact: mailto:support@skyscore.co.uk
 Expires: 2027-05-07T00:00:00.000Z
 Preferred-Languages: en
-Canonical: https://skyscore.co.uk/.well-known/security.txt
+Canonical: https://underflight.app/.well-known/security.txt
 # RFC 9116 `Policy` is the VULNERABILITY DISCLOSURE policy. This pointed at
 # LICENSING.md until 2026-09-07, so a researcher following the file was shown
 # a data-source licence table instead of the safe-harbour terms, the

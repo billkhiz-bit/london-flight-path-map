@@ -50,7 +50,7 @@ import boto3
 DISTRIBUTION_ID = 'EGSSPJKLFL33M'
 MANAGED_SECURITY_HEADERS_POLICY = '67f7725c-6f97-4210-82d7-5512b31e9d03'
 POLICY_NAME = 'sky-score-security-headers'
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 
 # Every feature the site does not use, denied to every origin; geolocation
 # kept for OUR origin only. `geolocation=(self)`, NOT `()`: "Score where I
@@ -140,7 +140,7 @@ def needs_repoint(behaviour, new_id):
 
     The /badge behaviour (2026-09-17) was created with no response-headers
     policy at all, measured by --verify on 2026-09-18: the badge SVG answered
-    on skyscore.co.uk with no HSTS and no X-Frame-Options. An SVG opened as a
+    on underflight.app with no HSTS and no X-Frame-Options. An SVG opened as a
     document runs script, and this one is served from our hostname, so it
     gets the same headers as a page. A behaviour already on the custom
     policy, or on some third policy set deliberately, is left alone.

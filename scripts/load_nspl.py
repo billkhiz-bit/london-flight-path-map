@@ -1,5 +1,5 @@
 """
-Sky Score, ONS NSPL postcode-table loader.
+Underflight, ONS NSPL postcode-table loader.
 
 One-time (per NSPL vintage) batch script that loads every positioned UK
 postcode from the ONS National Statistics Postcode Lookup into the
@@ -273,7 +273,7 @@ VERIFICATION AFTER LOAD (also printed at the end of a clean run):
 
   AWS_PROFILE=flightmap aws dynamodb get-item --table-name london-flight-map-postcodes --key '{"postcode":{"S":"__META__"}}' --region eu-west-2
 
-  curl -s -H "x-api-key: $KEY" "https://api.skyscore.co.uk/v1/score?postcode=SW11+1AA" | jq '.location, .sources[2]'
+  curl -s -H "x-api-key: $KEY" "https://api.underflight.app/v1/score?postcode=SW11+1AA" | jq '.location, .sources[2]'
     sources[2] should credit ONS NSPL with postcodes.io as fallback once
     POSTCODE_TABLE is set on the Lambda.
 """
@@ -1350,7 +1350,7 @@ def run_load(limit, dry_run, workers):
             print(f'  AWS_PROFILE=flightmap aws dynamodb get-item --table-name {TABLE_NAME} '
                   f'--key \'{{"postcode":{{"S":"{key}"}}}}\' --region eu-west-2   -> {expect}')
         print('  curl -s -H "x-api-key: $KEY" '
-              '"https://api.skyscore.co.uk/v1/score?postcode=SW11+1AA" | jq \'.location, .sources[2]\'')
+              '"https://api.underflight.app/v1/score?postcode=SW11+1AA" | jq \'.location, .sources[2]\'')
 
 
 def main():

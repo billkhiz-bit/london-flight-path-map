@@ -1,7 +1,7 @@
 """The /area/ index compares each city's areas in one table (2026-10-25).
 
 A reader in Poland opened 24 London area pages one at a time from /area/, going back to it 22 times, because the
-index listed names only. Each city now has one table: the Sky Score, its five parts and the average price, read
+index listed names only. Each city now has one table: the Underflight, its five parts and the average price, read
 from the facts each area's own page publishes (`compare_cell`), never recomputed.
 
 What can go wrong, and is held here:
@@ -55,8 +55,8 @@ def test_a_figure_not_published_is_a_dash_never_a_number():
 
 def test_a_published_figure_is_the_pages_own():
     _, data = _page('london', 'Hackney')
-    published = next(f['value'] for f in data['facts'] if f['label'] == 'Sky Score')
-    cell = pages.compare_cell('Sky Score', data['facts'])
+    published = next(f['value'] for f in data['facts'] if f['label'] == 'Underflight score')
+    cell = pages.compare_cell('Underflight score', data['facts'])
     assert re.sub(r'<[^>]+>', '', cell) == published.removesuffix(' / 10')
 
 

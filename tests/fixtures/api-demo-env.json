@@ -404,12 +404,12 @@
     "pm25WhoGuidelineUgm3": 5,
     "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
-    "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Sky Score covers",
+    "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Underflight covers",
     "aircraftQuietCoverage": "outside"
    },
    "notices": [
-    "Aircraft noise here is estimated from distance to the nearest airports we hold and from flight-path geometry, not measured. This location is outside every city Sky Score covers, so no measured contour applies.",
-    "Sky Score holds DEFRA's road-noise map for the city-regions it scores, and this postcode is outside all of them. No figure is shown rather than an assumed one."
+    "Aircraft noise here is estimated from distance to the nearest airports we hold and from flight-path geometry, not measured. This location is outside every city Underflight covers, so no measured contour applies.",
+    "Underflight holds DEFRA's road-noise map for the city-regions it scores, and this postcode is outside all of them. No figure is shown rather than an assumed one."
    ],
    "apiVersion": "1.0",
    "methodologyVersion": "5.7",
@@ -491,12 +491,12 @@
     "pm25WhoGuidelineUgm3": 5,
     "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid",
     "aircraftQuietEstimated": 10.0,
-    "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Sky Score covers",
+    "aircraftQuietBasis": "the nearest airports we hold, not measured - this postcode is outside every city Underflight covers",
     "aircraftQuietCoverage": "outside"
    },
    "notices": [
-    "Aircraft noise here is estimated from distance to the nearest airports we hold and from flight-path geometry, not measured. This location is outside every city Sky Score covers, so no measured contour applies.",
-    "Sky Score holds DEFRA's road-noise map for the city-regions it scores, and this postcode is outside all of them. No figure is shown rather than an assumed one."
+    "Aircraft noise here is estimated from distance to the nearest airports we hold and from flight-path geometry, not measured. This location is outside every city Underflight covers, so no measured contour applies.",
+    "Underflight holds DEFRA's road-noise map for the city-regions it scores, and this postcode is outside all of them. No figure is shown rather than an assumed one."
    ],
    "apiVersion": "1.0",
    "methodologyVersion": "5.7",

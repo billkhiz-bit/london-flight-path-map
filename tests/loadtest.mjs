@@ -1,4 +1,4 @@
-// Sky Score /v1/score load harness. No deps (Node 18+ global fetch).
+// Underflight /v1/score load harness. No deps (Node 18+ global fetch).
 // Promoted into the repo after the 2026-07-24 stress-test day (used for the
 // audit load test, the 118k soak, and the post-fix verification probes).
 //

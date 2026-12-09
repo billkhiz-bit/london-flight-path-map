@@ -1,4 +1,4 @@
-"""Who Sky Score is for: one list of audiences, written into the front page and the About page.
+"""Who Underflight is for: one list of audiences, written into the front page and the About page.
 
 WHY (2026-10-22). Bill asked for "who it's for" and "why I built it" to sit together on an About page, while
 the front page keeps its own "Who it is for" (two-thirds of all visits land there). Two hand-kept copies of a

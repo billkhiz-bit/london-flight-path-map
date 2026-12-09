@@ -2,7 +2,7 @@
 
 WHY THIS EXISTS
 ---------------
-"How often do planes pass over here?" is the question Sky Score cannot answer:
+"How often do planes pass over here?" is the question Underflight cannot answer:
 DEFRA's Lden is an energy average, and N65 (flights above 65 dB a day) is
 published for Heathrow alone, as pictures. Bill's ruling, 2026-10-15: answer it
 as accurately as the best available source allows, however long it takes. The

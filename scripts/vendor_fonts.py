@@ -1,4 +1,4 @@
-"""Vendor the Google Fonts used by Sky Score into fonts/ as same-origin assets.
+"""Vendor the Google Fonts used by Underflight into fonts/ as same-origin assets.
 
 Why: loading fonts from fonts.googleapis.com / fonts.gstatic.com transfers every
 visitor's IP address to Google in the US on each page load. Self-hosting removes
@@ -38,7 +38,7 @@ UA = (
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 
-# Sky Score runs TWO typographic systems, and the weight ranges below are the
+# Underflight runs TWO typographic systems, and the weight ranges below are the
 # UNION of what every page asks for. Getting this wrong is silent: declare
 # `font-weight: 400 600` on a variable font and a page requesting weight 300
 # renders clamped at 400, with no console warning and no layout break to notice.
@@ -123,7 +123,7 @@ def main() -> None:
         )
 
     header = (
-        "/* Sky Score self-hosted fonts. GENERATED - do not hand-edit.\n"
+        "/* Underflight self-hosted fonts. GENERATED - do not hand-edit.\n"
         " *\n"
         " * Vendored from Google Fonts on 2026-08-05 so no visitor IP is transferred\n"
         " * to fonts.googleapis.com / fonts.gstatic.com. Latin subset only.\n"

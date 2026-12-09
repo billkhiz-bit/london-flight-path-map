@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# Sky Score preflight — the pre-commit quality gate.
+# Underflight preflight — the pre-commit quality gate.
 #
 # WHY THIS FILE EXISTS (2026-07-27). The gate lied, in both directions, twice
 # in one session:
@@ -232,7 +232,7 @@ advisory_verdict() {
 }
 
 echo
-echo "PREFLIGHT, Sky Score"
+echo "PREFLIGHT, Underflight"
 echo "===================="
 echo
 

@@ -604,7 +604,7 @@ def test_every_city_carries_the_apis_score_and_nothing_else_is_out_of_ten(page):
     sys.path.insert(0, str(REPO_ROOT / 'backend' / 'lambdas' / 'score'))
     import app  # noqa: PLC0415
 
-    rows = dict(re.findall(r'<tr><th scope="row">([^<]*)<span class="co">.*?<span class="sc">Sky Score <b>([\d.]+)</b> / 10', page))
+    rows = dict(re.findall(r'<tr><th scope="row">([^<]*)<span class="co">.*?<span class="sc">Underflight score <b>([\d.]+)</b> / 10', page))
     want = {name: f"{app.calc_score(name, 'bayarea', app.PERSONAS['balanced'])['score']:.1f}"
             for name in app.CITIES['bayarea']['boroughs']}
     assert rows == want

@@ -8,7 +8,7 @@
  *   M-14 The phone's dark legend: the planes steps' darkest swatches read 1.38:1 and 2.36:1 against it, their edge
  *        rgba(0,0,0,0.2) lost on it. Every swatch's edge, laid over the panel's #252524, must stand 3:1 from it.
  *   M-16 The two footers sat inside <main> / <aside>, where a footer is no landmark and its aria-label is dropped:
- *        "Sky Score links" must be a navigation landmark by that name.
+ *        "Underflight links" must be a navigation landmark by that name.
  * Serves the WORKING TREE; RED-PROOF: SKY_INDEX serves another copy as the map.
  * Run: node tests/map-focus-rings.mjs
  */
@@ -75,9 +75,9 @@ console.log('Desktop, 1366');
     const r = await ring(page, sel);
     check(`${name} takes the site's focus ring`, isSiteRing(r), JSON.stringify(r));
   }
-  const named = await page.getByRole('navigation', { name: 'Sky Score links' }).count();
+  const named = await page.getByRole('navigation', { name: 'Underflight links' }).count();
   const footers = await page.evaluate(() => document.querySelectorAll('footer[aria-label]').length);
-  check('the footer links are a navigation landmark named "Sky Score links"', named >= 1 && footers === 0, `navigation ${named}, named footers ${footers}`);
+  check('the footer links are a navigation landmark named "Underflight links"', named >= 1 && footers === 0, `navigation ${named}, named footers ${footers}`);
   await page.close();
 }
 

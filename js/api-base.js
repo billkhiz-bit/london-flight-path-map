@@ -1,4 +1,4 @@
-// Single source of truth for the Sky Score API Gateway base URL.
+// Single source of truth for the Underflight API Gateway base URL.
 //
 // Loaded as a classic <script src=> before any inline JS that uses API_BASE.
 // Sets window.API_BASE so inline scripts can pull it via:

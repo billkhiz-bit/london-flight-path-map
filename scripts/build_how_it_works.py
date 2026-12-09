@@ -142,7 +142,7 @@ def coverage() -> str:
     areas, regions = sum(len(cfg['boroughs']) for cfg in uk), len(uk)
     nyc = len(app.CITIES['nyc']['boroughs'])
     bay = len(json.loads(BAY_AREA.read_text(encoding='utf-8'))['features'])
-    return (f'<p>Sky Score covers {areas} council areas in {regions} UK city regions, plus New York\'s {nyc} boroughs '
+    return (f'<p>Underflight covers {areas} council areas in {regions} UK city regions, plus New York\'s {nyc} boroughs '
             f'and {bay} Bay Area cities.</p>\n')
 
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Assembles the Capacitor `www/` directory from the parent Sky Score
+// Assembles the Capacitor `www/` directory from the parent Underflight
 // web project. Run via `npm run build:web` before `npx cap sync`.
 //
 // We deliberately don't symlink — Capacitor's WebView treats `www/` as

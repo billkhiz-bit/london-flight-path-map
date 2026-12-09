@@ -1,4 +1,4 @@
-Sky Score shows what the official figures say about a place: aircraft and road noise, air quality, flood risk and the planes overhead, beside prices, crime, schools, transport and healthcare. Search a postcode, a place or a council area. Every figure names its source and its year.
+Underflight shows what the official figures say about a place: aircraft and road noise, air quality, flood risk and the planes overhead, beside prices, crime, schools, transport and healthcare. Search a postcode, a place or a council area. Every figure names its source and its year.
 
 WHAT YOU GET
 
@@ -17,7 +17,7 @@ COVERAGE
 
 HOW IT WORKS
 
-The method and every source are published at skyscore.co.uk/how-it-works. A modelled figure is called modelled; only a monitor's reading is called measured. This is information, not advice: not a survey, a valuation or a conveyancing search.
+The method and every source are published at underflight.app/how-it-works. A modelled figure is called modelled; only a monitor's reading is called measured. This is information, not advice: not a survey, a valuation or a conveyancing search.
 
 PRIVACY
 

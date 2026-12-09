@@ -1,4 +1,4 @@
-# fastlane configuration for Sky Score
+# fastlane configuration for Underflight
 
 Two-platform fastlane setup. Read this before running any `fastlane` or `make` target that touches the App Store / Play Console.
 

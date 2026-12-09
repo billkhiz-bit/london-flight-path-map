@@ -3,7 +3,7 @@ One-shot script to remove em dashes (U+2014) and en dashes (U+2013) from
 user-facing repo files. Replaces them with idiomatic British-English
 substitutes:
 
-  ' — '     ->  ', '       (the most common pattern, e.g. "Sky Score — data")
+  ' — '     ->  ', '       (the most common pattern, e.g. "Underflight — data")
   '—'       ->  ', '       (rare bare-em-dash form)
   ' – '     ->  '-'        (en dash with spaces, treat as hyphen)
   '–'       ->  '-'        (bare en dash)

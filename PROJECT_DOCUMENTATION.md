@@ -1,4 +1,4 @@
-# Sky Score - Complete Project Documentation
+# Underflight - Complete Project Documentation
 
 > **Refreshed 2026-09-07** against the live stack after an audit found this file stale on every headline fact - Lambda count, methodology version, component count, city coverage, the crime source, the transport source, and `POST /v1/chat`, which it described as removed while it was deployed and billable. `README.md` markets this repo as "source-available for inspection and methodology audit", which makes this a diligence artefact.
 
@@ -6,14 +6,14 @@ _Last full refresh: 2026-07-24 (audit item I14)._
 
 ## Project Overview
 
-**Sky Score** is a noise + livability data product for UK and NYC property. Two surfaces:
+**Underflight** is a noise + livability data product for UK and NYC property. Two surfaces:
 
 - **Consumer site**, public, free, no sign-up. Helps renters and buyers see the structural data (aircraft noise, road noise, schools, crime, transport, healthcare) that listings sites are commercially incentivised not to surface. London + NYC, postcode/ZIP-level for both.
 - **B2B API** (`/v1/score`, `/v1/score/batch`, `/v1/regions`), productised endpoint for property data aggregators, conveyancers, and Sharia-compliant home-finance providers. Methodology fully published, OpenAPI 3.0 spec, free tier 10,000 requests/month = 10,000 scores (batch is denied to free keys, so requests and scores are the same unit), self-service signup at `/v1/signup`.
 
 Coverage today: 33 London boroughs (postcode resolution via DEFRA Lden raster + Haversine fallback) + 5 NYC boroughs (~182 residential ZIPs, ~110 with per-ZIP centroids).
 
-**Live URL:** https://skyscore.co.uk
+**Live URL:** https://underflight.app
 **API:** https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/
 **Methodology:** [METHODOLOGY.md](./METHODOLOGY.md) (**v4.0**, 2026-08-29)
 **GitHub:** https://github.com/billkhiz-bit/london-flight-path-map
@@ -30,7 +30,7 @@ Coverage today: 33 London boroughs (postcode resolution via DEFRA Lden raster + 
 | **AWS Lambda** | **8** functions (Python 3.11); 4 of the 5 former Bedrock AI Lambdas live in git history only, `chat` having been restored 2026-08-06 | eu-west-2 |
 | **Amazon API Gateway** | REST API with CORS, per-route throttling, Usage Plans | eu-west-2 |
 | **Amazon S3** | Static website hosting | eu-west-2 |
-| **Amazon CloudFront** | Global CDN with HTTPS, custom domain `skyscore.co.uk` | Global |
+| **Amazon CloudFront** | Global CDN with HTTPS, custom domain `underflight.app` | Global |
 | **Amazon DynamoDB** | Favourites + DEFRA noise raster + signup audit log | eu-west-2 |
 | **AWS SAM/CloudFormation** | Infrastructure as code | eu-west-2 |
 | **AWS IAM** | Least-privilege access control (tag-condition scope-down on signup `apigateway:DELETE`) | Global |
@@ -332,9 +332,9 @@ Tests: `tests/test_score_bulk.py`, 22 offline tests covering the customer contra
 
 ## Mobile / Native Apps (Wave 13)
 
-Sky Score has three install paths sharing the same `index.html`:
+Underflight has three install paths sharing the same `index.html`:
 
-1. **Web** at <https://skyscore.co.uk/> (no install)
+1. **Web** at <https://underflight.app/> (no install)
 2. **PWA** via web manifest + service worker (Add to Home Screen on any modern browser)
 3. **Native iOS / Android** via Capacitor wrapper at `mobile/`. iOS built by Codemagic in cloud Mac (no local Mac available); Android built locally via Android Studio + gradle on Windows. Distributed via App Store + Play Store. Mirrors the Noor app's proven workflow.
 
@@ -422,13 +422,13 @@ The former AI endpoints (`/chat`, `/multi-agent`, `/analyze-image`, `/analyze-do
 ## File Structure
 
 ```
-Sky Score/
+Underflight/
 |-- index.html # Frontend SPA (~8,200 lines)
 |-- pricing.html # /pricing — pilot + tier ladder (added 2026-07-23)
 |-- privacy.html # /privacy — privacy policy
 |-- api/index.html # /api/ — B2B landing page
 |-- score-demo/ # B2B API tester + OpenAPI spec + Swagger UI
-|-- prototype/index.html # Sky Score Radar (Three.js 3D visualisation)
+|-- prototype/index.html # Underflight Radar (Three.js 3D visualisation)
 |-- HACKATHON_SUBMISSION.md # Devpost submission text
 |-- PROJECT_DOCUMENTATION.md # This file
 |-- AUDIT_REPORT.md # Code audit findings

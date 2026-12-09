@@ -73,7 +73,7 @@ async function main() {
   // Pass/fail summary
   const pass =
     checks.manifestLink &&
-    checks.manifestName === 'Sky Score' &&
+    checks.manifestName === 'Underflight' &&
     checks.manifestScope === '/' &&
     checks.manifestIcons >= 2 &&
     checks.swRegistered &&

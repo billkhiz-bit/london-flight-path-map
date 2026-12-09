@@ -171,7 +171,7 @@ def test_a_page_reads_its_sectors_and_says_how_much_was_measured():
     assert '30 of its 40 postcodes measured, the ones in Richmond upon Thames' in html
     assert 'On an edge: the postcode is on the edge of a flight path' in html
     assert '<form class="check" action="/" method="get">' in html and 'name="postcode"' in html
-    assert '<link rel="canonical" href="https://skyscore.co.uk/planes-overhead/tw9/" />' in html
+    assert '<link rel="canonical" href="https://underflight.app/planes-overhead/tw9/" />' in html
     assert '<a href="/area/london/richmond-upon-thames/">' in html
     assert '<a href="/planes-overhead/tw10/">TW10</a>' in html
     # one script that runs (the counter) and one that does not: the breadcrumb for search engines (2026-11-02)
@@ -258,8 +258,8 @@ def test_a_sitemap_date_is_the_day_its_page_last_changed(tmp_path):
     assert manifest['planes-overhead/tw10/index.html']['changed'] == '2026-11-15'
     sitemap = (tmp_path / 'sitemap-planes.xml').read_text(encoding='utf-8')
     locs = [line.split('<loc>')[1].split('</loc>')[0] for line in sitemap.splitlines() if '<loc>' in line]
-    assert locs == ['https://skyscore.co.uk/planes-overhead/', 'https://skyscore.co.uk/planes-overhead/tw9/',
-                    'https://skyscore.co.uk/planes-overhead/tw10/']
+    assert locs == ['https://underflight.app/planes-overhead/', 'https://underflight.app/planes-overhead/tw9/',
+                    'https://underflight.app/planes-overhead/tw10/']
     assert '/tw9/</loc><lastmod>2026-10-28<' in sitemap and '/tw10/</loc><lastmod>2026-11-15<' in sitemap
 
 
@@ -516,7 +516,7 @@ def test_a_council_page_gives_each_district_its_own_figures_and_the_borough_its_
     assert 'Average price' not in html and 'Prices: HM Land Registry' not in html  # the four, nothing else
     assert 'Aviation noise context: DEFRA' in html and 'Flood risk: EA' in html
     assert f'<a href="{LINK}">' in html and 'open until 22 December 2026' in html
-    assert 'Sky Score takes no side in the consultation.' in html
+    assert 'Underflight takes no side in the consultation.' in html
     for pattern in _load_wording().FREQUENCY:
         assert not re.search(pattern, html, re.IGNORECASE), pattern
 
@@ -569,7 +569,7 @@ def test_the_band_names_each_council_page_in_the_pack_while_it_is_open():
     assert 'href="/planes-overhead/heathrow-consultation/"' in html, 'the hub is the button'
     assert 'each of the 2 councils' in html and 'The 2 councils' in html, "the count is the index's, never typed"
     assert 'open until 22 December 2026' in html
-    assert 'not those of a third runway' in html and 'Sky Score takes no side in the consultation.' in html
+    assert 'not those of a third runway' in html and 'Underflight takes no side in the consultation.' in html
 
 
 def test_the_band_is_open_on_its_last_day_and_the_planes_pages_after_it():

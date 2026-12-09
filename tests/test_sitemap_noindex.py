@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import build_area_pages as bap  # noqa: E402
 
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 
 
 class SitemapNoindex(unittest.TestCase):

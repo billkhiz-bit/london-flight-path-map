@@ -32,7 +32,7 @@ async function run() {
   const logoDataUrl = `data:image/png;base64,${logoBytes.toString('base64')}`;
 
   const html = `<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><title>Sky Score</title>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Underflight</title>
 <style>
   html, body { margin: 0; padding: 0; width: 1024px; height: 500px; }
   body {
@@ -53,7 +53,10 @@ async function run() {
     font-weight: 800;
     letter-spacing: -0.02em;
     line-height: 0.95;
-    margin: 0 0 18px 0;
+    /* The gradient is clipped to the text's box, and at this line height a descender (the g of the
+       name) falls below it and was cut off: the padding extends the box, the margin keeps the spacing. */
+    padding-bottom: 0.2em;
+    margin: 0 0 calc(18px - 0.2em) 0;
     background: linear-gradient(180deg, #ffffff 0%, #c9d6e6 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -82,8 +85,8 @@ async function run() {
 </style></head>
 <body>
   <div class="text">
-    <h1>Sky&nbsp;Score</h1>
-    <p class="tag">UK postcode noise &amp; livability — score where you are.</p>
+    <h1>Underflight</h1>
+    <p class="tag">UK postcode noise &amp; liveability — score where you are.</p>
     <p class="sub">DEFRA noise maps · HM Land Registry · NHS · TfL · independent, open methodology</p>
   </div>
   <div class="logo"><img src="${logoDataUrl}" alt=""></div>

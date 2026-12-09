@@ -544,7 +544,7 @@ inherit all four inputs with no new integration.
 
 ## Measured air quality, beside the modelled maps (researched 2026-10-07)
 
-Sky Score's air quality is DEFRA's background maps: MODELLED, annual, 1 km (PCM when this was written; DEFRA's
+Underflight's air quality is DEFRA's background maps: MODELLED, annual, 1 km (PCM when this was written; DEFRA's
 CMAQ-Urban model from the 2025 year, rolled 2026-12-01). The
 question was which MEASURED sources could sit beside them, in the UK and the US, and
 whether their licences allow a free site, paid reports and a paid API. Every licence

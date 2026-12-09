@@ -2,7 +2,7 @@
 
 /llms.txt is a plain summary of the site for language-model tools (llmstxt.org): a title, a one-paragraph summary,
 then sections of links. Its words are held by tests/test_public_wording.py like every published page; this file
-holds the rest: the coverage sentence is the site's own (how-it-works says it), every skyscore.co.uk link is a page
+holds the rest: the coverage sentence is the site's own (how-it-works says it), every underflight.app link is a page
 in a sitemap, the only outside link is the methodology the site's own footer links, and the Makefile uploads it.
 """
 import re
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # the wording gate, read as a module
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 # The numbers must match, and the sentence ends at "cities." (Bill, 2026-11-07): "(facts only)" left it the day the
 # site began to score the Bay Area, so a bracket coming back after "cities" no longer matches.
 COVERAGE = re.compile(r'(\d+) council areas in (\d+) UK city regions, plus New York\'s (\d+) boroughs and (\d+) Bay Area '

@@ -4,7 +4,7 @@
 WHY THIS EXISTS
 ---------------
 The sitemap listed eight URLs and every one of them was a product or marketing
-page. The map is client-side, so a crawler fetching skyscore.co.uk gets a shell
+page. The map is client-side, so a crawler fetching underflight.app gets a shell
 and no scores - which means the organic surface was not weak, it was absent.
 There was nothing for anyone to find and nothing for the badge (D2) to link
 back to.
@@ -71,7 +71,7 @@ _BOROUGH_EXTRA = json.loads(
 )
 
 OUT = REPO / 'area'
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 # A page below this many real figures is not worth publishing. Six is what the
 # thinnest covered borough carries (score, four components, one price figure).
 MIN_FACTS = 6
@@ -354,7 +354,7 @@ def gather(city: str, borough: str) -> dict | None:
         # from the response (context.growthRankInCity), like priceRankInCity.
         if basis == 'real':
             growth_note = (
-                f'Price trend {basis_note}scored against every borough Sky Score covers in this '
+                f'Price trend {basis_note}scored against every borough Underflight covers in this '
                 'currency, not just this city'
             )
         else:
@@ -388,7 +388,7 @@ def gather(city: str, borough: str) -> dict | None:
                         'share that figure)' if shared > 1 else
                         f' - {rank["rank"]} of {rank["of"]} here by price, cheapest first')
 
-    add('Sky Score', f"{body['score']} / 10")
+    add('Underflight score', f"{body['score']} / 10")
     add('Quiet skies', f"{comp.get('quiet')} / 10" if comp.get('quiet') is not None else None)
     add('Affordability', f"{comp.get('afford')} / 10" if comp.get('afford') is not None else None,
         afford_note)
@@ -486,7 +486,7 @@ def gather(city: str, borough: str) -> dict | None:
         # "must not be attributed to ONS" on every run. This page credited ONS
         # for it anyway.
         if key == 'crimeRate' and scoring.get('crimeEstimated'):
-            note = 'Sky Score estimate - ONS publishes no rate for this area'
+            note = 'Underflight estimate - ONS publishes no rate for this area'
         add(label, f'{raw:g}' if isinstance(raw, (int, float)) else str(raw).title(), uk_note(note))
         if key == 'crimeRate' and scoring.get('crimeEstimated'):
             facts[-1]['estimated'] = True
@@ -539,7 +539,7 @@ PAGE = """<!doctype html>
 <meta property="og:description" content="{description}" />
 <meta property="og:url" content="{canonical}" />
 <meta property="og:type" content="article" />
-<meta property="og:site_name" content="Sky Score" />
+<meta property="og:site_name" content="Underflight" />
 <meta name="twitter:card" content="summary" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -685,9 +685,9 @@ PAGE = """<!doctype html>
 </head>
 <body>
 <!-- The site bar, the same on every page since 2026-10-06 (the front page's header.top). -->
-<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Sky Score</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
+<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Underflight</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
 <div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; <a href="/area/">Areas</a> &rsaquo; {city_label}</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; <a href="/area/">Areas</a> &rsaquo; {city_label}</nav>
 {crumbs_ld}
 <main data-city="{city}" data-borough="{borough}">
 <h1>{borough} noise and liveability</h1>
@@ -696,7 +696,7 @@ PAGE = """<!doctype html>
 <section class="{card_class}" aria-label="The answer for {borough}">
 {card_main}
 <div class="card-score">
-<div class="headline" data-fact><span class="n">{score}</span><span class="of">Sky Score out of 10; on every score here, 10 is best</span></div>
+<div class="headline" data-fact><span class="n">{score}</span><span class="of">Underflight out of 10; on every score here, 10 is best</span></div>
 <div class="bar big" aria-hidden="true"><i style="width:{score_width}%;background:{score_colour}"></i></div>
 {us_scales}
 <dl class="scores">
@@ -719,7 +719,7 @@ Figures are for the whole {unit}; a single address can differ{map_note}.</p>
 </main>
 
 <footer>
-<p><a href="/">Sky Score</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+<p><a href="/">Underflight</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
 </footer>
 </div>
 <script type="module" src="/js/count.mjs"></script>
@@ -751,15 +751,15 @@ def topics(facts, compact: bool = False) -> str:
 
 # SEARCH RESULTS SHOW ABOUT 60 CHARACTERS OF A TITLE AND 160 OF A DESCRIPTION (the SEO audit of 2026-11-10: 395 of 498
 # planes titles and nearly every description ran past them). ONE rule for the area and planes pages: a title keeps
-# " | Sky Score" only where it fits; a description is the first of its versions, longest first, that fits, never cut
+# " | Underflight" only where it fits; a description is the first of its versions, longest first, that fits, never cut
 # mid-word. tests/test_page_meta.py holds every built page to them.
 TITLE_MAX, DESC_MAX = 60, 160
 
 
 def page_title(*cores: str) -> str:
     for core in cores:
-        if len(f'{core} | Sky Score') <= TITLE_MAX:
-            return f'{core} | Sky Score'
+        if len(f'{core} | Underflight') <= TITLE_MAX:
+            return f'{core} | Underflight'
         if len(core) <= TITLE_MAX:
             return core
     return cores[-1]
@@ -912,7 +912,7 @@ def finding(f: dict, uk: bool, strip: str = '', bars: str = '') -> str:
     if label == 'Recorded crime':
         if uk:
             # ONS publishes no rate for the City of London: the figure is ours, and the sentence must say so.
-            word, unit = (('Estimated crime', "offences per 1,000 residents a year, Sky Score's estimate") if f.get('estimated')
+            word, unit = (('Estimated crime', "offences per 1,000 residents a year, Underflight's estimate") if f.get('estimated')
                           else ('Recorded crime', 'recorded offences per 1,000 residents a year'))
             head = f'{word} is {crime_against_london(float(value))}'
             detail = f'{value} {unit}; the London median is {london_median_said()}.'
@@ -948,7 +948,7 @@ def findings_html(facts: list[dict], uk: bool, drawn: dict[str, tuple[str, str]]
     by_label = {f['label']: f for f in facts}
     if len(by_label) != len(facts):
         raise ValueError('two facts share a label, so one would vanish from the page')
-    placed = {'Sky Score', *SCORE_ROWS, *(label for column in COLUMNS for _, labels in column for label in labels)}
+    placed = {'Underflight score', *SCORE_ROWS, *(label for column in COLUMNS for _, labels in column for label in labels)}
     lost = set(by_label) - placed
     if lost:
         raise ValueError(f'no place on the area page for {sorted(lost)}')
@@ -1100,7 +1100,7 @@ def render(data: dict) -> str:
     # "Cardiff, Cardiff" (audit I7): a borough that shares its city's name is named once.
     place = data['borough'] if data['borough'] == city_label else f"{data['borough']}, {city_label}"
     shown = topics(data['facts'])
-    lead = f"{in_sentence(data['borough'], start=True)} scores {data['score']} out of 10 on Sky Score"
+    lead = f"{in_sentence(data['borough'], start=True)} scores {data['score']} out of 10 on Underflight"
     short = topics(data['facts'], compact=True)
     desc = fit(
         f"{lead}. {shown[0].upper() + shown[1:]} for {place}, {source_clause}.",
@@ -1111,7 +1111,7 @@ def render(data: dict) -> str:
     # A PREVIEW CITY HAS NO MAP, SO ITS PAGE MUST NOT OFFER ONE (2026-09-30).
     #
     # Every page linked to /?city=<city>, and the site IGNORES a city that
-    # CITY_DATA does not hold, so "Open Norwich on the Sky Score map" opened
+    # CITY_DATA does not hold, so "Open Norwich on the Underflight map" opened
     # LONDON's map - the defect a Norwich user had written in about, reached
     # from the page built to fix it. Guarded by tests/area-pages.mjs, which
     # reads the cities the site can open from index.html, not from here.
@@ -1120,7 +1120,7 @@ def render(data: dict) -> str:
             '<div class="cta">\n'
             f'  <p style="margin:0 0 8px;"><strong>Not on the map.</strong> {e(city_label)} is not on the '
             'interactive map: these borough figures are published here and through the API.</p>\n'
-            '  <a href="/area/">See every area Sky Score covers</a>\n'
+            '  <a href="/area/">See every area Underflight covers</a>\n'
             '</div>'
         )
         map_note = ''
@@ -1134,7 +1134,7 @@ def render(data: dict) -> str:
             f'  <p style="margin:0 0 8px;"><strong>See it on the map.</strong> {on_map}</p>\n'
             # /map/ since 2026-10-06, when the front page took / and the full map moved.
             f'  <a href="/map/?city={e(data["city"])}&amp;borough={e(data["borough"].replace(" ", "+"))}">'
-            f'Open {e(data["borough"])} on the Sky Score map</a>\n'
+            f'Open {e(data["borough"])} on the Underflight map</a>\n'
             '</div>'
         )
         map_note = (', and the map shows the routes over each ZIP' if data.get('us_scales')
@@ -1146,7 +1146,7 @@ def render(data: dict) -> str:
         title=e(page_title(f"{data['borough']} noise & liveability score")),
         description=e(desc),
         canonical=f"{SITE}/area/{slug(data['city'])}/{slug(data['borough'])}/",
-        crumbs_ld=breadcrumb_ld([('Sky Score', '/'), ('Areas', '/area/'),
+        crumbs_ld=breadcrumb_ld([('Underflight', '/'), ('Areas', '/area/'),
                                  (data['borough'], f"/area/{slug(data['city'])}/{slug(data['borough'])}/")]),
         city_label=e(city_label),
         topics_cap=e(shown[0].upper() + shown[1:]),
@@ -1200,14 +1200,14 @@ INDEX = """<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Every area Sky Score covers | Sky Score</title>
+<title>Every area Underflight covers | Underflight</title>
 <meta name="description" content="{description}" />
 <link rel="canonical" href="{site}/area/" />
-<meta property="og:title" content="Every area Sky Score covers | Sky Score" />
+<meta property="og:title" content="Every area Underflight covers | Underflight" />
 <meta property="og:description" content="{description}" />
 <meta property="og:url" content="{site}/area/" />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Sky Score" />
+<meta property="og:site_name" content="Underflight" />
 <meta name="twitter:card" content="summary" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
@@ -1278,13 +1278,13 @@ INDEX = """<!doctype html>
 </head>
 <body>
 <!-- The site bar, the same on every page since 2026-10-06 (the front page's header.top). -->
-<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Sky Score</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
+<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Underflight</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
 <div class="wrap">
-<nav class="sub" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; Areas</nav>
+<nav class="sub" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; Areas</nav>
 <main>
 <h1>Every area we cover</h1>
 <p class="sub">{coverage}. Each page carries the published figures behind that area's score.</p>
-<p class="sub">Each city's areas side by side: the Sky Score and its five parts are out of 10, and 10 is best. A dash means that area's page publishes no figure for it.</p>
+<p class="sub">Each city's areas side by side: the Underflight and its five parts are out of 10, and 10 is best. A dash means that area's page publishes no figure for it.</p>
 <p class="sub">All of it in one file: <a href="/open-data/">download the open data (CSV)</a>.</p>
 <p class="sub">The Bay Area's flight paths, city by city: <a href="/bay-area/">the Bay Area page</a>.</p>
 {body}
@@ -1298,7 +1298,7 @@ INDEX = """<!doctype html>
 
 
 # The columns, in the order each area's own page lists them; read from that page's facts, never recomputed.
-COMPARE_COLUMNS = ('Sky Score', 'Quiet skies', 'Affordability', 'Growth', 'Liveability', 'Environment',
+COMPARE_COLUMNS = ('Underflight score', 'Quiet skies', 'Affordability', 'Growth', 'Liveability', 'Environment',
                    'Average price')
 NONE_PUBLISHED = '<td><span aria-hidden="true">&ndash;</span><span class="visually-hidden">none published</span></td>'
 
@@ -1311,7 +1311,7 @@ def compare_cell(label, facts):
     if value is None:
         return NONE_PUBLISHED
     value = str(value).removesuffix(' / 10')
-    return f'<td class="score">{e(value)}</td>' if label == 'Sky Score' else f'<td>{e(value)}</td>'
+    return f'<td class="score">{e(value)}</td>' if label == 'Underflight score' else f'<td>{e(value)}</td>'
 
 
 def compare_table(city, entries) -> str:
@@ -1339,7 +1339,7 @@ def compare_table(city, entries) -> str:
                 'with UK scores.</p>\n')
     return (
         f'<div class="tw" role="region" aria-label="{e(label)}: areas compared" tabindex="0">\n'
-        f'<table class="compare">\n<caption class="visually-hidden">{e(label)}: each area\'s Sky Score, its five '
+        f'<table class="compare">\n<caption class="visually-hidden">{e(label)}: each area\'s Underflight, its five '
         f'parts and its average price</caption>\n<thead><tr><th scope="col">Area</th>{head}</tr></thead>\n'
         f'<tbody>\n{rows}\n</tbody>\n</table>\n</div>\n{note}'
     )
@@ -1566,12 +1566,12 @@ OPEN_DATA_CSV = 'sky-score-boroughs.csv'
 # (column, what it is). The page's table is generated from this list, so the
 # documentation cannot describe a column the file does not have.
 OPEN_DATA_COLUMNS = [
-    ('city', 'Sky Score city key'),
+    ('city', 'Underflight city key'),
     ('city_name', 'City region'),
-    ('borough', 'Borough or district, as Sky Score names it'),
+    ('borough', 'Borough or district, as Underflight names it'),
     ('ons_code', 'ONS local authority code, for joining to other datasets'),
     ('coverage', '"map and API", or "API preview" for areas not yet on the map'),
-    ('score', 'Sky Score, 0-10 (10 is best), with the balanced weighting'),
+    ('score', 'Underflight, 0-10 (10 is best), with the balanced weighting'),
     ('quiet', 'Quiet skies component, 0-10 (higher is quieter)'),
     ('afford', 'Affordability component, 0-10, national log scale'),
     ('growth', 'Price growth component, 0-10, real terms'),
@@ -1591,7 +1591,7 @@ OPEN_DATA_COLUMNS = [
     ('pm25_ugm3', 'Fine particles (PM2.5), borough average of the DEFRA background annual mean, ug/m3 (WHO guideline 5; blank for API-preview areas)'),
     ('road_noise_above_who_pct', 'Share of postcodes above the WHO 53 dB Lden road guideline (DEFRA Round 4), %'),
     ('flood_medium_or_high_pct', 'Share of postcodes at Medium or High flood risk (Environment Agency, Risk of Flooding from Rivers and Sea), %'),
-    ('methodology_version', 'Sky Score methodology version the scores were computed under'),
+    ('methodology_version', 'Underflight methodology version the scores were computed under'),
     ('price_vintage', 'UK House Price Index month the prices are from'),
 ]
 
@@ -1649,14 +1649,14 @@ OPEN_DATA_PAGE = """<!doctype html>
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Open data - Sky Score</title>
-<meta name="description" content="Download Sky Score's scores and inputs for {n} UK council areas as one CSV: aircraft and road noise, air quality, flood risk, crime, schools and prices." />
+<title>Open data - Underflight</title>
+<meta name="description" content="Download Underflight's scores and inputs for {n} UK council areas as one CSV: aircraft and road noise, air quality, flood risk, crime, schools and prices." />
 <link rel="canonical" href="{site}/open-data/" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="{site}/open-data/" />
-<meta property="og:title" content="Open data - Sky Score" />
-<meta property="og:description" content="Every UK area Sky Score covers in one CSV: aircraft and road noise, air quality, flood risk, crime, schools and prices. Free for non-commercial use." />
-<meta property="og:site_name" content="Sky Score" />
+<meta property="og:title" content="Open data - Underflight" />
+<meta property="og:description" content="Every UK area Underflight covers in one CSV: aircraft and road noise, air quality, flood risk, crime, schools and prices. Free for non-commercial use." />
+<meta property="og:site_name" content="Underflight" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
@@ -1716,13 +1716,13 @@ OPEN_DATA_PAGE = """<!doctype html>
 </head>
 <body>
 <!-- The site bar, the same on every page since 2026-10-06 (the front page's header.top). -->
-<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Sky Score</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
+<nav class="site-top" aria-label="Site"><a class="site-brand" href="/">Underflight</a><button type="button" class="menu-btn" popovertarget="site-nav">Menu</button><div class="site-nav" id="site-nav" popover><button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide">Close</button><a class="nav-cta" href="/map/">Full map</a><a href="/reports/">Reports</a><a href="/how-it-works/">How it works</a><a href="/pricing">Pricing</a><a href="/api/">API</a><a href="/about/">About</a></div></nav>
 <div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; Open data</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; Open data</nav>
 {crumbs_ld}
 <main>
 <h1>Open data</h1>
-<p class="sub">Every UK area Sky Score covers, in one file: the published score, its five components and the figures behind them. {n} areas across {c} city regions. Prices: {vintage} UK House Price Index. Methodology version {methodology}.</p>
+<p class="sub">Every UK area Underflight covers, in one file: the published score, its five components and the figures behind them. {n} areas across {c} city regions. Prices: {vintage} UK House Price Index. Methodology version {methodology}.</p>
 <p><a class="dl" href="/open-data/{csv}" download>Download {csv} (CSV)</a></p>
 
 <h2>Licence and attribution</h2>
@@ -1746,11 +1746,11 @@ OPEN_DATA_PAGE = """<!doctype html>
 <h2 id="planes">Planes overhead, under the ODbL</h2>
 <p>The counts behind the <a href="/planes-overhead/">planes overhead pages</a>, for every postcode in the {planes_districts} postcode districts they cover: from each of {planes_airports} airports ({planes_names}), the average number of planes overhead on each kind of day, {planes_months}.</p>
 <p><a class="dl" href="/open-data/{planes_zip}" download>Download {planes_zip} (a CSV and a README)</a></p>
-<p>The counts are built from adsb.lol's flight tracks, which are under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>, so this file is under the ODbL too: free to use, share and adapt, commercially as well, if you credit "aircraft positions via adsb.lol (ODbL)" and "Sky Score (skyscore.co.uk)" and offer any database you make from it under the ODbL. The Creative Commons licence above is for the council-area file only. The README says what every column means, airport by airport.</p>
+<p>The counts are built from adsb.lol's flight tracks, which are under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>, so this file is under the ODbL too: free to use, share and adapt, commercially as well, if you credit "aircraft positions via adsb.lol (ODbL)" and "Underflight (underflight.app)" and offer any database you make from it under the ODbL. The Creative Commons licence above is for the council-area file only. The README says what every column means, airport by airport.</p>
 <p>{planes_definition}</p>
 </main>
 <footer>
-<p><a href="/">Sky Score</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+<p><a href="/">Underflight</a> &middot; <a href="/map/">Full map</a> &middot; <a href="/reports/">Reports</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/how-it-works/">How it works</a> &middot; <a href="/about/">About</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
 </footer>
 </div>
 <script type="module" src="/js/count.mjs"></script>
@@ -1764,9 +1764,9 @@ OPEN_DATA_PAGE = """<!doctype html>
 # newspaper is a business). A licensor may grant MORE than the licence, never
 # less. Bulk resale or product use needs written permission.
 OPEN_DATA_LICENCE = (
-    'Sky Score’s scores in this file are released under '
+    'Underflight’s scores in this file are released under '
     '<a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0</a>: '
-    'free to use, share and adapt for non-commercial purposes, with credit to "Sky Score (skyscore.co.uk)". '
+    'free to use, share and adapt for non-commercial purposes, with credit to "Underflight (underflight.app)". '
     '<strong>In addition</strong>, journalists may publish figures, tables and charts from it in news reporting, '
     'including in commercial publications, and academic researchers may use it in published research, in each case '
     'with that credit. Reselling the dataset, redistributing it in bulk for commercial purposes, or building it into a '
@@ -1818,7 +1818,7 @@ def open_data_files() -> dict[str, str]:
         n=len(rows), c=len({r[0] for r in rows}), site=SITE, csv=OPEN_DATA_CSV,
         vintage=e(app.SNAPSHOT_VINTAGE_LABEL), methodology=e(app.METHODOLOGY_VERSION),
         licence=OPEN_DATA_LICENCE, columns=columns, caa_year=caa_contour_year(),
-        crumbs_ld=breadcrumb_ld([('Sky Score', '/'), ('Open data', '/open-data/')]), **planes_offer())
+        crumbs_ld=breadcrumb_ld([('Underflight', '/'), ('Open data', '/open-data/')]), **planes_offer())
     return {OPEN_DATA_CSV: open_data_csv(rows), 'index.html': page}
 
 

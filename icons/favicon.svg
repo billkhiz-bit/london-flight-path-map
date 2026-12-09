@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Sky Score favicon (browser tab, bookmark, search result). Deliberately
+  Underflight favicon (browser tab, bookmark, search result). Deliberately
   NOT icons/icon.svg: at 16px that icon's rings, ticks and glow vanish and
   it reads as a dark square with an orange dot. This keeps the same disc
   and plane, scaled up to fill the square. The app icon (installs, App

@@ -393,7 +393,7 @@ def write_sources_file(app, output_path, cities=()):
     """
     path = str(output_path) + SOURCES_SUFFIX
     lines = [
-        'Sky Score — bulk scoring export',
+        'Underflight — bulk scoring export',
         '=' * 60,
         '',
         f'Generated from: {output_path}',

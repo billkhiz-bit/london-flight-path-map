@@ -4,7 +4,7 @@
   scales down for everything smaller) so capacitor-assets rasterises
   to every required platform variant without quality loss.
 
-  Light theme matches the app's bg colour and Sky Score's overall feel;
+  Light theme matches the app's bg colour and Underflight's overall feel;
   airplane centred at small scale so the splash reads as a branded
   loading screen rather than a blank white box.
 -->
@@ -13,5 +13,5 @@
   <g transform="translate(1166 1166) scale(16.667)" fill="#141414">
     <path d="M21,16v-2l-8-5V3.5C13,2.67 12.33,2 11.5,2C10.67,2 10,2.67 10,3.5V9l-8,5v2l8-2.5V19l-2,1.5V22l3.5-1l3.5,1v-1.5L13,19v-5.5L21,16z"/>
   </g>
-  <text x="1366" y="1900" font-family="'JetBrains Mono', 'Inter', monospace" font-size="56" font-weight="600" letter-spacing="6" text-anchor="middle" fill="#141414">SKY SCORE</text>
+  <text x="1366" y="1900" font-family="'JetBrains Mono', 'Inter', monospace" font-size="56" font-weight="600" letter-spacing="6" text-anchor="middle" fill="#141414">UNDERFLIGHT</text>
 </svg>

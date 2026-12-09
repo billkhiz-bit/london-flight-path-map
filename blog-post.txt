@@ -1,12 +1,12 @@
-How Sky Score Helps Home Buyers Avoid Hidden Aircraft Noise
+How Underflight Helps Home Buyers Avoid Hidden Aircraft Noise
 
 Every year, thousands of home buyers unknowingly purchase properties under flight paths. Aircraft noise is the most common complaint from new homeowners, yet Rightmove, Zoopla, Zillow, and StreetEasy show zero noise data. Buyers discover the problem after signing the contract.
 
-Sky Score is a free, AI-powered tool that changes this. It combines Amazon Nova AI with 10+ live government data sources to give buyers a complete noise and property picture for any location in London or New York before they commit.
+Underflight is a free, AI-powered tool that changes this. It combines Amazon Nova AI with 10+ live government data sources to give buyers a complete noise and property picture for any location in London or New York before they commit.
 
 Who It Helps
 
-First-time buyers are most vulnerable, stretched on budget and lacking experience to ask about flight paths. Sky Score's First-Time Buyer persona weights affordability at 40% while still flagging noise risk, helping buyers avoid costly mistakes.
+First-time buyers are most vulnerable, stretched on budget and lacking experience to ask about flight paths. Underflight's First-Time Buyer persona weights affordability at 40% while still flagging noise risk, helping buyers avoid costly mistakes.
 
 Families need quiet areas with good schools and safe streets. The Family persona weights liveability at 50%, combining school ratings, crime safety, transport access, and healthcare into one score across 290+ neighbourhoods.
 
@@ -16,15 +16,15 @@ Quiet Life seekers simply want peace. The Quiet Life persona weights noise at 50
 
 Investors can identify undervalued neighbourhoods where noise has discounted otherwise strong fundamentals.
 
-The default Balanced persona weights all four factors equally, and is the best starting point for buyers who are still exploring. In total, Sky Score offers five buyer personas - Balanced, Family, Investor, First-Time, and Quiet Life - each instantly re-ranking all 290+ neighbourhoods.
+The default Balanced persona weights all four factors equally, and is the best starting point for buyers who are still exploring. In total, Underflight offers five buyer personas - Balanced, Family, Investor, First-Time, and Quiet Life - each instantly re-ranking all 290+ neighbourhoods.
 
 See the Noise, Not Just the Numbers
 
-Sky Score overlays official government noise contours from DEFRA directly on an interactive map, alongside flight paths, flood risk zones, and air quality data. Buyers can visually confirm whether a property sits under a flight path or inside a noise contour - something no listing site offers.
+Underflight overlays official government noise contours from DEFRA directly on an interactive map, alongside flight paths, flood risk zones, and air quality data. Buyers can visually confirm whether a property sits under a flight path or inside a noise contour - something no listing site offers.
 
 How Amazon Nova Powers It
 
-Sky Score uses a multi-agent orchestration system powered by Amazon Nova. For complex queries, an Orchestrator (Nova 2 Lite) decomposes the question into sub-tasks and invokes three specialist agents in parallel: a Noise Analyst, a Property Researcher, and a Neighbourhood Scorer. Each agent analyses its domain independently, then Nova Pro synthesises their outputs into a unified recommendation.
+Underflight uses a multi-agent orchestration system powered by Amazon Nova. For complex queries, an Orchestrator (Nova 2 Lite) decomposes the question into sub-tasks and invokes three specialist agents in parallel: a Noise Analyst, a Property Researcher, and a Neighbourhood Scorer. Each agent analyses its domain independently, then Nova Pro synthesises their outputs into a unified recommendation.
 
 For simpler queries, Nova 2 Lite responds directly. Nova Pro also handles multimodal analysis: users can upload property photos for glazing and condition assessment, or EPC certificates and building surveys for document extraction. This intelligent routing keeps costs low while delivering deep analysis when needed.
 
@@ -32,16 +32,16 @@ One click also generates a full 7-section Property Intelligence Report covering 
 
 Live Today, Growing Tomorrow
 
-Sky Score covers 33 London boroughs, 5 NYC boroughs, and 290+ individually scored neighbourhoods. It is deployed on AWS CloudFront, free, with no sign-up required.
+Underflight covers 33 London boroughs, 5 NYC boroughs, and 290+ individually scored neighbourhoods. It is deployed on AWS CloudFront, free, with no sign-up required.
 
 What is next: more cities (the architecture supports any city with airports and property data), estate agent widgets to embed noise scores on listing platforms, a mobile app for GPS-based analysis during viewings, and live flight tracking showing real-time aircraft positions.
 
 Encouraging Adoption
 
-Sky Score is live and free today, but reaching the buyers who need it most requires distribution beyond a single URL. The immediate plan is threefold: first, partnering with estate agents to offer an embeddable noise score widget on listing platforms like Rightmove, Zoopla, and Zillow - giving buyers noise data exactly where they already search. Second, working with local councils and citizen advice services to include Sky Score in their home-buying guidance, particularly in boroughs with high aircraft noise impact like Hounslow, Hillingdon, and Queens. Third, building a mobile app that lets buyers check noise levels on-site during property viewings using GPS-based instant analysis.
+Underflight is live and free today, but reaching the buyers who need it most requires distribution beyond a single URL. The immediate plan is threefold: first, partnering with estate agents to offer an embeddable noise score widget on listing platforms like Rightmove, Zoopla, and Zillow - giving buyers noise data exactly where they already search. Second, working with local councils and citizen advice services to include Underflight in their home-buying guidance, particularly in boroughs with high aircraft noise impact like Hounslow, Hillingdon, and Queens. Third, building a mobile app that lets buyers check noise levels on-site during property viewings using GPS-based instant analysis.
 
 The architecture already supports multiple cities. Adding Dubai, Sydney, Tokyo, or Paris requires only mapping local airports, flight paths, and property data into the existing scoring engine. Every new city expands the community of buyers who can make informed decisions.
 
-Aircraft noise affects property values by 10-20% in impacted areas. By making this data free and instant, Sky Score ensures no buyer is surprised after they have committed.
+Aircraft noise affects property values by 10-20% in impacted areas. By making this data free and instant, Underflight ensures no buyer is surprised after they have committed.
 
 Try it now: https://d1oe4ftwutjpf.cloudfront.net

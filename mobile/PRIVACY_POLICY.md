@@ -1,9 +1,9 @@
-# Sky Score — Privacy Policy
+# Underflight — Privacy Policy
 
 **Last updated**: 2026-05-09
 **Effective**: 2026-05-09
 
-This is a draft. Before submission to App Store / Play Store, host this at `https://skyscore.co.uk/privacy` (the URL referenced in `STORE_LISTINGS.md`). Update the date whenever you change the substance.
+This is a draft. Before submission to App Store / Play Store, host this at `https://underflight.app/privacy` (the URL referenced in `STORE_LISTINGS.md`). Update the date whenever you change the substance.
 
 ---
 
@@ -18,9 +18,9 @@ This is a draft. Before submission to App Store / Play Store, host this at `http
 
 ## 1. Who we are
 
-**Sky Score** is operated by Bilal Khizar, an independent developer based in the United Kingdom.
+**Underflight** is operated by Bilal Khizar, an independent developer based in the United Kingdom.
 
-- Website: https://skyscore.co.uk
+- Website: https://underflight.app
 - Contact: support@skyscore.co.uk
 
 For data protection purposes, we act as the **data controller** for the limited data described below.
@@ -31,7 +31,7 @@ For data protection purposes, we act as the **data controller** for the limited 
 
 ### 2a. Data you actively give us
 
-**None.** Sky Score does not require an account, email address, name, phone number, or any other identifying information. There are no sign-up forms, no payment forms, and no surveys.
+**None.** Underflight does not require an account, email address, name, phone number, or any other identifying information. There are no sign-up forms, no payment forms, and no surveys.
 
 ### 2b. Data the app uses temporarily, on your device only
 
@@ -39,7 +39,7 @@ When you tap **"Score where I am"** (native iOS or Android app only):
 
 - Your device's GPS coordinates (latitude + longitude) are read by the app
 - The app sends those coordinates to **api.postcodes.io** (a free UK government postcode lookup service, operated under the Open Government Licence)
-- The response (your nearest UK postcode) is shown to you and used to fetch a Sky Score
+- The response (your nearest UK postcode) is shown to you and used to fetch an Underflight
 - The coordinates are **not** stored, logged, profiled, or shared anywhere else
 
 If you deny the location permission, the rest of the app works normally — you just have to type a postcode manually.
@@ -58,7 +58,7 @@ This is comparable to a server-side log of HTTP requests, with personal data scr
 
 ### 2d. Server logs (AWS)
 
-Sky Score's backend runs on AWS Lambda + API Gateway in the eu-west-2 region (London). API Gateway logs include:
+Underflight's backend runs on AWS Lambda + API Gateway in the eu-west-2 region (London). API Gateway logs include:
 
 - Request timestamp
 - Request path (e.g. `/v1/score`)
@@ -104,7 +104,7 @@ If you'd like the full list with their respective privacy policies, see [SUBPROC
 
 ## 5. Data we receive from public sources
 
-Sky Score's *content* (the underlying scores) is computed from open public data:
+Underflight's *content* (the underlying scores) is computed from open public data:
 
 - DEFRA Strategic Noise Maps (Round 4, 2022)
 - HM Land Registry Price Paid Data
@@ -133,13 +133,13 @@ To exercise these rights, email `support@skyscore.co.uk`.
 
 ## 7. Children
 
-Sky Score has no minimum age requirement and does not knowingly collect data from anyone, including children. The app is rated 4+ on App Store and PEGI 3 / Everyone on Play Store.
+Underflight has no minimum age requirement and does not knowingly collect data from anyone, including children. The app is rated 4+ on App Store and PEGI 3 / Everyone on Play Store.
 
 ---
 
 ## 8. Cookies (web only)
 
-The Sky Score website (skyscore.co.uk) does **not** use cookies. The native iOS and Android apps do not use cookies either.
+The Underflight website (underflight.app) does **not** use cookies. The native iOS and Android apps do not use cookies either.
 
 ---
 

@@ -12,21 +12,21 @@
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 
-<title>SKY SCORE, Terrain Intelligence Prototype</title>
+<title>UNDERFLIGHT, Terrain Intelligence Prototype</title>
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<meta name="description" content="Sky Score Radar: a 3D terrain visualisation of London airspace with simulated flight tracks, noise contours and borough boundaries.">
-<link rel="canonical" href="https://skyscore.co.uk/prototype/">
+<meta name="description" content="Underflight Radar: a 3D terrain visualisation of London airspace with simulated flight tracks, noise contours and borough boundaries.">
+<link rel="canonical" href="https://underflight.app/prototype/">
 <meta name="theme-color" content="#030308">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://skyscore.co.uk/prototype/">
-<meta property="og:title" content="Sky Score Radar · 3D London Airspace">
+<meta property="og:url" content="https://underflight.app/prototype/">
+<meta property="og:title" content="Underflight Radar · 3D London Airspace">
 <meta property="og:description" content="3D terrain visualisation of London airspace with simulated flight tracks, noise contours and borough boundaries.">
-<meta property="og:site_name" content="Sky Score">
+<meta property="og:site_name" content="Underflight">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Sky Score Radar · 3D London Airspace">
+<meta name="twitter:title" content="Underflight Radar · 3D London Airspace">
 <meta name="twitter:description" content="3D terrain visualisation with simulated flight tracks and noise contours.">
 <style>
   /* Self-hosted since 2026-08-05; see scripts/vendor_fonts.py. The vendored
@@ -714,7 +714,7 @@
 
 <!-- Loading -->
 <div id="loading">
-  <div class="logo-text">SKY SCORE</div>
+  <div class="logo-text">UNDERFLIGHT</div>
   <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
   <div class="status-text" id="loading-status">INITIALISING TERRAIN ENGINE</div>
 </div>
@@ -731,7 +731,7 @@
 
   <div id="header">
     <div>
-      <span class="title">SKY SCORE</span>
+      <span class="title">UNDERFLIGHT</span>
       <span class="subtitle" id="header-subtitle">&nbsp; TERRAIN INTELLIGENCE v0.3 &nbsp;·&nbsp; CONNECTING…</span>
     </div>
     <div class="timestamp" id="header-time"></div>
@@ -1824,7 +1824,7 @@ function restoreLiveGroup() { liveGroup.visible = true; }
 const liveLicensed = false;
 if (liveLicensed) {
   throw new Error(
-    'Sky Score Radar: live mode is disabled pending OpenSky licensing. ' +
+    'Underflight Radar: live mode is disabled pending OpenSky licensing. ' +
     'See OPENSKY_LICENSING_EMAIL.md before flipping the liveLicensed flag.'
   );
 }
@@ -2546,7 +2546,7 @@ function buildTicker() {
     `METAR EGLL 291250Z 27012G18KT 9999 FEW040 12/04 Q1013<span class="sep">◆</span>`,
     `ATIS CHARLIE, RWY 27L/27R, TL FL70<span class="sep">◆</span>`,
     `NOISE ABATEMENT: CDA IN EFFECT, MIN ALT 6000FT WITHIN 15NM<span class="sep">◆</span>`,
-    `SKY SCORE TERRAIN INTELLIGENCE v0.2, PROTOTYPE<span class="sep">◆</span>`,
+    `UNDERFLIGHT TERRAIN INTELLIGENCE v0.2, PROTOTYPE<span class="sep">◆</span>`,
   );
   $('ticker-text').innerHTML = msgs.join('');
 }
@@ -2863,7 +2863,7 @@ updateMobileState();
 if (isMobile) enableCollapsiblePanels();
 </script>
 
-<!-- GoatCounter analytics (same tracker as main Sky Score site) -->
+<!-- GoatCounter analytics (same tracker as main Underflight site) -->
 <script type="module" src="/js/count.mjs"></script>
 </body>
 </html>

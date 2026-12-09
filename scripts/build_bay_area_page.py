@@ -117,7 +117,7 @@ VINTAGE = '2023'
 PLACE_STEM = f'cb_{VINTAGE}_06_place_500k'
 COUNTY_STEM = f'cb_{VINTAGE}_us_county_500k'
 CENSUS_URL = f'https://www2.census.gov/geo/tiger/GENZ{VINTAGE}/shp/{{stem}}.zip'
-SITE = 'https://skyscore.co.uk'
+SITE = 'https://underflight.app'
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36'}
 
 # County FIPS (California) -> name and how many incorporated cities and towns
@@ -1194,7 +1194,7 @@ def score_line(name, scores):
     """The city's score under its name: the API's, out of 10, marked where an input is withheld."""
     score, withheld = scores[name]
     mark = '<span aria-hidden="true">*</span><span class="vh"> (an input withheld)</span>' if withheld else ''
-    return f'<span class="sc">Sky Score <b>{score:.1f}</b> / 10{mark}</span>'
+    return f'<span class="sc">Underflight score <b>{score:.1f}</b> / 10{mark}</span>'
 
 
 def order(cities):
@@ -1277,7 +1277,7 @@ PAGE_HTML = """<!doctype html>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://cubitt33.goatcounter.com; connect-src https://cubitt33.goatcounter.com; base-uri 'self'; form-action 'self';">
-<title>Which Bay Area cities are under a flight path? - Sky Score</title>
+<title>Which Bay Area cities are under a flight path? - Underflight</title>
 <meta name="description" content="The published routes into SFO, Oakland and San Jose, drawn over {n} Bay Area cities from the FAA's procedure file. {n_app} cities have a landing path below 3,000 ft." />
 <link rel="canonical" href="{site}/bay-area/" />
 <meta property="og:type" content="article" />
@@ -1358,7 +1358,7 @@ PAGE_HTML = """<!doctype html>
 </head>
 <body>
 <div class="wrap">
-<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Sky Score</a> &rsaquo; Bay Area flight paths</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underflight</a> &rsaquo; Bay Area flight paths</nav>
 <main>
 <h1>Which Bay Area cities are under a flight path?</h1>
 <p class="sub">The published landing, arrival and departure routes of San Francisco (SFO), Oakland (OAK) and San Jose (SJC), drawn over the {n} cities and towns of the four counties around them. The routes come from the FAA's own procedure file and the shading from the federal aircraft noise map. The figures in the table are worked out from those two.</p>
@@ -1381,7 +1381,7 @@ PAGE_HTML = """<!doctype html>
 
 <h2>City by city</h2>
 <p class="small">Ordered by how much of each city the federal noise map shades. That map is the better guide to what is actually flown, but it covers every airfield the Bureau models, not only these three, so each row names the airfield its shading belongs to. Heights are of landing aircraft on the published glide path, above the runway, to the nearest 100 ft. Arrival altitudes are the ones the FAA publishes at a waypoint inside the city, above sea level.</p>
-<p class="small">Under each city is its <strong>Sky Score</strong>, the one the Sky Score API publishes, with balanced weighting. It is on US scales: crime, road noise and flood risk are scored against California's own figures, and prices among these {n} cities alone, so it is not comparable with a UK score, nor with New York's. Price growth is not scored here, because the only price trend held is county-wide. Its aircraft part is an estimate from these routes, fitted to the noise monitors of San Francisco and San Jose airports, not a measurement. A score marked * rests on fewer inputs, because one is withheld rather than estimated; <a href="/map/?city=bayarea">the map</a> shows every input of every city, and why any is withheld.</p>
+<p class="small">Under each city is its <strong>Underflight score</strong>, the one the Underflight API publishes, with balanced weighting. It is on US scales: crime, road noise and flood risk are scored against California's own figures, and prices among these {n} cities alone, so it is not comparable with a UK score, nor with New York's. Price growth is not scored here, because the only price trend held is county-wide. Its aircraft part is an estimate from these routes, fitted to the noise monitors of San Francisco and San Jose airports, not a measurement. A score marked * rests on fewer inputs, because one is withheld rather than estimated; <a href="/map/?city=bayarea">the map</a> shows every input of every city, and why any is withheld.</p>
 <div class="tw" tabindex="0" role="region" aria-label="City by city table">
 <table>
 <caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Flight routes and mapped aircraft noise for {n} Bay Area cities</caption>
@@ -1413,13 +1413,13 @@ PAGE_HTML = """<!doctype html>
 <p class="small"><strong>Flight procedures:</strong> FAA Coded Instrument Flight Procedures (CIFP), cycle {cycle}, effective {effective}. The FAA supplies the CIFP "as is", without warranty of any kind, and neither the FAA nor its personnel is liable for its content or for any use made of it. This page is not for navigation.<br />
 <strong>Aircraft noise:</strong> US Department of Transportation, Bureau of Transportation Statistics, National Transportation Noise Map 2022.<br />
 <strong>City and county boundaries:</strong> US Census Bureau cartographic boundary files, {vintage}.<br />
-<strong>Scores:</strong> home values, US Census Bureau American Community Survey 5-year estimates ({top_code} is its top code); crime, California DOJ OpenJustice over US Census Bureau population estimates; rail access, US Department of Transportation, Bureau of Transportation Statistics, National Transit Map (CC BY 3.0 US); road noise, USDOT Bureau of Transportation Statistics, National Transportation Noise Map 2022; flood risk, FEMA National Flood Hazard Layer; residents, US Census Bureau 2020 Census blocks; the county price trend, Federal Housing Finance Agency, with no FHFA endorsement implied. The aircraft estimate is fitted to SFO's noise monitors (DataSF, PDDL 1.0) and San Jose airport's, with runway use counted by Sky Score from aircraft positions via adsb.lol (ODbL 1.0).</p>
+<strong>Scores:</strong> home values, US Census Bureau American Community Survey 5-year estimates ({top_code} is its top code); crime, California DOJ OpenJustice over US Census Bureau population estimates; rail access, US Department of Transportation, Bureau of Transportation Statistics, National Transit Map (CC BY 3.0 US); road noise, USDOT Bureau of Transportation Statistics, National Transportation Noise Map 2022; flood risk, FEMA National Flood Hazard Layer; residents, US Census Bureau 2020 Census blocks; the county price trend, Federal Housing Finance Agency, with no FHFA endorsement implied. The aircraft estimate is fitted to SFO's noise monitors (DataSF, PDDL 1.0) and San Jose airport's, with runway use counted by Underflight from aircraft positions via adsb.lol (ODbL 1.0).</p>
 
-<h2>About Sky Score</h2>
-<p class="small">Sky Score shows aircraft noise, air quality and flood risk by place, from public data. It covers city regions across England, New York and the Bay Area on <a href="/map/?city=bayarea">the map</a>, where these cities are drawn with their routes and every input of their scores. If your city is not here, or something on this page looks wrong, write to <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a>.</p>
+<h2>About Underflight</h2>
+<p class="small">Underflight shows aircraft noise, air quality and flood risk by place, from public data. It covers city regions across England, New York and the Bay Area on <a href="/map/?city=bayarea">the map</a>, where these cities are drawn with their routes and every input of their scores. If your city is not here, or something on this page looks wrong, write to <a href="mailto:support@skyscore.co.uk">support@skyscore.co.uk</a>.</p>
 </main>
 <footer>
-<p><a href="/">Sky Score</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/open-data/">Open data</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
+<p><a href="/">Underflight</a> &middot; <a href="/area/">All areas</a> &middot; <a href="/open-data/">Open data</a> &middot; <a href="/api/">For developers</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p>
 </footer>
 </div>
 <script type="module" src="/js/count.mjs"></script>

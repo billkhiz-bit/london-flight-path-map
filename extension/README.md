@@ -252,7 +252,7 @@ composite score. The scoring engine stays behind the key.
 
 | Omitted | Why |
 |---|---|
-| Sky Score total + components | `/v1/score` is API-key gated and an extension cannot hold a key. `/v1/environment` deliberately returns measurements only. |
+| Underflight total + components | `/v1/score` is API-key gated and an extension cannot hold a key. `/v1/environment` deliberately returns measurements only. |
 | EPC floor area | `floorArea` comes back empty from the search API (`epc/app.py:186`), so a £/m² comparison is not available. This is the single field that would let the sold-price chart adjust for size. |
 
 **Corrected 2026-08-08:** this table listed EPC and Sold prices as omitted while
@@ -377,7 +377,7 @@ renders them in its footer. Do not drop that footer.
    filing, not after.
 2. **Caching must move server-side.** The session cache here dies with the
    browser; a shared DynamoDB cache in front of `/epc`, `/sold-prices` and
-   `/nhs` is what actually protects skyscore.co.uk from the extension's traffic.
+   `/nhs` is what actually protects underflight.app from the extension's traffic.
 3. **cubitt33 needs its attorney opinion.** A store listing is a durable public
    first use of the mark.
 4. **Portal ToS — stronger than previously recorded (checked 2026-08-08).**

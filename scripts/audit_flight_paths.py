@@ -1,5 +1,5 @@
 """
-Sky Score, FLIGHT_PATHS audit against DEFRA Lden raster.
+Underflight, FLIGHT_PATHS audit against DEFRA Lden raster.
 
 For each polyline in index.html's FLIGHT_PATHS, sample 50 points evenly
 along the path and look up the Lden value at each point in the DEFRA

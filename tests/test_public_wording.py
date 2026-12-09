@@ -379,7 +379,7 @@ AI_ALLOWED = [
     ('privacy.html', r'Amazon Web Services \(Bedrock\)', 'a privacy disclosure of a subprocessor'),
 ]
 # Bill ruled on 2026-10-25 on the two write-ups once pinned here: "The 57 checks" was archived (repo `archive/`,
-# its two S3 copies deleted), and "How Sky Score works" says only that the assistant's question is processed
+# its two S3 copies deleted), and "How Underflight works" says only that the assistant's question is processed
 # in the United States, pointing at the privacy policy. Both now meet the rule like every other page.
 
 # The whole product is never "open government data" or all OGL: UK routes are the UK AIP (NATS)'s.
@@ -537,7 +537,7 @@ class WordingTests(unittest.TestCase):
 
     def test_the_old_name_is_gone(self):
         found = hits(OLD_BRAND, everything(), re.I)
-        self.assertEqual(found, {}, 'the old name in public text (always "Sky Score"):\n' + fmt(found))
+        self.assertEqual(found, {}, 'the old name in public text (always "Underflight"):\n' + fmt(found))
 
     def test_the_heathrow_comparison_is_never_two_models(self):
         # One model on two years: Heathrow's Noise Action Plan 2024-2028 pp. 9 and 38, ERCD Reports 2201 and 2601 (2026-11-06).
@@ -633,9 +633,9 @@ class RulesCatchTheirDefectsTests(unittest.TestCase):
          '<p>A plane every 90 seconds at rush hour.</p>'),
         # llms.txt is plain text, read whole (2026-11-02): the same rules reach it.
         (WordingTests, 'test_ai_only_as_an_event_or_where_it_is_not_used', 'llms.txt',
-         '# Sky Score\n\n> AI-powered property insight for every UK postcode.\n'),
+         '# Underflight\n\n> AI-powered property insight for every UK postcode.\n'),
         (PriceTests, 'test_our_prices_appear_only_on_pricing', 'llms.txt',
-         '- [Pricing](https://skyscore.co.uk/pricing): plans from GBP 499\n'),
+         '- [Pricing](https://underflight.app/pricing): plans from GBP 499\n'),
         # Uploaded JSON is read by its string values (audit M-27, 2026-11-13), nested ones too.
         (WordingTests, 'test_a_defra_map_is_never_called_measured', 'data/aircraft-quiet-london.json',
          '{"count":1,"note":"Quiet scores for the London postcodes DEFRA actually measured."}'),

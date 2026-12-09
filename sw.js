@@ -1,4 +1,4 @@
-// Sky Score service worker.
+// Underflight service worker.
 //
 // Strategy is deliberately mixed by request type, not one-size-fits-all:
 //   - Shell HTML: network-first, fall back to cache. Users see fresh
@@ -211,7 +211,7 @@
 // /open-data/ join /js/ and /data/ as network-first. Both are versionless
 // URLs with mutable contents: preview/hp-engine.js is deployed no-cache and
 // changes on every iteration of the trial, and open-data/sky-score-boroughs.csv
-// is the holder the preview reads every council area's Sky Score from and
+// is the holder the preview reads every council area's Underflight from and
 // rolls with each data vintage. Under the cache-first default in the fetch
 // handler, a device that had ever visited the live site - so, the phone the
 // preview is being tried on - would keep the first engine and the first CSV

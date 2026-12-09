@@ -96,7 +96,7 @@ def fetch(bbox):
     """Overpass's answer for one box, retried ONCE after a minute on a busy server."""
     req = Request(OVERPASS, data=urlencode({'data': query(bbox)}).encode(), headers={
         'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'sky-score/1.0 (https://skyscore.co.uk)',
+        'User-Agent': 'sky-score/1.0 (https://underflight.app)',
     })
     for attempt in (1, 2):
         try:

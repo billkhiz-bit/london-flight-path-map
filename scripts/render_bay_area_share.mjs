@@ -68,10 +68,10 @@ try {
     card.id = 'card';
     card.innerHTML = `
       <div class="words">
-        <p class="brand">SKY SCORE</p>
+        <p class="brand">UNDERFLIGHT</p>
         <p class="title">Which Bay Area cities are under a flight path?</p>
         <p class="sub">The FAA's published routes for SFO, Oakland and San Jose, over 50 cities, with the federal aircraft noise map.</p>
-        <p class="where">skyscore.co.uk/bay-area</p>
+        <p class="where">underflight.app/bay-area</p>
       </div>
       <div class="mapbox"></div>`;
     const box = card.querySelector('.mapbox');

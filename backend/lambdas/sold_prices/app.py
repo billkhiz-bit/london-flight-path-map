@@ -73,7 +73,7 @@ def _concept_id(node):
 
 
 # Price Paid Data's two categories. A: a standard sale at full market value to a private
-# individual, the only one Sky Score's price figures use. B ("additional price paid"):
+# individual, the only one Underflight's price figures use. B ("additional price paid"):
 # repossessions, sales to companies, buy-to-lets identified by a mortgage, power-of-sale
 # transfers, and every property of type 'other'. A HOME can be category B, which the
 # property type alone cannot show (2026-10-19: the map named type 'other' "not a home").
