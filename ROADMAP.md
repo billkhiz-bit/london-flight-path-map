@@ -28,12 +28,18 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 
 > ## START HERE (2026-12-10)
 >
-> **BUILT, waiting for Bill's go to deploy** (branch `sideways-phone`): the full map on a phone held sideways, Bill's pick B
-> of claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV: the map on the left, the answer on the right at full height (246 px at 568x320,
+> **LIVE (late evening, on Bill's "deploy when ready"): the front page's two new sections** (branch `kew-loop`). "One street,
+> taken apart": the Kew film (Blender render v2, the smoother closing) whose figures are buttons, replacing the five-step
+> walkthrough; "Beyond one street" as three tiles (one real Find areas search, the sample report, the API's real answer), the
+> API's tile labelled and edged in orange (Bill's pick C, claude.ai/artifact/27MhhoqecuWeaBpUEPLjy3). Review page
+> claude.ai/artifact/QwqpyNMYCCQ4L5FAZxQhyn. Also fixed with it: a regex lookbehind in `js/home-engine.mjs` (since 4 Nov) that
+> stopped the front page's scripts on Safari before 16.4. New gates `tests/one-postcode.mjs`, `tests/test_one_postcode.py`.
+> Story: `docs/lessons/front-page-and-site.md`.
+> **LIVE ~20:06 (merge `30784220`, on Bill's "yes"):** the full map on a phone held sideways, Bill's pick B of
+> claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV: the map on the left, the answer on the right at full height (246 px at 568x320,
 > where it had 62). An answer only; messages, upright phones and desktops keep their layouts. New gate
-> `tests/sideways-answer.mjs`. Story: `docs/lessons/quality-gates.md`. Needs `web-deploy`.
-> **Also waiting:** Breathe London to 30 November 2026 (121 sensors; PM2.5 up about 0.8 at the middle sensor, from the smoke of
-> 6 to 9 November). Needs `data-deploy`.
+> `tests/sideways-answer.mjs`. Story: `docs/lessons/quality-gates.md`. With it: Breathe London to 30 November 2026 (121
+> sensors; PM2.5 up about 0.8 at the middle sensor, from the smoke of 6 to 9 November) and the LinkedIn links.
 > **Next:** the weekly audit (due 11 Dec), the December news issue by 15 Dec, the planes roll with the NSPL roll (~14 Dec).
 > Open, not built, both on a phone on its side: a message (NOT FOUND, NOT COVERED YET) still lies over Layers, locate and
 > most of the map; the open "More" card covers Legend, locate and Layers, and runs links off the screen at 568x320.

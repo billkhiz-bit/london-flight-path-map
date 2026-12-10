@@ -1462,3 +1462,52 @@ wrap was tried first and measured: "Book a 30-minute demo" then broke at its hyp
 (a sub-pixel rounding at a break point that `nowrap` had hidden), so the other two keep `nowrap`; with the spacing they
 fit anyway (about 283 of 288 px). Measured before and after on 58 boxes at five widths with normal spacing: identical.
 `tests/front-page.mjs` 14 lists anything past the edge outside a box that scrolls or clips; red without the fix (17).
+
+## One postcode, taken apart (2026-12-10, Bill's pick A)
+
+A 7-second Blender loop of Kew became a section of the front page (mock-up claude.ai/artifact/YSQE9pzzSBUJG3JqwgTmB8; B, inside
+step 01, was smaller and replaced the examples). What building it taught:
+
+- **"Near the screen" is not "wanted".** The picture starts 1,287 px down at 1366x900, so a 500 px margin fetched 0.67 MB for
+  every visitor, on arrival. It now waits for a first scroll as well.
+- **The still is the film's last state, not its first.** With a closed still, a film that is late, refused or switched off
+  leaves a picture with nothing to see; and a film that lands late would close the picture under someone reading it. So
+  the still is frame 100, and arriving before the film means it does not play by itself.
+- **A press goes on from what is on show**: the film is put on frame 100 first, then closes and opens. My first version
+  started it, hidden, from its first frame when the film had loaded late.
+- **Labels need no per-frame data.** From 1.6 s the layers' markers are within 10 units in 1080 of where they stop, so five
+  fixed rows, as tall as the gaps between the layers, hold the labels; text made larger grows the rows.
+- **Crop before encoding.** A third of the square render was empty ground: 1080x742 cost what 720x720 had (0.67 against 0.65 MB).
+- **The film is fetched whole, then shown from a blob.** Shown as it arrived, a lost line left the streets half open. Fetched
+  whole it needs no Range request, so `sw.js` is unchanged (a first version had passed Range through it).
+- **The still waits too.** Asked for with the page, it took the line from the example's answer: 0.3 s on a slow phone. It comes
+  with the answer, or with the first scroll.
+- Playwright's Chromium (145) plays H.264, so the film itself is tested, not a stand-in.
+
+### One section, and "Beyond one street" as three tiles (the same day; claude.ai/artifact/TzJ5JaHmsAm5HwMCgoWwiN)
+
+Bill liked neither the film above a five-step walkthrough nor "Beyond one street", and asked for Stitch. Its layouts were
+rebuilt in the site's code with the site's figures: the film IS the walkthrough, and three tiles replace rows and a code sample.
+
+- **An opened card has to fit the row it opens in.** The planes card (three bars and a line) pushed the other labels off their
+  layers by 20 to 45 px from 844 to 1,024 wide. Cards now open in place only where the picture is tall enough (1,060 px of
+  card); anywhere else the same words open under the picture. The test opens every layer in turn at nine sizes: with only the
+  first one open, all nine passed.
+- **Credits in a picture's corner meet its labels.** "© OpenStreetMap" lay on the street's label at four sizes. It sits under
+  Play now, on the empty ground beside the model.
+- **A link deleted with its section can be the page's only one.** The old Reports row and step 05 held the page's only links to
+  the report prices and the free street report; `tests/front-page.mjs` said so. And "Skip to the search" was already handled
+  (audit M-13): a second handler, added to keep a test that had lost its link, undid it. When a test's subject goes, the test
+  goes; never point it at something else and change that to fit.
+- **The tile's map is Find areas' own answer** (`fitExample()`), compared in the test with the tab driven by hand.
+- **"Half in view" can be impossible** (code review). On a laptop at 400% zoom the window is 176 px tall and the picture 375, so
+  a film that waits for half of it closed the picture, hid the figures and never opened. "Enough" is now half the box or
+  three quarters of the window, whichever is less; every size the test had used with motion on was a desktop's.
+- **A press below the map must not stand the example down** (code review): `engaged(way, { acts: false })`, the news strip's
+  rule. On a slow line, Play pressed before the map's files landed left the top of the page empty.
+- **One lookbehind in a regular expression stops a whole module on Safari before 16.4.** The engine had held one since
+  4 November (`c2e12265`), so the front page's search cannot have run there (read from the code, not tried on such a phone);
+  `tests/home-sections.mjs` refuses them in every module the page loads.
+- **A picture that waits goes whole in a `<template>`, never as `<img data-src>`.** An `<img>` with no `src` is not HTML,
+  and html-validate said so in preflight, as it had for the approach strip's 22 tiles (above). None of the section's own
+  tests ran html-validate, so only the full preflight saw it. `showApart()` places a copy of the template's picture.

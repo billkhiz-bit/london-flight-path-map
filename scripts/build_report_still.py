@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The front page's picture of the sample street report: the top of its first page, made from the PDF itself.
 
-WHY THIS EXISTS (front-page-v3, 2026-11-03). Step 05 of the front page's walkthrough SHOWS the report a visitor can
+WHY THIS EXISTS (front-page-v3, 2026-11-03). The front page's "A report for your street" SHOWS the report a visitor can
 make (Bill, 3 Nov night: "a picture of the real sample report's first page, generated from the PDF, never a hand
 copy"). A picture copied by hand goes stale unseen: the sample PDF itself went on saying the CAA's 2024 figure for two
 days after the 1 Nov roll, until the wording gate learned to read PDFs. So the picture is MADE here, from
@@ -34,7 +34,7 @@ MANIFEST = REPO / 'data' / 'report-still-manifest.json'
 HOME = REPO / 'home' / 'index.html'
 SERVED = '/reports/sample-street-report-kew-top.webp'  # home-deploy syncs home/reports/ to /reports/
 
-WIDTH = 960       # pixels across: sharp at twice the walkthrough's ~470 px column
+WIDTH = 960       # pixels across: sharp at twice the tile's ~480 px
 TOP_SHARE = 0.47  # the share of the first page shown, from its top: the title, the four figures, the map and its key
 QUALITY = 82      # WebP quality
 
@@ -114,7 +114,7 @@ def main(argv=None) -> int:
         STILL.write_bytes(data)
         manifest = {
             'about': ('Written by scripts/build_report_still.py --write: the top of the sample street report\'s first '
-                      'page, shown in the front page\'s walkthrough (step 05). Never edit by hand.'),
+                      'page, shown in the front page\'s "A report for your street". Never edit by hand.'),
             'pdf': PDF.relative_to(REPO).as_posix(), 'pdf_sha256': sha256(PDF),
             'still': STILL.relative_to(REPO).as_posix(), 'still_sha256': sha256(STILL),
             'width': w, 'height': h, 'top_share': TOP_SHARE, 'renderer': renderer,

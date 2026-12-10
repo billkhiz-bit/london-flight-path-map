@@ -167,14 +167,14 @@ export function planesLinks(index, postcode, model, today = new Date()) {
   return out;
 }
 
-// ---- the front page's walkthrough, step 04 (front-page-v3, 2026-11-03: Bill's mock v8 v12) ----
-// One airport's answer in a sentence, then its three kinds of day as bars, each with its share of days, coloured as the
+// ---- the front page's example: its tile in the hero and its layer in "One street, taken apart" (2026-11-03, 2026-12-10) ----
+// One airport's answer: its commonest kind of day, then its three kinds of day as bars, each with its share of days, coloured as the
 // full map's planes layer colours that figure (scripts/build_planes_layer.py's steps, read from the layer's index.json).
-// Everything comes from a planesModel(), so the walkthrough can only say what the answer above it says.
+// Everything comes from a planesModel(), so they can only say what the answer above them says.
 
 /** The most a figure can be: a range's top, '<1' as 0, no figure -1. */
 const mostOf = (v) => (v == null ? -1 : v === '<1' ? 0 : Array.isArray(v) ? mostOf(v[1]) : v);
-/** A figure as the walkthrough's bars print it, without "a day" (the heading says it once). */
+/** A figure as the bars print it, without "a day" (the heading says it once). */
 export function shortFigure(v) {
   if (v == null) return 'not measured';
   if (v === 0) return 'none';
@@ -195,33 +195,24 @@ export function stepColour(v, steps = []) {
 const DIR = { westerly: 'west', easterly: 'east' };
 const said = (w) => w && w !== 'none' && w !== 'under 1';
 /**
- * The airport to tell (the busiest, by its top figure) and its commonest one-way kind of day, in words: shared by the
- * walkthrough's sentence and option C's headline (planesLead), so the two always pick the same day and figure.
+ * The airport to tell (the busiest, by its top figure) and its commonest one-way kind of day, in words: shared by
+ * planesWalk() and option C's headline (planesLead), so the two always pick the same day and figure.
  */
 function leadDay(model) {
   const a = model.airports.reduce((best, x) => (Math.max(...x.rows.map((r) => mostOf(r.value))) > Math.max(...best.rows.map((r) => mostOf(r.value))) ? x : best));
   const by = Object.fromEntries(a.rows.map((r) => [r.kind, r]));
   const lead = ['westerly', 'easterly'].map((k) => by[k]).filter(Boolean).sort((x, y) => (y.sharePct ?? 0) - (x.sharePct ?? 0))[0];
-  const other = lead && by[lead.kind === 'westerly' ? 'easterly' : 'westerly'];
-  return { a, lead, other, leadWords: lead && inWords(lead.value), otherWords: other && inWords(other.value) };
+  return { a, lead, leadWords: lead && inWords(lead.value) };
 }
 /**
- * Step 04's content from a planesModel(): { sentence: [{ text, strong }], rows, foot, how }, or null when the model has
- * no airport to tell (then the step shows no figure). With several airports it tells the busiest, by its top figure.
- * The sentence leads with the commonest kind of day only where that kind is one way and more than half of all days
- * ("On most days"); anything else takes the model's own wind sentence.
+ * The example's planes from a planesModel(): { airport, lead, rows, foot, how }, or null when the model has no airport to
+ * tell (then no figure shows). With several airports it tells the busiest, by its top figure.
  */
 export function planesWalk(model, steps = []) {
   if (!model?.airports?.length) return null;
-  const { a, lead, other, leadWords, otherWords } = leadDay(model);
-  const sentence = lead && (lead.sharePct ?? 0) > 50 && said(leadWords) && otherWords
-    ? [{ text: 'On most days, ' }, { text: `${leadWords} planes a day`, strong: true },
-      { text: ` pass over ${model.postcode}: the days ${a.name} flies ${DIR[lead.kind]}. On a day it flies ${DIR[other.kind]}, ` },
-      { text: otherWords, strong: true }, { text: '.' }]
-    : [{ text: a.wind }];
+  const { a, lead, leadWords } = leadDay(model);
   return {
     airport: a.name,
-    sentence,
     // The hero's third tile: the commonest one-way kind of day, or nothing if that day has no planes to tell. Its line
     // (Bill's pick A, 2026-11-13) is how often the airport flew that way over the counted period, read from the file;
     // `yardShort` is the same fact for a narrow tile.
@@ -233,14 +224,14 @@ export function planesWalk(model, steps = []) {
       over: false,
     } : null,
     rows: a.rows.map((r) => ({ kind: r.kind, label: r.label, share: r.share, figure: shortFigure(r.value), bar: r.bar, range: r.range, colour: stepColour(r.value, steps) })),
-    foot: `Planes a day over ${model.postcode} from ${a.name}, ${a.period}. Each kind of day is shown on its own, never averaged together.`,
+    foot: `${a.name}, ${a.period}.`, // whose planes, and when they were counted
     how: model.how,
   };
 }
 
 /**
  * OPTION C, the answer as the headline (review prototype, 2026-11-07): the front page's h1 for this answer, when the
- * planes are what to lead with, or null. One clause, on planesWalk()'s own rule: "On most days" only where one way is over
+ * planes are what to lead with, or null. One clause: "On most days" only where one way is over
  * half of all days and its figure is a single one (never a range); the busiest airport, NAMED, so a postcode under two
  * airports never reads as the sum of them. Only where the full map's planes layer would colour that figure (`steps`, the
  * layer's index.json, through stepColour()): under its first step the layer leaves a postcode blank, and a few planes a day

@@ -80,8 +80,10 @@ manifest.webmanifest|manifest.webmanifest
 home/reports/sample-street-report-kew.pdf|reports/sample-street-report-kew.pdf
 home/reports/sample-street-report-kew-top.webp|reports/sample-street-report-kew-top.webp
 home/reports/sample-area-summary-norwich.pdf|reports/sample-area-summary-norwich.pdf
+home/one-postcode/v2/loop.mp4|one-postcode/v2/loop.mp4
+home/one-postcode/v2/still.webp|one-postcode/v2/still.webp
 '
-# The last five since 2026-11-12 (audit I-11): pwa-deploy's service worker and manifest, and home-deploy's sample
+# The five before the last two since 2026-11-12 (audit I-11): pwa-deploy's service worker and manifest, and home-deploy's sample
 # reports and the front page's picture of one, were uploaded and never compared, so a deploy that skipped pwa-deploy,
 # or left a regenerated sample out, passed unseen.
 

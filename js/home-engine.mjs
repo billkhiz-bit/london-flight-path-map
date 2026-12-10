@@ -62,8 +62,8 @@ const isMapCity = (k) => Object.hasOwn(CITY_NAME, k);
 // GoatCounter has no bounce rate, and "more interactive, fewer bounces" (Bill, 6 Oct) cannot be
 // judged without one. So the front page counts `front-engaged` ONCE per page view, at the first
 // action a visitor takes, and each way in once (`front-search`, `front-example`, `front-city`,
-// `front-map`, and since 2026-11-04 `front-place-pick`, `front-fold-<which>`, `front-walk-<step>`, `front-dev-play`,
-// `front-dev-lang`, `front-full-map`: each the NAME of a control, never a postcode or anything typed): engaged views over views of / is the measure. Only a person's
+// `front-map`, and since 2026-11-04 `front-place-pick`, `front-fold-<which>`, `front-full-map`, and since 2026-12-10
+// `front-apart-play` and `front-apart-<layer>`: each the NAME of a control, never a postcode or anything typed): engaged views over views of / is the measure. Only a person's
 // actions count; a deep link runs search() at boot and is never engagement, so the calls sit
 // on the controls, not in search(). Like every page count, no cookie and no identifier
 // (privacy s2c). A way is recorded only once GoatCounter has taken it, and analytics must
@@ -355,6 +355,7 @@ async function load() {
   if (wantFind && !document.querySelector('.tabs[role="tablist"]')?.hidden) setTab('find', { counted: false, keepCard: true });
   // The map is drawn: from here a search runs at once (the submit handler), and this decides what runs now.
   booted = true;
+  sayReady(true);
   const exampleText = byId('ans-example')?.dataset.pc || '';
   // What runs now. A search the visitor sent while the page loaded is their latest wish: it runs, after a deep link's own
   // (bootFromQuery, above), so it is the answer left on screen, and the example does not come. Otherwise a plain visit
@@ -1295,6 +1296,10 @@ const say = (s) => { if (status) status.textContent = s; };
 // not reach the data just now", which was not true, and a place name fell through to "not found". So until load() has
 // drawn the map (`booted`), a search is held, the latest one only, and load() decides what runs once it can.
 let booted = false;
+// The same moment as a promise, for what waits on it below the map: true once the figures and the map are here, false if
+// they never came.
+let sayReady;
+const mapReady = new Promise((r) => { sayReady = r; });
 let early = null;
 // If load() fails, nothing a search reads will ever arrive: a held search waited for ever on "Looking it up..." (audit
 // M-2, 2026-11-09). It is said plainly instead, now and on every press after. Not a retry: load() binds the page's
@@ -1546,7 +1551,7 @@ async function search(raw, { example = false } = {}) {
   waitLead(true);
   let rendered = false;
   try {
-    // The example's lookup is exampleAnswer()'s, shared with the walkthrough below the map (one request for both); a
+    // The example's lookup is exampleAnswer()'s, shared with the sections below the map (one request for all); a
     // visitor's own search makes its own.
     const ex = example ? await exampleAnswer() : null;
     const geo = example ? { result: ex?.geo ?? null } : await (await fetch(`https://api.postcodes.io/postcodes/${encodeURIComponent(pc.replace(/\s+/g, ''))}`)).json();
@@ -1709,13 +1714,13 @@ async function loadPlanes(postcode) {
   return [await planesFiles.get(district), info];
 }
 
-// ---- the example's figures, for the walkthrough below the map (front-page-v3, 2026-11-03) ----
-// The walkthrough ("From a postcode to a sourced answer", js/home-sections.mjs) SHOWS what a search gives with the
+// ---- the example's figures, for the sections below the map (front-page-v3, 2026-11-03) ----
+// "One street, taken apart" and the API's tile (js/home-sections.mjs) SHOW what a search gives with the
 // example's own answer, never a figure typed into the page: these hand it the same lookups and files the answer
 // above reads. exampleAnswer() is the example's /v1/environment request at its held point, made once and shared with
-// search(), so the walkthrough costs no second one; it resolves to { geo, env } or null (no figures, a failed fetch,
+// search(), so they cost no second one; it resolves to { geo, env } or null (no figures, a failed fetch,
 // a page naming another example), and a failure is retried on the next call, as the planes files are. A deep link never runs the
-// example, so then the walkthrough asks for it itself when it comes near the screen.
+// example, so then the section asks for it itself when it comes near the screen.
 let exampleLoad = null;
 export function exampleAnswer() {
   // The point is held, so arriving asks postcodes.io nothing; it asks OUR API once, at that point (audit M-7, 2026-11-09:
@@ -1735,8 +1740,6 @@ export function exampleAnswer() {
 export const planesFilesFor = (postcode) => loadPlanes(postcode);
 // The nearest airport by the one rule (planesNearest, audit 2026-11-19 I-2/M-7), from the routes this page holds.
 export const planesNearestAt = (lat, lon) => planesNearest(state.proc, lat, lon);
-/** [Breathe London sensors, DEFRA monitors], the answer's own files (fetched once, kept). */
-export const airFiles = () => Promise.all([loadSensors(), loadMonitors()]);
 
 /** A Nearby tile's big figure (Bill's pick A, 2026-11-10: the answer's lower half as tiles, like its top), TAKEN FROM THE
  *  FACT'S OWN WORDS, never worked out again: the distance to an airport or a station, an approach's height, an air
@@ -1762,7 +1765,8 @@ function factRow(label, text) {
 }
 // routesText() speaks in sentences; the list wants what each is about. A sentence it does not recognise is kept whole.
 function routeFacts(text) {
-  return text.split(/(?<=\.)\s+/).filter(Boolean).map((sentence) => {
+  // Split after each full stop, with no lookbehind: Safari before 16.4 refuses a whole module that holds one.
+  return text.replace(/\.\s+/g, '.\n').split('\n').filter(Boolean).map((sentence) => {
     // Both of routesText()'s airport sentences: one whose routes are not drawn (Gatwick, Stansted, Luton) is "Nearest
     // airport", and fell through to a second "Flight paths" row with no Airport row (audit M-4, 2026-11-09). Its own
     // "Routes: ... not drawn here" sentence still says so, under Flight paths.
@@ -2066,6 +2070,25 @@ function findRow(row, showRegion, missed = '') {
     + '</li>';
 }
 
+/**
+ * One search by this tab's own rule, for the picture in "Beyond one street": { chips, fits, total, city, paths } with each
+ * council area's outline in a width x height box, or null where this page cannot answer it (the figures or the outlines did
+ * not load). The picture can only show what the tab would: the same rows, conditions and test, nothing typed.
+ */
+export async function fitExample({ city, budget, want }, width, height) {
+  if (!(await mapReady)) return null;
+  const chosen = FIT_CONDITIONS.filter((c) => c.key === want);
+  const rows = fitRows().filter((r) => r.city === city);
+  if (!rows.length || !budget || !chosen.length) return null;
+  const fits = new Set(rows.filter((r) => { const j = fitOf(r, chosen, budget); return !j.missed.length && !j.unknown.length; }).map((r) => norm(r.borough)));
+  const outlines = state.city === city ? state.boroughs : await d3.json(`/data/${city}-boroughs.json`);
+  const path = d3.geoPath(d3.geoMercator().fitExtent([[2, 2], [width - 2, height - 2]], outlines));
+  const paths = outlines.features.map((f) => ({ d: (path(f) || '').replace(/(\.\d)\d+/g, '$1'), fits: fits.has(norm(featureName(f))) }));
+  // Every area that fits is on the picture, or the count beside it would be of something else.
+  if (paths.filter((x) => x.fits).length !== fits.size || paths.length !== rows.length) return null;
+  return { chips: [`Under ${gbp(budget)}`, ...chosen.map((c) => `Near ${c.label}`)], fits: fits.size, total: rows.length, city: rows[0].city_name, paths };
+}
+
 let fitShowAll = false;
 let fitNow = { fits: [], chosen: false }; // what the list shows, which the map shades
 function updateFit() {
@@ -2351,23 +2374,12 @@ function bindFit() {
       hero?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
     });
   }
-  // The walkthrough's "Check my area" links #pc. It must bring the check tab back, or with Find areas open it scrolls to a
-  // hidden panel and does nothing (review 2026-10-23). "Who it is for"'s "Search a postcode" (/#check) went with its card
-  // on 2026-11-23 (Bill's pick A of the front-page review).
-  for (const a of document.querySelectorAll('.walk-yours a[href="#pc"]')) {
-    a.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      setTab('check');
-      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      hero?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-      byId('pc')?.focus({ preventScroll: true });
-    });
-  }
   tablist.hidden = false;
 }
 
 load().catch((e) => {
   bootFailed = true;
+  sayReady(false);
   // A search held while it loaded is answered now, and the example's frame gives way: nothing is coming to fill it.
   const held = early !== null;
   early = null;

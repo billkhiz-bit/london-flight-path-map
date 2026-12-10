@@ -173,18 +173,15 @@ check('the district page and the consultation pack, linked only where they exist
 const STEPS = [{ step: 1, from: 10, colour: '#dc8a4a' }, { step: 2, from: 50, colour: '#c2622a' },
   { step: 3, from: 100, colour: '#9a4316' }, { step: 4, from: 200, colour: '#662809' }];
 
-check('walkthrough: Kew in one sentence, then west, both ways, east in the layer\'s colours', () => {
+check('the example: Kew\'s kinds of day, west, both ways, east, in the layer\'s colours', () => {
   const w = planesWalk(planesModel(TW9, INFO, 'TW9 3PZ', NAMES), STEPS);
-  assert.equal(w.sentence.map((p) => p.text).join(''),
-    'On most days, about 310 planes a day pass over TW9 3PZ: the days Heathrow flies west. On a day it flies east, about 4.');
-  assert.deepEqual(w.sentence.filter((p) => p.strong).map((p) => p.text), ['about 310 planes a day', 'about 4']);
   assert.deepEqual(w.rows.map((r) => [r.label, r.share, r.figure, r.colour]), [
     ['Flying west', '56% of days', '310', '#662809'],
     ['Both ways', '15% of days', '168', '#9a4316'],
     ['Flying east', '29% of days', '4', null],
   ]);
   assert.deepEqual(w.rows[0].bar, [0, 310 / 400], "the bar is the model's own, on the file's scale");
-  assert.equal(w.foot, 'Planes a day over TW9 3PZ from Heathrow, January to August 2026. Each kind of day is shown on its own, never averaged together.');
+  assert.equal(w.foot, 'Heathrow, January to August 2026.');
 });
 
 check('the hero\'s tile: the commonest one-way day, its figure from the model, and nothing if that day has no planes', () => {
@@ -196,17 +193,12 @@ check('the hero\'s tile: the commonest one-way day, its figure from the model, a
     { figure: '4', words: 'planes a day, flying east', yard: 'Heathrow flew east on 56% of days', yardShort: 'East on 56% of days', over: false });
 });
 
-check('walkthrough: no "most days" unless one way is over half of all days, and never a range in the sentence', () => {
-  const even = { ...INFO, airports: { ...INFO.airports, LHR: { ...INFO.airports.LHR, share_pct: { westerly: 50, easterly: 35, mixed: 15 } } } };
-  const w = planesWalk(planesModel(TW9, even, 'TW9 3PZ', NAMES), STEPS);
-  assert.equal(w.sentence.length, 1);
-  assert.match(w.sentence[0].text, /^Planes land and take off into the wind/);
+check('the example: a range keeps both its ends, coloured by the busier one', () => {
   const edge = planesWalk(planesModel(TW3, INFO, 'TW3 3QL', NAMES), STEPS);
-  assert.doesNotMatch(edge.sentence.map((p) => p.text).join(''), /On most days/);
   assert.deepEqual(edge.rows.map((r) => [r.figure, r.colour]), [['7 to 339', '#662809'], ['3', null], ['none', null]]);
 });
 
-check('walkthrough: several airports tell the busiest; nothing to tell is null; no steps, no colour', () => {
+check('the example: several airports tell the busiest; nothing to tell is null; no steps, no colour', () => {
   const e16 = planesWalk(planesModel(E16, INFO, 'E16 2QD', NAMES), STEPS);
   assert.equal(e16.airport, 'Heathrow');
   assert.equal(planesWalk(planesModel(TW9, INFO, 'TW9 9ZZ', NAMES), STEPS), null);
@@ -219,13 +211,12 @@ check('walkthrough: several airports tell the busiest; nothing to tell is null; 
 });
 
 // OPTION C, THE ANSWER AS THE HEADLINE (review prototype, 2026-11-07): the front page's h1 leads with the planes only in
-// planesWalk()'s own "most days" terms, only where the full map's planes layer would colour the figure, names the airport
+// "most days" only where one way is over half of all days, only where the full map's planes layer would colour the figure, names the airport
 // it counts, and never carries a figure whose caveat it cannot.
-check('headline: Kew leads with its most days, the airport named, in the walkthrough\'s own words', () => {
+check('headline: Kew leads with its most days, the airport named, on the day its tile tells', () => {
   const kew = planesModel(TW9, INFO, 'TW9 3PZ', NAMES);
   assert.equal(planesLead(kew, STEPS), 'On most days, about 310 Heathrow planes a day pass over TW9 3PZ');
-  assert.ok(planesWalk(kew, STEPS).sentence.map((p) => p.text).join('').startsWith('On most days, about 310 planes a day pass over TW9 3PZ'),
-    'the headline and the walkthrough say the same day and figure');
+  assert.equal(planesWalk(kew, STEPS).lead.figure, '310', 'the headline and the tile tell the same day and figure');
   const e16 = planesModel({ ...E16, approx: [], other: [] }, INFO, 'E16 2QD', NAMES);
   assert.equal(planesLead(e16, STEPS), 'On most days, about 104 Heathrow planes a day pass over E16 2QD', 'two airports: the busiest, named, never a sum');
 });

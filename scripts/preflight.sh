@@ -802,8 +802,11 @@ check "news by email strip"             node tests/news-signup.mjs
 # were added. tests/find-words.mjs holds "Describe what you want" (words read into Find areas' choices in the browser).
 check "planes answer: model + links"      node tests/planes-model.mjs
 check "Find areas: words read into choices" node tests/find-words.mjs
-# The walkthrough below the map (2026-11-03): what its noise and air steps say from the example's answer.
-check "walkthrough: noise + air steps"    node tests/home-sections.mjs
+# The sections below the map (2026-11-03): what they say of the example's noise and air, from its answer.
+check "front page: what each layer says"  node tests/home-sections.mjs
+# "One street, taken apart" and "Beyond one street" (2026-12-10): the film arriving, late, refused, unwanted and pressed; its
+# labels, and what each opens, at nine sizes; the tiles' picture against Find areas and their answer against the API's.
+check "one postcode, taken apart"         node tests/one-postcode.mjs
 # /api/'s "Try a request" (2026-11-05): every answer a reader can reach, from real responses, under the page's own policy.
 check "API page: try a request"            node tests/api-demo.mjs
 check "postcode box suggestions"        node tests/place-box.mjs

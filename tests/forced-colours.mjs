@@ -80,11 +80,23 @@ const PAINTED = `window.__painted = (c) => {
   return v.slice(0, 3).map((x, i) => Math.round(a * x + (1 - a) * canvas[i])).join(',');
 };`;
 
+// The front page's planes files are a gitignored build, so they are answered here in their written shape.
+const PLANES = {
+  'airports.json': { classes: ['westerly', 'easterly', 'mixed'], districts: ['TW9'], bar_full: 400, definition: 'Overhead means more than halfway up the sky (48.5 degrees or more).',
+    direction_rule: 'One way.', postcodes_rule: 'PO boxes are left out.', airports: { LHR: { share_pct: { westerly: 56, easterly: 29, mixed: 15 }, months: ['202601', '202608'] } }, credits: ['Flight tracks: adsb.lol (ODbL 1.0)'] },
+  'TW9.json': { district: 'TW9', postcodes: { 'TW9 3PZ': { LHR: [287, 4, 168] } }, none: [], approx: [], other: [] },
+};
+
 /** Each probe's computed styles in one page, read once with forced colours off and once on. */
 async function readBoth(path, ready, probe, { width = 1366, height = 900, setup = null } = {}) {
   const page = await browser.newPage({ viewport: { width, height } });
   await page.addInitScript(() => { try { localStorage.setItem('skipgc', 't'); } catch { /* none */ } });
   await stubLiveApi(page); // js/count.mjs counts nothing from localhost, so it is served as it is
+  await page.route('**/data/planes/*.json', (r) => {
+    const body = PLANES[new URL(r.request().url()).pathname.split('/').pop()];
+    return body ? r.fulfill({ json: body }) : r.fulfill({ status: 404, body: '' });
+  });
+  if (path === '/') await page.route('**/data/planes-layer/index.json', (r) => r.fulfill({ json: { steps: [{ step: 1, from: 10, colour: '#f3c9a2' }, { step: 4, from: 200, colour: '#662809' }] } }));
   await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(ready, null, { timeout: 30000 }).catch(() => {});
   if (setup) await setup(page); // reaches the state to read (a tab, a typed word) once, before either reading
@@ -210,7 +222,7 @@ console.log('The full map on a small phone (400 px)');
 console.log('The front page');
 {
   const { normal, themes } = await readBoth('/', () => document.querySelectorAll('.legend .ramp b').length > 0
-    && document.querySelector('.walk-steps button[aria-selected="true"]'), () => {
+    && document.querySelector('#apart-aircraft .ap-bar') && document.querySelector('#apart-planes .ap-bar'), () => {
     const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
     const pair = (sel) => {
       const all = [...document.querySelectorAll(sel)];
@@ -221,7 +233,7 @@ console.log('The front page');
     const edge = (el) => (el ? { w: getComputedStyle(el).borderTopWidth, s: getComputedStyle(el).borderTopStyle } : null);
     return {
       ramp: [...document.querySelectorAll('.legend .ramp b')].map((b) => cs(b, 'backgroundColor')),
-      tabs: pair('.tabs [role="tab"]'), walk: pair('.walk-steps button'), code: pair('.code-tabs button'),
+      tabs: pair('.tabs [role="tab"]'),
       pick: pair('#pc-list [role="option"]'),
       check: edge(document.querySelector('form.check button')), news: edge(document.querySelector('.news-row button')),
       bar: (() => {
@@ -231,8 +243,9 @@ console.log('The front page');
           const s = getComputedStyle(el);
           return { core: window.__painted(s.backgroundColor), edge: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 1 ? window.__painted(s.outlineColor) : null };
         };
-        const bar = document.querySelector('#fc-probe-bars .bar');
-        return { track: seen(bar), fill: seen(bar?.querySelector('i')), mark: seen(bar?.querySelector('b')) };
+        const read = (bar) => ({ track: seen(bar), fill: seen(bar?.querySelector('i')), mark: seen(bar?.querySelector('b')) });
+        return { california: read(document.querySelector('#fc-probe-bars .bar')), layer: read(document.querySelector('#apart-aircraft .ap-bar')),
+          days: [...document.querySelectorAll('#apart-planes .ap-bar')].map(read) };
       })(),
     };
   }, {
@@ -254,8 +267,7 @@ console.log('The front page');
     const t = `(${theme} theme)`;
     check(`${t} the map's noise ramp keeps every colour`, normal.ramp.length > 3 && JSON.stringify(forced.ramp) === JSON.stringify(normal.ramp),
       `${normal.ramp.length} steps; first ${normal.ramp[0]} -> ${forced.ramp[0]}`);
-    for (const [name, p] of [['Check a postcode / Find areas', forced.tabs], ["the walkthrough's steps", forced.walk], ['curl / Python / JavaScript', forced.code],
-      ["the postcode box's suggestions", forced.pick]]) {
+    for (const [name, p] of [['Check a postcode / Find areas', forced.tabs], ["the postcode box's suggestions", forced.pick]]) {
       check(`${t} the selected tab of ${name} stands 3:1 apart from the others`, p.found && apart(p.on, p.off), `${JSON.stringify(p)} ${contrast(p.on, p.off).toFixed(2)}:1`);
     }
     for (const [name, e] of [['"Check my area"', forced.check], ['"Sign me up"', forced.news]]) {
@@ -263,11 +275,15 @@ console.log('The front page');
     }
     // M-11: the bar against California vanished (fill and track both Canvas). The fill must stand 3:1 from the track,
     // and California's mark from BOTH, by its fill or its edge, since it sits on the fill or the track by the figure.
-    const { track, fill, mark } = forced.bar;
+    // The layers' bars in "One street, taken apart" are the same picture against the WHO's guideline (2026-12-10).
     const best = (m, against) => Math.max(...[m?.core, m?.edge].filter(Boolean).map((c) => contrast(c, against)), 0);
-    check(`${t} a Bay Area bar's fill stands 3:1 from its track`, !!fill && !!track && apart(fill.core, track.core), JSON.stringify(forced.bar));
-    check(`${t} California's mark stands 3:1 from the fill and from the track`, !!mark && best(mark, fill?.core) >= 3 && best(mark, track?.core) >= 3,
-      `${best(mark, fill?.core).toFixed(2)}:1 on the fill, ${best(mark, track?.core).toFixed(2)}:1 on the track; ${JSON.stringify(mark)}`);
+    for (const [name, line, { track, fill, mark }] of [['a Bay Area bar', "California's mark", forced.bar.california], ["a layer's bar", "the guideline's line", forced.bar.layer]]) {
+      check(`${t} ${name}'s fill stands 3:1 from its track`, !!fill && !!track && apart(fill.core, track.core), JSON.stringify({ track, fill }));
+      check(`${t} ${line} stands 3:1 from the fill and from the track`, !!mark && best(mark, fill?.core) >= 3 && best(mark, track?.core) >= 3,
+        `${best(mark, fill?.core).toFixed(2)}:1 on the fill, ${best(mark, track?.core).toFixed(2)}:1 on the track; ${JSON.stringify(mark)}`);
+    }
+    // These carry the planes layer's colour in their own style, which a plain rule cannot reach.
+    check(`${t} the planes' bars stand 3:1 from their tracks`, forced.bar.days.length === 3 && forced.bar.days.every((b) => !!b.fill && apart(b.fill.core, b.track.core)), JSON.stringify(forced.bar.days));
   }
 }
 

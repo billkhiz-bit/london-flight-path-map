@@ -283,45 +283,6 @@ ok(before.beside && before.legend === 'visible' && before.mapOpacity === 1 && !b
 // areas adding up to the page's own figure, then New York and the Bay Area. Cardiff is the region the
 // map's city buttons never named. scripts/build_coverage_strip.py --check holds the markup to the
 // registry; this holds what a visitor sees.
-// FOR DEVELOPERS (2026-10-19; three languages since front-page-v3, 2026-11-03): the open request a developer can
-// paste, in curl, Python and JavaScript (tabs, js/dev-demo.mjs). All on the API host js/api-base.js holds
-// (window.API_BASE), by lat and lon (the form /v1/environment answers; by postcode it is a 400), no key anywhere (the
-// keyed score request moved to /api/ with the redesign), and Copy copies exactly the sample on show. The clipboard is
-// stubbed: a headless browser has none to read back. (Changed by reading, not run, on the branch: run it before merging.)
-{
-  const dev = await page.evaluate(async () => {
-    const copied = [];
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { copied.push(t); } } });
-    const copy = () => document.querySelector('section.dev button.copy[data-copy]');
-    copy()?.click();
-    await new Promise((r) => setTimeout(r, 100));
-    const status = document.getElementById('copy-status')?.textContent || '';
-    document.getElementById('code-tab-py')?.click();
-    const shownPy = document.getElementById('code-py')?.hidden === false && document.getElementById('code-curl')?.hidden === true;
-    copy()?.click();
-    await new Promise((r) => setTimeout(r, 100));
-    document.getElementById('code-tab-curl')?.click();
-    return {
-      api: window.API_BASE || '',
-      env: document.getElementById('dev-env')?.textContent || '',
-      py: document.getElementById('dev-env-py')?.textContent || '',
-      js: document.getElementById('dev-env-js')?.textContent || '',
-      keyless: !/X-Api-Key/i.test(document.querySelector('section.dev')?.textContent || ''),
-      copied,
-      status,
-      shownPy,
-    };
-  });
-  ok(
-    Boolean(dev.api) && dev.env === `curl '${dev.api}/v1/environment?lat=51.4790&lon=-0.2860'` &&
-      dev.py.includes(`'${dev.api}/v1/environment'`) && dev.py.includes("params={'lat': 51.4790, 'lon': -0.2860}") &&
-      dev.js.includes(`'${dev.api}/v1/environment?lat=51.4790&lon=-0.2860'`) && dev.keyless && dev.shownPy &&
-      dev.copied.length === 2 && dev.copied[0] === dev.env && dev.copied[1] === dev.py && /^Copied/.test(dev.status),
-    'the developer band shows the open request on the live API host in curl, Python and JavaScript, no key anywhere, and Copy copies exactly the sample on show',
-    JSON.stringify({ api: dev.api, env: dev.env.slice(-50), py: dev.py.slice(0, 60), copied: dev.copied.length, status: dev.status, shownPy: dev.shownPy })
-  );
-  ok(await page.locator('#dev-run').isHidden(), 'with no example to show, the developers band stays the request alone');
-}
 // It is ONE LINE that opens the list: written out, the list made the card cover the whole faded map
 // (the backdrop check below probed 0 points), so the summary is asserted visible and the list read open.
 {
@@ -439,14 +400,6 @@ ok(after.beside && after.legend === 'visible' && after.mapOpacity === 1, 'a coun
     await page.waitForFunction(() => document.querySelector('#chips button[data-city="nyc"]')?.getAttribute('aria-pressed') === 'true', null, { timeout: 15000 });
   }
   await page.setViewportSize({ width: 1366, height: 820 });
-  // "Search yours" brings the search back with Find areas open (its box is hidden there).
-  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await waitMap();
-  await page.waitForSelector('.tabs[role="tablist"]:not([hidden])', { timeout: 15000 });
-  await page.locator('#tab-find').click();
-  await page.locator('.walk-yours a').evaluate((a) => a.click());
-  const yours = await page.evaluate(() => ({ tab: document.getElementById('tab-check').getAttribute('aria-selected'), focus: document.activeElement?.id }));
-  ok(yours.tab === 'true' && yours.focus === 'pc', '"Search yours" with Find areas open goes back to the search box', JSON.stringify(yours));
   // Back to the plain page: the steps below start from London.
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await waitMap();
@@ -2465,8 +2418,7 @@ const makeReport = async (pc) => {
   const UK = CSV.filter((r) => r.ons_code);
   const num = (v) => (v === '' ? null : Number(v));
   const order = (a, b) => (Number(b.score || -1) - Number(a.score || -1)) || (Number(a.avg_price_gbp) - Number(b.avg_price_gbp));
-  // The search panel's tabs only (`.panel`): the walkthrough and the code samples below the map have tab lists of their
-  // own since front-page-v3 (2026-11-03), and an unscoped locator would match three selected tabs.
+  // The search panel's tabs only (`.panel`): the lower page has had tab lists of its own (2026-11-03 to 2026-12-10).
   const selectedTab = () => fp.locator('.panel [role="tab"][aria-selected="true"]').getAttribute('id');
 
   // Real tabs: two, each naming a real panel, one tab stop, the arrow keys move and select.
@@ -2679,18 +2631,10 @@ const makeReport = async (pc) => {
   ok((await dp.locator('#tab-find').getAttribute('aria-selected')) === 'true' && await dp.locator('#panel-find').isVisible(), 'find: /#find opens the Find areas tab');
   ok((await dp.evaluate(() => window.__gc.slice())).length === 0, 'find: and a link opening it is not counted as engagement', JSON.stringify(await dp.evaluate(() => window.__gc.slice())));
   await dp.locator('#tab-check').click();
-  const row = dp.locator('.ways li', { has: dp.locator('a[href="#find"]') });
+  const row = dp.locator('.ways .way', { has: dp.locator('a[href="#find"]') });
   await row.locator('a[href="#find"]').click();
   ok((await dp.locator('#tab-find').getAttribute('aria-selected')) === 'true' && await dp.evaluate(() => document.activeElement?.id === 'tab-find'),
-    'find: the "Find an area that fits" row opens the tab, with focus on it');
-  // Review 2026-10-23: a link down the page to the search ("Search a postcode" in "Who it is for", /#check) scrolled to
-  // the hidden check panel and did nothing while Find areas was open. That button went with its card on 2026-11-23
-  // (Bill's pick A); the walkthrough's "Check my area" (#pc) takes the same path. The Find tab is open here.
-  await dp.locator('.walk-yours a[href="#pc"]').click();
-  ok((await dp.locator('#tab-check').getAttribute('aria-selected')) === 'true' && await dp.locator('#panel-check').isVisible()
-    && await dp.evaluate(() => document.activeElement?.id === 'pc'),
-  'find: the walkthrough\'s "Check my area" brings the check tab back, with focus in the postcode box',
-  await dp.evaluate(() => `${document.querySelector('[role="tab"][aria-selected="true"]')?.id}|${document.activeElement?.id}`));
+    'find: the "Find an area that fits" tile opens the tab, with focus on it');
 
   // Review 2026-10-15: an area opened from the list writes ?borough= with #find, and booting from
   // that link closed the card the link was for.
@@ -2823,14 +2767,6 @@ const makeReport = async (pc) => {
   const hintSaid = await wp.evaluate(() => document.querySelector('#pc-list + .pc-live')?.textContent);
   ok(hintNow.shown && hintNow.expanded === 'false' && hintNow.hidden === 'true' && !hintNow.said && /^No place by that name yet/.test(hintSaid || ''),
     'a hint shows, is not called a list, and is said once typing pauses', JSON.stringify({ ...hintNow, hintSaid }));
-  // THE TYPING CARET STOPS (audit M-11, 2026-11-09; WCAG 2.2.2): it blinked for as long as the page was open.
-  const caret = await wp.evaluate(() => {
-    const s = getComputedStyle(document.querySelector('.walk-caret'));
-    return { count: s.animationIterationCount, seconds: parseFloat(s.animationDuration), reduced: matchMedia('(prefers-reduced-motion: reduce)').matches };
-  });
-  // Reached only where motion is allowed: with reduced motion the caret has no animation at all, and anything would pass.
-  ok(!caret.reduced && caret.seconds > 0 && caret.count !== 'infinite' && Number(caret.count) * caret.seconds <= 5,
-    'the walkthrough\'s caret blinks for under five seconds, then stays still', JSON.stringify(caret));
   await wp.fill('#pc', '');
   await wp.evaluate(() => document.getElementById('pc').blur());
   }
@@ -3053,12 +2989,12 @@ const makeReport = async (pc) => {
   await ep.goto(BASE, { waitUntil: 'domcontentloaded' });
   await shown();
   await ep.waitForLoadState('load');
-  // The walkthrough below the map starts as it nears the screen, so it is reached, and nothing it does may reach out either.
+  // The sections below the map start as they near the screen, so they are reached, and nothing they do may reach out either.
   await ep.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
   await ep.waitForTimeout(800);
   await ep.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   ep.off('request', watch);
-  ok(toPostcodes.length === 0, 'answer first: arriving asks postcodes.io nothing, the example and the walkthrough alike', toPostcodes.join(' '));
+  ok(toPostcodes.length === 0, 'answer first: arriving asks postcodes.io nothing, the example and the sections below alike', toPostcodes.join(' '));
   const first = await look();
   ok(first.label && first.title === 'Example: TW9 3PZ, Kew' && first.address === '/' && first.status === '' && first.covers && first.box === '' && first.counted.length === 0,
     'answer first: a plain visit opens on the TW9 3PZ answer, labelled as an example, with the address, the live region, the box and the counts untouched and the coverage line kept',
@@ -3182,109 +3118,14 @@ const makeReport = async (pc) => {
   ok(wide.page <= 0 && wide.over.length === 0, 'on a phone, with every fold open, nothing in the answer runs past the screen (the long air credit wraps)', JSON.stringify(wide));
   await ep.setViewportSize({ width: 1366, height: 820 });
 
-  // THE DEVELOPERS BAND (Bill's pick C, 2026-11-04): on arriving, the request types itself and its answer's figures land as
-  // tiles, once. What is shown must be what was answered, so all of it is read against the example's own lookup.
-  // Every painted frame of a run, asked of the page: which number is lit, which card is lit, how many cards show their
-  // figure, and how tall the request is. Bill: the three must move as one, and the box must not move at all.
-  const watchLit = () => ep.evaluate(() => {
-    window.__litStop = true;
-    window.__lit = [];
-    const lit = (all) => [...all].findIndex((n) => n.classList.contains('is-lit'));
-    requestAnimationFrame(() => {
-      window.__litStop = false;
-      const tick = () => {
-        const pre = document.querySelector('section.dev [role="tabpanel"]:not([hidden]) pre');
-        window.__lit.push({
-          n: lit(document.querySelectorAll('.dev-n')),
-          t: lit(document.querySelectorAll('#dev-tiles .ans-tile')),
-          shown: document.querySelectorAll('#dev-tiles .ans-tile b:not(.is-empty)').length,
-          h: Math.round(pre.getBoundingClientRect().height * 10) / 10,
-          run: document.getElementById('dev-run').classList.contains('is-waiting'),
-        });
-        if (!window.__litStop) requestAnimationFrame(tick);
-      };
-      tick();
-    });
-  });
-  const runEnded = () => ep.waitForFunction(() => !document.getElementById('dev-run').classList.contains('is-waiting'), null, { timeout: 9000 }).catch(() => {});
-  const litFrames = () => ep.evaluate(() => { window.__litStop = true; return window.__lit.filter((f) => f.run); });
-  const inStep = (frames, count) => frames.every((f) => f.n === f.t) && new Set(frames.map((f) => f.n).filter((n) => n >= 0)).size === count
-    && frames.filter((f) => f.n >= 0).every((f) => f.shown === f.n + 1) && new Set(frames.map((f) => f.h)).size === 1;
-  const report = (frames) => JSON.stringify({ frames: frames.length, split: frames.filter((f) => f.n !== f.t).length, early: frames.filter((f) => f.n >= 0 && f.shown !== f.n + 1).length, heights: [...new Set(frames.map((f) => f.h))] });
-  const litStarted = () => ep.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 8000 }).then(() => true).catch(() => false);
-  const litStarted1500 = () => ep.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 1500 }).then(() => true).catch(() => false);
-  await watchLit();
-  await ep.locator('section.dev .code').scrollIntoViewIfNeeded();
-  const flew = await litStarted();
-  const midRun = await ep.evaluate(() => document.getElementById('dev-env').textContent);
-  await runEnded();
-  const curlFrames = await litFrames();
-  const band = await ep.evaluate(async () => {
-    const { exampleAnswer } = await import('/js/home-engine.mjs');
-    const ex = await exampleAnswer();
-    return {
-      hidden: document.getElementById('dev-run').hidden,
-      json: document.getElementById('dev-res').textContent,
-      tiles: [...document.querySelectorAll('#dev-tiles .ans-tile b')].map((b) => b.textContent),
-      numbers: [...document.querySelectorAll('.dev-n')].map((n) => n.textContent),
-      empty: document.querySelectorAll('#dev-tiles .is-empty').length,
-      request: document.getElementById('dev-env').textContent,
-      python: document.getElementById('dev-env-py').textContent,
-      replay: !document.getElementById('dev-replay').hidden,
-      lat: ex.geo.latitude, lon: ex.geo.longitude, env: ex.env.environment,
-    };
-  });
-  const said = JSON.parse(band.json);
-  ok(flew && !band.hidden && band.empty === 0 && band.tiles.length >= 2 && band.replay
-    && Object.entries(said.environment).every(([k, v]) => band.env[k] === v),
-    'the developers band plays once and ends on the example\'s own figures, every one read from the answer', JSON.stringify({ flew, tiles: band.tiles, said }));
-  ok(band.request.includes(`lat=${band.lat}&lon=${band.lon}`) && band.python.includes(`'lat': ${band.lat}, 'lon': ${band.lon}`) && midRun === band.request,
-    'the request on show is the one that was answered, and its text is whole even while it types (Copy)', JSON.stringify({ request: band.request.slice(-40), midRun: midRun.slice(-40) }));
-  ok(band.numbers.length === band.tiles.length && band.numbers.every((n, i) => band.tiles[i].startsWith(n)) && inStep(curlFrames, band.tiles.length),
-    'curl: each number, its own card and the card\'s figure arrive in one frame, in turn, and the request box never moves', report(curlFrames));
-  for (const [tab, word] of [['py', 'Python'], ['js', 'JavaScript']]) {
-    await watchLit();
-    await ep.click(`#code-tab-${tab}`);
-    const replayed = await litStarted();
-    await runEnded();
-    const frames = await litFrames();
-    ok(replayed && inStep(frames, band.tiles.length), `${word}: changing language plays it again, in step, with the box still`, report(frames));
-  }
-  await ep.click('#code-tab-curl');
-  await runEnded();
-  // A phone wraps the URL over more lines, which is where the box used to jump.
-  await ep.setViewportSize({ width: 390, height: 844 });
-  await ep.locator('section.dev .code').scrollIntoViewIfNeeded();
-  await watchLit();
-  await ep.click('#dev-replay');
-  await litStarted();
-  await runEnded();
-  const phoneFrames = await litFrames();
-  ok(inStep(phoneFrames, band.tiles.length), 'curl on a phone: the same, the request box still at 390 wide', report(phoneFrames));
-  await ep.setViewportSize({ width: 1366, height: 820 });
-  // With reduced motion nothing moves and nothing is missing.
-  await ep.emulateMedia({ reducedMotion: 'reduce' });
-  await ep.goto(BASE, { waitUntil: 'domcontentloaded' });
-  await shown();
-  await ep.locator('section.dev .code').scrollIntoViewIfNeeded();
-  await ep.waitForFunction(() => document.getElementById('dev-run')?.hidden === false, null, { timeout: 8000 }).catch(() => {});
-  const movedAnyway = await ep.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 1500 }).then(() => true).catch(() => false);
-  const calm = await ep.evaluate(() => ({ tiles: document.querySelectorAll('#dev-tiles .ans-tile b:not(.is-empty)').length, play: document.getElementById('dev-replay').textContent, shown: !document.getElementById('dev-replay').hidden }));
-  ok(!movedAnyway && calm.tiles >= 2 && calm.shown && calm.play === 'Play', 'with reduced motion the band shows everything at once, unplayed, and offers Play', JSON.stringify({ movedAnyway, calm }));
-  // Bill's PC has Windows animations off, so this is the only way he sees it: a press is a request, whatever the setting.
-  await ep.click('#code-tab-py');
-  const tabStill = await litStarted1500();
-  await ep.click('#dev-replay');
-  const pressed = await litStarted();
-  await runEnded();
-  ok(!tabStill && pressed, 'with reduced motion a language change moves nothing, and pressing Play plays it', JSON.stringify({ tabStill, pressed }));
-  await ep.locator('#walk-tab-3').evaluate((t) => t.click());
+  // A LAYER'S FIGURE PRESSED IS COUNTED BY NAME, and the one the page opens on is not (2026-12-10).
+  await ep.locator('#apart').scrollIntoViewIfNeeded();
+  await ep.waitForSelector('[data-apart="air"] button', { timeout: 8000 }).catch(() => {});
+  await ep.locator('[data-apart="air"] button').click();
   await ep.waitForTimeout(150);
-  const playCounts = await ep.evaluate(() => window.__gc.slice());
-  ok(playCounts.includes('event/front-dev-play') && playCounts.includes('event/front-walk-3') && !playCounts.some((c) => /front-walk-1$/.test(c)),
-    'Play and a walkthrough step are counted, and the step the page opens on is not', JSON.stringify(playCounts));
-  await ep.click('#code-tab-curl');
-  await ep.emulateMedia({ reducedMotion: null });
+  const layerCounts = await ep.evaluate(() => window.__gc.slice());
+  ok(layerCounts.includes('event/front-apart-air') && !layerCounts.some((c) => /front-apart-aircraft$/.test(c)),
+    'a layer opened is counted, by its name, and the one the page opens on is not', JSON.stringify(layerCounts));
   await ep.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
   await ep.fill('#pc', 'NW1 7PJ');
