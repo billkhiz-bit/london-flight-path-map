@@ -25,6 +25,9 @@
 - Comments and runbooks the swap had rewritten are true again: email still goes from skyscore.co.uk, the SES identity
   verified there, and `check_aws_permissions.py` reads that identity (it was looking for one on underflight.app, which
   does not exist yet).
+- **Email will live on underflight.co.uk** while the site stays on underflight.app. `scripts/brand_switch.py
+  --emails-only <domain>` moves the addresses there when the mailbox is ready, and nothing else: a second full run
+  of the switch would have rewritten the rename strip, the `alternateName` and the forwarding list.
 
 ## 2026-12-07 - The full map on a phone, fixed where a tap did nothing
 

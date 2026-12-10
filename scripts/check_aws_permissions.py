@@ -199,7 +199,8 @@ def build_probes(session):
 
 
 # The sender's domain, which SES verified in 2026. Mail still goes from skyscore.co.uk after the rename (9 Dec
-# 2026): underflight.app gets its own identity with the new mailbox, and this moves then.
+# 2026): the new mailbox lives on underflight.co.uk (the site stays on underflight.app; Bill, 9 Dec 2026), which gets
+# its own identity, and this moves there once that mailbox has a history.
 SES_IDENTITY = 'skyscore.co.uk'
 
 
