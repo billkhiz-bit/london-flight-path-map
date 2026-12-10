@@ -10,8 +10,8 @@ Four kinds of mention:
   KEEP    internal identity: the app's ID, API key plans, settings names, file and
           cache names. None of them contains the name as two words or the domain,
           so no CHANGE rule can reach them; the report counts them so that stays seen.
-  WAIT    renamed at someone else's end first: email addresses (--emails once the new
-          mailbox works), the LinkedIn page, Calendly, the App Store page.
+  WAIT    renamed at someone else's end first: email addresses (--emails-only once the
+          new mailbox works), the LinkedIn page, Calendly, the App Store page.
   LEAVE   the record: archive, design, docs, the changelog, the generated area pages
           (their builder is changed instead, and rebuilt), and any "formerly ..." line.
 
@@ -28,7 +28,13 @@ Usage:
   python scripts/brand_switch.py                                   dry run, placeholders
   python scripts/brand_switch.py --name N --domain D --diff x.patch  dry run, real name
   python scripts/brand_switch.py --name N --domain D --write        switch day
+  python scripts/brand_switch.py --emails-only M [--write]          after it: addresses only
 Writes nothing unless --write, and refuses --write over uncommitted changes.
+
+After the switch, email moves with --emails-only, never a second full run: that would
+rewrite what the switch kept on purpose (a "now called" line, the old host in a
+forwarding list). The mail domain need not be the web address's (Bill, 2026-12-09:
+the site on underflight.app, mail on underflight.co.uk).
 """
 
 from __future__ import annotations
@@ -105,6 +111,7 @@ class Plan:
     domain: str
     article: str | None          # 'a' or 'an'; None while unknown (placeholder)
     emails: bool
+    mail_domain: str | None = None   # --emails-only: move the addresses here, and nothing else
     changed: dict = field(default_factory=dict)                     # path -> (old text, new text)
     counts: collections.Counter = field(default_factory=collections.Counter)
     by_part: collections.Counter = field(default_factory=collections.Counter)
@@ -159,8 +166,38 @@ def overlaps(span, spans) -> bool:
     return any(s < pe and e > ps for ps, pe in spans)
 
 
+def plan_emails_only(path: str, text: str, plan: Plan) -> None:
+    """After the switch: move the old domain's addresses to the mail domain and touch nothing else.
+
+    The legal pages' addresses are listed, never moved: a change there needs its notice.
+    """
+    found = list(WAIT['email'].finditer(text))
+    if not found:
+        return
+    if path in MANUAL_FILES:
+        listed = set()
+        for m in found:
+            n, s, e = line_at(text, m.start())
+            if n not in listed:  # a mailto link and its text are one line to edit
+                listed.add(n)
+                plan.manual.append((path, n, 'terms, privacy or /changes: edit by hand, with its notice', text[s:e]))
+        return
+    pieces, last = [], 0
+    for m in found:
+        local = m.group(0).split('@', 1)[0]
+        pieces += [text[last:m.start()], f'{local}@{plan.mail_domain}']
+        last = m.end()
+        plan.counts['email address'] += 1
+        plan.by_part[part(path)] += 1
+    pieces.append(text[last:])
+    plan.changed[path] = (text, ''.join(pieces))
+
+
 def plan_file(path: str, text: str, plan: Plan) -> None:
     """Work out one file's changes into *plan*; touches nothing on disk."""
+    if plan.mail_domain:
+        plan_emails_only(path, text, plan)
+        return
     for label, rx in KEEP.items():
         plan.kept[label] += len(rx.findall(text))
 
@@ -274,8 +311,9 @@ def shift_spans(spans, edits):
     return out
 
 
-def build_plan(root: Path, name: str, domain: str, article: str | None, emails: bool) -> Plan:
-    plan = Plan(name=name, domain=domain, article=article, emails=emails)
+def build_plan(root: Path, name: str, domain: str, article: str | None, emails: bool,
+               mail_domain: str | None = None) -> Plan:
+    plan = Plan(name=name, domain=domain, article=article, emails=emails, mail_domain=mail_domain)
     for path in tracked_files(root):
         full = root / path
         try:
@@ -327,7 +365,26 @@ def diff_text(plan: Plan) -> str:
     return ''.join(chunks)
 
 
+def report_emails_only(plan: Plan, dry: bool) -> str:
+    head = 'DRY RUN, nothing written' if dry else 'WRITTEN'
+    lines = [f'Email move ({head}): addresses @{OLD_DOMAIN} -> @{plan.mail_domain}; nothing else is touched',
+             f'CHANGE: {plan.counts["email address"]} addresses in {len(plan.changed)} files']
+    for k, v in plan.by_part.most_common():
+        lines.append(f'  in {k}: {v}')
+    lines.append('LEAVE (not rewritten): ' + ', '.join(f'{k} {v} files' for k, v in plan.left_out.most_common()))
+    lines.append(f'BY HAND: {len(plan.manual)} lines')
+    for path, n, reason, line in plan.manual:
+        lines.append(f'    {path}:{n}  [{reason.split(":")[0]}]  {line.strip()[:110]}')
+    lines.append(f'BEFORE --write: {plan.mail_domain} verified in SES eu-west-2 (DKIM and its MAIL FROM), with a few'
+                 ' weeks of real mail behind it.')
+    lines.append('THEN: SES_IDENTITY in scripts/check_aws_permissions.py; a backend deploy passing SignupSenderAddress'
+                 ' explicitly (SAM keeps the live value); preflight.')
+    return '\n'.join(lines)
+
+
 def report(plan: Plan, dry: bool, every_line: bool = False) -> str:
+    if plan.mail_domain:
+        return report_emails_only(plan, dry)
     lines = []
     head = 'DRY RUN, nothing written' if dry else 'WRITTEN'
     lines.append(f'Brand switch ({head}): name -> {plan.name}, web address -> {plan.domain}')
@@ -339,7 +396,7 @@ def report(plan: Plan, dry: bool, every_line: bool = False) -> str:
         lines.append(f'  in {k}: {v}')
     lines.append('KEEP (internal identity, untouched): ' + ', '.join(f'{k} {v}' for k, v in plan.kept.items() if v))
     lines.append('WAIT (renamed at their end first): ' + ', '.join(f'{k} {v}' for k, v in plan.waiting.most_common())
-                 + ('' if plan.emails else '  [emails move with --emails once the new mailbox works]'))
+                 + ('' if plan.emails else '  [emails move with --emails-only once the new mailbox works]'))
     lines.append('LEAVE (not rewritten): ' + ', '.join(f'{k} {v} files' for k, v in plan.left_out.most_common()))
     reasons = collections.Counter(r for _, _, r, _ in plan.manual)
     lines.append(f'BY HAND: {len(plan.manual)} lines')
@@ -372,6 +429,8 @@ def main(argv=None) -> int:
     ap.add_argument('--article', choices=('a', 'an'),
                     help='"a" or "an" before the new name; default from its first letter')
     ap.add_argument('--emails', action='store_true', help='move email addresses too (new mailbox working)')
+    ap.add_argument('--emails-only', metavar='MAIL_DOMAIN',
+                    help="after the switch: move the old domain's addresses to MAIL_DOMAIN, and nothing else")
     ap.add_argument('--diff', metavar='FILE', help='write the full change as a unified diff')
     ap.add_argument('--list', action='store_true', help='print every by-hand line, not counts per file')
     ap.add_argument('--write', action='store_true', help='switch day: rewrite the files')
@@ -387,13 +446,22 @@ def main(argv=None) -> int:
     if article is None and args.name:
         article = 'an' if name[:1].upper() in 'AEIOU' else 'a'
 
-    if args.write:
+    mail = None
+    if args.emails_only is not None:
+        mail = args.emails_only.strip().lower()
+        if args.name or args.domain or args.article or args.emails:
+            ap.error('--emails-only runs alone: the name and web address have already moved')
+        if not re.fullmatch(r'[a-z0-9-]+(\.[a-z0-9-]+)+', mail):
+            ap.error('--emails-only takes a bare mail domain, e.g. example.co.uk')
+        if mail == OLD_DOMAIN:
+            ap.error('the mail domain must differ from the old')
+    elif args.write:
         if not (args.name and args.domain):
             ap.error('--write needs --name and --domain: the placeholders never reach a file')
         if name == OLD_NAME or domain == OLD_DOMAIN:
             ap.error('the new name and domain must differ from the old')
 
-    plan = build_plan(root, name, domain, article, args.emails)
+    plan = build_plan(root, name, domain, article, args.emails, mail_domain=mail)
 
     if args.write:
         stale = dirty(root, list(plan.changed))

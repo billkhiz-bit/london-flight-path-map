@@ -109,7 +109,10 @@ Or just describe what you need, I have full context of this project.
   (the README may say it too). skyscore.co.uk forwards page for page through the CloudFront function's `FORWARD_HOSTS`,
   `/.well-known/` excepted, until `OLD_HOST_FORWARD_UNTIL` (2027-06-07); `tests/test_rename_transition.py` is red the
   day after each of the three dates while its piece remains. Email addresses and the SES identity stay on skyscore.co.uk
-  until the new mailbox works (`SES_IDENTITY` in `check_aws_permissions.py` moves then). Where the name means the score, say
+  until the new mailbox works; **the mailbox lives on underflight.co.uk, not the site's .app** (Bill, 2026-12-09: the
+  ending UK buyers know), and the addresses move then with `brand_switch.py --emails-only underflight.co.uk`, never a
+  second full run (it would undo the strip, `alternateName` and the forwarding hosts); `SES_IDENTITY` in
+  `check_aws_permissions.py` moves with them. Where the name means the score, say
   "Underflight score" ("its Underflight score", never "its Underflight"). "Underflight Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
   `terms.html` ONLY. **Cubitt33 is not VAT-registered: never write "+ VAT".**
 - **Wording rules**: never call the whole product "open government data"/OGL (UK routes come from the UK AIP,

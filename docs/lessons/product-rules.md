@@ -43,6 +43,16 @@ became a domain with no identity, so its readiness probe would have reported the
 the old domain until a mailbox on the new one has a history: a line about SES, DKIM, SPF or a mailbox is a by-hand
 line, never a swap.
 
+**Mail on its own ending (Bill, 2026-12-09).** The mailbox goes on underflight.co.uk while the site stays on
+underflight.app: .co.uk is the ending UK councils and buyers know, it already forwards to the site page for page, and
+its email records are separate from that forwarding. The same evening showed the switch could not move the addresses
+later: `--emails` sent them to the web address, and a second full run over the switched repo rewrote what the switch
+kept on purpose (the strip read "Underflight is now Underflight", `alternateName` became "Underflight", and the old
+host left the forwarding list). So `brand_switch.py --emails-only <mail domain>` moves the addresses ALONE (60 in 32
+files on 9 Dec, the legal pages' 12 lines listed for a by-hand edit with their notice), and its report names what
+comes before it (the domain verified in SES, with weeks of real mail) and after (`SES_IDENTITY`, a backend deploy
+passing `SignupSenderAddress` explicitly). `tests/test_brand_switch.py` holds it, red on each of three mutants.
+
 And the one no text swap can reach: a published PDF made from a script. The Norwich sample area summary on
 /reports/ was made on 6 Oct and still said "Compiled with Sky Score (skyscore.co.uk)"; the script had been switched,
 its output had not. `test_the_former_name_only_where_the_rename_is_explained` reads what is SHOWN on every uploaded

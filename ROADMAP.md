@@ -45,8 +45,10 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > **Bill's, next:** Search Console change of address (add underflight.app as a property, then Change of address on
 > skyscore.co.uk); rename the LinkedIn Page (then `LINKEDIN_URL` in `js/count.mjs` and its test) and the Calendly link
 > (then `DEMO_BOOKING_URL`); the iOS build with the new name (review notes still say 1.0.22); a mailbox on
-> underflight.app, then `brand_switch.py --emails` and a new SES identity once it has a history. The superseded
-> worktree `london-flight-path-map-rename` (branch `rename-switch`) can go on his word. **Claude's next:** the October
+> **underflight.co.uk** (his pick, 9 Dec evening: mail on the ending UK buyers know, the site stays on .app; free,
+> Cloudflare forwarding in and his Gmail sending through SES), then, once it has a history, a new SES identity and
+> `brand_switch.py --emails-only underflight.co.uk` (addresses only: a second full run would undo the strip). The
+> superseded worktree is REMOVED (9 Dec, nothing unique in it; branch `rename-switch` kept). **Claude's next:** the October
 > planes roll with the NSPL roll (~14 Dec, unchanged), and the 62 px result window mock-up.
 
 > ## START HERE (2026-12-08)

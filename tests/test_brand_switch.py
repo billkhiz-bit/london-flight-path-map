@@ -146,6 +146,44 @@ def test_emails_move_only_with_the_flag(repo):
     assert 'support@kestrel.example' in read(repo, 'index.html')
 
 
+def emails_only(root, *extra):
+    return bs.main(['--emails-only', 'mail.example', '--root', str(root), *extra])
+
+
+def test_emails_only_moves_the_addresses_and_nothing_else(repo):
+    # After the switch, mail may live on its own domain (the site on one ending, mail on another). A second full
+    # run would rewrite what the switch kept on purpose, so this mode touches the addresses alone.
+    before = snapshot(repo)
+    assert emails_only(repo, '--write') == 0
+    after = snapshot(repo)
+    page = read(repo, 'index.html')
+    assert 'support@mail.example' in page and '@skyscore.co.uk' not in page
+    assert page.replace('support@mail.example', 'support@skyscore.co.uk') == FILES['index.html']
+    assert {p for p in after if after[p] != before.get(p)} == {repo / 'index.html'}
+
+
+def test_emails_only_lists_the_legal_pages_never_rewrites_them(repo):
+    (repo / 'privacy.html').write_bytes(b'<a href="mailto:privacy@skyscore.co.uk">privacy@skyscore.co.uk</a>\n')
+    git(repo, 'add', 'privacy.html')
+    git(repo, '-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-qm', 'privacy')
+    plan = bs.build_plan(repo, bs.PLACEHOLDER_NAME, bs.PLACEHOLDER_DOMAIN, None, False, mail_domain='mail.example')
+    assert 'privacy.html' not in plan.changed
+    assert [(p, n) for p, n, *_ in plan.manual] == [('privacy.html', 1)]
+
+
+@pytest.mark.parametrize('extra', [('--name', 'Kestrel'), ('--domain', 'kestrel.example'), ('--emails',)])
+def test_emails_only_runs_alone(repo, extra):
+    with pytest.raises(SystemExit):
+        emails_only(repo, *extra)
+
+
+@pytest.mark.parametrize('mail', ['https://mail.example', 'mail.example/x', 'support@mail.example', 'mail',
+                                  'skyscore.co.uk'])
+def test_emails_only_takes_a_bare_new_domain(repo, mail):
+    with pytest.raises(SystemExit):
+        bs.main(['--emails-only', mail, '--root', str(repo)])
+
+
 def test_allow_lists_gain_never_lose_the_old_domain(repo):
     plan = bs.build_plan(repo, 'Kestrel', 'kestrel.example', 'a', False)
     switch(repo)
