@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-10 - A phone on its side shows the answer beside the map
+
+- **The full map on a phone held sideways**: with an answer open, the map and the search take the left of the screen and
+  the answer the right, at full height. On the smallest phones the answer had been left a 62-pixel strip with none of its
+  words in view; it now has 246. The map beside it is live: tap another council and its answer opens. Closing the answer
+  gives the whole map back. Phones held upright and computers are unchanged.
+- **A searched postcode keeps its pin.** On a phone the map was drawn again a moment after each search and lost it.
+- **Breathe London's sensors, a month on**: the 12-month means now run to the end of November 2026, and 121 sensors
+  qualify (117 before). Fine particles (PM2.5) rose by about 0.8 µg/m³ at the middle sensor, because November 2026 was
+  a smoky month in London and the November it replaced was not; nitrogen dioxide barely moved.
+- **The LinkedIn links** in the footers and on About go to the company page's new address.
+
 ## 2026-12-09 - Sky Score is now Underflight
 
 - **The product has a new name and a new web address: Underflight, at underflight.app.** Nothing else changes: the

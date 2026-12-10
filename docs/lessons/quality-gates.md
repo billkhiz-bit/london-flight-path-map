@@ -209,3 +209,53 @@ and DEAD (a control drawn, uncovered and inert: a hit test skips an inert node, 
 ancestor means nothing covers it). `tests/outside-coverage.mjs` gives the map back after both messages, red without the
 observer, but only once it waited 1 s after the card: the card's own second measure (a frame + 350 ms) cleared the flag
 by itself after a fast message, so the first version of that check passed on the defect.
+
+**AN ANSWER NOBODY COULD READ, AND EVERY GATE GREEN (2026-12-10).** The same phone, the next defect: with a council open
+at 568x320 the result card had a 62 px window and none of the answer's words in it (117 px at 667x375, 132 at 844x390).
+The gates ask whether a CONTROL can be pressed; none asked whether the ANSWER could be seen. Bill picked B of the mock-up
+(claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV): map on the left, answer on the right. What the build taught:
+- NARROW THE MAP'S OWN BOX, don't slide the map under the card. Every reader of the box (the fit, the fly to a postcode,
+  the tiles) then follows by itself. The condition is written once, in CSS; the script reads `--answer-beside` through
+  `answerBesideMap()`.
+- A BOX CAN CHANGE WITH NO WINDOW RESIZE. Opening or closing an answer flips the layout and fires nothing, so a
+  `ResizeObserver` on `#map-container` redraws, keeping the map's middle and zoom.
+- THE CARD HAD BEEN HIDING A FAULT. Every reveal dispatches `resize`, and 160 ms later `redrawForViewport()` emptied the
+  map's group, the postcode's pin with it. On a phone the card covered the map, so nobody saw; beside it, it shows.
+- AN ANSWER ONLY, because that is what Bill picked; a MESSAGE keeps the old layout, and that one is still poor. NOT FOUND
+  lies over Layers, "Score where I am" and most of the map on a phone on its side (councils a finger can reach: 0 of 33 at
+  568x320, 6 at 844x390), as it did before. `tests/outside-coverage.mjs` passes on it because it reads `inert` and
+  `visibility`, never a hit test. The first build put messages in the right-hand column too: all 33 councils in reach and
+  the words in full, but Layers and the location button put away. Open, not built. That test's "covered" step read the
+  legend, which now stays live beside an answer, so it reads Layers instead.
+- READ THE PICTURE BEFORE WRITING THE REASON: the first note here said a message "keeps the controls in reach". The
+  screenshot showed the card on top of them.
+- 540 PX IS A FLOOR ON PURPOSE: an upright phone with its keyboard open can be under 500 px tall too.
+`tests/sideways-answer.mjs` reads the headline line by line with a hit test, taps another council, zooms away and back,
+turns the phone, and checks the places the layout must not reach.
+
+Twelve mutants, then a code review that still found four defects in a green build, because every mutant broke a line I had
+thought of and none reached a state I had not:
+- A CITY DRAWN TWICE. `switchCity()` empties the map, waits for the outlines, then draws. The new observer redraws at once,
+  so closing the answer in that wait drew every layer a second time (Flight paths switched off stayed on show), and pressing
+  Search flew the new city off the screen. `outlinesComing` now makes a redraw fit the map and draw nothing in that wait. A
+  window resize in the same wait had always been able to do it.
+- "SEARCHING..." SAID IN A TITLE I HAD HIDDEN. Hiding an element means asking what else it says. `saySearching()` puts the
+  word in a span of its own, which the stylesheet sees and the next title removes: no flag to clear.
+- THE VISITOR'S ZOOM UNDONE BY A BROWSER BAR. "Bring the place into view" ran on every redraw; it now runs for a new
+  answer or a changed box, and only a new postcode may change the zoom.
+- A CARD PLACED BY A TAP ON A MAP THAT THEN MOVED (the planes layer's district card). My first fix asked whether the answer
+  was beside the map before and after the wait: the council's own click had opened it before that code ran, so both said
+  yes. It asks how the map is FITTED instead.
+- "IT CLOSED" PROVED NOTHING: a finger through a dead planes card reaches the map, and a tap on the map closes the card
+  too. The check records what the finger landed on.
+A San Francisco neighbourhood has no score and so no `.answer-card`; it is an answer all the same (`.place-facts`).
+
+### A check that passed by being quick (2026-12-10)
+
+`tests/search-guide.mjs` M-14 (Escape closes the Layers popover, then the card) went red in preflight on this branch, and the
+branch had not touched it. Run 8 times each on master's page and this one: 8 of 8 at full speed, 0 of 8 with the CPU at a
+sixth, both pages. An upright phone's card covers Layers, and `syncMapInert()` switches it off about a third of a second
+after the answer when the score rows are already drawn, as they are with the test's quick answers. The step passed only by
+pressing Enter first. It now holds the measure off and gives the controls back, then tests the two Escape listeners; with
+the card's own test of `defaultPrevented` taken out it is red. Moving it to a phone on its side was the wrong first fix:
+Layers is hidden there while an answer is open, on purpose.

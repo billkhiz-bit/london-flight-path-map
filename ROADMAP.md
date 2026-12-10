@@ -26,6 +26,18 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-10)
+>
+> **BUILT, waiting for Bill's go to deploy** (branch `sideways-phone`): the full map on a phone held sideways, Bill's pick B
+> of claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV: the map on the left, the answer on the right at full height (246 px at 568x320,
+> where it had 62). An answer only; messages, upright phones and desktops keep their layouts. New gate
+> `tests/sideways-answer.mjs`. Story: `docs/lessons/quality-gates.md`. Needs `web-deploy`.
+> **Also waiting:** Breathe London to 30 November 2026 (121 sensors; PM2.5 up about 0.8 at the middle sensor, from the smoke of
+> 6 to 9 November). Needs `data-deploy`.
+> **Next:** the weekly audit (due 11 Dec), the December news issue by 15 Dec, the planes roll with the NSPL roll (~14 Dec).
+> Open, not built, both on a phone on its side: a message (NOT FOUND, NOT COVERED YET) still lies over Layers, locate and
+> most of the map; the open "More" card covers Legend, locate and Layers, and runs links off the screen at 568x320.
+
 > ## START HERE (2026-12-09)
 >
 > **THE SITE IS UNDERFLIGHT, AT underflight.app, LIVE.** The switch (`f09c0b41`, merged `--no-ff` as `2444a4cc`, pushed;
@@ -49,7 +61,7 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > Cloudflare forwarding in and his Gmail sending through SES), then, once it has a history, a new SES identity and
 > `brand_switch.py --emails-only underflight.co.uk` (addresses only: a second full run would undo the strip). The
 > superseded worktree is REMOVED (9 Dec, nothing unique in it; branch `rename-switch` kept). **Claude's next:** the October
-> planes roll with the NSPL roll (~14 Dec, unchanged), and the 62 px result window mock-up.
+> planes roll with the NSPL roll (~14 Dec, unchanged), and the 62 px result window mock-up (built 10 Dec, above).
 
 > ## START HERE (2026-12-08)
 >
@@ -78,7 +90,7 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > `tests/responsive.mjs` CUT and DEAD, `tests/outside-coverage.mjs` give-back. Preflight PASS on `ff77c008`, merged `--no-ff`,
 > web-deployed, drift PASS, live phone audit 142/142 (12 failing before). **Open, not built**: the open "More" card covers
 > Legend, locate and Layers and at 568x320 runs six links off the screen (live before too); a borough's answer shows through
-> a 62 px window at 568x320 (a mock-up next, as its own item).
+> a 62 px window at 568x320 (built 10 Dec, top of this file).
 >
 > **Earlier the same day, LIVE `dbd90087`** (from the AI Jam feedback triage, claude.ai/artifact/VKEDzCbuyZ7j6jgbGWe9AG; Bill's "run the
 > above order"): (1) **"Score where I am" on the website** (`5999fb74`, Bill's pick A of the mock-up): one handler for the

@@ -324,8 +324,13 @@ for (const { vp, query, title } of GIVE_BACK) {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelectorAll('path.borough').length > 20, null, { timeout: 30000 });
   await page.evaluate(() => document.querySelector('path.borough').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  // Layers is out of reach under an answer at both sizes: inert beneath it upright, put away beside it on its side
+  // (2026-12-10, when the legend and the map stayed live there: tests/sideways-answer.mjs).
   const covered = await page
-    .waitForFunction(() => document.getElementById('map-legend').inert === true, null, { timeout: 10000 })
+    .waitForFunction(() => {
+      const el = document.getElementById('layers-trigger');
+      return el.inert || getComputedStyle(el).visibility === 'hidden';
+    }, null, { timeout: 10000 })
     .then(() => true, () => false);
   // The result measures twice (now, and a frame + 350 ms later: scheduleMapInertSync). Searching before the second
   // has run lets IT clear the flag after a fast message, and this check passed without the fix (measured). A visitor
@@ -351,7 +356,7 @@ for (const { vp, query, title } of GIVE_BACK) {
   checks++;
   const ok = covered && said && back;
   if (!ok) {
-    failures.push(!covered ? `${vp.label} ${title}: the borough result never covered the map (not reached)`
+    failures.push(!covered ? `${vp.label} ${title}: the borough result never put Layers out of reach (not reached)`
       : !said ? `${vp.label} ${query}: never said ${title} (not reached)`
       : `${vp.label}: ${title} over a result left the map's controls inert or undrawn: ${left.join(', ')}`);
   }
