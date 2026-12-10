@@ -5170,6 +5170,115 @@
           bottom: calc(56px + env(safe-area-inset-bottom) + 8px);
         }
       }
+      /* A PHONE ON ITS SIDE: THE MAP ON THE LEFT, THE ANSWER ON THE RIGHT (Bill's pick B, 2026-12-10;
+         claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV). The chrome above the answer is 193 px at every phone size: the
+         country tabs, the city chips, the search card and the panel's title. Upright that leaves a screen; on its side it
+         left the answer 62 px at 568x320 (none of its words) and 132 at 844x390 (its first line). Width is what this
+         screen has, so while an answer is open the chrome and the map take the left 42% and the answer the rest, full
+         height: 246 px and 316.
+         THE MAP'S OWN BOX NARROWS, rather than the map being shifted under the card: every reader of the box (the fit, the
+         fly to a postcode, the tiles, the district card) follows it. `--answer-beside` is how the script knows
+         (answerBesideMap()), so the condition is written once, here.
+         AN ANSWER ONLY, a San Francisco neighbourhood's facts among them: a message (not found, not covered) keeps the
+         layout it had, its card over Layers and most of the map. Whether messages should stand beside the map too is open
+         (docs/lessons/quality-gates.md).
+         540 px: an upright phone with its keyboard open can be under 500 px tall too, and half of 390 px is no column.
+         Layers, "Score where I am" and the footer's row step aside, as they did under the card, and return on closing.
+         tests/sideways-answer.mjs measures all of it. */
+      @media (min-width: 540px) and (max-height: 500px) {
+        .app[data-mview='search'] > .sidebar > .search-box {
+          margin-right: 8px; /* it ran to the right edge of the screen, 8 px in on the left */
+        }
+        .app[data-mview='search'] #tab-analysis .answer-card .fav-btn {
+          padding: 4px 10px; /* the phone rule's 0 set SAVE against its own border */
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > #map-container {
+          right: 58%;
+          --answer-beside: 1;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .country-selector,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .city-selector {
+          left: calc(14px + env(safe-area-inset-left, 0px));
+          right: calc(58% + 8px);
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar {
+          padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 8px 42%;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .search-box {
+          position: absolute;
+          top: calc(60px + env(safe-area-inset-top, 0px));
+          left: calc(8px + env(safe-area-inset-left, 0px));
+          width: calc(42% - 16px - env(safe-area-inset-left, 0px));
+          margin: 0;
+          padding: 6px;
+        }
+        /* Not drawn, still read: the box is described by it (aria-describedby). */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .search-box .search-hint {
+          display: none;
+        }
+        /* 126 px: the search card's bottom (118) and 8 px of gap; 56 px: the tab bar. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .autocomplete-dropdown {
+          max-height: calc(100dvh - 126px - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > .sidebar-header {
+          margin: 0; /* the card below it has none here */
+        }
+        /* The card's first line names the place, so the title above it is kept for readers of headings only (the panel's
+           h2: without it the outline starts at level 3, audit D8) and gives its 39 px to the answer. Drawn while a search
+           is on its way: "SEARCHING..." is said there and nowhere else. Drawn for a San Francisco neighbourhood, whose
+           facts have no such first line. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > .sidebar-header {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          border: 0;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > #tab-analysis {
+          flex: 1 1 0;
+          min-height: 0;
+          margin: 0;
+          padding: 8px;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > #tab-analysis {
+          border-top: 1px solid var(--dark);
+          border-radius: 12px;
+        }
+        /* No band of its own here: the close button sits on the card's top corner, beside Save, and stays there. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .result-close {
+          top: 0;
+          margin: 0 0 -36px auto;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .answer-card {
+          margin: 0;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .ac-top,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #sidebar-content > .sidebar-section:first-child > .property-note:first-child {
+          padding-right: 30px;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-legend {
+          left: calc(8px + env(safe-area-inset-left, 0px));
+          bottom: 8px;
+          max-width: calc(100% - 16px - env(safe-area-inset-left, 0px));
+          max-height: calc(100% - 126px - 8px - env(safe-area-inset-top, 0px));
+        }
+        /* Closed, its button alone: 32 px tall where the chip is 48, which stood on Hounslow's own outline at 568x320. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-legend:has(> .legend-toggle[aria-expanded='false']) {
+          padding: 0 10px;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-controls,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #locate-me,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .layers-trigger,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #layer-toggles {
+          visibility: hidden;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sheet-footer {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5686,7 +5795,7 @@
             App Store
           </a>
           <span class="sep">·</span>
-          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
+          <a href="https://www.linkedin.com/company/underflight/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
           <span class="sep">·</span>
           <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
           <span class="sep">·</span>
@@ -5950,7 +6059,7 @@
             App Store
           </a>
           <span class="sep">·</span>
-          <a href="https://www.linkedin.com/company/sky-score/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
+          <a href="https://www.linkedin.com/company/underflight/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
           <span class="sep">·</span>
           <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
           <span class="sep">·</span>
@@ -10707,6 +10816,18 @@
         container.style.setProperty('--map-band-bottom', Math.max(0, h - sheetTop) + 'px');
         return centre;
       }
+      // THE ANSWER BESIDE THE MAP (2026-12-10): a phone on its side with the panel open. The stylesheet decides, in one
+      // rule that narrows the map's box and says so; nothing here restates its sizes.
+      function answerBesideMap(container) {
+        return getComputedStyle(container).getPropertyValue('--answer-beside').trim() === '1';
+      }
+      // Where the geography is centred, [x, y]. The middle of the box, but for that column: there the fit is bound by its
+      // height, so the map sits against the column's right edge, as far as it can stand from the legend at its left.
+      function mapCentre(container, w, h) {
+        const y = mapCentreY(container, h);
+        if (!answerBesideMap(container)) return [w / 2, y];
+        return [w - (MAP_FIT_REF_W * fittedScale(1, w, fitHeight(container, h))) / 2, y];
+      }
       let layers = {
         paths: true,
         'defra-aircraft': true,
@@ -12985,6 +13106,14 @@
         document.querySelectorAll('#sidebar-content .quicksearch').forEach((q) => { q.innerHTML = tryChipsHtml(currentCity); });
       }
 
+      // In a span of its own: whatever writes the title next takes the span with it, so the stylesheet can tell that a
+      // search is on its way (the title is drawn beside an answer only then) and no flag is left to clear.
+      function saySearching() {
+        const said = document.createElement('span');
+        said.className = 'searching';
+        said.textContent = 'SEARCHING...';
+        document.getElementById('sidebar-title').replaceChildren(said);
+      }
       async function triggerSearch(query) {
         let q = query.trim();
         if (!q) return;
@@ -13082,7 +13211,7 @@
           areaKeys.find((a) => baseName(a) === baseName(q));
         if (areaKey) {
           document.getElementById('search-input').value = areaKey;
-          document.getElementById('sidebar-title').textContent = 'SEARCHING...';
+          saySearching();
           let areaResult;
           const areaInfo = activeAreaMap[areaKey];
           // Branch on the VALUE, not on the city name. London's entries are
@@ -13148,7 +13277,7 @@
         }
 
         // Postcode
-        document.getElementById('sidebar-title').textContent = 'SEARCHING...';
+        saySearching();
         const { result, failure } = await lookupPostcode(q, search);
         if (!isCurrentSearch(search)) return;
         // THE POSTCODE'S OWN CITY ANSWERS, not whichever city is on screen
@@ -13644,10 +13773,16 @@
         // Where the tap fell, in the picture's own coordinates (zoom included), read before anything is awaited.
         const [px, py] = d3.pointer(event, img.parentNode);
         const box = ['x', 'y', 'width', 'height'].map((k) => +img.getAttribute(k));
+        // The same tap can open a council's answer beside the map, which fits the map to a new box and moves the place
+        // tapped: no card then (it stood over the council it was about). The next tap, beside the answer, gets one. How the
+        // map is FITTED is asked, not where the answer is: the council's own click has opened it by the time this runs.
+        const fitted = () => [...projection.translate(), projection.scale()].join();
+        const fittedAtTap = fitted();
         const idx = await loadPlanesLayerIndex();
         const entry = idx?.cities?.[city];
         const [ids, pages] = await Promise.all([planesDistrictGrid(city, entry), planesPagesIndex()]);
         if (city !== currentCity || !layers.planes || !entry || !ids || !pages?.councils) return;
+        if (fitted() !== fittedAtTap) return;
         const col = Math.floor(((px - box[0]) / box[2]) * entry.size[0]);
         const row = Math.floor(((py - box[1]) / box[3]) * entry.size[1]);
         const d = districtFromGrid(ids, col, row);
@@ -13896,16 +14031,46 @@
         const t = d3.zoomTransform(svg.node());
         const sx = t.applyX(px);
         const sy = t.applyY(py);
+        // Beside the answer the search card stands over the top of the map's column, so "on screen" starts under it.
+        const top = (answerBesideMap(container) && overlayBand(container, h)?.[0]) || 0;
         // Keep a margin clear of each edge: a pin 5px inside the frame is
         // technically visible and practically not.
         const mx = w * 0.2;
-        const my = h * 0.2;
-        const comfortablyVisible = sx > mx && sx < w - mx && sy > my && sy < h - my;
+        const my = (h - top) * 0.2;
+        const comfortablyVisible = sx > mx && sx < w - mx && sy > top + my && sy < h - my;
         if (comfortablyVisible && t.k >= 1.5) return;
         svg
           .transition()
           .duration(450)
-          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, h / 2 - py * 2).scale(2));
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, (top + h) / 2 - py * 2).scale(2));
+      }
+
+      // What the answer is about, in view on the map beside it: a postcode just searched as a search shows it; anything else
+      // brought to the middle at the zoom the visitor chose, and only if it is out of sight. A flight on its way is left to land.
+      function showSubjectOnMap(isNew) {
+        if (d3.active(svg.node())) return;
+        let at = null;
+        if (panelSubject.kind === 'postcode') {
+          const { lat, lon } = panelSubject.analysis;
+          if (isNew) return flyToSearchResult(lat, lon);
+          at = projection([lon, lat]);
+        } else if (panelSubject.kind === 'borough') {
+          const feature = (cityOf(currentCity).features() || []).find(isSelectedFeature);
+          if (feature) at = pathGenerator.centroid(feature);
+        }
+        if (!at) return;
+        const container = document.getElementById('map-container');
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const top = overlayBand(container, h)?.[0] || 0;
+        const t = d3.zoomTransform(svg.node());
+        const [px, py] = at;
+        const [sx, sy] = t.apply(at);
+        if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < h - 8) return;
+        svg
+          .transition()
+          .duration(450)
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * t.k, (top + h) / 2 - py * t.k).scale(t.k));
       }
 
       function renderPostcodePin(lat, lon) {
@@ -14372,7 +14537,9 @@
           '#sidebar-content .score-breakdown .score-row'
         );
         let covering = false;
-        if (hasResult) {
+        // Beside the answer (a phone on its side, 2026-12-10) the panel's BOX still holds the map's, but its card does not
+        // cover it: the map is there to be used, so another council is one tap away.
+        if (hasResult && !answerBesideMap(map)) {
           const s = sidebar.getBoundingClientRect();
           const m = map.getBoundingClientRect();
           covering =
@@ -16045,12 +16212,17 @@
         // Manchester is eighth of eight - so on a phone a fresh load would
         // otherwise open the strip scrolled away from the city on screen,
         // with no chip marked active anywhere the user can see.
-        const active = box.querySelector('.city-btn.active');
+        scrollToActiveCity();
+        updateCityStripFade();
+        updateLocatorOffset();
+      }
+      // Asked again when the strip narrows beside an answer (2026-12-10): a chip in view in the wide row may not be in the column.
+      function scrollToActiveCity() {
+        const box = document.getElementById('city-selector');
+        const active = box?.querySelector('.city-btn.active');
         if (active) {
           box.scrollLeft = Math.max(0, active.offsetLeft - (box.clientWidth - active.offsetWidth) / 2);
         }
-        updateCityStripFade();
-        updateLocatorOffset();
       }
 
       /**
@@ -16540,6 +16712,10 @@
         return null;
       }
 
+      // The switch whose outlines are still loading (its citySeq), else 0. switchCity() empties the map, waits, then draws
+      // every layer: a redraw in that wait drew them too, so the city had two of each and a layer switched off stayed on
+      // show (code review 2026-12-10: the answer beside the map closed, or the phone turned, while a city loaded).
+      let outlinesComing = 0;
       async function switchCity(city) {
         hidePlanesCard();
         if (city === currentCity) return;
@@ -16588,7 +16764,7 @@
         projection
           .center(cityData.center)
           .scale(fittedScale(cityData.scale, w, fitHeight(container, h)))
-          .translate([w / 2, mapCentreY(container, h)]);
+          .translate(mapCentre(container, w, h));
         // interrupt() before remove(): d3 transitions outlive detachment, and
         // remove() alone leaves the flight-path dot loops running. The
         // flightAnimGen check in animateDot() is what actually ends them; this
@@ -16604,7 +16780,9 @@
           // does. Everything else goes through one loader.
           if (boroughFeatures.length) renderBoroughs();
         } else {
+          outlinesComing = token;
           const feats = await loadCityBoundaries(city, token);
+          if (outlinesComing === token) outlinesComing = 0;
           // null means a newer switch landed mid-fetch - abandon rather than
           // layering this city's outlines over the one now selected.
           if (feats === null || token !== citySeq) return;
@@ -17993,7 +18171,7 @@
           .geoMercator()
           .center(cityData.center)
           .scale(fittedScale(cityData.scale, w, fitHeight(container, h)))
-          .translate([w / 2, mapCentreY(container, h)]);
+          .translate(mapCentre(container, w, h));
         pathGenerator = d3.geoPath().projection(projection);
 
         let zoomTileTimer = null;
@@ -18455,11 +18633,30 @@
         loadFavourites();
 
         // Resize
+        let drawnBeside = answerBesideMap(container);
+        let shownSubject = '';
         function redrawForViewport() {
           const nw = container.clientWidth;
           const nh = container.clientHeight;
           const baseScale = cityOf(currentCity).scale;
-          projection.scale(fittedScale(baseScale, nw, fitHeight(container, nh))).translate([nw / 2, mapCentreY(container, nh)]);
+          // The box changed shape because the answer opened beside the map, or closed: what was in the middle of the map
+          // stays in the middle, at the same zoom. (At no zoom that is the whole city again, fitted to its new box.)
+          const turned = answerBesideMap(container) !== drawnBeside;
+          let view = null;
+          if (turned) {
+            svg.interrupt();
+            view = d3.zoomTransform(svg.node());
+            view = { k: view.k, middle: projection.invert(view.invert(projection.translate())) };
+          }
+          drawnBeside = answerBesideMap(container);
+          projection.scale(fittedScale(baseScale, nw, fitHeight(container, nh))).translate(mapCentre(container, nw, nh));
+          if (view) {
+            const [cx, cy] = projection.translate();
+            const [mx, my] = projection(view.middle);
+            svg.call(zoom.transform, d3.zoomIdentity.translate(cx - mx * view.k, cy - my * view.k).scale(view.k));
+          }
+          // A city on its way is fitted to the box here and drawn once, by switchCity().
+          if (outlinesComing && outlinesComing === citySeq) return;
           // interrupt() before remove() - see the matching call in switchCity.
           g.selectAll('*').interrupt().remove();
           // Projection translate has changed → previously cached g-coords for
@@ -18484,6 +18681,17 @@
           renderCityAirports();
           renderLabels();
           if (tierOutlineFeature && currentCity === 'bayarea') showTierOutline(tierOutlineFeature);
+          // The pin went with everything else, 160 ms after every search on a phone (a result asks for a redraw). The card
+          // hid that until the map stood beside it.
+          if (panelSubject.kind === 'postcode') renderPostcodePin(panelSubject.analysis.lat, panelSubject.analysis.lon);
+          // Only when there is something new to show: a new answer, or the map's box just changed. On every redraw it undid
+          // the visitor's own zoom whenever a browser bar came or went (code review 2026-12-10).
+          const subject =
+            panelSubject.kind === 'postcode'
+              ? `${panelSubject.analysis.lat},${panelSubject.analysis.lon}`
+              : `${panelSubject.kind} ${currentCity} ${selectedBorough}`;
+          if (drawnBeside && (turned || subject !== shownSubject)) showSubjectOnMap(subject !== shownSubject);
+          shownSubject = subject;
         }
         // Audit I-0521-5: redrawForViewport() tears down and rebuilds every
         // layer - boroughs, DEFRA tiles, flight paths, airports, transport,
@@ -18515,6 +18723,21 @@
           // the legend has, and can stop it overflowing entirely.
           updateLegendFade();
         });
+        // The answer opening or closing beside the map changes the map's box with no resize of the window, so the box
+        // itself is watched. An observer runs before the frame is painted: the map is never seen fitted to the old box.
+        // Only that change: a window being dragged keeps the debounce above.
+        if (typeof ResizeObserver === 'function') {
+          new ResizeObserver(() => {
+            if (answerBesideMap(container) === drawnBeside) return;
+            hidePlanesCard(); // it stands beside a tap, and the place tapped has just moved
+            redrawForViewport();
+            scrollToActiveCity();
+            updateCityStripFade();
+            updateFooterInset();
+            updateLegendFade();
+            scheduleMapInertSync();
+          }).observe(container);
+        }
       }
 
       // Mobile bottom-nav controller (Option A). Drives full-screen view
@@ -18586,6 +18809,8 @@
             // This city's empty panel, from the one builder (2026-11-11). It restored a copy taken at boot, which was
             // London's in every city. The builder writes only constants and the registry's words, escaped.
             showEmptyState(currentCity);
+            // The answer's pin goes with the answer, as it did when the redraw dropped it (2026-12-10).
+            if (g) g.selectAll('.postcode-pin').remove();
             // The result is gone, so the map is reachable again.
             scheduleMapInertSync();
             // No chip binding here on purpose: the delegated document listener

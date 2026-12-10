@@ -780,6 +780,10 @@ check "map search guide + Try chips"    node tests/search-guide.mjs
 # boroughs' postcodes.io spellings to their own city ("St. Helens" did not).
 # postcodes.io is stubbed, so this needs no network.
 check "outside coverage is said, not analysed" node tests/outside-coverage.mjs
+# A phone on its side shows the ANSWER, and a map you can use beside it (2026-12-10). With an answer open at 568x320 the
+# card had a 62 px window and none of the answer's words in it, and every gate passed: they ask whether a control can be
+# pressed, never whether the answer can be read. postcodes.io is stubbed. Proven red on the page before the change.
+check "phone on its side: answer + map"  node tests/sideways-answer.mjs
 # The front page (home/index.html at /, since 2026-10-06; trialled at /preview/
 # from 2026-10-03 as tests/preview-home.mjs) is a tool: a borough tap opens its
 # figures, the search takes a postcode or a place name, the routes explain

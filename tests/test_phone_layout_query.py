@@ -18,6 +18,8 @@ ALLOWED = {
     PHONE,
     '(max-height: 500px)',  # short screens, any width: all phone layout now
     '(max-width: 480px), (max-height: 500px)',
+    # A phone on its side: the map beside the answer (2026-12-10). 540 px keeps out an upright phone with its keyboard open.
+    '(min-width: 540px) and (max-height: 500px)',
     '(min-width: 901px) and (min-height: 501px)',
     '(min-width: 901px) and (max-width: 1366px) and (min-height: 501px)',
     '(min-width: 640px) and (max-width: 900px)',  # a tablet held upright: tall, so never short

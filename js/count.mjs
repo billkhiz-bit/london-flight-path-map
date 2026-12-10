@@ -254,7 +254,7 @@ document.addEventListener('click', (ev) => {
 // generated area or planes pages (a footer change there re-dates every page in the sitemap). The page is named for
 // the product, so its address changes at the rename: change it HERE and tests/test_linkedin_company_link.py names
 // every copy left behind. Counted as `<page>-linkedin`, like the film.
-export const LINKEDIN_URL = 'https://www.linkedin.com/company/sky-score/';
+export const LINKEDIN_URL = 'https://www.linkedin.com/company/underflight/';
 const WATCHED_LINKS = {
   'https://youtu.be/xbR9cP4Ad4A': 'film',
   '/prototype/': 'prototype',

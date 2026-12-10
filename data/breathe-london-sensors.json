@@ -4,11 +4,11 @@
  "attributionLink": "https://www.breathelondon.org/",
  "licence": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
  "window": {
-  "from": "2025-11-01",
-  "to": "2026-10-31"
+  "from": "2025-12-01",
+  "to": "2026-11-30"
  },
  "captureFloor": 0.75,
- "fetched": "2026-11-13",
+ "fetched": "2026-12-10",
  "note": "Display only, never scored. Low-cost sensors, provisional values that are recalibrated over time. Kerbside, roadside and background sensors measure different things: show the nearest with its classification, never rank them.",
  "sites": [
   {
@@ -24,14 +24,14 @@
    "lon": -0.10155,
    "measuringSince": "2021-02-17",
    "no2": {
-    "mean": 28.0,
+    "mean": 29.0,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.997,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -47,14 +47,14 @@
    "lon": 0.1592,
    "measuringSince": "2025-03-27",
    "no2": {
-    "mean": 19.8,
-    "capture": 0.988,
+    "mean": 18.5,
+    "capture": 0.979,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.3,
     "capture": 0.998,
-    "ratified": 0.167
+    "ratified": 0.084
    }
   },
   {
@@ -70,7 +70,7 @@
    "lon": 0.08309,
    "measuringSince": "2021-02-19",
    "no2": {
-    "mean": 18.4,
+    "mean": 18.5,
     "capture": 0.992,
     "ratified": 0.0
    },
@@ -89,14 +89,14 @@
    "lon": -0.05841,
    "measuringSince": "2025-03-16",
    "no2": {
-    "mean": 26.3,
+    "mean": 26.8,
     "capture": 0.997,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.1,
     "capture": 0.998,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -112,14 +112,14 @@
    "lon": -0.44201,
    "measuringSince": "2025-04-02",
    "no2": {
-    "mean": 33.0,
+    "mean": 33.6,
     "capture": 0.986,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 7.9,
     "capture": 0.991,
-    "ratified": 0.164
+    "ratified": 0.081
    }
   },
   {
@@ -135,14 +135,14 @@
    "lon": -0.17658,
    "measuringSince": "2025-03-28",
    "no2": {
-    "mean": 17.8,
+    "mean": 17.6,
     "capture": 0.99,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.2,
     "capture": 0.991,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -158,14 +158,14 @@
    "lon": -0.00507,
    "measuringSince": "2025-04-11",
    "no2": {
-    "mean": 19.9,
-    "capture": 0.96,
+    "mean": 18.2,
+    "capture": 0.957,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.977,
-    "ratified": 0.168
+    "mean": 8.0,
+    "capture": 0.979,
+    "ratified": 0.086
    }
   },
   {
@@ -181,8 +181,8 @@
    "lon": 0.1002,
    "measuringSince": "2025-04-19",
    "no2": {
-    "mean": 16.5,
-    "capture": 0.763,
+    "mean": 19.0,
+    "capture": 0.968,
     "ratified": 0.0
    },
    "pm25": null
@@ -200,14 +200,14 @@
    "lon": -0.15876,
    "measuringSince": "2021-09-04",
    "no2": {
-    "mean": 21.3,
+    "mean": 20.8,
     "capture": 0.991,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 9.4,
+    "mean": 10.5,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -228,9 +228,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.1,
     "capture": 0.997,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -251,9 +251,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.8,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -269,14 +269,14 @@
    "lon": 0.11474,
    "measuringSince": "2021-10-30",
    "no2": {
-    "mean": 19.8,
+    "mean": 19.7,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.7,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -292,14 +292,14 @@
    "lon": -0.07541,
    "measuringSince": "2021-11-05",
    "no2": {
-    "mean": 20.3,
+    "mean": 19.8,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.995,
-    "ratified": 0.167
+    "mean": 8.1,
+    "capture": 0.996,
+    "ratified": 0.085
    }
   },
   {
@@ -315,15 +315,34 @@
    "lon": -0.24095,
    "measuringSince": "2025-03-09",
    "no2": {
-    "mean": 19.4,
+    "mean": 19.0,
     "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 7.6,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.084
    }
+  },
+  {
+   "code": "BL0021",
+   "name": "Newham University Hospital",
+   "borough": "E09000025",
+   "boroughName": "Newham",
+   "classification": "Urban Background",
+   "locationType": "Hospital",
+   "kerbDistanceM": 5.0,
+   "heightM": 2.7,
+   "lat": 51.52319,
+   "lon": 0.03351,
+   "measuringSince": "2025-04-17",
+   "no2": {
+    "mean": 19.2,
+    "capture": 0.841,
+    "ratified": 0.0
+   },
+   "pm25": null
   },
   {
    "code": "BL0022",
@@ -338,14 +357,14 @@
    "lon": 0.002,
    "measuringSince": "2025-04-25",
    "no2": {
-    "mean": 23.1,
+    "mean": 23.6,
     "capture": 0.962,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.8,
     "capture": 0.793,
-    "ratified": 0.21
+    "ratified": 0.106
    }
   },
   {
@@ -360,15 +379,11 @@
    "lat": 51.49081,
    "lon": -0.17328,
    "measuringSince": "2021-01-23",
-   "no2": {
-    "mean": 26.0,
-    "capture": 0.829,
-    "ratified": 0.0
-   },
+   "no2": null,
    "pm25": {
     "mean": 7.9,
-    "capture": 0.836,
-    "ratified": 0.185
+    "capture": 0.766,
+    "ratified": 0.11
    }
   },
   {
@@ -384,14 +399,14 @@
    "lon": -0.16687,
    "measuringSince": "2021-01-28",
    "no2": {
-    "mean": 24.4,
+    "mean": 24.3,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.3,
     "capture": 0.997,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -412,9 +427,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.995,
-    "ratified": 0.167
+    "mean": 8.2,
+    "capture": 0.996,
+    "ratified": 0.084
    }
   },
   {
@@ -430,14 +445,14 @@
    "lon": -0.112,
    "measuringSince": "2025-04-25",
    "no2": {
-    "mean": 25.6,
+    "mean": 24.9,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.997,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -453,14 +468,14 @@
    "lon": -0.28108,
    "measuringSince": "2021-11-30",
    "no2": {
-    "mean": 16.3,
+    "mean": 16.0,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.8,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.084
    }
   },
   {
@@ -481,9 +496,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.7,
+    "mean": 6.8,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -499,14 +514,14 @@
    "lon": -0.12081,
    "measuringSince": "2023-07-17",
    "no2": {
-    "mean": 12.8,
-    "capture": 0.966,
+    "mean": 12.3,
+    "capture": 0.961,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.0,
     "capture": 0.994,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -522,14 +537,14 @@
    "lon": 0.05842,
    "measuringSince": "2024-05-01",
    "no2": {
-    "mean": 25.0,
-    "capture": 0.972,
+    "mean": 25.9,
+    "capture": 0.976,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.92,
-    "ratified": 0.12
+    "mean": 7.5,
+    "capture": 0.976,
+    "ratified": 0.087
    }
   },
   {
@@ -545,14 +560,14 @@
    "lon": -0.00834,
    "measuringSince": "2021-02-16",
    "no2": {
-    "mean": 20.2,
+    "mean": 20.0,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 8.1,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.084
    }
   },
   {
@@ -568,27 +583,8 @@
    "lon": 0.08561,
    "measuringSince": "2021-02-16",
    "no2": {
-    "mean": 17.2,
-    "capture": 0.782,
-    "ratified": 0.0
-   },
-   "pm25": null
-  },
-  {
-   "code": "BL0043",
-   "name": "Beddington Lane North",
-   "borough": "E09000029",
-   "boroughName": "Sutton",
-   "classification": "Roadside",
-   "locationType": "Reference Location",
-   "kerbDistanceM": 4.3,
-   "heightM": 2.6,
-   "lat": 51.38929,
-   "lon": -0.14166,
-   "measuringSince": "2021-02-17",
-   "no2": {
-    "mean": 12.9,
-    "capture": 0.763,
+    "mean": 19.7,
+    "capture": 0.965,
     "ratified": 0.0
    },
    "pm25": null
@@ -611,9 +607,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.6,
-    "capture": 0.993,
-    "ratified": 0.167
+    "mean": 8.5,
+    "capture": 0.992,
+    "ratified": 0.085
    }
   },
   {
@@ -629,14 +625,14 @@
    "lon": 0.20557,
    "measuringSince": "2021-02-23",
    "no2": {
-    "mean": 20.6,
+    "mean": 20.4,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.4,
+    "mean": 8.2,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -652,14 +648,14 @@
    "lon": -0.13194,
    "measuringSince": "2021-02-19",
    "no2": {
-    "mean": 24.0,
-    "capture": 0.971,
+    "mean": 24.5,
+    "capture": 0.985,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
-    "capture": 0.98,
-    "ratified": 0.155
+    "mean": 7.8,
+    "capture": 0.994,
+    "ratified": 0.085
    }
   },
   {
@@ -675,14 +671,14 @@
    "lon": -0.21265,
    "measuringSince": "2025-04-02",
    "no2": {
-    "mean": 22.3,
+    "mean": 22.2,
     "capture": 0.798,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 7.5,
     "capture": 0.832,
-    "ratified": 0.145
+    "ratified": 0.047
    }
   },
   {
@@ -698,7 +694,7 @@
    "lon": -0.25809,
    "measuringSince": "2021-02-19",
    "no2": {
-    "mean": 21.2,
+    "mean": 22.0,
     "capture": 0.968,
     "ratified": 0.0
    },
@@ -717,14 +713,14 @@
    "lon": -0.2208,
    "measuringSince": "2021-05-26",
    "no2": {
-    "mean": 22.8,
-    "capture": 0.916,
+    "mean": 22.4,
+    "capture": 0.933,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.916,
-    "ratified": 0.162
+    "mean": 8.3,
+    "capture": 0.933,
+    "ratified": 0.09
    }
   },
   {
@@ -740,14 +736,33 @@
    "lon": -0.2562,
    "measuringSince": "2021-06-09",
    "no2": {
-    "mean": 22.6,
-    "capture": 0.995,
+    "mean": 22.7,
+    "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 7.6,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
+   }
+  },
+  {
+   "code": "BL0056",
+   "name": "Christopher Hatton Primary School",
+   "borough": "E09000007",
+   "boroughName": "Camden",
+   "classification": "Urban Background",
+   "locationType": "School",
+   "kerbDistanceM": 9.0,
+   "heightM": 2.8,
+   "lat": 51.52252,
+   "lon": -0.11207,
+   "measuringSince": "2021-05-28",
+   "no2": null,
+   "pm25": {
+    "mean": 7.6,
+    "capture": 0.752,
+    "ratified": 0.0
    }
   },
   {
@@ -763,14 +778,14 @@
    "lon": -0.11916,
    "measuringSince": "2021-05-26",
    "no2": {
-    "mean": 18.2,
-    "capture": 0.853,
+    "mean": 17.9,
+    "capture": 0.865,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
-    "capture": 0.854,
-    "ratified": 0.181
+    "mean": 8.1,
+    "capture": 0.866,
+    "ratified": 0.097
    }
   },
   {
@@ -791,9 +806,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 10.8,
-    "capture": 0.982,
-    "ratified": 0.167
+    "mean": 12.1,
+    "capture": 0.983,
+    "ratified": 0.084
    }
   },
   {
@@ -809,14 +824,14 @@
    "lon": -0.09265,
    "measuringSince": "2021-05-28",
    "no2": {
-    "mean": 16.5,
+    "mean": 16.2,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.8,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -832,14 +847,14 @@
    "lon": -0.04833,
    "measuringSince": "2025-05-01",
    "no2": {
-    "mean": 21.2,
+    "mean": 21.0,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.1,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -855,14 +870,14 @@
    "lon": -0.07756,
    "measuringSince": "2021-05-25",
    "no2": {
-    "mean": 19.5,
+    "mean": 19.4,
     "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 8.0,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -878,14 +893,14 @@
    "lon": -0.0467,
    "measuringSince": "2021-05-27",
    "no2": {
-    "mean": 16.9,
+    "mean": 16.7,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.2,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -901,14 +916,14 @@
    "lon": -0.01274,
    "measuringSince": "2021-05-27",
    "no2": {
-    "mean": 22.3,
-    "capture": 0.92,
+    "mean": 22.5,
+    "capture": 0.927,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.984,
-    "ratified": 0.162
+    "mean": 7.6,
+    "capture": 0.991,
+    "ratified": 0.085
    }
   },
   {
@@ -924,14 +939,14 @@
    "lon": -0.04709,
    "measuringSince": "2021-05-28",
    "no2": {
-    "mean": 16.4,
-    "capture": 0.869,
+    "mean": 16.2,
+    "capture": 0.881,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
-    "capture": 0.87,
-    "ratified": 0.11
+    "mean": 7.9,
+    "capture": 0.882,
+    "ratified": 0.029
    }
   },
   {
@@ -947,14 +962,14 @@
    "lon": -0.04494,
    "measuringSince": "2021-10-06",
    "no2": {
-    "mean": 19.1,
-    "capture": 0.967,
+    "mean": 19.0,
+    "capture": 0.888,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.3,
     "capture": 0.991,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -970,14 +985,14 @@
    "lon": -0.11818,
    "measuringSince": "2025-04-12",
    "no2": {
-    "mean": 16.7,
+    "mean": 16.6,
     "capture": 0.965,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.3,
     "capture": 0.966,
-    "ratified": 0.172
+    "ratified": 0.087
    }
   },
   {
@@ -993,14 +1008,14 @@
    "lon": -0.25474,
    "measuringSince": "2021-06-08",
    "no2": {
-    "mean": 18.0,
+    "mean": 17.9,
     "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.7,
+    "mean": 7.4,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1016,14 +1031,14 @@
    "lon": -0.03854,
    "measuringSince": "2021-06-08",
    "no2": {
-    "mean": 18.7,
+    "mean": 18.4,
     "capture": 0.996,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 8.0,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1039,14 +1054,14 @@
    "lon": -0.21849,
    "measuringSince": "2021-06-09",
    "no2": {
-    "mean": 16.6,
+    "mean": 16.4,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.8,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1062,14 +1077,14 @@
    "lon": -0.15239,
    "measuringSince": "2021-06-10",
    "no2": {
-    "mean": 20.3,
+    "mean": 19.8,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 7.9,
     "capture": 0.996,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1085,14 +1100,14 @@
    "lon": 0.00848,
    "measuringSince": "2021-06-22",
    "no2": {
-    "mean": 16.6,
+    "mean": 16.4,
     "capture": 0.876,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.877,
-    "ratified": 0.19
+    "ratified": 0.096
    }
   },
   {
@@ -1108,8 +1123,8 @@
    "lon": 0.21176,
    "measuringSince": "2025-03-16",
    "no2": {
-    "mean": 17.8,
-    "capture": 0.757,
+    "mean": 19.5,
+    "capture": 0.961,
     "ratified": 0.0
    },
    "pm25": null
@@ -1127,14 +1142,14 @@
    "lon": -0.24632,
    "measuringSince": "2021-06-10",
    "no2": {
-    "mean": 19.1,
+    "mean": 18.7,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 7.8,
     "capture": 0.994,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1150,8 +1165,8 @@
    "lon": -0.21003,
    "measuringSince": "2021-06-10",
    "no2": {
-    "mean": 19.9,
-    "capture": 0.969,
+    "mean": 20.3,
+    "capture": 0.967,
     "ratified": 0.0
    },
    "pm25": null
@@ -1169,14 +1184,14 @@
    "lon": -0.13296,
    "measuringSince": "2021-06-11",
    "no2": {
-    "mean": 21.1,
+    "mean": 21.0,
     "capture": 0.805,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.5,
+    "mean": 7.5,
     "capture": 0.805,
-    "ratified": 0.207
+    "ratified": 0.105
    }
   },
   {
@@ -1193,13 +1208,13 @@
    "measuringSince": "2025-03-16",
    "no2": {
     "mean": 21.5,
-    "capture": 0.996,
+    "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.996,
-    "ratified": 0.167
+    "mean": 8.2,
+    "capture": 0.995,
+    "ratified": 0.085
    }
   },
   {
@@ -1215,14 +1230,14 @@
    "lon": 0.04135,
    "measuringSince": "2021-06-23",
    "no2": {
-    "mean": 16.0,
+    "mean": 15.8,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.084
    }
   },
   {
@@ -1238,14 +1253,14 @@
    "lon": -0.15882,
    "measuringSince": "2021-06-15",
    "no2": {
-    "mean": 15.2,
+    "mean": 15.1,
     "capture": 0.984,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.1,
     "capture": 0.985,
-    "ratified": 0.169
+    "ratified": 0.085
    }
   },
   {
@@ -1261,14 +1276,14 @@
    "lon": 0.03781,
    "measuringSince": "2021-05-28",
    "no2": {
-    "mean": 17.4,
+    "mean": 17.3,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.3,
+    "mean": 9.1,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1284,14 +1299,14 @@
    "lon": -0.07814,
    "measuringSince": "2021-06-16",
    "no2": {
-    "mean": 14.6,
-    "capture": 0.967,
+    "mean": 14.5,
+    "capture": 0.961,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.968,
-    "ratified": 0.172
+    "mean": 7.9,
+    "capture": 0.963,
+    "ratified": 0.088
    }
   },
   {
@@ -1307,14 +1322,14 @@
    "lon": -0.1193,
    "measuringSince": "2021-06-23",
    "no2": {
-    "mean": 21.2,
+    "mean": 20.8,
     "capture": 0.982,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.6,
-    "capture": 0.984,
-    "ratified": 0.17
+    "mean": 8.4,
+    "capture": 0.983,
+    "ratified": 0.086
    }
   },
   {
@@ -1330,14 +1345,14 @@
    "lon": 0.13056,
    "measuringSince": "2021-06-29",
    "no2": {
-    "mean": 18.4,
-    "capture": 0.994,
+    "mean": 18.1,
+    "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 6.7,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1352,11 +1367,15 @@
    "lat": 51.47401,
    "lon": -0.13901,
    "measuringSince": "2021-06-30",
-   "no2": null,
+   "no2": {
+    "mean": 22.2,
+    "capture": 0.806,
+    "ratified": 0.0
+   },
    "pm25": {
-    "mean": 7.2,
-    "capture": 0.861,
-    "ratified": 0.04
+    "mean": 8.1,
+    "capture": 0.943,
+    "ratified": 0.036
    }
   },
   {
@@ -1377,9 +1396,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.8,
     "capture": 0.991,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1395,14 +1414,14 @@
    "lon": -0.16757,
    "measuringSince": "2021-07-21",
    "no2": {
-    "mean": 48.4,
-    "capture": 0.883,
+    "mean": 50.1,
+    "capture": 0.927,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.7,
-    "capture": 0.939,
-    "ratified": 0.119
+    "mean": 7.3,
+    "capture": 0.994,
+    "ratified": 0.085
    }
   },
   {
@@ -1418,14 +1437,14 @@
    "lon": 0.18194,
    "measuringSince": "2021-07-23",
    "no2": {
-    "mean": 13.9,
-    "capture": 0.951,
+    "mean": 13.6,
+    "capture": 0.872,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1441,14 +1460,14 @@
    "lon": -0.30359,
    "measuringSince": "2025-04-10",
    "no2": {
-    "mean": 15.4,
+    "mean": 15.2,
     "capture": 0.991,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 8.0,
     "capture": 0.991,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1464,14 +1483,14 @@
    "lon": 0.09436,
    "measuringSince": "2021-09-23",
    "no2": {
-    "mean": 20.9,
+    "mean": 20.7,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 8.0,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1487,14 +1506,14 @@
    "lon": -0.00943,
    "measuringSince": "2021-09-25",
    "no2": {
-    "mean": 16.6,
+    "mean": 16.4,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.992,
-    "ratified": 0.168
+    "mean": 7.9,
+    "capture": 0.993,
+    "ratified": 0.085
    }
   },
   {
@@ -1510,14 +1529,14 @@
    "lon": 0.06181,
    "measuringSince": "2025-03-27",
    "no2": {
-    "mean": 21.4,
+    "mean": 20.9,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 8.0,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1533,14 +1552,14 @@
    "lon": 0.19531,
    "measuringSince": "2021-09-29",
    "no2": {
-    "mean": 41.8,
-    "capture": 0.925,
+    "mean": 42.1,
+    "capture": 0.924,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 7.5,
     "capture": 0.97,
-    "ratified": 0.161
+    "ratified": 0.077
    }
   },
   {
@@ -1556,14 +1575,14 @@
    "lon": -0.395,
    "measuringSince": "2021-10-19",
    "no2": {
-    "mean": 18.3,
+    "mean": 18.2,
     "capture": 0.989,
     "ratified": 0.0
    },
    "pm25": {
     "mean": 6.5,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1579,14 +1598,14 @@
    "lon": -0.15799,
    "measuringSince": "2021-10-28",
    "no2": {
-    "mean": 22.5,
+    "mean": 22.3,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.7,
-    "capture": 0.97,
-    "ratified": 0.171
+    "mean": 9.2,
+    "capture": 0.923,
+    "ratified": 0.091
    }
   },
   {
@@ -1602,14 +1621,14 @@
    "lon": -0.12056,
    "measuringSince": "2022-03-01",
    "no2": {
-    "mean": 19.6,
+    "mean": 19.3,
     "capture": 0.956,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
-    "capture": 0.956,
-    "ratified": 0.15
+    "mean": 8.0,
+    "capture": 0.957,
+    "ratified": 0.064
    }
   },
   {
@@ -1625,14 +1644,14 @@
    "lon": -0.05248,
    "measuringSince": "2025-03-29",
    "no2": {
-    "mean": 17.1,
+    "mean": 16.8,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 6.6,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1648,14 +1667,14 @@
    "lon": -0.09949,
    "measuringSince": "2025-04-03",
    "no2": {
-    "mean": 35.6,
-    "capture": 0.941,
+    "mean": 35.4,
+    "capture": 0.928,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.7,
-    "capture": 0.942,
-    "ratified": 0.151
+    "mean": 9.1,
+    "capture": 0.929,
+    "ratified": 0.067
    }
   },
   {
@@ -1671,8 +1690,8 @@
    "lon": -0.43888,
    "measuringSince": "2025-04-26",
    "no2": {
-    "mean": 21.0,
-    "capture": 0.839,
+    "mean": 21.8,
+    "capture": 0.966,
     "ratified": 0.0
    },
    "pm25": null
@@ -1690,14 +1709,14 @@
    "lon": 0.04884,
    "measuringSince": "2025-04-17",
    "no2": {
-    "mean": 22.1,
+    "mean": 22.2,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.2,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1713,14 +1732,14 @@
    "lon": -0.47774,
    "measuringSince": "2021-06-03",
    "no2": {
-    "mean": 16.0,
-    "capture": 0.992,
+    "mean": 15.7,
+    "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.2,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1736,7 +1755,7 @@
    "lon": -0.06085,
    "measuringSince": "2021-06-18",
    "no2": {
-    "mean": 21.1,
+    "mean": 20.5,
     "capture": 0.897,
     "ratified": 0.0
    },
@@ -1755,14 +1774,14 @@
    "lon": -0.11449,
    "measuringSince": "2021-06-28",
    "no2": {
-    "mean": 21.9,
+    "mean": 21.8,
     "capture": 0.991,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.9,
     "capture": 0.994,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1778,14 +1797,14 @@
    "lon": -0.17445,
    "measuringSince": "2021-06-29",
    "no2": {
-    "mean": 22.5,
+    "mean": 22.3,
     "capture": 0.974,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.1,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1801,14 +1820,14 @@
    "lon": -0.20378,
    "measuringSince": "2021-06-29",
    "no2": {
-    "mean": 31.1,
-    "capture": 0.872,
+    "mean": 30.8,
+    "capture": 0.949,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
-    "capture": 0.889,
-    "ratified": 0.069
+    "mean": 7.5,
+    "capture": 0.971,
+    "ratified": 0.063
    }
   },
   {
@@ -1829,9 +1848,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 7.9,
     "capture": 0.982,
-    "ratified": 0.169
+    "ratified": 0.086
    }
   },
   {
@@ -1847,14 +1866,14 @@
    "lon": -0.06644,
    "measuringSince": "2025-03-12",
    "no2": {
-    "mean": 18.2,
-    "capture": 0.993,
+    "mean": 17.9,
+    "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.8,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1875,9 +1894,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 8.6,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1898,9 +1917,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.3,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1921,9 +1940,9 @@
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.6,
+    "mean": 8.7,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -1939,14 +1958,14 @@
    "lon": -0.30381,
    "measuringSince": "2021-08-31",
    "no2": {
-    "mean": 18.7,
-    "capture": 0.888,
+    "mean": 18.5,
+    "capture": 0.971,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
-    "capture": 0.89,
-    "ratified": 0.076
+    "mean": 8.3,
+    "capture": 0.972,
+    "ratified": 0.069
    }
   },
   {
@@ -1962,14 +1981,14 @@
    "lon": 0.00912,
    "measuringSince": "2021-09-09",
    "no2": {
-    "mean": 20.8,
+    "mean": 20.5,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 8.0,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -1985,14 +2004,14 @@
    "lon": -0.28702,
    "measuringSince": "2025-04-17",
    "no2": {
-    "mean": 26.7,
+    "mean": 26.8,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.7,
+    "mean": 8.7,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2008,14 +2027,14 @@
    "lon": -0.18808,
    "measuringSince": "2021-09-07",
    "no2": {
-    "mean": 12.3,
-    "capture": 0.969,
+    "mean": 11.8,
+    "capture": 0.981,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
-    "capture": 0.981,
-    "ratified": 0.157
+    "mean": 7.9,
+    "capture": 0.994,
+    "ratified": 0.085
    }
   },
   {
@@ -2031,14 +2050,14 @@
    "lon": 0.01843,
    "measuringSince": "2021-09-25",
    "no2": {
-    "mean": 18.7,
-    "capture": 0.994,
+    "mean": 18.4,
+    "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 9.0,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2054,14 +2073,14 @@
    "lon": 0.02739,
    "measuringSince": "2021-10-08",
    "no2": {
-    "mean": 22.5,
+    "mean": 22.6,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.7,
+    "mean": 8.4,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2077,14 +2096,14 @@
    "lon": 0.175,
    "measuringSince": "2021-10-08",
    "no2": {
-    "mean": 17.8,
+    "mean": 17.5,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.0,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2100,14 +2119,14 @@
    "lon": 0.17934,
    "measuringSince": "2025-04-04",
    "no2": {
-    "mean": 19.6,
+    "mean": 19.4,
     "capture": 0.93,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.3,
     "capture": 0.804,
-    "ratified": 0.161
+    "ratified": 0.059
    }
   },
   {
@@ -2123,7 +2142,7 @@
    "lon": -0.16328,
    "measuringSince": "2021-10-26",
    "no2": {
-    "mean": 36.3,
+    "mean": 34.8,
     "capture": 0.95,
     "ratified": 0.0
    },
@@ -2142,14 +2161,14 @@
    "lon": -0.3355,
    "measuringSince": "2022-01-06",
    "no2": {
-    "mean": 44.7,
-    "capture": 0.937,
+    "mean": 43.7,
+    "capture": 0.932,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.1,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2165,14 +2184,14 @@
    "lon": -0.43423,
    "measuringSince": "2025-04-13",
    "no2": {
-    "mean": 28.6,
-    "capture": 0.75,
+    "mean": 27.3,
+    "capture": 0.952,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.787,
-    "ratified": 0.212
+    "mean": 8.9,
+    "capture": 0.786,
+    "ratified": 0.107
    }
   },
   {
@@ -2188,14 +2207,14 @@
    "lon": -0.13445,
    "measuringSince": "2021-12-09",
    "no2": {
-    "mean": 28.1,
+    "mean": 27.9,
     "capture": 0.993,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.0,
-    "capture": 0.993,
-    "ratified": 0.168
+    "mean": 7.7,
+    "capture": 0.992,
+    "ratified": 0.085
    }
   },
   {
@@ -2211,14 +2230,14 @@
    "lon": -0.18537,
    "measuringSince": "2021-12-09",
    "no2": {
-    "mean": 20.9,
+    "mean": 21.0,
     "capture": 0.99,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.0,
+    "mean": 7.8,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2234,14 +2253,14 @@
    "lon": -0.11944,
    "measuringSince": "2021-12-09",
    "no2": {
-    "mean": 18.4,
+    "mean": 18.1,
     "capture": 0.974,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.3,
     "capture": 0.976,
-    "ratified": 0.171
+    "ratified": 0.087
    }
   },
   {
@@ -2257,14 +2276,14 @@
    "lon": -0.12106,
    "measuringSince": "2025-04-13",
    "no2": {
-    "mean": 23.0,
+    "mean": 22.6,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.8,
+    "mean": 8.6,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2280,14 +2299,14 @@
    "lon": -0.00273,
    "measuringSince": "2025-04-09",
    "no2": {
-    "mean": 23.3,
-    "capture": 0.959,
+    "mean": 23.4,
+    "capture": 0.974,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.8,
-    "capture": 0.96,
-    "ratified": 0.155
+    "mean": 10.4,
+    "capture": 0.974,
+    "ratified": 0.083
    }
   },
   {
@@ -2303,14 +2322,14 @@
    "lon": -0.11618,
    "measuringSince": "2025-07-25",
    "no2": {
-    "mean": 24.8,
+    "mean": 24.5,
     "capture": 0.989,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
+    "mean": 8.1,
     "capture": 0.992,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2326,14 +2345,14 @@
    "lon": -0.13595,
    "measuringSince": "2025-05-17",
    "no2": {
-    "mean": 25.0,
+    "mean": 24.9,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.0,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2349,14 +2368,14 @@
    "lon": -0.14812,
    "measuringSince": "2025-05-17",
    "no2": {
-    "mean": 23.0,
+    "mean": 22.9,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.1,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2372,14 +2391,14 @@
    "lon": -0.14089,
    "measuringSince": "2025-06-22",
    "no2": {
-    "mean": 15.8,
+    "mean": 15.6,
     "capture": 0.99,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.5,
+    "mean": 8.1,
     "capture": 0.994,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2395,14 +2414,14 @@
    "lon": -0.15142,
    "measuringSince": "2025-06-22",
    "no2": {
-    "mean": 30.8,
+    "mean": 30.1,
     "capture": 0.987,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.2,
+    "mean": 7.8,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2418,14 +2437,14 @@
    "lon": -0.15245,
    "measuringSince": "2025-06-22",
    "no2": {
-    "mean": 29.6,
+    "mean": 29.3,
     "capture": 0.988,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.3,
-    "capture": 0.993,
-    "ratified": 0.168
+    "mean": 8.1,
+    "capture": 0.994,
+    "ratified": 0.085
    }
   },
   {
@@ -2441,14 +2460,14 @@
    "lon": -0.14604,
    "measuringSince": "2025-06-22",
    "no2": {
-    "mean": 33.3,
+    "mean": 33.2,
     "capture": 0.972,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.6,
+    "mean": 8.3,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2463,10 +2482,14 @@
    "lat": 51.51499,
    "lon": -0.15433,
    "measuringSince": "2026-01-21",
-   "no2": null,
+   "no2": {
+    "mean": 41.8,
+    "capture": 0.814,
+    "ratified": 0.0
+   },
    "pm25": {
-    "mean": 7.3,
-    "capture": 0.771,
+    "mean": 8.0,
+    "capture": 0.853,
     "ratified": 0.0
    }
   },
@@ -2482,10 +2505,14 @@
    "lat": 51.51501,
    "lon": -0.14427,
    "measuringSince": "2026-01-21",
-   "no2": null,
+   "no2": {
+    "mean": 35.8,
+    "capture": 0.814,
+    "ratified": 0.0
+   },
    "pm25": {
-    "mean": 7.8,
-    "capture": 0.77,
+    "mean": 8.5,
+    "capture": 0.852,
     "ratified": 0.0
    }
   },
@@ -2501,10 +2528,14 @@
    "lat": 51.51615,
    "lon": -0.14386,
    "measuringSince": "2026-01-21",
-   "no2": null,
+   "no2": {
+    "mean": 39.3,
+    "capture": 0.815,
+    "ratified": 0.0
+   },
    "pm25": {
-    "mean": 7.4,
-    "capture": 0.771,
+    "mean": 8.1,
+    "capture": 0.853,
     "ratified": 0.0
    }
   },
@@ -2521,14 +2552,14 @@
    "lon": -0.06991,
    "measuringSince": "2025-04-27",
    "no2": {
-    "mean": 27.5,
+    "mean": 27.2,
     "capture": 0.995,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 7.9,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2544,14 +2575,14 @@
    "lon": -0.18882,
    "measuringSince": "2025-05-01",
    "no2": {
-    "mean": 17.3,
+    "mean": 17.1,
     "capture": 0.992,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.7,
+    "mean": 7.5,
     "capture": 0.995,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2567,14 +2598,14 @@
    "lon": 0.06642,
    "measuringSince": "2025-05-02",
    "no2": {
-    "mean": 19.4,
+    "mean": 19.3,
     "capture": 0.994,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 7.1,
+    "mean": 6.9,
     "capture": 0.995,
-    "ratified": 0.167
+    "ratified": 0.085
    }
   },
   {
@@ -2590,14 +2621,14 @@
    "lon": -0.09568,
    "measuringSince": "2025-06-07",
    "no2": {
-    "mean": 14.7,
+    "mean": 14.6,
     "capture": 0.986,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.8,
+    "mean": 7.5,
     "capture": 0.99,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2613,14 +2644,14 @@
    "lon": -0.16526,
    "measuringSince": "2025-07-29",
    "no2": {
-    "mean": 29.0,
+    "mean": 29.3,
     "capture": 0.975,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 6.9,
+    "mean": 7.8,
     "capture": 0.993,
-    "ratified": 0.168
+    "ratified": 0.085
    }
   },
   {
@@ -2636,14 +2667,83 @@
    "lon": -0.12894,
    "measuringSince": "2025-12-16",
    "no2": {
-    "mean": 27.7,
-    "capture": 0.809,
+    "mean": 27.8,
+    "capture": 0.891,
     "ratified": 0.0
    },
    "pm25": {
-    "mean": 8.0,
-    "capture": 0.86,
-    "ratified": 0.039
+    "mean": 9.3,
+    "capture": 0.942,
+    "ratified": 0.036
+   }
+  },
+  {
+   "code": "BL0178",
+   "name": "Arkwright Road",
+   "borough": "E09000007",
+   "boroughName": "Camden",
+   "classification": "Kerbside",
+   "locationType": "Street",
+   "kerbDistanceM": 1.0,
+   "heightM": 3.0,
+   "lat": 51.5518,
+   "lon": -0.18093,
+   "measuringSince": "2026-01-28",
+   "no2": {
+    "mean": 25.3,
+    "capture": 0.778,
+    "ratified": 0.0
+   },
+   "pm25": {
+    "mean": 11.0,
+    "capture": 0.788,
+    "ratified": 0.0
+   }
+  },
+  {
+   "code": "BL0179",
+   "name": "Nutley Terrace",
+   "borough": "E09000007",
+   "boroughName": "Camden",
+   "classification": "Kerbside",
+   "locationType": "Street",
+   "kerbDistanceM": 1.0,
+   "heightM": 3.0,
+   "lat": 51.54951,
+   "lon": -0.17595,
+   "measuringSince": "2026-01-28",
+   "no2": {
+    "mean": 25.6,
+    "capture": 0.796,
+    "ratified": 0.0
+   },
+   "pm25": {
+    "mean": 7.4,
+    "capture": 0.817,
+    "ratified": 0.0
+   }
+  },
+  {
+   "code": "BL0180",
+   "name": "Heath Street",
+   "borough": "E09000007",
+   "boroughName": "Camden",
+   "classification": "Kerbside",
+   "locationType": "Street",
+   "kerbDistanceM": 1.0,
+   "heightM": 3.0,
+   "lat": 51.56017,
+   "lon": -0.17868,
+   "measuringSince": "2026-01-29",
+   "no2": {
+    "mean": 26.4,
+    "capture": 0.775,
+    "ratified": 0.0
+   },
+   "pm25": {
+    "mean": 7.6,
+    "capture": 0.796,
+    "ratified": 0.0
    }
   }
  ],
@@ -2652,7 +2752,7 @@
    "code": "BL0005",
    "site": "Ley Street",
    "pollutant": "pm25",
-   "reason": "capture 38% of hours"
+   "reason": "capture 46% of hours"
   },
   {
    "code": "BL0011",
@@ -2670,13 +2770,13 @@
    "code": "BL0012",
    "site": "Laurence House - Catford",
    "pollutant": "no2",
-   "reason": "capture 58% of hours"
+   "reason": "capture 67% of hours"
   },
   {
    "code": "BL0012",
    "site": "Laurence House - Catford",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours"
+   "reason": "capture 72% of hours"
   },
   {
    "code": "BL0013",
@@ -2699,14 +2799,14 @@
   {
    "code": "BL0021",
    "site": "Newham University Hospital",
-   "pollutant": "no2",
-   "reason": "capture 71% of hours"
+   "pollutant": "pm25",
+   "reason": "capture 33% of hours"
   },
   {
-   "code": "BL0021",
-   "site": "Newham University Hospital",
-   "pollutant": "pm25",
-   "reason": "capture 20% of hours"
+   "code": "BL0024",
+   "site": "Royal Marsden Hospital - Chelsea",
+   "pollutant": "no2",
+   "reason": "capture 75% of hours"
   },
   {
    "code": "BL0026",
@@ -2730,7 +2830,7 @@
    "code": "BL0042",
    "site": "John Harrison Way",
    "pollutant": "no2",
-   "reason": "capture 74% of hours"
+   "reason": "capture 66% of hours"
   },
   {
    "code": "BL0042",
@@ -2741,8 +2841,14 @@
   {
    "code": "BL0043",
    "site": "Beddington Lane North",
+   "pollutant": "no2",
+   "reason": "capture 68% of hours"
+  },
+  {
+   "code": "BL0043",
+   "site": "Beddington Lane North",
    "pollutant": "pm25",
-   "reason": "capture 45% of hours"
+   "reason": "capture 37% of hours"
   },
   {
    "code": "BL0048",
@@ -2754,37 +2860,31 @@
    "code": "BL0051",
    "site": "Marylebone Road",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 25% of hours"
   },
   {
    "code": "BL0051",
    "site": "Marylebone Road",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 25% of hours"
   },
   {
    "code": "BL0052",
    "site": "Byward Street / Great Tower Street",
    "pollutant": "no2",
-   "reason": "capture 54% of hours"
+   "reason": "capture 62% of hours"
   },
   {
    "code": "BL0052",
    "site": "Byward Street / Great Tower Street",
    "pollutant": "pm25",
-   "reason": "capture 57% of hours"
+   "reason": "capture 65% of hours"
   },
   {
    "code": "BL0056",
    "site": "Christopher Hatton Primary School",
    "pollutant": "no2",
-   "reason": "capture 59% of hours"
-  },
-  {
-   "code": "BL0056",
-   "site": "Christopher Hatton Primary School",
-   "pollutant": "pm25",
-   "reason": "capture 67% of hours"
+   "reason": "capture 68% of hours"
   },
   {
    "code": "BL0074",
@@ -2799,28 +2899,22 @@
    "reason": "capture 65% of hours"
   },
   {
-   "code": "BL0087",
-   "site": "Griffin School",
-   "pollutant": "no2",
-   "reason": "capture 59% of hours"
-  },
-  {
    "code": "BL0099",
    "site": "St Jerome Bilingual School",
    "pollutant": "no2",
-   "reason": "capture 8% of hours"
+   "reason": "capture 42% of hours"
   },
   {
    "code": "BL0099",
    "site": "St Jerome Bilingual School",
    "pollutant": "pm25",
-   "reason": "capture 42% of hours"
+   "reason": "capture 44% of hours"
   },
   {
    "code": "BL0107",
    "site": "William Byrd Primary Academy - Victoria Lane",
    "pollutant": "pm25",
-   "reason": "capture 3% of hours"
+   "reason": "capture 21% of hours"
   },
   {
    "code": "BL0113",
@@ -2832,25 +2926,25 @@
    "code": "BL0123",
    "site": "North Circular Road",
    "pollutant": "no2",
-   "reason": "capture 44% of hours"
+   "reason": "capture 52% of hours"
   },
   {
    "code": "BL0123",
    "site": "North Circular Road",
    "pollutant": "pm25",
-   "reason": "capture 45% of hours"
-  },
-  {
-   "code": "BL0124",
-   "site": "Hogarth Roundabout - Great West Road",
-   "pollutant": "no2",
    "reason": "capture 54% of hours"
   },
   {
    "code": "BL0124",
    "site": "Hogarth Roundabout - Great West Road",
+   "pollutant": "no2",
+   "reason": "capture 63% of hours"
+  },
+  {
+   "code": "BL0124",
+   "site": "Hogarth Roundabout - Great West Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours"
+   "reason": "capture 66% of hours"
   },
   {
    "code": "BL0136",
@@ -2862,55 +2956,37 @@
    "code": "BL0136",
    "site": "Ampthill Square Estate",
    "pollutant": "pm25",
-   "reason": "capture 64% of hours"
+   "reason": "capture 67% of hours"
   },
   {
    "code": "BL0146",
    "site": "Brownhill Road",
    "pollutant": "no2",
-   "reason": "capture 54% of hours"
+   "reason": "capture 63% of hours"
   },
   {
    "code": "BL0146",
    "site": "Brownhill Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours"
+   "reason": "capture 66% of hours"
   },
   {
    "code": "BL0147",
    "site": "Plassy Road",
    "pollutant": "no2",
-   "reason": "capture 54% of hours"
+   "reason": "capture 62% of hours"
   },
   {
    "code": "BL0147",
    "site": "Plassy Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours"
+   "reason": "capture 66% of hours"
   },
   {
    "code": "BL0148",
    "site": "Boston Place",
    "pollutant": "pm25",
-   "reason": "capture 45% of hours"
-  },
-  {
-   "code": "BL0164",
-   "site": "Orchard Street j/w Portman Mews South",
-   "pollutant": "no2",
-   "reason": "capture 73% of hours (measuring here since 2026-01-21)"
-  },
-  {
-   "code": "BL0165",
-   "site": "Holles Street",
-   "pollutant": "no2",
-   "reason": "capture 73% of hours (measuring here since 2026-01-21)"
-  },
-  {
-   "code": "BL0166",
-   "site": "Margaret Street",
-   "pollutant": "no2",
-   "reason": "capture 73% of hours (measuring here since 2026-01-21)"
+   "reason": "capture 53% of hours"
   },
   {
    "code": "BL0175",
@@ -2925,136 +3001,100 @@
    "reason": "capture 64% of hours"
   },
   {
-   "code": "BL0178",
-   "site": "Arkwright Road",
-   "pollutant": "no2",
-   "reason": "capture 70% of hours (measuring here since 2026-01-28)"
-  },
-  {
-   "code": "BL0178",
-   "site": "Arkwright Road",
-   "pollutant": "pm25",
-   "reason": "capture 71% of hours (measuring here since 2026-01-28)"
-  },
-  {
-   "code": "BL0179",
-   "site": "Nutley Terrace",
-   "pollutant": "no2",
-   "reason": "capture 71% of hours (measuring here since 2026-01-28)"
-  },
-  {
-   "code": "BL0179",
-   "site": "Nutley Terrace",
-   "pollutant": "pm25",
-   "reason": "capture 73% of hours (measuring here since 2026-01-28)"
-  },
-  {
-   "code": "BL0180",
-   "site": "Heath Street",
-   "pollutant": "no2",
-   "reason": "capture 69% of hours (measuring here since 2026-01-29)"
-  },
-  {
-   "code": "BL0180",
-   "site": "Heath Street",
-   "pollutant": "pm25",
-   "reason": "capture 71% of hours (measuring here since 2026-01-29)"
-  },
-  {
    "code": "BL0181",
    "site": "St Francis RC Primary School",
    "pollutant": "no2",
-   "reason": "capture 53% of hours (measuring here since 2026-02-17)"
+   "reason": "capture 61% of hours (measuring here since 2026-02-17)"
   },
   {
    "code": "BL0181",
    "site": "St Francis RC Primary School",
    "pollutant": "pm25",
-   "reason": "capture 55% of hours (measuring here since 2026-02-17)"
+   "reason": "capture 64% of hours (measuring here since 2026-02-17)"
   },
   {
    "code": "BL0182",
    "site": "Westway",
    "pollutant": "no2",
-   "reason": "capture 54% of hours (measuring here since 2026-04-01)"
+   "reason": "capture 62% of hours (measuring here since 2026-04-01)"
   },
   {
    "code": "BL0182",
    "site": "Westway",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-04-01)"
+   "reason": "capture 66% of hours (measuring here since 2026-04-01)"
   },
   {
    "code": "BL0183",
    "site": "China Hall",
    "pollutant": "no2",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0183",
    "site": "China Hall",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0184",
    "site": "Redriff Road",
    "pollutant": "no2",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0184",
    "site": "Redriff Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0185",
    "site": "Lower Road",
    "pollutant": "no2",
-   "reason": "capture 57% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 65% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0185",
    "site": "Lower Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0186",
    "site": "Hawkstone Road",
    "pollutant": "no2",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0186",
    "site": "Hawkstone Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-03-03)"
+   "reason": "capture 66% of hours (measuring here since 2026-03-03)"
   },
   {
    "code": "BL0187",
    "site": "Rotherhithe New Road",
    "pollutant": "no2",
-   "reason": "capture 42% of hours (measuring here since 2026-03-06)"
+   "reason": "capture 51% of hours (measuring here since 2026-03-06)"
   },
   {
    "code": "BL0187",
    "site": "Rotherhithe New Road",
    "pollutant": "pm25",
-   "reason": "capture 42% of hours (measuring here since 2026-03-06)"
+   "reason": "capture 50% of hours (measuring here since 2026-03-06)"
   },
   {
    "code": "BL0188",
    "site": "Bush Road",
    "pollutant": "no2",
-   "reason": "capture 54% of hours (measuring here since 2026-04-01)"
+   "reason": "capture 62% of hours (measuring here since 2026-04-01)"
   },
   {
    "code": "BL0188",
    "site": "Bush Road",
    "pollutant": "pm25",
-   "reason": "capture 58% of hours (measuring here since 2026-04-01)"
+   "reason": "capture 66% of hours (measuring here since 2026-04-01)"
   },
   {
    "code": "BL0189",
@@ -3066,67 +3106,67 @@
    "code": "BL0189",
    "site": "Glendower Prep School",
    "pollutant": "pm25",
-   "reason": "capture 17% of hours (measuring here since 2026-06-16)"
+   "reason": "capture 25% of hours (measuring here since 2026-06-16)"
   },
   {
    "code": "BL0190",
    "site": "Bexley Allotments - Old Farm Avenue",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 28% of hours (measuring here since 2026-07-23)"
   },
   {
    "code": "BL0190",
    "site": "Bexley Allotments - Old Farm Avenue",
    "pollutant": "pm25",
-   "reason": "capture 22% of hours (measuring here since 2026-07-23)"
+   "reason": "capture 30% of hours (measuring here since 2026-07-23)"
   },
   {
    "code": "BL0191",
    "site": "Rose Court Care Home",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 17% of hours (measuring here since 2026-09-10)"
   },
   {
    "code": "BL0191",
    "site": "Rose Court Care Home",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 21% of hours (measuring here since 2026-09-10)"
   },
   {
    "code": "BL0192",
    "site": "Cow Lane",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 22% of hours (measuring here since 2026-08-25)"
   },
   {
    "code": "BL0192",
    "site": "Cow Lane",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 22% of hours (measuring here since 2026-08-25)"
   },
   {
    "code": "BL0193",
    "site": "Gomm Road",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 22% of hours (measuring here since 2026-08-25)"
   },
   {
    "code": "BL0193",
    "site": "Gomm Road",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 22% of hours (measuring here since 2026-08-25)"
   },
   {
    "code": "BL0194",
    "site": "Albion Primary School",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 9% of hours (measuring here since 2026-09-22)"
   },
   {
    "code": "BL0194",
    "site": "Albion Primary School",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 16% of hours (measuring here since 2026-09-22)"
   },
   {
    "code": "BL0195",
@@ -3138,31 +3178,31 @@
    "code": "BL0195",
    "site": "Llewelyn Street",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 16% of hours (measuring here since 2026-09-28)"
   },
   {
    "code": "BL0196",
    "site": "William Byrd Primary Academy - Hudson Road",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 9% of hours (measuring here since 2026-10-02)"
   },
   {
    "code": "BL0196",
    "site": "William Byrd Primary Academy - Hudson Road",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 15% of hours (measuring here since 2026-10-02)"
   },
   {
    "code": "BL0197",
    "site": "Bedfont Primary School",
    "pollutant": "no2",
-   "reason": "no readings in the window"
+   "reason": "capture 9% of hours (measuring here since 2026-10-02)"
   },
   {
    "code": "BL0197",
    "site": "Bedfont Primary School",
    "pollutant": "pm25",
-   "reason": "no readings in the window"
+   "reason": "capture 15% of hours (measuring here since 2026-10-02)"
   }
  ]
 }

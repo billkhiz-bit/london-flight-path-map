@@ -412,9 +412,16 @@ for (const [what, q, want] of [['a postcode', 'TW9 3PZ', /TW9 3PZ/], ['a borough
 }
 {
   // M-14: on a phone with a result card open, Escape on the Layers popover closes the popover only; a second closes the card.
+  // THE STATE IS SET ON PURPOSE (2026-12-10). The card covers Layers, and syncMapInert() switches covered controls off if the
+  // score rows are drawn when it measures. With this test's quick answers they are, so the step passed only by pressing Enter
+  // first: 8 of 8 at full speed, 0 of 8 at a sixth of it, on master too, and a busy PC turned preflight red. The measure is
+  // held off and the controls given back, as when the rows land after it: the two Escape listeners are what is tested here.
   const { ctx, page } = await visit('', { width: 390, height: 844 });
+  await page.evaluate(() => { window.syncMapInert = () => {}; });
   await page.evaluate(() => triggerSearch('TW9 3PZ'));
   await answered(page);
+  await page.waitForTimeout(900); // past any measure the page had already asked for while it loaded
+  await page.evaluate(() => { for (const child of document.getElementById('map-container').children) child.inert = false; });
   // A keyboard user's path (Escape is a key): the open card covers the Layers button on a phone, so a pointer cannot reach it.
   await page.locator('#layers-trigger').focus();
   await page.keyboard.press('Enter');
