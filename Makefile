@@ -828,6 +828,14 @@ home-deploy: booking-link-check
 	# for a day. Runs AFTER web-deploy in web-deploy-all: web-deploy moves the
 	# map to /map/ and no longer writes the root key, so this is what replaces
 	# the old map there, and /map/ exists before this page links to it.
+	# The film and still of "One postcode, taken apart" (2026-12-10) go BEFORE the page that names them. The folder is
+	# the cache-buster (a new render is v3, never new files under v2), so they cache for a year.
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync home/one-postcode/ s3://$(S3_BUCKET)/one-postcode/  \
+		--exclude "*" --include "*.mp4"  \
+		--content-type "video/mp4" --cache-control "public,max-age=31536000,immutable" --region $(AWS_REGION)
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync home/one-postcode/ s3://$(S3_BUCKET)/one-postcode/  \
+		--exclude "*" --include "*.webp"  \
+		--content-type "image/webp" --cache-control "public,max-age=31536000,immutable" --region $(AWS_REGION)
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp home/index.html \
 		s3://$(S3_BUCKET)/index.html \
 		--content-type "text/html" --cache-control "no-cache" --region $(AWS_REGION)

@@ -1,5 +1,5 @@
 {
- "about": "Written by scripts/build_report_still.py --write: the top of the sample street report's first page, shown in the front page's walkthrough (step 05). Never edit by hand.",
+ "about": "Written by scripts/build_report_still.py --write: the top of the sample street report's first page, shown in the front page's \"A report for your street\". Never edit by hand.",
  "pdf": "home/reports/sample-street-report-kew.pdf",
  "pdf_sha256": "1c2337329bdbee930799af76b90918a0304fef0bc490a760e252294a79d97b36",
  "still": "home/reports/sample-street-report-kew-top.webp",

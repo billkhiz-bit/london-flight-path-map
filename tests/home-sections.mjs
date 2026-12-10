@@ -1,7 +1,7 @@
-// What the front page's walkthrough says in its noise and air steps (js/home-sections.mjs noiseRows, airPanel), held
-// without a browser. The planes step is js/planes.mjs planesWalk, held in tests/planes-model.mjs.
+// What the front page says of its example's noise and air (js/home-sections.mjs noiseRows, airPanel, apartLabels), held
+// without a browser. The planes are js/planes.mjs planesWalk, held in tests/planes-model.mjs.
 //
-// WHY THIS EXISTS (front-page-v3, 2026-11-03). The walkthrough below the map SHOWS what a search gives, with the
+// WHY THIS EXISTS (front-page-v3, 2026-11-03). The sections below the map SHOW what a search gives, with the
 // example's own answer, so no figure is ever typed into the page. The rules a reader relies on: a DEFRA map reading is
 // drawn against its WHO guideline and called modelled, never measured; the routes' estimate is turned round to read as
 // noise and said to be an estimate; DEFRA's air model joins the chart only when the API's provenance calls it modelled;
@@ -12,7 +12,7 @@
 import assert from 'node:assert/strict';
 import { devAnswer } from '../js/dev-demo.mjs';
 import { readFileSync } from 'node:fs';
-import { airPanel, answerLead, exampleFigures, noiseRows } from '../js/home-sections.mjs';
+import { airPanel, answerLead, apartLabels, exampleFigures, noiseRows } from '../js/home-sections.mjs';
 import { planesModel } from '../js/planes.mjs';
 
 // /v1/environment for TW9 3PZ, as captured 2026-11-03 (trimmed to what the page reads).
@@ -31,25 +31,47 @@ const MONITOR = { name: 'Richmond Upon Thames', km: 4.1, pm25: { mean: 7 }, cred
 let passed = 0;
 const check = (name, fn) => { fn(); passed += 1; console.log(`  ok  ${name}`); };
 
-check('noise: aircraft and road against their WHO guidelines, DEFRA modelled with its year', () => {
-  const n = noiseRows(ENV, PROV);
+check('noise: aircraft and road against their WHO guidelines', () => {
+  const n = noiseRows(ENV);
   assert.deepEqual(n.rows.map((r) => [r.label, r.figure, r.mark]), [['Aircraft', '56 dB', 50], ['Road', '53.1 dB', 50]]);
   assert.equal(n.rows[0].width.toFixed(1), (56 / 90 * 100).toFixed(1));
-  assert.equal(n.note, "The line is the WHO guideline: 45 dB for aircraft and 53 dB for road, Lden. DEFRA's noise maps, modelled, 2021.");
-  assert.doesNotMatch(n.note, /measured/);
+});
+
+check('taken apart: each layer\'s figure and what it means are the answer\'s; no figure, an estimate or no planes to tell is no button', () => {
+  const days = [{ label: 'Flying west' }];
+  const walk = { airport: 'Heathrow', lead: { figure: '287', words: 'planes a day, flying west' }, rows: days, foot: 'Heathrow, January to August 2026.', how: '/how-it-works/#planes-overhead' };
+  assert.deepEqual(apartLabels(ENV, walk), {
+    aircraft: { figure: '56 dB', words: 'aircraft noise', bar: { width: (56 / 90) * 100, mark: 50 }, say: 'Over the WHO guideline of 45, the black line.' },
+    road: { figure: '53.1 dB', words: 'road noise', bar: { width: (53.1 / 106) * 100, mark: 50 }, say: 'Over the WHO guideline of 53, the black line.' },
+    air: { figure: '16.3 µg/m³', words: 'NO₂ in the air', bar: { width: (16.3 / 40) * 100, mark: 25 }, say: 'The black line is the WHO guideline of 10.' },
+    planes: { figure: '287 planes', words: 'a day, flying west', days, say: 'Heathrow, January to August 2026.', how: '/how-it-works/#planes-overhead' },
+  });
+  assert.equal(apartLabels({ ...ENV, roadNoiseLdenDb: 50.5 }).road.say, 'Under the WHO guideline of 53, the black line.');
+  assert.deepEqual(apartLabels({ aircraftQuietEstimated: 9, aircraftQuietCoverage: 'city', roadNoiseBelowDb: 55 }, { airport: 'Heathrow', lead: null }), {
+    aircraft: null, road: { figure: 'under 55 dB', words: 'road noise', bar: null, say: 'DEFRA surveyed this street and mapped no road noise this loud.' }, air: null, planes: null,
+  });
 });
 
 check('noise: the routes\' estimate is a score turned round and said so; quiet road ground is a bound, not missing', () => {
-  const n = noiseRows({ aircraftQuietEstimated: 9, aircraftQuietCoverage: 'city', roadNoiseBelowDb: 55 }, {});
+  const n = noiseRows({ aircraftQuietEstimated: 9, aircraftQuietCoverage: 'city', roadNoiseBelowDb: 55 });
   assert.deepEqual(n.rows.map((r) => [r.label, r.figure, r.sub, r.mark]), [
     ['Aircraft', '1.0 / 10', 'estimate from the routes, not measured', null],
     ['Road', 'under 55 dB', 'surveyed, below the lowest band', null],
   ]);
-  assert.equal(n.note, '');
+});
+
+check('every module the page loads can be read by Safari before 16.4, which refuses a file holding a lookbehind', () => {
+  const left = new Set(['home-engine.mjs', 'home-sections.mjs']);
+  for (const name of left) {
+    const src = readFileSync(new URL(`../js/${name}`, import.meta.url), 'utf8');
+    assert.ok(!/\(\?<[=!]/.test(src), `js/${name} holds a lookbehind`);
+    for (const m of src.matchAll(/from '\.\/([\w-]+\.mjs)'/g)) left.add(m[1]);
+  }
+  assert.ok(left.size > 5, [...left].join(' '));
 });
 
 check('noise: outside every city, or nothing answered, shows nothing at all', () => {
-  assert.equal(noiseRows({ aircraftQuietEstimated: 10, aircraftQuietCoverage: 'outside' }, {}), null);
+  assert.equal(noiseRows({ aircraftQuietEstimated: 10, aircraftQuietCoverage: 'outside' }), null);
   assert.equal(noiseRows(null), null);
 });
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-10 - One street, taken apart, and a shorter "Beyond one street"
+
+- **The front page shows what an answer is made of.** A model of the example's own streets in Kew lifts apart into the
+  planes, aircraft noise, road noise and air above them, each labelled with the site's own figure for that postcode.
+  Press a figure to see what it means. The film plays once as you reach it and stops with the labels on; a button plays it
+  again. With motion turned off, the finished picture shows instead. It replaces the five-step walkthrough.
+- **"Beyond one street" is three tiles instead of rows and a code sample**: the council areas one real search fits, drawn
+  by Find areas' own rule; the top of the sample report; and the API's real answer for the example. The developers' code
+  samples stay on /api/. Who it is for is one row of links. The API's tile is labelled "For developers" and edged in orange,
+  a little apart from the two above it.
+- **The front page works on older iPhones and Macs again.** One line in its scripts used a pattern that Safari before
+  version 16.4 cannot read, and such a browser refuses the whole file, so the search could not run there. That line is gone,
+  and a test now refuses the pattern in every script the front page loads.
+
 ## 2026-12-10 - A phone on its side shows the answer beside the map
 
 - **The full map on a phone held sideways**: with an answer open, the map and the search take the left of the screen and

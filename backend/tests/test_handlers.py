@@ -1293,9 +1293,9 @@ class FreeTierQuotaDriftTests(unittest.TestCase):
         )
 
     def test_the_front_page_quotes_the_enforced_free_quota(self):
-        """home/index.html prints the free quota once, in the developers band
-        (Bill, 2026-11-04; a headline card until the front-page-v3 rework), in a
-        shape the pattern above cannot read: the figure in a tag, its unit after.
+        """home/index.html prints the free quota once, in "Data for your business"
+        (2026-12-10; the developers band until then, a headline card before it),
+        in shapes the pattern above could not always read: a figure in a tag, its unit after.
         So any number standing before lookups or requests, tags between them
         allowed, must be the plan's, and there must be exactly one: a reworded
         line must fail, not read as a clean page. Fix the pattern, do not delete it.

@@ -2,13 +2,11 @@
 
 WHY (2026-10-22). Bill asked for "who it's for" and "why I built it" to sit together on an About page, while
 the front page keeps its own "Who it is for" (two-thirds of all visits land there). Two hand-kept copies of a
-list drift apart, so the list lives HERE once and is written between WHO-FOR markers in both pages; never edit
-it there. Each page styles the block its own way (the front page as a card and a list, the About page with a
-dark "choosing a home" panel); the words and links are identical by construction.
+list drift apart, so the list lives HERE once and is written between WHO-FOR markers; never edit it there.
 
-WHAT IT SAYS. The people who work with homes and places, each with its next step (pricing, the API, the council
-areas, the open data). The wording came from the front page's paragraph of 2026-10-02; the next steps from the About
-mock-ups Bill chose on 2026-10-22 (variant C, "people first").
+WHAT IT SAYS. The people who work with homes and places, each a link to its next step (pricing, the API, the council
+areas, the open data). One row of links since 2026-12-10 (Bill's pick A of Stitch's layouts,
+claude.ai/artifact/TzJ5JaHmsAm5HwMCgoWwiN); until then a table with a sentence each, from the About mock-ups of 2026-10-22.
 
 ONE BAND SINCE 2026-11-23 (Bill's pick A of the front-page review, claude.ai/artifact/R7xc6qxz6NGonqjUxsd943): the list
 sits under "Beyond one street", whose rows already say what a person choosing a home can do (Find areas, a street
@@ -35,12 +33,11 @@ END = '<!-- WHO-FOR:END -->'
 
 PRO_LABEL = 'Working with homes and places'
 PRO = (
-    ('Buying agents and relocation firms', 'A sourced answer before the client asks.', 'See pricing', '/pricing'),
-    ('Conveyancers and surveyors', 'Add aircraft noise to the reports you already produce.', 'Use the API', '/api/'),
-    ('Islamic home finance', 'Environmental checks with an affordability measure that uses prices only.',
-     'Use the API', '/api/'),
-    ("Residents' groups", 'Base your case on the official figures.', 'Browse council areas', '/area/'),
-    ('Researchers and journalists', 'One open, documented file.', 'Get the open data', '/open-data/'),
+    ('Buying agents', '/pricing'),
+    ('Conveyancers and surveyors', '/api/'),
+    ('Islamic home finance', '/api/'),
+    ('Residents’ groups', '/area/'),
+    ('Researchers and journalists', '/open-data/'),
 )
 
 
@@ -50,8 +47,8 @@ def rendered(indent: str) -> str:
     # The label is a HEADING (audit M-12, 2026-11-23): as a <p> after "Data for your business", the five audiences sat
     # under that card in the outline, and About's "Who it is for" link landed on a list nothing named.
     lines = ['<div class="who-pro" id="who">', f'  <h3 class="who-label">{e(PRO_LABEL)}</h3>', '  <ul class="who-list">']
-    for who, gives, cta, href in PRO:
-        lines.append(f'    <li><b>{e(who)}</b><span>{e(gives)}</span><a href="{href}">{e(cta)} &rarr;</a></li>')
+    for who, href in PRO:
+        lines.append(f'    <li><a href="{href}">{e(who)}</a></li>')
     lines += ['  </ul>', '</div>']
     return ''.join(f'{indent}{line}\n' for line in lines)
 

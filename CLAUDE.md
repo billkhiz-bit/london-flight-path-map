@@ -407,13 +407,23 @@ Or just describe what you need, I have full context of this project.
 - **`/epc` takes full UK postcodes only** (2026-11-03): a ZIP or a bare district is the caller's 400 and never reaches
   MHCLG (it answered 400, which the Lambda reported as its own 502: 134 of the API's 146 5xx in a day); the map's
   `fetchEpcData` asks only with a full postcode. An upstream 400 for a valid postcode stays a 502: their change, loud.
-- **The front page's lower sections type no figure** (front-page-v3, Bill's mock v8, live 2026-11-04): the walkthrough's steps 02-04 are written by `js/home-sections.mjs` from the hero's own example lookup
-  (`home-engine.mjs` `exampleAnswer()`, one shared lookup), the planes step through `planesWalk()` in `js/planes.mjs`
-  (bar colours from the layer's `index.json` steps); step 05's picture is MADE from the sample PDF by
+- **The front page's lower sections type no figure** (front-page-v3, Bill's mock v8, live 2026-11-04; two sections since 2026-12-10): `js/home-sections.mjs` writes them from the hero's own example lookup
+  (`home-engine.mjs` `exampleAnswer()`, one shared lookup), the planes through `planesWalk()` in `js/planes.mjs`
+  (bar colours from the layer's `index.json` steps); the report tile's picture is MADE from the sample PDF by
   `build_report_still.py` (its `--check` reds once the PDF changes: re-run `--write` after any sample regeneration);
   the dark band is written between PLANES-BAND markers by `build_planes_pages.py` (`--write --home` needs no tracks;
   `--check` reds the day after `until` until `--write`, then `home-deploy`). A worktree without the tracks checks the
   planes pages with `--check --inputs-from <main clone>` (read only).
+- **"One street, taken apart" IS the walkthrough** (Bill's picks, 2026-12-10, claude.ai/artifact/YSQE9pzzSBUJG3JqwgTmB8, then one
+  section from Stitch's layouts, claude.ai/artifact/TzJ5JaHmsAm5HwMCgoWwiN): each layer's figure is a button that opens what it
+  means, one at a time, aircraft noise first; no figure, no button. From 1,060 px of card it opens as a card on its layer's line,
+  below that under the picture; both keep their room. "© OpenStreetMap" stays in sight (the OSMF's guideline), the other credits
+  open from "Sources". A film of the EXAMPLE'S streets (`home/one-postcode/v2/`, rendered in Blender, 0.67 MB), its labels text from `apartLabels()`,
+  never typed. The streets and DEFRA's noise maps are drawn INTO it, so a new example or a new noise round needs a new render in a new
+  folder (`tests/test_one_postcode.py` reds). The still IS the frame the film stops on, so late, refused or unwanted film
+  leaves a finished picture; it plays once, only for a visitor who scrolled, never under one already reading it; a press
+  plays whatever the motion setting. It is fetched WHOLE, then shown from a blob (`media-src blob:`): shown as it arrived, a lost line
+  left it half open. The still waits for the answer or a first scroll (with the page it cost a slow phone 0.3 s). `tests/one-postcode.mjs` reaches each.
 - **The front page's planes answer links a district page only if that index lists it** (`js/planes.mjs` `planesLinks`):
   the index ships with the pages in `planes-pages-deploy` and the drift check compares it; never a guessed page.
 - **The public sample street report's FIGURES are gated** (audit I-10, 2026-11-12): `scripts/check_sample_report.mjs`
@@ -603,7 +613,7 @@ Or just describe what you need, I have full context of this project.
   set the "Beyond one street" band's auto track, 348 px at 320 under WCAG 1.4.12 text spacing. `tests/front-page.mjs` 14
   applies WCAG's four spacing values at 320 and lets nothing pass the edge.
 - **The front page counts its controls by name** (Bill, 2026-11-04, for the read that starts from the new page): `front-place-pick`,
-  `front-fold-<which>`, `front-walk-<step>`, `front-dev-play`, `front-dev-lang`, `front-full-map`, through `engaged()`, once per
+  `front-fold-<which>`, `front-apart-play`, `front-apart-<layer>`, `front-full-map`, through `engaged()`, once per
   page view. Never a postcode or anything typed; `tests/front-page.mjs` holds the shape of every counted path.
 - **The postcode box's suggestions are `js/place-box.mjs`** (Bill's pick B, 2026-11-04; a WAI-ARIA combobox, replacing a
   `<datalist>`), on `/` and `/api/`: places from what the page holds, so a place name is not sent while typing (Check still sends text no row matches). Only text shaped like the START of a postcode (`askable`) goes to
@@ -619,15 +629,15 @@ Or just describe what you need, I have full context of this project.
   The rest of the wait is the score Lambda's cold start (init 0.23 s + a first request 0.64 s; 6% of requests): a warm-up schedule
   needs EventBridge rights the deploy user lacks (`docs/lessons/front-page-and-site.md`).
 - **The developers band's animation shows only what was answered** (Bill's pick C, 2026-11-04): `devAnswer()` builds the
-  JSON and tiles from the example's own response, and `writeAnswer()` rewrites the three samples to that answer's point, so the
+  JSON and tiles from the response itself, and `writeAnswer()` rewrites the three samples to that answer's point, so the
   request on show is the one answered and no lookup is added. Once on arriving, about 4 s (under WCAG 2.2.2's five), never a
   loop; again on a language change or Replay; at rest and with reduced motion everything shows, and Play is offered: a press
   is a request, whatever the setting (Bill's PC has Windows animations off, which is why he saw none). A number, its card and the
   card's figure arrive in one frame, one figure at a time, and the request box never moves (held frame by frame in
-  `tests/front-page.mjs`, all three languages and at 390). The caret stays out of the text's flow, or a long URL re-wraps;
+  `tests/api-demo.mjs`, all three languages and at 390). The caret stays out of the text's flow, or a long URL re-wraps;
   typing keeps the whole text in the node, so Copy is never partial.
-- **The developers band is one module on two pages** (`js/dev-demo.mjs`, moved from `js/home-sections.mjs` 2026-11-05): the front page and `/api/` carry the same ids, and
-  `tests/test_dev_band_parity.py` holds their CSS and starting samples equal (a new band rule goes in its `RULES`). `writeAnswer()` runs for every answer, always from the samples as written (a read-back whole degree, `-2`, also matches the API's host), `armDev()` binds once.
+- **The developers band is /api/'s alone since 2026-12-10** (`js/dev-demo.mjs`; the front page's API tile shows the same shortened answer, `devAnswer().lines`). The two pages still share the postcode list's CSS:
+  `tests/test_postcode_list_parity.py` holds it equal (a new `.pc-` rule goes in its `RULES`). `writeAnswer()` runs for every answer, always from the samples as written (a read-back whole degree, `-2`, also matches the API's host), `armDev()` binds once.
 - **/api/'s "Try a request" asks only the open route** (`js/api-demo.mjs`, Bill's brief of 2026-11-04): postcodes.io, then `/v1/environment`, never `/v1/score` (it would spend the public demo key). Arriving asks only the API, at a held point (`EXAMPLE`): the privacy policy covers a search, not an unprompted lookup. A repeat press costs nothing, and any newer press aborts what is on its way, even one that only replays (the route is 5 a second site-wide). The route's 404 means only "no postcode near this point": a failed postcodes.io call is the Lambda's 503 (502 for an unreadable answer) since 2026-11-07 (`PostcodeLookupFailed`), so never word a 404 as a failure again. The band keeps its room from the first frame under `@media (scripting: enabled)`, `.no-answer` giving it back (shift held under 0.02 at five widths). Every
   outcome is said in words: a neighbour's answer, a figure missing, a quiet road's bound (`under 40 dB`, a reading and never "missing"), no point (the Isle of Man and the Channel Islands: 200 with a null latitude), unknown, no figures, failed. `tests/api-demo.mjs` reaches each from
   real answers in `tests/fixtures/api-demo-env.json`; a gap is always said as what WE hold, never what DEFRA maps: outside our city regions DEFRA may map the place, as the API's own notice says, and `aircraftQuietCoverage` cannot see every such place; a late reply never replaces a newer one; a press plays whatever the motion setting (a review queried it, Bill confirmed it 2026-11-05: do not raise it again); counted `api-demo-<way>`, never a postcode.
@@ -640,8 +650,13 @@ Or just describe what you need, I have full context of this project.
   each reaches a tracked file or a page the planes index lists, each fragment an id there (a fragment that misses opens
   the page at the top, with no error). Links to other sites are checked from the live page after a deploy, never there.
 - **"Who it is for" is ONE band with "Beyond one street"** (Bill's pick A, 2026-11-23, claude.ai/artifact/R7xc6qxz6NGonqjUxsd943):
-  `build_who_for.py` writes the five audiences under its three rows, the list keeping `id="who"` (/about/ links /#who); the
-  "Buying or renting" card and its band are gone, as repeats of the hero's search and the Reports row. Don't bring them back.
+  `build_who_for.py` writes the five audiences as one row of links, the list keeping `id="who"` (/about/ links /#who); the
+  "Buying or renting" card and its band are gone, as repeats of the hero's search and the Reports tile. Don't bring them back.
+  **"Beyond one street" is three tiles that show the thing** (Bill's pick A of Stitch's layouts, 2026-12-10,
+  claude.ai/artifact/TzJ5JaHmsAm5HwMCgoWwiN): `fitExample()` shades the council areas one real search fits, by Find areas' own rows
+  and rule, so the tile and the tab cannot disagree; the report; the API's real answer. A tile with nothing to show gives its room back.
+  The API's tile is picked out (Bill's pick C, 2026-12-10, claude.ai/artifact/27MhhoqecuWeaBpUEPLjy3): "For developers", an orange
+  EDGE with a soft glow and 16 px more room above; never an orange button (the search keeps the only one). `tests/one-postcode.mjs`.
 - **The front page opens on an example answer** (`#ans-example`, `search(pc, { example: true })`): never in the
   address, never engagement, silent on failure. Its point is HELD (`EXAMPLE`, `js/place-box.mjs`, one holder for `/` and `/api/`; Bill's yes, 2026-11-05), so
   arriving asks our API and postcodes.io nothing, and no `<link>` may open a connection to it either (a preconnect reaches it as surely as a request, and no request event shows it): privacy s2b covers a search, not a lookup nobody asked for. A page naming another example has no point, so no example, silently:

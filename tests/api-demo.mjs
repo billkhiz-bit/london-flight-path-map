@@ -1,7 +1,7 @@
 // /api/'s "Try a request" (2026-11-05): a reader sends a postcode and sees the real request and its real answer.
 //
-// WHY THIS EXISTS. The band is the front page's (js/dev-demo.mjs), but the front page only ever shows one example, so its
-// tests reach one shape. Here a reader can reach all of them, and the answers are REAL ones from the live route
+// WHY THIS EXISTS. The band (js/dev-demo.mjs; the front page's too until 2026-12-10) answers any postcode a reader sends, so
+// a reader can reach every shape an answer takes, and the answers here are REAL ones from the live route
 // (tests/fixtures/api-demo-env.json): figures for the postcode asked, for a neighbour, some figures only, a postcode with
 // no point, a postcode nobody knows, no figures, a failure, and a late reply overtaken by a newer one. Each is read in the
 // browser, under the page's own Content Security Policy, at 1366 and 390 and with reduced motion. It also holds what must
@@ -336,6 +336,14 @@ for (const [width, height, motion] of [[1366, 900, 'no-preference'], [390, 844, 
     await page.waitForTimeout(700);
     s = await state(page);
     ok(!s.running && (await page.textContent('#dev-replay')) === 'Play', 'reduced motion: nothing moves on arriving, and Play is offered');
+    // Moved here from the front page's test with the band (2026-12-10).
+    await page.click('#code-tab-py');
+    const moved = await page.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 1200 }).then(() => true).catch(() => false);
+    ok(!moved && !(await state(page)).running, 'reduced motion: a language change moves nothing');
+    await page.click('#dev-replay');
+    ok(await page.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 8000 }).then(() => true).catch(() => false), 'reduced motion: pressing Play plays it, for a press is a request');
+    await page.waitForFunction(() => !document.getElementById('dev-run').classList.contains('is-waiting'), null, { timeout: 9000 });
+    await page.click('#code-tab-curl');
   } else if (width === 1366) {
     const ran = await page.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 4000 }).then(() => true).catch(() => false);
     ok(ran, 'it plays once on arriving');
@@ -499,6 +507,54 @@ console.log('Two requests in flight');
   ok(s.curl.includes('lat=53&lon=-2') && s.curl.includes('eu-west-2.amazonaws.com'), 'a whole degree is written as it is', s.curl);
   s = await send(page, 'M1 1AE');
   ok(s.curl === `curl '${API}/v1/environment?lat=${REAL.M11AE.geo.latitude}&lon=${REAL.M11AE.geo.longitude}'`, 'and the next answer leaves the API\'s host alone', s.curl);
+  await context.close();
+}
+
+// Bill, 2026-11-04: a number, its card and the card's figure must move as one, and the request box must not move at all. Asked
+// of the page at every painted frame of a run (moved here from the front page's test with the band, 2026-12-10).
+console.log('Every frame of a run, in step');
+{
+  const { page, context } = await open(browser, { width: 1366, height: 900 });
+  await settled(page);
+  const ended = () => page.waitForFunction(() => !document.getElementById('dev-run').classList.contains('is-waiting'), null, { timeout: 9000 }).catch(() => {});
+  const lit = () => page.waitForSelector('.dev-n.is-lit', { state: 'attached', timeout: 8000 }).then(() => true).catch(() => false);
+  await page.locator('section.dev .code').scrollIntoViewIfNeeded();
+  await lit();
+  await ended();
+  const tiles = (await state(page)).tiles.length;
+  const watch = () => page.evaluate(() => {
+    window.__lit = [];
+    window.__litStop = false;
+    const at = (all) => [...all].findIndex((n) => n.classList.contains('is-lit'));
+    const tick = () => {
+      const pre = document.querySelector('section.dev [role="tabpanel"]:not([hidden]) pre');
+      window.__lit.push({ n: at(document.querySelectorAll('.dev-n')), t: at(document.querySelectorAll('#dev-tiles .ans-tile')),
+        shown: document.querySelectorAll('#dev-tiles .ans-tile b:not(.is-empty)').length, h: Math.round(pre.getBoundingClientRect().height * 10) / 10,
+        run: document.getElementById('dev-run').classList.contains('is-waiting') });
+      if (!window.__litStop) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  const run = async (press, name) => {
+    await watch();
+    await page.click(press);
+    const whole = await page.evaluate(() => document.querySelector('section.dev [role="tabpanel"]:not([hidden]) pre').textContent);
+    const ran = await lit();
+    await ended();
+    const frames = await page.evaluate(() => { window.__litStop = true; return window.__lit.filter((f) => f.run); });
+    const after = await page.evaluate(() => document.querySelector('section.dev [role="tabpanel"]:not([hidden]) pre').textContent);
+    ok(ran && frames.every((f) => f.n === f.t) && new Set(frames.map((f) => f.n).filter((n) => n >= 0)).size === tiles
+      && frames.filter((f) => f.n >= 0).every((f) => f.shown === f.n + 1) && new Set(frames.map((f) => f.h)).size === 1 && whole === after,
+    `${name}: each number, its card and the card's figure arrive in one frame, in turn, the request whole and its box still`,
+    JSON.stringify({ ran, tiles, frames: frames.length, split: frames.filter((f) => f.n !== f.t).length, early: frames.filter((f) => f.n >= 0 && f.shown !== f.n + 1).length, heights: [...new Set(frames.map((f) => f.h))], whole: whole === after }));
+  };
+  await run('#code-tab-py', 'Python');
+  await run('#code-tab-js', 'JavaScript');
+  await run('#code-tab-curl', 'curl');
+  // A phone wraps the URL over more lines, which is where the box used to jump.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('section.dev .code').scrollIntoViewIfNeeded();
+  await run('#dev-replay', 'curl at 390 wide');
   await context.close();
 }
 

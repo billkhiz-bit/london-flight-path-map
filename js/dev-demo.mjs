@@ -1,8 +1,8 @@
 /**
- * The developers band: a request typed, its real answer arriving, each figure landing on a card. The front page shows it
- * for the example; /api/ shows it for any postcode a reader sends (js/api-demo.mjs). One copy of the behaviour, moved here
- * from js/home-sections.mjs on 2026-11-05 (Bill: the API page "animated and interactive, like the front page"), and both
- * pages carry the same ids, so neither can drift from the other. tests/test_dev_band_parity.py holds their styles equal.
+ * The developers band on /api/: a request typed, its real answer arriving, each figure landing on a card, for any postcode a
+ * reader sends (js/api-demo.mjs). The front page carried it too until 2026-12-10, when "Beyond one street" became three tiles
+ * (Bill's pick A, claude.ai/artifact/TzJ5JaHmsAm5HwMCgoWwiN); its API tile still shows devAnswer()'s lines, so the answer is
+ * shortened one way on both pages.
  *
  * WHAT IT SHOWS (Bill's pick C of the API mock-up, 2026-11-04): only what was answered. devAnswer() builds the JSON and
  * the tiles from the response itself, and writeAnswer() rewrites the samples to that answer's point, so the request on
@@ -22,7 +22,7 @@ export const el = (tag, cls, text) => {
 
 export const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A tab list (the walkthrough's steps, the code samples): click or Enter selects; arrows, Home and End move. */
+/** A tab list (the code samples): click or Enter selects; arrows, Home and End move. */
 export function bindTabs(list, onChange) {
   if (!list) return;
   const tabs = [...list.querySelectorAll('[role="tab"]')];
