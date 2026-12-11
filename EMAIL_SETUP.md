@@ -3,7 +3,7 @@
 How to get `bilalkhizar@skyscore.co.uk` (and any other addresses on the domain)
 working, with reasonable deliverability for B2B outreach.
 
-> **STATUS (2026-05-21): DONE via Cloudflare Email Routing + Gmail "Send mail as".** Three addresses live and tested: `support@`, `info@`, `bilalkhizar@skyscore.co.uk`, all forwarding to `billkhiz@gmail.com` (catch-all left disabled). Outbound via `smtp.gmail.com:587` + a Google app password, "Treat as an alias" **checked**. This is the free route — good for inbound + replying to users. **Not yet on a DKIM-signing provider**, so before any *cold* B2B outreach (the `OUTREACH_LOG.md` targets) from `bilalkhizar@`, revisit the Migadu (€19/yr) section below for proper deliverability. The provider comparison is kept below for that decision.
+> **STATUS (2026-05-21): DONE via Cloudflare Email Routing + Gmail "Send mail as".** Three addresses live and tested: `support@`, `info@`, `bilalkhizar@skyscore.co.uk`, all forwarding to the personal inbox (catch-all left disabled). Outbound via `smtp.gmail.com:587` + a Google app password, "Treat as an alias" **checked**. This is the free route — good for inbound + replying to users. **Not yet on a DKIM-signing provider**, so before any *cold* B2B outreach (the `OUTREACH_LOG.md` targets) from `bilalkhizar@`, revisit the Migadu (€19/yr) section below for proper deliverability. The provider comparison is kept below for that decision.
 
 ## Provider comparison
 
@@ -40,12 +40,12 @@ For when you just need a forwarding alias.
 2. Click **Get started** → confirm the auto-added MX records (Cloudflare adds 3 MX records + a TXT record automatically)
 3. **Routes** → **Create address**:
    - Custom address: `bilalkhizar@skyscore.co.uk`
-   - Action: Send to `billkhiz@gmail.com`
+   - Action: Send to the personal inbox
 4. Verify your gmail address (Cloudflare sends a confirmation)
 5. Optional: catch-all → forward `*@skyscore.co.uk` to gmail (helps you not miss anything sent to a typo address)
 
 After setup: any email to `bilalkhizar@skyscore.co.uk` lands in your gmail. **Replies
-will be from `billkhiz@gmail.com`** unless you configure Gmail's "Send mail
+will be from the personal inbox** unless you configure Gmail's "Send mail
 as" feature with another provider's SMTP credentials.
 
 ---

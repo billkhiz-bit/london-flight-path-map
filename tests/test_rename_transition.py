@@ -1,6 +1,6 @@
-"""The rename's three temporary pieces, each with its own last day (Bill, 2026-12-09).
+"""The rename's four temporary pieces, each with its own last day (Bill, 2026-12-09; the fourth 2026-12-11).
 
-Sky Score became Underflight on 9 December 2026. Three things carry the old name across, and none may
+Sky Score became Underflight on 9 December 2026. Four things carry the old name across, and none may
 outlive its day by accident:
 
   - the front page's strip, "Sky Score is now Underflight ... What changed" (Bill's pick B,
@@ -8,7 +8,10 @@ outlive its day by accident:
   - the old name as the organisation's alternateName in the front page's JSON-LD, until the old address
     stops forwarding, so a search for the old name still finds the site;
   - skyscore.co.uk forwarding page for page to underflight.app, until OLD_HOST_FORWARD_UNTIL in
-    scripts/install_cloudfront_index_rewrite.py (the one holder of that date).
+    scripts/install_cloudfront_index_rewrite.py (the one holder of that date);
+  - the open-data downloads' old names (sky-score-boroughs.csv, sky-score-planes-overhead.zip): since 11 December
+    the files are underflight-*, and open-data-deploy uploads copies under the old names, with one sentence on the
+    page saying so, until the forwarding ends too.
 
 Each test is red from the day AFTER its last day while its piece is still there: then take it out (and for
 the forwarding, re-run the install and attach scripts), or move the date on purpose. Like HAVE_YOUR_SAY's
@@ -109,20 +112,66 @@ class ForwardingTests(unittest.TestCase):
                         'OLD_HOSTS must name hosts FORWARD_HOSTS forwards, or the end-date test guards nothing')
 
 
+OLD_COPY = re.compile(r'aws s3 cp (open-data/[\w.-]+) \\\s+s3://\$\(S3_BUCKET\)/open-data/(sky-score-[\w.-]+)')
+OLD_COPIES = {('open-data/underflight-boroughs.csv', 'sky-score-boroughs.csv'),
+              ('open-data/underflight-planes-overhead.zip', 'sky-score-planes-overhead.zip')}
+
+
+def makefile():
+    return (ROOT / 'Makefile').read_text(encoding='utf-8')
+
+
+def renamed_files_sentence():
+    """The open-data page's one sentence about the old names, or None once it has gone."""
+    m = re.search(r'<p class="renamed-files">(.*?)</p>', (ROOT / 'open-data' / 'index.html').read_text(encoding='utf-8'), re.S)
+    return ' '.join(m.group(1).split()) if m else None
+
+
+class OldDownloadNamesTests(unittest.TestCase):
+    def test_the_old_download_names_go_with_the_forwarding(self):
+        if today() > FORWARD_UNTIL:
+            old = OLD_COPY.findall(makefile())
+            self.assertEqual(old, [], f'open-data-deploy still uploads {old} after {FORWARD_UNTIL}: delete those uploads, '
+                             'the two old copies in the bucket, and OLD_DOWNLOAD_NAMES with its sentence in '
+                             'scripts/build_area_pages.py, or move the date on purpose')
+            self.assertIsNone(renamed_files_sentence(), 'the open-data page still names the old files')
+
+    def test_while_up_each_old_name_is_a_copy_of_its_new_file_and_the_page_says_so(self):
+        copies = set(OLD_COPY.findall(makefile()))
+        sentence = renamed_files_sentence()
+        if not copies and sentence is None:
+            self.skipTest('the old names have gone')
+        self.assertEqual(copies, OLD_COPIES, 'each old name is uploaded from the file that replaced it')
+        self.assertIsNotNone(sentence, 'while the old names are served, the page says so')
+        for _, old in OLD_COPIES:
+            self.assertIn(old, sentence)
+        self.assertIn(f'{FORWARD_UNTIL.day} {FORWARD_UNTIL:%B %Y}', sentence, "the page's last day is the forwarding's")
+
+
 class EachEndDateBitesTests(unittest.TestCase):
-    """Moved to the day after each last day, with every piece still up (as today), each test must fail."""
+    """Moved to the day after each last day, each test must fail while its piece is still up.
+
+    A piece already taken down is skipped, not failed (audit 2026-12-11): until then, removing the strip on 10 March
+    2027, as its own test asks, turned THIS test red, and the quickest way back to green was to put the strip back."""
 
     def test_each_goes_red_the_day_after(self):
         global today
         real = today
         cases = [
-            (STRIP_UNTIL, StripTests('test_the_strip_comes_down_after_its_day')),
-            (FORWARD_UNTIL, AlternateNameTests('test_the_old_name_leaves_the_search_data_with_the_forwarding')),
-            (FORWARD_UNTIL, ForwardingTests('test_the_old_address_stops_forwarding_after_its_day')),
+            (STRIP_UNTIL, StripTests('test_the_strip_comes_down_after_its_day'),
+             lambda: strip(front_page()) is not None),
+            (FORWARD_UNTIL, AlternateNameTests('test_the_old_name_leaves_the_search_data_with_the_forwarding'),
+             lambda: 'alternateName' in organisation(front_page())),
+            (FORWARD_UNTIL, ForwardingTests('test_the_old_address_stops_forwarding_after_its_day'),
+             lambda: any(h in install.FORWARD_HOSTS for h in install.OLD_HOSTS)),
+            (FORWARD_UNTIL, OldDownloadNamesTests('test_the_old_download_names_go_with_the_forwarding'),
+             lambda: bool(OLD_COPY.findall(makefile())) or renamed_files_sentence() is not None),
         ]
         try:
-            for last, case in cases:
+            for last, case, still_up in cases:
                 with self.subTest(test=case.id(), last=str(last)):
+                    if not still_up():
+                        self.skipTest(f'{case.id()}: its piece has come down')
                     today = lambda last=last: date.fromordinal(last.toordinal() + 1)  # noqa: E731
                     result = unittest.TestResult()
                     case.run(result)

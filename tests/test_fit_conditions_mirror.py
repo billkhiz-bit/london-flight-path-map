@@ -97,7 +97,7 @@ FIND_TEST = {
 def test_find_and_the_map_make_the_same_call_for_every_area():
     import csv
     import json
-    rows = list(csv.DictReader((REPO / 'open-data' / 'sky-score-boroughs.csv').open(encoding='utf-8-sig')))
+    rows = list(csv.DictReader((REPO / 'open-data' / 'underflight-boroughs.csv').open(encoding='utf-8-sig')))
     extra = json.loads((REPO / 'data' / 'borough-extra.json').read_text(encoding='utf-8'))
     cuts, compared, disagree = fit_cuts(), 0, []
     for row in rows:

@@ -784,6 +784,9 @@ check "outside coverage is said, not analysed" node tests/outside-coverage.mjs
 # card had a 62 px window and none of the answer's words in it, and every gate passed: they ask whether a control can be
 # pressed, never whether the answer can be read. postcodes.io is stubbed. Proven red on the page before the change.
 check "phone on its side: answer + map"  node tests/sideways-answer.mjs
+# ...and a MESSAGE beside the map too, and More as a sheet with every link in reach (Bill's picks A and A, 2026-12-11): at
+# 568x320 "Not covered yet" showed one line over Layers, and More 8 of its links. Proven red on the page before the change.
+check "phone on its side: message + More" node tests/sideways-more.mjs
 # The front page (home/index.html at /, since 2026-10-06; trialled at /preview/
 # from 2026-10-03 as tests/preview-home.mjs) is a tool: a borough tap opens its
 # figures, the search takes a postcode or a place name, the routes explain

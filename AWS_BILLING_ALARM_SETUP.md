@@ -52,7 +52,7 @@ aws sns create-topic --region us-east-1 --name billing-alerts
 aws sns subscribe --region us-east-1 \
   --topic-arn arn:aws:sns:us-east-1:<AWS_ACCOUNT_ID>:billing-alerts \
   --protocol email \
-  --notification-endpoint billkhiz@gmail.com
+  --notification-endpoint <your email address>
 
 # 3. Confirm via the email AWS sends
 ```

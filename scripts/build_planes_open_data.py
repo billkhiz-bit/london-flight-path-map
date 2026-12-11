@@ -6,7 +6,8 @@ Derivative Database, which the ODbL says must be offered under the same licence.
 2026-10-27. It had not been built by 2026-11-25, when it was found while listing the site's open work: nothing held the
 promise. tests/test_planes_open_data.py now does.
 
-WHAT: open-data/sky-score-planes-overhead.zip holds two files.
+WHAT: open-data/underflight-planes-overhead.zip holds two files. (It was sky-score-planes-overhead.zip until the rename;
+the Makefile uploads a copy under that name until the old address stops forwarding: tests/test_rename_transition.py.)
   planes-overhead.csv  one row per postcode and airport listed in data/planes/, and one row per postcode no published
                        airport reaches (airport blank, none_listed 1). For each kind of day (CLASSES' order) a low and a
                        high column: equal for one figure, a range where the postcode sits on the edge of the overhead
@@ -32,7 +33,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PLANES = REPO / 'data' / 'planes'
-OUT = REPO / 'open-data' / 'sky-score-planes-overhead.zip'
+OUT = REPO / 'open-data' / 'underflight-planes-overhead.zip'
 CSV_NAME = 'planes-overhead.csv'
 README_NAME = 'README.txt'
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # the earliest a zip can hold: no build date, so a rebuild is byte-identical

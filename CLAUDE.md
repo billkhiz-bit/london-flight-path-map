@@ -77,7 +77,7 @@ Or just describe what you need, I have full context of this project.
   cross-project state is `%USERPROFILE%\OneDrive\Desktop\NOW.md`** (imported by the global CLAUDE.md): when
   an Underflight item listed there closes or changes, update its line, then add one dated line to the "Daily
   Progress Log" of `90_DAY_ROADMAP.md` (strategic only; search it, never read all 278 KB).
-- **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-04.md`; suggest `/audit` when it is >7 days old.
+- **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-11.md`; suggest `/audit` when it is >7 days old.
 
 ## The product, in facts safe to repeat
 
@@ -221,7 +221,9 @@ Or just describe what you need, I have full context of this project.
   4 a class one boundary cell is 75%, under the 80% bar, all day, and 16 at 90% was too small to say so too (`docs/lessons/flood.md`). Judge a
   change here per city on the real sampler, never on a formula: the binomial called 48 at 90% an improvement, and three cities' bad edges got easier. Repeat draws in `spread_samples` are on purpose.
 - **The planes counts are OFFERED under the ODbL** (they derive from adsb.lol's ODbL tracks; built 2026-11-25, four weeks
-  after going live): `/open-data/#planes` links `sky-score-planes-overhead.zip`, which `open-data-deploy` BUILDS from
+  after going live): `/open-data/#planes` links `underflight-planes-overhead.zip` (both downloads took the new name on
+  2026-12-11; `open-data-deploy` uploads copies under the old names until 7 Jun 2027, `tests/test_rename_transition.py`
+  `OldDownloadNamesTests`), which `open-data-deploy` BUILDS from
   `data/planes/` (`scripts/build_planes_open_data.py`, deterministic, never committed); after every planes roll run
   `open-data-deploy` too. `tests/test_planes_open_data.py` holds the offer while `airports.json` names the ODbL.
 - **A download's 200 is not the product**: test its magic bytes (FEMA's portal answered a missing county
@@ -291,7 +293,10 @@ Or just describe what you need, I have full context of this project.
   claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV; the answer had 62 px at 568x320): one CSS block, `(min-width: 540px) and
   (max-height: 500px)` with an answer open (`.answer-card`, or a San Francisco neighbourhood's `.place-facts`), narrows
   `#map-container` itself and sets `--answer-beside`, which the script reads through `answerBesideMap()`; never write the
-  condition twice. A message keeps the old layout, where its card still lies over Layers and most of the map (open). A
+  condition twice. A MESSAGE stands beside the map too (Bill's pick A, 2026-12-11, claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg:
+  any `.empty-state` but `.no-result-yet`, in the same `:is()`), and there More is a SHEET from the top to the tab bar,
+  every link in three columns, x or Escape closing it to "More" (`setupMoreSheet()`, which reads the x's display), the
+  map and the panel hidden while it is open, never covered (`tests/sideways-more.mjs`; upright and desktop unchanged). A
   `ResizeObserver` redraws when the box changes with no window resize; a redraw puts the postcode's pin back, draws nothing
   while a city's outlines are on their way (`outlinesComing`: `switchCity()` draws them once), and never changes the visitor's
   zoom. The title is hidden there, so "SEARCHING..." goes through `saySearching()`, which shows it. `tests/sideways-answer.mjs`.

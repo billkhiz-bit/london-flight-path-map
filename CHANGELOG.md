@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-11 - A phone held sideways shows messages and More whole; the open-data files take the new name
+
+- **On a phone held sideways, a message stands beside the map, as an answer does.** "Not covered yet", "Not found" and
+  a connection problem had one line of their words in view, their card lying over the map's Layers and location buttons.
+  Now the whole message reads in a column on the right, with the map and its legend on the left.
+- **On a phone held sideways, More opens as a sheet with every link at once**, in three columns above the tab bar. At
+  the smallest size it showed 8 of its links; the rest sat behind the tab bar or below the screen. × or Escape closes it.
+  Phones held upright and computers are unchanged.
+- **The two downloads on /open-data/ are now `underflight-boroughs.csv` and `underflight-planes-overhead.zip`.** The
+  files themselves are unchanged. Links to the old names (`sky-score-boroughs.csv`, `sky-score-planes-overhead.zip`) keep
+  working until 7 June 2027, and the page says so in one sentence.
+- **For developers: a new key's sign-up reply says `"usagePlan": "free"`.** It gave the plan's internal name until now.
+  The API reference describes the plans in words instead of naming them.
+- **security.txt lists every web address it is served on.** Each copy names all eight as Canonical, so a copy fetched
+  from www, .co.uk, .io or the old address passes the standard's own check (RFC 9116), not only the one on underflight.app.
+
 ## 2026-12-10 - One street, taken apart, and a shorter "Beyond one street"
 
 - **The front page shows what an answer is made of.** A model of the example's own streets in Kew lifts apart into the

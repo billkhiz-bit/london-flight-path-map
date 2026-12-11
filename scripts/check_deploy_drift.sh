@@ -57,7 +57,8 @@ pricing.html|pricing
 privacy.html|privacy
 terms.html|terms
 open-data/index.html|open-data/
-open-data/sky-score-boroughs.csv|open-data/sky-score-boroughs.csv
+open-data/underflight-boroughs.csv|open-data/underflight-boroughs.csv
+open-data/underflight-boroughs.csv|open-data/sky-score-boroughs.csv
 bay-area/index.html|bay-area/
 bay-area/share.png|bay-area/share.png
 changes.html|changes

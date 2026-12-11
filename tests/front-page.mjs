@@ -88,7 +88,7 @@ await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${PORT}/`;
 
 // The CSV the page reads, parsed here independently (no quoted fields in it today; assert that).
-const csvText = await readFile(join(ROOT, 'open-data', 'sky-score-boroughs.csv'), 'utf8');
+const csvText = await readFile(join(ROOT, 'open-data', 'underflight-boroughs.csv'), 'utf8');
 if (csvText.includes('"')) throw new Error('the CSV has quoted fields; this parser (and the assumption) needs revisiting');
 const [head, ...body] = csvText.trim().split(/\r?\n/).map((l) => l.split(','));
 const CSV = body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
@@ -1452,7 +1452,7 @@ const frontText = await page.locator('body').textContent();
 // Each number is recounted from the file it describes: the open-data CSV's UK rows, New York's
 // front-page rows, the Bay Area's places. A count written once is scheduled staleness.
 {
-  const csvLines = (await readFile(join(ROOT, 'open-data', 'sky-score-boroughs.csv'), 'utf8')).trim().split(/\r?\n/).slice(1);
+  const csvLines = (await readFile(join(ROOT, 'open-data', 'underflight-boroughs.csv'), 'utf8')).trim().split(/\r?\n/).slice(1);
   const csvRows = csvLines.length;
   // The regions too (2026-10-13): the card said "across England and Wales", which reads as the
   // whole of both countries; the one coverage sentence (12 Oct) names the city regions instead.

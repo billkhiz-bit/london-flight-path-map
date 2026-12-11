@@ -627,6 +627,21 @@
         .sheet-more > summary:focus-visible {
           color: var(--dark);
         }
+        /* The links' own box is inline here, so the row reads as it always has; on a phone on its side the sideways
+           block makes it the sheet's grid, and only there is the x drawn (Bill's pick A, 2026-12-11). */
+        .sheet-more > .more-links {
+          display: inline;
+        }
+        .more-close {
+          display: none;
+          border: 0;
+          background: none;
+          font: inherit;
+          font-size: 22px;
+          line-height: 1;
+          color: var(--dark);
+          cursor: pointer;
+        }
         /* Open, the links sit on a card like the search card above them rather
            than printed across the map's airport labels, and the card takes taps
            (closed, the footer stays transparent to them, as described above). */
@@ -3440,6 +3455,7 @@
       .site-footer a:focus-visible,
       .sheet-footer a:focus-visible,
       .sheet-footer summary:focus-visible,
+      .sheet-footer .more-close:focus-visible,
       .fav-btn:focus-visible {
         outline: 2px solid var(--focus);
         outline-offset: 2px;
@@ -5179,9 +5195,11 @@
          THE MAP'S OWN BOX NARROWS, rather than the map being shifted under the card: every reader of the box (the fit, the
          fly to a postcode, the tiles, the district card) follows it. `--answer-beside` is how the script knows
          (answerBesideMap()), so the condition is written once, here.
-         AN ANSWER ONLY, a San Francisco neighbourhood's facts among them: a message (not found, not covered) keeps the
-         layout it had, its card over Layers and most of the map. Whether messages should stand beside the map too is open
-         (docs/lessons/quality-gates.md).
+         AN ANSWER OR A MESSAGE (Bill's pick A, 2026-12-11, claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg): a San Francisco
+         neighbourhood's facts are an answer, and a message (not covered, not found, a connection issue: any
+         `.empty-state` but the one before a search, `.no-result-yet`) stands beside the map as an answer does. Until then
+         a message kept the old layout: at 568x320 one line of "Not covered yet" showed, its card over Layers and locate.
+         One rule for both, so the condition stays written once.
          540 px: an upright phone with its keyboard open can be under 500 px tall too, and half of 390 px is no column.
          Layers, "Score where I am" and the footer's row step aside, as they did under the card, and return on closing.
          tests/sideways-answer.mjs measures all of it. */
@@ -5192,19 +5210,19 @@
         .app[data-mview='search'] #tab-analysis .answer-card .fav-btn {
           padding: 4px 10px; /* the phone rule's 0 set SAVE against its own border */
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > #map-container {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > #map-container {
           right: 58%;
           --answer-beside: 1;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .country-selector,
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .city-selector {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .country-selector,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .city-selector {
           left: calc(14px + env(safe-area-inset-left, 0px));
           right: calc(58% + 8px);
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar {
           padding: calc(8px + env(safe-area-inset-top, 0px)) calc(8px + env(safe-area-inset-right, 0px)) 8px 42%;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .search-box {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar > .search-box {
           position: absolute;
           top: calc(60px + env(safe-area-inset-top, 0px));
           left: calc(8px + env(safe-area-inset-left, 0px));
@@ -5213,21 +5231,21 @@
           padding: 6px;
         }
         /* Not drawn, still read: the box is described by it (aria-describedby). */
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .search-box .search-hint {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .search-box .search-hint {
           display: none;
         }
         /* 126 px: the search card's bottom (118) and 8 px of gap; 56 px: the tab bar. */
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .autocomplete-dropdown {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .autocomplete-dropdown {
           max-height: calc(100dvh - 126px - 56px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > .sidebar-header {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > .sidebar-header {
           margin: 0; /* the card below it has none here */
         }
         /* The card's first line names the place, so the title above it is kept for readers of headings only (the panel's
            h2: without it the outline starts at level 3, audit D8) and gives its 39 px to the answer. Drawn while a search
            is on its way: "SEARCHING..." is said there and nowhere else. Drawn for a San Francisco neighbourhood, whose
            facts have no such first line. */
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > .sidebar-header {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > .sidebar-header {
           position: absolute;
           width: 1px;
           height: 1px;
@@ -5237,46 +5255,106 @@
           clip-path: inset(50%);
           border: 0;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > #tab-analysis {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar:not(:has(#tab-analysis .no-result-yet)) > #tab-analysis {
           flex: 1 1 0;
           min-height: 0;
+          max-height: none; /* a message's upright cap (100% - 201px) kept it to one line here: it has its own column */
           margin: 0;
           padding: 8px;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > #tab-analysis {
+        /* A message in its column reads as a column: left-aligned and a little tighter, which took "Not covered yet" from
+           13 lines to 11 at 568x320, all in view (centred at 1.6 its last two fell below). Its first line keeps clear of the
+           close button on the top corner, as an answer's does. */
+        .app[data-mview='search'] #tab-analysis .empty-state:not(.no-result-yet) {
+          text-align: left;
+          padding: 2px 4px 4px;
+        }
+        .app[data-mview='search'] #tab-analysis .empty-state:not(.no-result-yet) p {
+          line-height: 1.45;
+        }
+        .app[data-mview='search'] #tab-analysis .empty-state:not(.no-result-yet) > p:first-of-type {
+          padding-right: 30px;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar:has(#tab-analysis .answer-card):not(:has(#sidebar-title .searching)) > #tab-analysis {
           border-top: 1px solid var(--dark);
           border-radius: 12px;
         }
         /* No band of its own here: the close button sits on the card's top corner, beside Save, and stays there. */
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .result-close {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .result-close {
           top: 0;
           margin: 0 0 -36px auto;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .answer-card {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) #tab-analysis .answer-card {
           margin: 0;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .ac-top,
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #sidebar-content > .sidebar-section:first-child > .property-note:first-child {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) #tab-analysis .ac-top,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) #sidebar-content > .sidebar-section:first-child > .property-note:first-child {
           padding-right: 30px;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-legend {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .map-legend {
           left: calc(8px + env(safe-area-inset-left, 0px));
           bottom: 8px;
           max-width: calc(100% - 16px - env(safe-area-inset-left, 0px));
           max-height: calc(100% - 126px - 8px - env(safe-area-inset-top, 0px));
         }
         /* Closed, its button alone: 32 px tall where the chip is 48, which stood on Hounslow's own outline at 568x320. */
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-legend:has(> .legend-toggle[aria-expanded='false']) {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .map-legend:has(> .legend-toggle[aria-expanded='false']) {
           padding: 0 10px;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .map-controls,
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #locate-me,
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .layers-trigger,
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #layer-toggles {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .map-controls,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) #locate-me,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) .layers-trigger,
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) #layer-toggles {
           visibility: hidden;
         }
-        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sheet-footer {
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > .sidebar > .sheet-footer {
           display: none;
+        }
+        /* MORE, OPENED ON ITS SIDE, IS A SHEET OVER THE MAP (Bill's pick A, 2026-12-11, claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg).
+           As a card under the search card it showed 8 of its links at 568x320: the rest lay behind the tab bar or below
+           the screen, and it covered Legend, locate and Layers. Here every link shows at once, three columns from the
+           screen's top to the tab bar's (56 px, fixed, above the sidebar), same links, same order, same words; x or
+           Escape closes it (setupMoreSheet(), which reads whether it is a sheet off the x's display, so the condition is
+           written here only). The map and the rest of the panel are hidden while it is open, not covered: hidden is out
+           of the tab order too, and nothing under the sheet can take focus. Closing shows them again untouched: hiding
+           moves nothing. tests/sideways-more.mjs. */
+        .app[data-mview='search'] > .sidebar > .sheet-footer:has(.sheet-more[open]) {
+          position: fixed;
+          top: calc(8px + env(safe-area-inset-top, 0px));
+          left: calc(8px + env(safe-area-inset-left, 0px));
+          right: calc(8px + env(safe-area-inset-right, 0px));
+          max-height: calc(100dvh - 8px - 56px - 8px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+          margin: 0;
+          padding: 10px 56px 10px 16px;
+          overflow-y: auto;
+          text-align: left;
+        }
+        .app[data-mview='search']:has(.sheet-more[open]) > #map-container,
+        .app[data-mview='search']:has(.sheet-more[open]) > .sidebar > :not(.sheet-footer) {
+          visibility: hidden;
+        }
+        .app[data-mview='search'] .sheet-more[open] > .more-links {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0 16px;
+          margin-top: 6px;
+        }
+        .app[data-mview='search'] .sheet-more[open] > .more-links > .sep {
+          display: none;
+        }
+        .app[data-mview='search'] .sheet-more[open] > .more-links > a {
+          padding: 7px 2px;
+          overflow-wrap: anywhere;
+        }
+        .app[data-mview='search'] .sheet-more[open] > .more-close {
+          display: grid;
+          place-items: center;
+          position: absolute;
+          top: 4px;
+          right: 4px;
+          width: 40px;
+          height: 40px;
+          pointer-events: auto;
         }
       }
     </style>
@@ -6016,6 +6094,9 @@
           <span class="sep">·</span>
           <details class="sheet-more">
             <summary>More</summary>
+            <!-- Drawn only when More is a sheet, on a phone on its side (Bill's pick A, 2026-12-11): setupMoreSheet(). -->
+            <button type="button" class="more-close" aria-label="Close More">×</button>
+            <div class="more-links">
           <!-- THE SAME DESTINATIONS AS .site-footer, first the way back (audit 2026-10-09 I-4).
                This copy had no /, /reports/ or /open-data/, so on a phone, and in the installed
                app (start_url /map/), the full map was a dead end; its developer link had drifted
@@ -6070,6 +6151,7 @@
           <a href="/planes-overhead/">Planes overhead</a>
           <span class="sep">·</span>
           <a href="/bay-area/" data-event="bayarea-footer-click" title="Flight paths over 50 San Francisco Bay Area cities">Bay Area</a>
+            </div>
           </details>
         </nav>
       </aside>
@@ -14612,10 +14694,11 @@
       // under a map back in view (measured at 390x844 and 568x320). While anything is inert, a change to the
       // panel's own children measures again, whichever renderer made it. tests/outside-coverage.mjs reaches both
       // after a borough.
-      // IT ONLY GIVES BACK. Measuring on EVERY change also took the controls away under a postcode's card (its
-      // score rows land after the reveal's two measures, so on the live site a postcode card never inerts them),
-      // and that removed the keyboard path tests/search-guide.mjs M-14 holds (Layers by Enter, then Escape twice).
-      // Whether a postcode card should take them, as a borough card does, is a decision of its own, not this fix.
+      // IT ONLY GIVES BACK. Measuring on EVERY change took the controls away under a postcode's card whenever its
+      // score rows landed late, and that removed the keyboard path tests/search-guide.mjs M-14 tests (Layers by
+      // Enter, then Escape twice; that test now holds the measure off on purpose). When the rows are drawn by the
+      // reveal's own two measures, a postcode card takes the controls as a borough card does: on the live site they
+      // are (audit M-11, 2026-12-11: 390x844 and 853x700, typed, deep-linked, and with borough-extra.json held 7 s).
       {
         const panel = document.getElementById('sidebar-content');
         const map = document.getElementById('map-container');
@@ -18739,6 +18822,30 @@
           }).observe(container);
         }
       }
+
+      // MORE, ON A PHONE ON ITS SIDE, IS A SHEET (Bill's pick A, 2026-12-11, claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg).
+      // The CSS lays it out (the sideways block); this gives it its two ways out, x and Escape, each putting focus back on
+      // "More", or the dismissal strands focus on a link that has just been hidden. Escape is marked as used, so the result
+      // card's Escape steps aside (one key, one effect: audit M-14). Only while it IS a sheet, read off the x's display so
+      // the condition is written once, in the CSS: upright, More is the card it was. tests/sideways-more.mjs.
+      (function setupMoreSheet() {
+        const footer = document.querySelector('.sheet-footer');
+        const more = footer && footer.querySelector('.sheet-more');
+        const summary = more && more.querySelector('summary');
+        const close = more && more.querySelector('.more-close');
+        if (!summary || !close) return;
+        const isSheet = () => more.open && getComputedStyle(close).display !== 'none';
+        const shut = () => {
+          more.open = false;
+          summary.focus();
+        };
+        close.addEventListener('click', shut);
+        footer.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Escape' || !isSheet()) return;
+          ev.preventDefault();
+          shut();
+        });
+      })();
 
       // Mobile bottom-nav controller (Option A). Drives full-screen view
       // switching at <=900px via .app[data-mview]; reuses switchTab() for the

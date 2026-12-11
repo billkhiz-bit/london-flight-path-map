@@ -26,6 +26,21 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-11)
+>
+> **The label is LIVE** (`d83be701`, `home-deploy`, drift PASS): "One postcode, near Kew Gardens, London".
+> **Branch `dec11-batch`** (Bill's "run all of the above", then "remove personal email, change the API, go with recommended
+> for the mock-up"): the weekly audit (`AUDIT_REPORT_2026-12-11.md`: 0 critical, 0 important, 11 minor, 7 fixed here);
+> on a phone held sideways a message stands beside the map and More is a sheet with every link (Bill's picks A + A of
+> claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg; new gate `tests/sideways-more.mjs`, red on master); the open-data downloads
+> renamed `underflight-*` with old-name copies to 7 Jun 2027; security.txt Canonical for all 8 names; the signup reply's
+> `usagePlan` is `"free"` (backend); the personal address gone from 7 docs (`tests/test_no_personal_address.py`).
+> Deploy order: SAM changeset, `open-data-deploy`, `web-deploy`, `demo-deploy`, `meta-deploy`.
+> **Open from the audit:** M-2 ("Underflight score" wording), M-8 (focus after "Score where I am" sideways), M-9 (ring halo on
+> the walkthrough's figures), M-10 (Bill to pick the location button's one name).
+> **Next:** the December news issue by 15 Dec (its facts go stale at the roll), the planes roll with the NSPL roll once the
+> CAA's October lands (~12 to 16 Dec), the consultation pack's re-write on 23 Dec.
+
 > ## START HERE (2026-12-10)
 >
 > **LIVE (late evening, on Bill's "deploy when ready"): the front page's two new sections** (branch `kew-loop`). "One street,
@@ -45,8 +60,9 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > `tests/sideways-answer.mjs`. Story: `docs/lessons/quality-gates.md`. With it: Breathe London to 30 November 2026 (121
 > sensors; PM2.5 up about 0.8 at the middle sensor, from the smoke of 6 to 9 November) and the LinkedIn links.
 > **Next:** the weekly audit (due 11 Dec), the December news issue by 15 Dec, the planes roll with the NSPL roll (~14 Dec).
-> Open, not built, both on a phone on its side: a message (NOT FOUND, NOT COVERED YET) still lies over Layers, locate and
-> most of the map; the open "More" card covers Legend, locate and Layers, and runs links off the screen at 568x320.
+> Open, not built, both on a phone on its side (BUILT 11 Dec, above): a message (NOT FOUND, NOT COVERED YET) still lies
+> over Layers, locate and most of the map; the open "More" card covers Legend, locate and Layers, and runs links off the
+> screen at 568x320.
 
 > ## START HERE (2026-12-09)
 >
@@ -3615,8 +3631,8 @@ Bill, using another service's WhatsApp assistant: let people message a postcode 
   after a user writes are free (service messages free since 2024-11-01); only messages WE start (templates) are
   charged, roughly GBP 0.01 utility / GBP 0.05 marketing in the UK per third-party rate tables. Bedrock about
   GBP 0.0002 an answer. So ~GBP 0-5 a month at low volume.
-- **Blockers:** (1) the name: Meta reviews the display name, and a new public "Sky Score" channel during Sky's
-  dispute is unwise: after the rename. (2) Personal data: phone numbers and messages to Meta, and the chat calls
+- **Blockers:** (1) the name: Meta reviews the display name, so the channel waited for the new name (Underflight,
+  live 9 Dec 2026). (2) Personal data: phone numbers and messages to Meta, and the chat calls
   Bedrock in us-east-1, so the ICO fee and a privacy-policy section first (legal batch 2). (3) Meta's policy from
   2026-01-15 bans GENERAL-PURPOSE AI assistants on the Business API; a bot answering about our own data is allowed,
   so it must refuse off-topic questions.

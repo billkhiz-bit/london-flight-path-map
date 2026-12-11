@@ -17,7 +17,7 @@
 | 5 | App Store link | Site footer (`appstore-footer-click` event) + `/pricing` and `/api/` founder blocks. v1.0.21 confirmed live via iTunes lookup |
 | 6 | DEFRA freshness + badge honesty | Legend: "Round 4 is the latest official strategic noise mapping round; DEFRA expects Round 5 around 2027." METHODOLOGY §7 echo + changelog. Air-quality AND flood detail-panel badges corrected to "borough-level rating (curated)" — those layers fill from `data/borough-extra.json`, not DEFRA/EA/EPA/FEMA services |
 | 7 | api.skyscore.co.uk | AWS side complete: edge custom domain + us-east-1 wildcard cert + base-path mapping → `prod`. **Waiting only on the Cloudflare CNAME (see Pending)** |
-| 8 | Contact email swap | `support@skyscore.co.uk` (live since 2026-05-21 per `EMAIL_SETUP.md`; MX re-verified 23 Jul) replaces `billkhiz@gmail.com` on every public surface: footer, `/api/` incl. JSON-LD, `/pricing`, `robots.txt`, `.well-known/security.txt`, SUPPORT.md, SUBPROCESSORS.md |
+| 8 | Contact email swap | `support@skyscore.co.uk` (live since 2026-05-21 per `EMAIL_SETUP.md`; MX re-verified 23 Jul) replaces the personal inbox on every public surface: footer, `/api/` incl. JSON-LD, `/pricing`, `robots.txt`, `.well-known/security.txt`, SUPPORT.md, SUBPROCESSORS.md |
 
 Also decided: **livability convention stays** (US "livability" in brand
 phrases/metadata, British "Liveability" as the score component — deck already

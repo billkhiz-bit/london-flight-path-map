@@ -422,6 +422,26 @@ def report(plan: Plan, dry: bool, every_line: bool = False) -> str:
     return '\n'.join(lines)
 
 
+def already_switched(root: Path, domain: str) -> str | None:
+    """Why a FULL switch must not run on this tree, or None (audit M-4, 2026-12-11).
+
+    After the switch the old name stands only where the rename is explained (the front page's strip, its
+    alternateName, the forwarding hosts), so a second full run rewrites the explanation itself: the strip reads
+    "Underflight is now Underflight" and the canonical host joins its own FORWARD_HOSTS, a redirect to itself.
+    The mail addresses move with --emails-only, which this does not refuse."""
+    installer = root / 'scripts' / 'install_cloudfront_index_rewrite.py'
+    if installer.exists():
+        m = re.search(r"^CANONICAL_HOST = '([^']+)'", installer.read_text(encoding='utf-8'), re.M)
+        if m and m.group(1).lower() == domain.lower():
+            return (f'the site is already on {domain}: a second full run would undo the rename strip, alternateName '
+                    'and the forwarding; for the mail addresses use --emails-only')
+    front = root / 'home' / 'index.html'
+    if front.exists() and '<aside class="renamed"' in front.read_text(encoding='utf-8'):
+        return ('the front page already says the product was renamed: a full run now would rewrite that '
+                'explanation; for the mail addresses use --emails-only')
+    return None
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('--name', help='the new name, exactly as written (typed in on the day)')
@@ -460,6 +480,9 @@ def main(argv=None) -> int:
             ap.error('--write needs --name and --domain: the placeholders never reach a file')
         if name == OLD_NAME or domain == OLD_DOMAIN:
             ap.error('the new name and domain must differ from the old')
+        done = already_switched(root, domain)
+        if done:
+            ap.error(done)
 
     plan = build_plan(root, name, domain, article, args.emails, mail_domain=mail)
 

@@ -1560,8 +1560,12 @@ def sync_scorecards(pages, write: bool) -> bool:
 #
 # No timestamp in the file, so --check can regenerate it and compare byte for
 # byte; the price vintage and methodology version say how current it is.
+#
+# The file took the new name on 2026-12-11 (sky-score-boroughs.csv until then): the Makefile uploads a copy under the
+# old name, and the page says so in one sentence, until the old address stops forwarding (tests/test_rename_transition.py).
 OPEN_DATA = REPO / 'open-data'
-OPEN_DATA_CSV = 'sky-score-boroughs.csv'
+OPEN_DATA_CSV = 'underflight-boroughs.csv'
+OLD_DOWNLOAD_NAMES = ('sky-score-boroughs.csv', 'sky-score-planes-overhead.zip')
 
 # (column, what it is). The page's table is generated from this list, so the
 # documentation cannot describe a column the file does not have.
@@ -1746,6 +1750,7 @@ OPEN_DATA_PAGE = """<!doctype html>
 <h2 id="planes">Planes overhead, under the ODbL</h2>
 <p>The counts behind the <a href="/planes-overhead/">planes overhead pages</a>, for every postcode in the {planes_districts} postcode districts they cover: from each of {planes_airports} airports ({planes_names}), the average number of planes overhead on each kind of day, {planes_months}.</p>
 <p><a class="dl" href="/open-data/{planes_zip}" download>Download {planes_zip} (a CSV and a README)</a></p>
+<p class="renamed-files">Until 11 December 2026 these two files were called {old_csv} and {old_zip}. Links to the old names keep working until 7 June 2027.</p>
 <p>The counts are built from adsb.lol's flight tracks, which are under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL) 1.0</a>, so this file is under the ODbL too: free to use, share and adapt, commercially as well, if you credit "aircraft positions via adsb.lol (ODbL)" and "Underflight (underflight.app)" and offer any database you make from it under the ODbL. The Creative Commons licence above is for the council-area file only. The README says what every column means, airport by airport.</p>
 <p>{planes_definition}</p>
 </main>
@@ -1816,6 +1821,7 @@ def open_data_files() -> dict[str, str]:
     columns = '\n'.join(f'<tr><td><code>{e(c)}</code></td><td>{e(d)}</td></tr>' for c, d in OPEN_DATA_COLUMNS)
     page = OPEN_DATA_PAGE.format(
         n=len(rows), c=len({r[0] for r in rows}), site=SITE, csv=OPEN_DATA_CSV,
+        old_csv=OLD_DOWNLOAD_NAMES[0], old_zip=OLD_DOWNLOAD_NAMES[1],
         vintage=e(app.SNAPSHOT_VINTAGE_LABEL), methodology=e(app.METHODOLOGY_VERSION),
         licence=OPEN_DATA_LICENCE, columns=columns, caa_year=caa_contour_year(),
         crumbs_ld=breadcrumb_ld([('Underflight', '/'), ('Open data', '/open-data/')]), **planes_offer())

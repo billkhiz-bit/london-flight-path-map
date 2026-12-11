@@ -1,7 +1,7 @@
 # Draft email — OpenSky Network licensing enquiry
 
 **To:** `contact@opensky-network.org`
-**From:** `billkhiz@gmail.com`
+**From:** the personal inbox
 **Subject:** Licensing enquiry — Sky Score (UK property data tool)
 **Status:** **SENT 2026-05-07.** Acknowledged by their auto-responder under **Ticket #835285** — they are a volunteer non-profit; reply expected to be slow or absent. Reply to the original thread to add information.
 
@@ -44,7 +44,7 @@ Could you let me know what licensing options fit our profile? Specifically: does
 Thanks,
 Bilal Khizar
 Sky Score · <https://skyscore.co.uk>
-<billkhiz@gmail.com>
+(sent from the personal inbox)
 
 ---
 

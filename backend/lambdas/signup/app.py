@@ -767,7 +767,9 @@ def complete_signup(email, name, source, postcode, event):
         {
             'apiKey': key_value,
             'keyId': key_id,
-            'usagePlan': 'SkyScoreFreeTier',
+            # What the key is on, in words a caller can use, never the AWS plan's own name (USAGE_PLAN_NAME), which is
+            # internal and still carries the old product name: 'SkyScoreFreeTier' until 2026-12-11 (Bill's call).
+            'usagePlan': 'free',
             # Mirrors ScoreFreeUsagePlan in backend/template.yaml, which is the
             # source of truth. Hardcoded rather than read from the plan: fetching
             # it would need apigateway:GetUsagePlan and a second API call on the
