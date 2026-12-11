@@ -29,6 +29,16 @@ def test_the_picture_is_of_the_example():
     assert set(re.findall(r'\b[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}\b', WORDS + FIGURE)) == {example}
 
 
+def test_the_label_says_where_the_picture_is_and_says_it_truly():
+    """Bill's pick A (2026-12-10, claude.ai/artifact/FANjj59WNPG6C4SouzpiUj): the label names the landmark. TW9 3PZ is about
+    15 m from Kew Gardens station (the site's stations file) and east of Kew Road, so it is NEAR the botanic gardens, never
+    in them. The place is the example's, so a new example reds this with the rest of this file."""
+    label = re.search(r'id="walkthrough".*?<p class="eyebrow">([^<]+)</p>', HOME, re.S).group(1)
+    assert label == 'One postcode, near Kew Gardens, London', label
+    assert re.search(r'id="ans-example"[^>]*data-place="Kew"', HOME)
+    assert 'in Kew Gardens' not in HOME
+
+
 def test_the_noise_maps_in_the_picture_are_the_year_the_api_answers_with():
     year = re.search(r"'defra-noise': '(\d{4})'", read('backend/lambdas/score/app.py')).group(1)
     assert f'Noise: DEFRA’s maps, modelled, {year}.' in WORDS

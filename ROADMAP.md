@@ -35,6 +35,10 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > claude.ai/artifact/QwqpyNMYCCQ4L5FAZxQhyn. Also fixed with it: a regex lookbehind in `js/home-engine.mjs` (since 4 Nov) that
 > stopped the front page's scripts on Safari before 16.4. New gates `tests/one-postcode.mjs`, `tests/test_one_postcode.py`.
 > Story: `docs/lessons/front-page-and-site.md`.
+> **Then, on Bill's "go with recommended":** the film's label reads "One postcode, near Kew Gardens, London" (his pick A,
+> claude.ai/artifact/FANjj59WNPG6C4SouzpiUj; "in Kew Gardens" would place the street inside the gardens), branch `kew-label`,
+> to `home-deploy` once its preflight passes (the state file's Pick up row says whether it went). Asked whether the film should
+> autoplay: it already does for every visitor with animations on; Bill's PC has them off (claude.ai/artifact/3TRncVpRXicjs9vsn9FvAW).
 > **LIVE ~20:06 (merge `30784220`, on Bill's "yes"):** the full map on a phone held sideways, Bill's pick B of
 > claude.ai/artifact/Y2cbF7L2bQLJM3pSv7G9HV: the map on the left, the answer on the right at full height (246 px at 568x320,
 > where it had 62). An answer only; messages, upright phones and desktops keep their layouts. New gate

@@ -1511,3 +1511,15 @@ rebuilt in the site's code with the site's figures: the film IS the walkthrough,
 - **A picture that waits goes whole in a `<template>`, never as `<img data-src>`.** An `<img>` with no `src` is not HTML,
   and html-validate said so in preflight, as it had for the approach strip's 22 tiles (above). None of the section's own
   tests ran html-validate, so only the full preflight saw it. `showApart()` places a copy of the template's picture.
+- **"Should it autoplay?" (after it went live, 10 Dec): it already did, everywhere but his PC.** The same cause as "I don't
+  see the animation" above: Windows' animation effects off (`SPI_GETCLIENTAREAANIMATION` false, read with PowerShell, nothing
+  changed). Read that setting FIRST whenever Bill asks about motion, then show him the live page as a visitor sees it: a
+  Playwright recording (`reducedMotion: 'no-preference'`, `recordVideo`) at a computer's and a phone's width, beside a photo of
+  the reduced-motion view (claude.ai/artifact/3TRncVpRXicjs9vsn9FvAW). Looping would need a pause control (WCAG 2.2.2), and
+  playing on load would fetch 0.67 MB for visitors who never scroll; no change was made.
+- **"In Kew Gardens" would not be true** (Bill asked for it as the label, 10 Dec). TW9 3PZ is ~15 m from Kew Gardens
+  station in `data/stations.json` (51.47712, -0.28563 against NSPL's 51.47698, -0.28564), east of Kew Road; the botanic
+  gardens are west of it, so a reader would place the street inside them. His pick A of
+  claude.ai/artifact/FANjj59WNPG6C4SouzpiUj: "One postcode, near Kew Gardens, London" (two lines at 320 px, one at 390 and
+  up). `tests/test_one_postcode.py` holds the label, its place (`data-place="Kew"`) and refuses "in Kew Gardens"; proven
+  red on the old label and on "in".
