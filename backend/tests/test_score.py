@@ -4014,6 +4014,9 @@ class BadgeTests(unittest.TestCase):
         res = self._svg({'postcode': 'SW11 1AA'})
         self.assertEqual(res['statusCode'], 200)
         self.assertIn(f'>{expected}<', res['body'])
+        # What a screen reader says names the score as a score (audit M-2, 2026-12-11: "Underflight SW11 1AA: 7.2").
+        self.assertIn(f'aria-label="Underflight score for SW11 1AA: {expected} out of 10', res['body'])
+        self.assertIn(f'<title>Underflight score for SW11 1AA: {expected} out of 10', res['body'])
 
     def test_unresolvable_postcode_still_returns_an_image(self):
         # A 404 with no body renders as a BROKEN IMAGE on a customer's page,

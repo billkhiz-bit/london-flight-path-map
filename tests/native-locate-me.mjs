@@ -310,6 +310,30 @@ for (const [label, context] of [
   await browser.close();
 }
 
+// One name (audit M-10, Bill's pick A, 2026-12-11, claude.ai/artifact/JCeGxhUVP4uKuxAT5vDnmU): the messages name the
+// button "Score where I am", so its accessible name and its tooltip say exactly that. It showed only "◎", was named
+// "Score my current location using GPS" and titled "Score my current location", so a speech-input user saying
+// "click Score where I am" reached nothing. The name is read off the message's own words, never typed twice.
+{
+  const name = NONE.split(' works in the UK')[0];
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ ...iPhone });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios',
+      Plugins: { Geolocation: { getCurrentPosition: async () => { throw new Error('denied'); } } } };
+  });
+  await page.route('**/*', (route) => (route.request().url().startsWith('file:') ? route.continue() : route.abort()));
+  await page.goto(fileUrl, { waitUntil: 'load' }).catch(() => {});
+  await page.waitForFunction(() => !document.getElementById('locate-me').hidden, null, { timeout: 15000 });
+  const byName = await page.getByRole('button', { name, exact: true }).evaluateAll((els) => els.map((e) => e.id));
+  const title = await page.getAttribute('#locate-me', 'title');
+  expect(name === 'Score where I am' && byName.length === 1 && byName[0] === 'locate-me',
+    `one name: "${name}" reaches the button by its accessible name (got ${JSON.stringify(byName)})`);
+  expect(title === name, `one name: the tooltip says it too (got "${title}")`);
+  await browser.close();
+}
+
 if (failures) {
   console.log(`\nFAIL: ${failures} check(s) failed`);
   process.exit(1);

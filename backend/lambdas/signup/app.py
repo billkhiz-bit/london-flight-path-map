@@ -1204,7 +1204,7 @@ def send_confirmation_email(email, source, postcode, link):
         # a domain a mail client turns into a link inside OUR email.
         shown = postcode if UK_POSTCODE.match(postcode or '') else 'an area'
         what = (
-            f'Someone - probably you - asked for an email when the Underflight for '
+            f'Someone - probably you - asked for an email when the Underflight score for '
             f'{shown} changes. Confirm it here:'
         )
     elif source == 'updates':

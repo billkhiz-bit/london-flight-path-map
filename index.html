@@ -5451,8 +5451,8 @@
           <button
             type="button"
             id="locate-me"
-            title="Score my current location"
-            aria-label="Score my current location using GPS"
+            title="Score where I am"
+            aria-label="Score where I am"
             hidden
           >
             &#9678;
@@ -6408,8 +6408,18 @@
           });
         }
         {
+          // A phone on its side hides this button while an answer or a message stands beside the map, so a KEYBOARD press
+          // left the focus on <body> (audit M-8, 2026-12-11: the next Tab went to Legend). Once the search has drawn, a
+          // focus lost that way goes to the search box, which holds the postcode and stands in both layouts. Only from
+          // the keyboard (`:focus-visible`, read at the press): after a tap, focusing a text box can bring a phone's
+          // keyboard up over the answer. tests/sideways-answer.mjs reaches both.
+          const keepFocusAfterLocate = () => {
+            const lost = !document.activeElement || document.activeElement === document.body || document.activeElement === locateBtn;
+            if (lost && getComputedStyle(locateBtn).visibility === 'hidden') searchInput.focus({ preventScroll: true });
+          };
           locateBtn.addEventListener('click', async () => {
             if (locateBtn.getAttribute('aria-disabled') === 'true') return;
+            const byKeyboard = locateBtn.matches(':focus-visible');
             const original = locateBtn.textContent;
             locateBtn.textContent = '…';
             locateBtn.setAttribute('aria-disabled', 'true');
@@ -6424,7 +6434,12 @@
               const pc = data && data.result && data.result[0] && data.result[0].postcode;
               if (pc) {
                 if (searchInput) searchInput.value = pc;
-                if (typeof triggerSearch === 'function') triggerSearch(pc);
+                if (typeof triggerSearch === 'function') {
+                  const searched = triggerSearch(pc);
+                  if (byKeyboard && searchInput) {
+                    Promise.resolve(searched).finally(() => requestAnimationFrame(keepFocusAfterLocate));
+                  }
+                }
               } else {
                 sayLocate(LOCATE_SAID.none);
               }
@@ -12130,7 +12145,7 @@
         return (
           `<a href="${site}/?postcode=${pc}" target="_blank" rel="noopener">` +
           `<img src="${BADGE_BASE}?postcode=${pc}" ` +
-          `width="220" height="64" alt="Underflight for ${escapeHtml(postcode)}"></a>`
+          `width="220" height="64" alt="Underflight score for ${escapeHtml(postcode)}"></a>`
         );
       }
 

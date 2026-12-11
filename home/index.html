@@ -661,7 +661,9 @@
       /* --mid read 3.9:1 on the model's shadow, so the words are --dark. */
       .ap-key { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; width: 100%; min-width: 0; padding: 0 4px 0 8px; border: 0; background: none; font: 400 clamp(12px, 2.1cqw, 15px)/1.2 var(--font-body); color: var(--dark); text-align: left; }
       button.ap-key { cursor: pointer; }
-      .ap-key:focus-visible { outline-offset: -3px; border-radius: 8px; }
+      /* The ring stands on white, inside and out: on the model's pale shadow alone half of it read under 3:1 (audit M-9,
+         2026-12-11; tests/one-postcode.mjs measures each figure's ring as drawn). */
+      .ap-key:focus-visible { outline-offset: -3px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 3px #fff; }
       .ap-key b { font: 600 clamp(16px, 3.4cqw, 26px)/1.15 var(--font-display); letter-spacing: -0.02em; }
       .ap-key b:empty { display: none; }
       button.ap-key b::after { content: '+' / ''; display: inline-block; margin-left: 5px; font-weight: 400; }
@@ -716,7 +718,7 @@
         .apart-labels > li::before { content: ''; }
         .ap-key::before { content: none; }
         .ap-key { flex-flow: row wrap; justify-content: flex-start; align-items: baseline; gap: 0 10px; min-height: 36px; align-content: center; padding: 0; }
-        .ap-key:focus-visible { outline-offset: 2px; }
+        .ap-key:focus-visible { outline-offset: 2px; box-shadow: 0 0 0 8px #fff; }
         .apart-labels button.ap-key b::after { content: none; }
         button.ap-key::after { content: '+' / ''; margin-left: auto; font: 400 20px/1 var(--font-display); }
         .is-open button.ap-key::after { content: '\2212' / ''; }
@@ -724,7 +726,7 @@
         .apart-labels > li.is-open { z-index: 1; align-self: center; margin: calc(var(--up) * -1) 0 calc(var(--down) * -1); padding: 5px 14px 12px 11px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 10px; background: #fff; }
         .apart-labels > li.is-open::before { left: calc(var(--mark) - var(--text) - 3px); top: calc(50% + (var(--up) - var(--down)) / 2); border-top-width: 2px; }
         .is-open .ap-key { min-height: 32px; }
-        .ap-more { gap: 7px; margin: 2px 0 0; padding: 0; border: 0; background: none; }
+        .ap-more { gap: 7px; margin: 8px 0 0; padding: 0; border: 0; background: none; } /* clear of the figure's ring and halo (M-9) */
         .ap-days { row-gap: 3px; }
         .ap-days + p { font-size: 13px; }
         .ap-what { display: none; }

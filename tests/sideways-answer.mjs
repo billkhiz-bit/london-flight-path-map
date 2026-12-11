@@ -446,6 +446,51 @@ for (const [press, query] of [['#result-close', 'Hounslow'], ['.mobile-nav-btn[d
   await ctx.close();
 }
 
+// "Score where I am" pressed from the KEYBOARD on its side (audit M-8, 2026-12-11): the answer opens beside the map and
+// the sideways rule hides the button that held the focus, which fell to <body> (the next Tab went to Legend). Focus goes
+// to the search box, which holds the postcode and stands in both layouts. A TAP moves nothing: focusing a text box after
+// a tap can bring a phone's keyboard up over the answer. The position and its postcode are stubbed; the answer is real.
+for (const how of ['keyboard', 'tap']) {
+  const { ctx, page } = await open(568, 320, '', async (p) => {
+    await p.addInitScript(([latitude, longitude]) => {
+      const stand = {
+        getCurrentPosition: (ok) => ok({ coords: { latitude, longitude }, timestamp: Date.now() }),
+        watchPosition: () => 0,
+        clearWatch: () => {},
+      };
+      Object.defineProperty(Navigator.prototype, 'geolocation', { configurable: true, get: () => stand });
+    }, [SW11.latitude, SW11.longitude]);
+    // Registered after open()'s own route, so it is asked first.
+    await p.route(/api\.postcodes\.io\/postcodes\?lon=/, (route) =>
+      route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 200, result: [{ postcode: 'SW11 1AA' }] }) })
+    );
+  });
+  await page.waitForFunction(() => {
+    const b = document.getElementById('locate-me');
+    return b && !b.hidden && getComputedStyle(b).visibility === 'visible';
+  }, null, { timeout: 15000 });
+  if (how === 'keyboard') {
+    await page.focus('#locate-me');
+    await page.keyboard.press('Enter');
+  } else {
+    await page.tap('#locate-me');
+  }
+  await answered(page, 'SW11 1AA');
+  await settle(page);
+  const got = await page.evaluate(() => ({
+    hidden: getComputedStyle(document.getElementById('locate-me')).visibility === 'hidden',
+    focus: document.activeElement ? document.activeElement.id || document.activeElement.tagName : null,
+    box: document.getElementById('search-input').value,
+  }));
+  const m = await look(page);
+  if (how === 'keyboard') {
+    check('568x320', '"Score where I am" from the keyboard: the button hides and the focus goes to the search box, the answer still beside the map', got.hidden && got.focus === 'search-input' && got.box === 'SW11 1AA' && beside(m), { ...got, beside: beside(m) });
+  } else {
+    check('568x320', '"Score where I am" tapped: the button hides and no text box takes the focus', got.hidden && got.focus !== 'search-input' && beside(m), { ...got, beside: beside(m) });
+  }
+  await ctx.close();
+}
+
 // Where it must not apply.
 for (const [w, h, why] of [[390, 420, 'an upright phone with its keyboard open'], [1366, 900, 'a desktop']]) {
   const { ctx, page } = await open(w, h, '?borough=Hounslow');

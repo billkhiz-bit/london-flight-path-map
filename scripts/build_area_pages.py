@@ -696,7 +696,7 @@ PAGE = """<!doctype html>
 <section class="{card_class}" aria-label="The answer for {borough}">
 {card_main}
 <div class="card-score">
-<div class="headline" data-fact><span class="n">{score}</span><span class="of">Underflight out of 10; on every score here, 10 is best</span></div>
+<div class="headline" data-fact><span class="n">{score}</span><span class="of">Underflight score out of 10; on every score here, 10 is best</span></div>
 <div class="bar big" aria-hidden="true"><i style="width:{score_width}%;background:{score_colour}"></i></div>
 {us_scales}
 <dl class="scores">
@@ -1284,7 +1284,7 @@ INDEX = """<!doctype html>
 <main>
 <h1>Every area we cover</h1>
 <p class="sub">{coverage}. Each page carries the published figures behind that area's score.</p>
-<p class="sub">Each city's areas side by side: the Underflight and its five parts are out of 10, and 10 is best. A dash means that area's page publishes no figure for it.</p>
+<p class="sub">Each city's areas side by side: the Underflight score and its five parts are out of 10, and 10 is best. A dash means that area's page publishes no figure for it.</p>
 <p class="sub">All of it in one file: <a href="/open-data/">download the open data (CSV)</a>.</p>
 <p class="sub">The Bay Area's flight paths, city by city: <a href="/bay-area/">the Bay Area page</a>.</p>
 {body}
@@ -1339,7 +1339,7 @@ def compare_table(city, entries) -> str:
                 'with UK scores.</p>\n')
     return (
         f'<div class="tw" role="region" aria-label="{e(label)}: areas compared" tabindex="0">\n'
-        f'<table class="compare">\n<caption class="visually-hidden">{e(label)}: each area\'s Underflight, its five '
+        f'<table class="compare">\n<caption class="visually-hidden">{e(label)}: each area\'s Underflight score, its five '
         f'parts and its average price</caption>\n<thead><tr><th scope="col">Area</th>{head}</tr></thead>\n'
         f'<tbody>\n{rows}\n</tbody>\n</table>\n</div>\n{note}'
     )
@@ -1575,7 +1575,7 @@ OPEN_DATA_COLUMNS = [
     ('borough', 'Borough or district, as Underflight names it'),
     ('ons_code', 'ONS local authority code, for joining to other datasets'),
     ('coverage', '"map and API", or "API preview" for areas not yet on the map'),
-    ('score', 'Underflight, 0-10 (10 is best), with the balanced weighting'),
+    ('score', 'Underflight score, 0-10 (10 is best), with the balanced weighting'),
     ('quiet', 'Quiet skies component, 0-10 (higher is quieter)'),
     ('afford', 'Affordability component, 0-10, national log scale'),
     ('growth', 'Price growth component, 0-10, real terms'),
