@@ -113,7 +113,8 @@ Or just describe what you need, I have full context of this project.
   ending UK buyers know), and the addresses move then with `brand_switch.py --emails-only underflight.co.uk`, never a
   second full run (it would undo the strip, `alternateName` and the forwarding hosts); `SES_IDENTITY` in
   `check_aws_permissions.py` moves with them. Where the name means the score, say
-  "Underflight score" ("its Underflight score", never "its Underflight"). "Underflight Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
+  "Underflight score" ("its Underflight score", never "its Underflight"; `test_the_score_is_named_with_its_noun`, audit M-2,
+  2026-12-11: the company-sense lines, "drawn by Underflight for ...", are allowed by name). "Underflight Radar" for `prototype/`. "Cubitt33" appears on `privacy.html` and
   `terms.html` ONLY. **Cubitt33 is not VAT-registered: never write "+ VAT".**
 - **Wording rules**: never call the whole product "open government data"/OGL (UK routes come from the UK AIP,
   credit "UK AIP (NATS)"); FAA routes carry the FAA's "as is, without warranty" line wherever shown; shares
@@ -134,7 +135,7 @@ Or just describe what you need, I have full context of this project.
   `/talks/` handout broke the OGL and prices rules unseen for a month, fixed 2026-10-24). Say **AI** only as an event's
   name or where AI is NOT used; never how the product works or was built (Bill, 2026-10-24: not "AI slop").
   **DEFRA's Heathrow map and the CAA's yearly contours are ONE model on two years** (ANCON v2.4; read from the PDFs 2026-11-06: Heathrow's Noise Action Plan 2024-2028 pp. 9 and 38, ERCD 2201, ERCD 2601): never "different models". "A highly anomalous situation" is cited to that plan, p. 9: DEFRA's authorship of it was never found.
-  **`tests/test_public_wording.py` holds these on every page and PDF the Makefile uploads** (+ js/ modules, + every uploaded JSON's string values since audit M-27, 2026-11-13), on
+  **`tests/test_public_wording.py` holds these on every page and PDF the Makefile uploads** (+ js/ modules, + every uploaded JSON's string values since audit M-27, 2026-11-13, + the published `score-demo/openapi.yaml` since M-2, 2026-12-11), on
   what a visitor sees; a new exception goes in its allow-lists WITH its reason, never a looser pattern.
 
 ## Rules that bite
@@ -549,7 +550,8 @@ Or just describe what you need, I have full context of this project.
 - **The phone footer links the same places as the desktop footer**: add a link to both or neither.
 - **The app AND the website's full map read location** (`#locate-me`, ONE handler `setupLocateMe()`): the app since May (App
   Privacy declares Precise Location), the web since 2026-12-07 (Bill's pick A, `navigator.geolocation`, shown only where the
-  browser offers it; privacy s2b + a /changes notice). Every ending of "Score where I am" is SAID (`LOCATE_SAID`: no UK
+  browser offers it; privacy s2b + a /changes notice). Its `aria-label` and `title` are the messages' own name, "Score where I am"
+  (audit M-10, Bill's pick A, 2026-12-11: speech input says what it reads; `tests/native-locate-me.mjs` takes the name from the "works in the UK" message it holds the page to). Every ending of "Score where I am" is SAID (`LOCATE_SAID`: no UK
   postcode, failed) in `#search-hint` and `#result-status`; busy is `aria-disabled` (2026-11-26; the web's endings, the browser's
   own API given and refused, and the button's place at 390, 320x568, 568x320, 844x390 and 1366: `tests/native-locate-me.mjs`,
   proven red on master). On a phone it stands above Layers, BESIDE it only under 374 px tall (there the spot above meets the

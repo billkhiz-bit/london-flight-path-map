@@ -13,6 +13,15 @@
   working until 7 June 2027, and the page says so in one sentence.
 - **For developers: a new key's sign-up reply says `"usagePlan": "free"`.** It gave the plan's internal name until now.
   The API reference describes the plans in words instead of naming them.
+- **Where the site names the score, it says "Underflight score"**: in the sign-up email, the score badge and the code
+  to embed it, the area pages, /open-data/, the front page and the API reference. After the rename some places read
+  "the Underflight for SW1A 1AA" or "Underflight out of 10".
+- **The full map's location button has one name, "Score where I am"**, for screen readers, speech input and its tooltip:
+  the words its messages already used. It was "Score my current location using GPS", so a speech-input user could not
+  say what they read.
+- **On a phone held sideways, scoring your location with the keyboard leaves the focus on the search box.** The button
+  hides once the answer opens beside the map, and the focus fell back to the top of the page.
+- **On the front page's walkthrough, the figure chosen with the keyboard has a ring you can see** against the picture.
 - **security.txt lists every web address it is served on.** Each copy names all eight as Canonical, so a copy fetched
   from www, .co.uk, .io or the old address passes the standard's own check (RFC 9116), not only the one on underflight.app.
 

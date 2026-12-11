@@ -83,4 +83,4 @@ internal name) to API callers; it now says `"free"` (Bill's call, 11 Dec; backen
 
 - Critical: 0
 - Important: 0 (one raised, not reproduced)
-- Minor: 11 (7 fixed on `dec11-batch`: M-1, M-3, M-4, M-5, M-6, M-7, M-11; 4 on `audit-followup-2026-12-11`: M-2, M-8, M-9, M-10; none open)
+- Minor: 11 (7 fixed on `dec11-batch`: M-1, M-3, M-4, M-5, M-6, M-7, M-11; 4 on `audit-followup-2026-12-11`: M-2, M-8, M-9, M-10; none open). All LIVE: `3ad663f8` 16:30 and `70fed76f` ~21:00 on 11 Dec, drift PASS after each.
