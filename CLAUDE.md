@@ -424,6 +424,8 @@ Or just describe what you need, I have full context of this project.
   leaves a finished picture; it plays once, only for a visitor who scrolled, never under one already reading it; a press
   plays whatever the motion setting. It is fetched WHOLE, then shown from a blob (`media-src blob:`): shown as it arrived, a lost line
   left it half open. The still waits for the answer or a first scroll (with the page it cost a slow phone 0.3 s). `tests/one-postcode.mjs` reaches each.
+  Its label is "One postcode, NEAR Kew Gardens, London", never "in" (Bill's pick A, 2026-12-10: TW9 3PZ is beside the station,
+  outside the botanic gardens; `tests/test_one_postcode.py`). Asked "should it autoplay?": it does, except under reduced motion.
 - **The front page's planes answer links a district page only if that index lists it** (`js/planes.mjs` `planesLinks`):
   the index ships with the pages in `planes-pages-deploy` and the drift check compares it; never a guessed page.
 - **The public sample street report's FIGURES are gated** (audit I-10, 2026-11-12): `scripts/check_sample_report.mjs`
