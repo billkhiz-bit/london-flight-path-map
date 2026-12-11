@@ -16,7 +16,7 @@
  *   - the borough comparison: data/borough-extra.json, the same holder the
  *     site's panels read, ranked within the borough's own city;
  *   - for a council area the map does not carry (an API-only city such as
- *     Greater Norwich): open-data/sky-score-boroughs.csv, ranked against
+ *     Greater Norwich): open-data/underflight-boroughs.csv, ranked against
  *     EVERY UK council area in it. A city of three authorities gives no
  *     meaningful rank within itself, and that file is the one holder with
  *     them all;
@@ -375,7 +375,7 @@ if (!rows.length) throw new Error('no point resolved - nothing to publish');
 const extra = JSON.parse(await readFile(resolve('data/borough-extra.json'), 'utf8'));
 const ctx = boroughContext(extra, rows[0].district);
 // Not on the map (an API-only city): compare against every UK council area in the open-data file.
-const nat = ctx ? null : nationalContext(await readFile(resolve('open-data/sky-score-boroughs.csv'), 'utf8'), rows[0].district);
+const nat = ctx ? null : nationalContext(await readFile(resolve('open-data/underflight-boroughs.csv'), 'utf8'), rows[0].district);
 if (!ctx && !nat) console.error(`no comparison: ${rows[0].district} is in neither borough-extra.json nor the open-data CSV`);
 
 const html = page(spec, rows, ctx, vintage, nat, air);

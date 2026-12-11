@@ -227,6 +227,17 @@ The gates ask whether a CONTROL can be pressed; none asked whether the ANSWER co
   `visibility`, never a hit test. The first build put messages in the right-hand column too: all 33 councils in reach and
   the words in full, but Layers and the location button put away. Open, not built. That test's "covered" step read the
   legend, which now stays live beside an answer, so it reads Layers instead.
+  BUILT 2026-12-11 (Bill's pick A of the mock-up claude.ai/artifact/Sq2fUqboP7Wmjqb7RLvwJg): a message (`.empty-state`
+  but not `.no-result-yet`) joins the answer in the same `:is()`, so one rule lays out both. Measured on the live site
+  first: EX1 1HS's message box was 62 px holding 164 px of text, one line showing. With it, More became a sheet on a
+  phone on its side (8 of its links had been in reach at 568x320). `tests/sideways-more.mjs` reads every LINE of the
+  message through a Range's client rects, never the paragraph's box, which can start on screen and end under the tab bar.
+  The first build put the message in the column and still showed ONE line at 568x320: the upright rule that caps a
+  message's card (`max-height: calc(100% - 201px)`, so the map shows beneath it) applied beside the map too, where the
+  column is the whole height. The test was red on every size until the sideways rule set `max-height: none`; then the
+  last two lines of "Not covered yet" still fell under the tab bar, centred at line-height 1.6, and left-aligned at 1.45
+  (a column reads as one) fitted 11 lines in 176 of the column's 209 px. Measured with a `<style>` injected into the
+  local page per trial, before editing the file.
 - READ THE PICTURE BEFORE WRITING THE REASON: the first note here said a message "keeps the controls in reach". The
   screenshot showed the card on top of them.
 - 540 PX IS A FLOOR ON PURPOSE: an upright phone with its keyboard open can be under 500 px tall too.

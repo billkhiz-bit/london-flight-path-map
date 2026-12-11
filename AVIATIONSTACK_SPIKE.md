@@ -55,7 +55,7 @@ At 1 update per 30 min × 5 airports = 7,200/mo. Still over the free 500.
 - `OPENSKY_LICENSING_EMAIL.md`: archive (chase date passed; alternative shipped)
 
 ### One-time admin
-- Sign up at <https://aviationstack.com/signup/free> with `billkhiz@gmail.com`
+- Sign up at <https://aviationstack.com/signup/free> with the personal inbox
 - Verify the free tier works for the integration spike
 - Upgrade to Basic ($50/mo) before going to production; add card
 

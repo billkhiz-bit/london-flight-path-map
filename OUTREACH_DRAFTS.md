@@ -293,7 +293,7 @@ Use when no warm intro is available. Subject is everything.
 >
 > Thanks,
 > Bilal Khizar
-> billkhiz@gmail.com · LinkedIn: [billkhiz-bit](https://www.linkedin.com/in/billkhiz)
+> (the personal inbox) · LinkedIn: [billkhiz-bit](https://www.linkedin.com/in/billkhiz)
 
 ### Specific tweaks per Tier-1 target
 
@@ -325,7 +325,7 @@ Different tone — aligned-values angle matters more than feature differentiatio
 >
 > JazakAllahu khairan,
 > Bilal Khizar
-> billkhiz@gmail.com
+> (the personal inbox)
 
 ### Specific tweaks per Tier-2 target
 

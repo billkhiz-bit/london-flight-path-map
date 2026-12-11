@@ -497,7 +497,7 @@ class SignupHandlerTests(unittest.TestCase):
         # re-show it, so a 201 that omits it is unrecoverable for the user.
         self.assertEqual(payload['apiKey'], 'sk_live_value')
         self.assertEqual(payload['keyId'], 'key-new')
-        self.assertEqual(payload['usagePlan'], 'SkyScoreFreeTier')
+        self.assertEqual(payload['usagePlan'], 'free')  # never the AWS plan's internal name (2026-12-11)
 
         # Key is enabled and carries the CreatedBy tag the IAM DELETE
         # condition matches on (audit N-Code-1) — drop the tag and this

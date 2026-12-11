@@ -340,14 +340,16 @@ for (const { vp, query, title } of GIVE_BACK) {
   const said = await page
     .waitForFunction((t) => document.getElementById('sidebar-title').textContent.trim() === t, title, { timeout: 20000 })
     .then(() => true, () => false);
+  // Upright, the message lies over the map and gives the controls back. On its side it stands BESIDE the map, as an
+  // answer does (Bill's pick A, 2026-12-11, tests/sideways-more.mjs): the legend stays live, and Layers is put away by
+  // the layout, not left inert, so it returns the moment the message closes. Neither may be left inert in either.
+  const beside = vp.height <= 500;
   const back = await page
-    .waitForFunction(() => {
-      const ids = ['map-legend', 'layers-trigger'];
-      return ids.every((id) => {
-        const el = document.getElementById(id);
-        return el && !el.inert && getComputedStyle(el).visibility === 'visible';
-      });
-    }, null, { timeout: 5000 })
+    .waitForFunction((side) => {
+      const el = (id) => document.getElementById(id);
+      const shown = (id) => getComputedStyle(el(id)).visibility === 'visible';
+      return !el('map-legend').inert && !el('layers-trigger').inert && shown('map-legend') && (side || shown('layers-trigger'));
+    }, beside, { timeout: 5000 })
     .then(() => true, () => false);
   const left = await page.evaluate(() =>
     [...document.getElementById('map-container').children].filter((el) => el.inert).map((el) => el.id || el.className)

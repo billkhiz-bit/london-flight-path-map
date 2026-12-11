@@ -61,13 +61,20 @@ check('noise: the routes\' estimate is a score turned round and said so; quiet r
 });
 
 check('every module the page loads can be read by Safari before 16.4, which refuses a file holding a lookbehind', () => {
-  const left = new Set(['home-engine.mjs', 'home-sections.mjs']);
+  // From every module the PAGE names, through every import a module makes: relative or by its /js/ path, static,
+  // bare or dynamic. Until the audit of 2026-12-11 it followed only `from './x.mjs'`, so the four modules
+  // home-engine.mjs imports by '/js/' (and count.mjs, which the page loads itself) were never read.
+  const page = readFileSync(new URL('../home/index.html', import.meta.url), 'utf8');
+  const left = new Set([...page.matchAll(/<script type="module" src="\/js\/([\w-]+\.mjs)"/g)].map((m) => m[1]));
+  assert.ok(left.has('home-engine.mjs'), 'the page names its modules as read here');
   for (const name of left) {
     const src = readFileSync(new URL(`../js/${name}`, import.meta.url), 'utf8');
     assert.ok(!/\(\?<[=!]/.test(src), `js/${name} holds a lookbehind`);
-    for (const m of src.matchAll(/from '\.\/([\w-]+\.mjs)'/g)) left.add(m[1]);
+    for (const m of src.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*'(?:\.\/|\/js\/)([\w-]+\.mjs)'/g)) left.add(m[1]);
   }
-  assert.ok(left.size > 5, [...left].join(' '));
+  for (const name of ['count.mjs', 'find-words.mjs', 'news-signup.mjs', 'place-box.mjs', 'planes.mjs']) {
+    assert.ok(left.has(name), `js/${name} is loaded by the front page but was not read: ${[...left].join(' ')}`);
+  }
 });
 
 check('noise: outside every city, or nothing answered, shows nothing at all', () => {

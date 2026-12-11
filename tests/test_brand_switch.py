@@ -222,6 +222,26 @@ def test_files_with_the_name_built_in_are_listed(repo):
     assert plan.binaries == ['sample.pdf']
 
 
+@pytest.mark.parametrize('rel, text', [
+    ('scripts/install_cloudfront_index_rewrite.py', "CANONICAL_HOST = 'kestrel.example'\n"),
+    ('home/index.html', '<aside class="renamed" aria-label="New name">Sky Score is now Kestrel</aside>\n'),
+])
+def test_a_second_full_switch_is_refused(repo, capsys, rel, text):
+    # Audit M-4, 2026-12-11: run again after the switch, it rewrote the strip to "Kestrel is now Kestrel" and put
+    # the canonical host into its own FORWARD_HOSTS. Only the full run is refused; --emails-only still runs.
+    p = repo / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(text.encode('utf-8'))
+    git(repo, 'add', '-A')
+    git(repo, '-c', 'user.email=t@example.com', '-c', 'user.name=t', 'commit', '-qm', 'switched')
+    before = snapshot(repo)
+    with pytest.raises(SystemExit):
+        switch(repo)
+    assert '--emails-only' in capsys.readouterr().err
+    assert snapshot(repo) == before
+    assert bs.main(['--emails-only', 'mail.example', '--write', '--root', str(repo)]) == 0
+
+
 def test_write_refuses_uncommitted_changes(repo):
     (repo / 'index.html').write_bytes(b'<p>Sky Score, edited</p>\n')
     assert switch(repo) == 2

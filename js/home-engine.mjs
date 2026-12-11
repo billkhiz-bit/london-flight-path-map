@@ -189,7 +189,7 @@ const LONDON_PNG = { png: `/${LONDON_RASTER.png}`, bbox: LONDON_RASTER.bbox };
 // js/api-base.js is the one holder of the API host; the literal is for a mockup opened without it.
 const API_ROOT = window.API_BASE || 'https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod';
 const ENV = `${API_ROOT}/v1/environment`;
-const CSV = '/open-data/sky-score-boroughs.csv';
+const CSV = '/open-data/underflight-boroughs.csv';
 // How many routes on this map cross each council area, per UK region the map draws: written by
 // scripts/build_area_route_crossings.mjs from routesAcross() below, so the Find list can say so for every
 // region at once without a second copy of the geometry (audit 2026-10-16 I-3).

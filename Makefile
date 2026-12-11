@@ -699,16 +699,27 @@ open-data-deploy:
 	# under the same licence. Built here from data/planes/ (not tracked: a binary that moves with every planes roll),
 	# deterministic, so the copy uploaded is the one --check proves. Run this target after every planes roll. Built
 	# FIRST: if it fails, the page that links it is not uploaded either.
+	# The files go up before the page that links them (2026-12-11), so the page never links a name not yet there.
 	python scripts/build_planes_open_data.py --write
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/underflight-boroughs.csv \
+		s3://$(S3_BUCKET)/open-data/underflight-boroughs.csv \
+		--content-type "text/csv; charset=utf-8" --cache-control "no-cache" --region $(AWS_REGION)
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/underflight-planes-overhead.zip \
+		s3://$(S3_BUCKET)/open-data/underflight-planes-overhead.zip \
+		--content-type "application/zip" --cache-control "no-cache" --region $(AWS_REGION)
+	# OLD-NAME COPIES (the rename, 2026-12-11): the same two files under their names before the rename, so a saved
+	# link or a script keeps working until the old address stops forwarding (OLD_HOST_FORWARD_UNTIL, 7 June 2027).
+	# tests/test_rename_transition.py reds the day after while these two uploads remain: delete them then, with the
+	# sentence on the page (OLD_DOWNLOAD_NAMES in scripts/build_area_pages.py) and the old copies in the bucket.
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/underflight-boroughs.csv \
+		s3://$(S3_BUCKET)/open-data/sky-score-boroughs.csv \
+		--content-type "text/csv; charset=utf-8" --cache-control "no-cache" --region $(AWS_REGION)
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/underflight-planes-overhead.zip \
+		s3://$(S3_BUCKET)/open-data/sky-score-planes-overhead.zip \
+		--content-type "application/zip" --cache-control "no-cache" --region $(AWS_REGION)
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/index.html \
 		s3://$(S3_BUCKET)/open-data/index.html \
 		--content-type "text/html" --cache-control "no-cache" --region $(AWS_REGION)
-	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/sky-score-boroughs.csv \
-		s3://$(S3_BUCKET)/open-data/sky-score-boroughs.csv \
-		--content-type "text/csv; charset=utf-8" --cache-control "no-cache" --region $(AWS_REGION)
-	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp open-data/sky-score-planes-overhead.zip \
-		s3://$(S3_BUCKET)/open-data/sky-score-planes-overhead.zip \
-		--content-type "application/zip" --cache-control "no-cache" --region $(AWS_REGION)
 	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
 		--distribution-id $(CF_DISTRIBUTION) \
 		--paths '/open-data/*'

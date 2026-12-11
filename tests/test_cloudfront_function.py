@@ -161,6 +161,16 @@ def test_well_known_files_are_served_on_every_name(tmp_path):
         assert got['uri'] == req['uri'], req
 
 
+def test_security_txt_lists_every_name_it_is_served_on():
+    # RFC 9116 s2.5.2: a file fetched from a URI no Canonical line lists should not be trusted, and the file is
+    # served unforwarded on every name (above). When a name leaves FORWARD_HOSTS, its line leaves too (audit M-6).
+    text = (REPO_ROOT / '.well-known' / 'security.txt').read_text(encoding='utf-8')
+    listed = re.findall(r'^Canonical: (\S+)$', text, re.M)
+    assert len(listed) == len(set(listed)), listed
+    assert listed[0] == f'https://{installer.CANONICAL_HOST}/.well-known/security.txt'
+    assert set(listed) == {f'https://{h}/.well-known/security.txt' for h in (installer.CANONICAL_HOST, *installer.FORWARD_HOSTS)}
+
+
 def test_the_attach_script_names_exactly_the_hosts_the_function_serves():
     spec = importlib.util.spec_from_file_location(
         'attach_custom_domain', REPO_ROOT / 'scripts' / 'attach_custom_domain.py'

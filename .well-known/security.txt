@@ -9,7 +9,17 @@
 Contact: mailto:support@skyscore.co.uk
 Expires: 2027-05-07T00:00:00.000Z
 Preferred-Languages: en
+# One Canonical line for EVERY name this file is served on (audit M-6, 2026-12-11): the other names forward
+# everything but /.well-known/, and RFC 9116 s2.5.2 says a file fetched from a URI no Canonical line lists
+# should not be trusted. tests/test_cloudfront_function.py holds this list equal to the forwarding function's.
 Canonical: https://underflight.app/.well-known/security.txt
+Canonical: https://www.underflight.app/.well-known/security.txt
+Canonical: https://underflight.co.uk/.well-known/security.txt
+Canonical: https://www.underflight.co.uk/.well-known/security.txt
+Canonical: https://underflight.io/.well-known/security.txt
+Canonical: https://www.underflight.io/.well-known/security.txt
+Canonical: https://skyscore.co.uk/.well-known/security.txt
+Canonical: https://www.skyscore.co.uk/.well-known/security.txt
 # RFC 9116 `Policy` is the VULNERABILITY DISCLOSURE policy. This pointed at
 # LICENSING.md until 2026-09-07, so a researcher following the file was shown
 # a data-source licence table instead of the safe-harbour terms, the
