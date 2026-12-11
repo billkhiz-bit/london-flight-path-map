@@ -660,7 +660,7 @@ ok(/Under the Heathrow 27[LR] final approach, .* aircraft at about [\d,]+ ft/.te
     const box = p.getBoundingClientRect();
     return [...p.querySelectorAll('.area-chip')].map((c) => { const r = c.getBoundingClientRect(); return { text: c.textContent, inside: r.top >= box.top && r.bottom <= box.bottom && r.left >= box.left && r.right <= box.right }; });
   });
-  ok(card.length === 2 && card.every((c) => c.inside) && /^Underflight [\d.]+ \/ 10$/.test(card[0].text),
+  ok(card.length === 2 && card.every((c) => c.inside) && /^Underflight score [\d.]+ \/ 10$/.test(card[0].text),
     "the council card's two chips sit inside the card", JSON.stringify(card));
   const map = await page.locator('#ans-link').evaluate((a) => ({ bg: getComputedStyle(a).backgroundColor, h: Math.round(a.getBoundingClientRect().height) }));
   ok(map.bg !== 'rgba(0, 0, 0, 0)' && map.bg !== 'transparent' && map.h >= 44, 'the map hand-off is a filled button at least 44 px tall', JSON.stringify(map));
@@ -793,7 +793,7 @@ ok(await page.locator('.promises').isVisible() && await page.locator('.covers').
 }
 const area = await page.locator('#ans-area').textContent();
 const richmond = csvRow('Richmond upon Thames');
-ok(area.includes('Richmond upon Thames') && area.includes(`Underflight ${richmond.score}`) && area.includes(`${richmond.flood_medium_or_high_pct}% of postcodes at medium or high flood risk`), 'the council-area line carries the CSV score and flood share', area);
+ok(area.includes('Richmond upon Thames') && area.includes(`Underflight score ${richmond.score}`) && area.includes(`${richmond.flood_medium_or_high_pct}% of postcodes at medium or high flood risk`), 'the council-area line carries the CSV score and flood share', area);
 ok((await page.locator('#map .pin').count()) === 1, 'a pin is drawn at the postcode');
 ok((await page.locator('#ans-link').getAttribute('href')) === '/map/?city=london&postcode=TW9%203PZ', 'the hand-off link carries city and postcode to the full map at /map/');
 ok(await page.evaluate(() => location.search) === '?city=london&postcode=TW9+3PZ', 'URL carries ?city=&postcode=');

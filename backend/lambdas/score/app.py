@@ -9750,7 +9750,7 @@ def weighted_total(parts, weights):
 
 def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=None, boroughs_override=None,
                point_readings=True):
-    """Compute Underflight for a borough/postcode.
+    """Compute the Underflight score for a borough/postcode.
 
     point_readings=False leaves out the postcode-level readings (build_environment) for a TERMINATED postcode: every
     air reload runs --live-only, so its stored air figures were the first load's (DEFRA's 2022 maps) and went out under
@@ -12257,8 +12257,8 @@ def _badge_svg(postcode, score, band_label, colour, dark=False):
     label = _svg_escape(band_label)
     # role="img" plus <title> is what gives a screen reader something to say;
     # an <img> embed also carries the alt text the embedder writes.
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-label="Underflight {pc}: {score} out of 10, {label}">
-  <title>Underflight {pc}: {score} out of 10 ({label})</title>
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="220" height="64" viewBox="0 0 220 64" role="img" aria-label="Underflight score for {pc}: {score} out of 10, {label}">
+  <title>Underflight score for {pc}: {score} out of 10 ({label})</title>
   <rect x="0.5" y="0.5" width="219" height="63" rx="6" fill="{bg}" stroke="{line}"/>
   <rect x="1" y="1" width="6" height="62" rx="3" fill="{colour}"/>
   <text x="20" y="24" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="{sub}">UNDERFLIGHT</text>

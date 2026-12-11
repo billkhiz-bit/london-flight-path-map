@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Underflight API
   description: |
-    Underflight is a noise + livability data API for UK property. The score
+    Underflight is a noise + liveability data API for UK property. The score
     is a 0-10 holistic property quality signal computed from five
     components: Quiet (aircraft noise only), Affordability (price against a
     NATIONAL band), Growth (price-trend signal), Liveability (schools, crime,
@@ -419,9 +419,9 @@ paths:
   /v1/score:
     get:
       tags: [Score]
-      summary: Get Underflight for a single postcode or borough.
+      summary: Get the Underflight score for a single postcode or borough.
       description: |
-        Returns the 0-10 Underflight for a given UK postcode (resolved via
+        Returns the 0-10 Underflight score for a given UK postcode (resolved via
         postcodes.io to a London borough) or a borough name in a supported
         city. Optionally accepts a persona preset or a custom weights
         override.
@@ -675,7 +675,7 @@ paths:
   /v1/score/batch:
     post:
       tags: [Score]
-      summary: Bulk Underflight lookup (up to 100 queries per call).
+      summary: Bulk Underflight score lookup (up to 100 queries per call).
       description: |
         Submits up to 100 score queries in a single API call. Each query is
         independent, failures do not abort the batch; failed queries return
@@ -798,7 +798,7 @@ components:
           format: float
           minimum: 0
           maximum: 10
-          description: Headline Underflight (one decimal precision).
+          description: Headline Underflight score (one decimal precision).
           example: 6.1
         components:
           $ref: '#/components/schemas/Components'

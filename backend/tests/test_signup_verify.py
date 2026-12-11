@@ -566,6 +566,10 @@ class EmailPostcodeTests(unittest.TestCase):
             self.assertNotIn(pc, body)
             self.assertIn('an area', body)
 
+    def test_the_score_is_named_with_its_noun(self):
+        # Audit M-2, 2026-12-11: the rename's swap left "when the Underflight for SW1A 1AA changes".
+        self.assertIn('when the Underflight score for SW1A 1AA changes', self._body('SW1A 1AA'))
+
 
 class FlagOffTests(unittest.TestCase):
     def test_flag_off_runs_the_pre_i17_path_directly(self):

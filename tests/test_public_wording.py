@@ -260,7 +260,7 @@ def shown_from_source(path, source):
     """(text, priced) a visitor or a search engine sees in a file's source, whitespace collapsed."""
     if path.endswith('.mjs'):
         parts, ld = script_strings(source), []
-    elif path.endswith('.txt'):
+    elif path.endswith(('.txt', '.yaml', '.yml')):
         parts, ld = [source], []
     elif path.endswith('.json'):
         # Values joined by a mark no pattern crosses: two fields are never one sentence.
@@ -307,9 +307,16 @@ def store_texts():
     return sorted(p.relative_to(ROOT).as_posix() for p in files)
 
 
+def published_specs():
+    """The API description the Makefile uploads (score-demo/openapi.yaml; joined 2026-12-11, audit M-2): Swagger UI draws
+    /score-demo/ from it in the browser, so no page this gate reads holds its words, and it said "Get Underflight for a
+    single postcode" and "livability" unseen. Read as plain text, as llms.txt is."""
+    return sorted({f for cmd in _makefile_commands() for f in re.findall(r'aws s3 cp ([\w./-]+\.ya?ml)\b', cmd)})
+
+
 def everything():
     return (published_pages() + published_pdfs() + published_modules() + published_texts() + published_json()
-            + news_issues() + store_texts())
+            + published_specs() + news_issues() + store_texts())
 
 
 def allowed_for(path, allowed):
@@ -419,6 +426,26 @@ FREQUENCY = [
 ]
 
 OLD_BRAND = r'Flight Path Map'
+
+# Where the name means the score, it says "Underflight score" (CLAUDE.md, Branding; audit M-2, 2026-12-11): the rename's
+# swaps of 9 Dec left "7.2 Underflight out of 10" on every area page, "Underflight 7.1 of 10" and "Highest Underflight
+# first." on the front page, "each area's Underflight, its five parts" on /area/, "Underflight, 0-10" on /open-data/,
+# the badge's embed code saying "Underflight for SW11 1AA" and the API spec "Get Underflight for a single postcode".
+# A figure or a place in a script is a hole this gate reads as nothing, so neither is needed for a match; the
+# company's own "Underflight for" is allowed below, each place with its reason.
+SCORE_WITHOUT_ITS_NOUN = (r'\bUnderflight\s+(?:\d+(?:\.\d+)?\s*)?(?:of|out\s+of|/)\s*10\b'
+                          r'|\bUnderflight\s*,\s*0\s*-\s*10\b'
+                          r'|\b0\s*-\s*10\s+Underflight\b(?!\s+score)'
+                          r'|\bUnderflight\s+(?:first|lookup)\b'
+                          r'|\bHeadline\s+Underflight\b(?!\s+score)'
+                          r'|\bits\s+Underflight\b(?!\s+score)'
+                          r"|\b(?:the|each|every|\w+['’]s)\s+Underflight(?=\s*(?:,|\b(?:and|of|out)\b))"
+                          r'|\bUnderflight\s+for\b')
+SCORE_WITHOUT_ITS_NOUN_ALLOWED = [
+    ('*', r'(?:derived|drawn) by Underflight for the aircraft noise estimate', 'a credit line: the company made it'),
+    ('terms.html', r'use Underflight for any unlawful purpose', 'the service, not its score'),
+    ('terms.html', r'using Underflight for the purposes of a business', 'the service, not its score'),
+]
 
 # The name until 9 December 2026. Said only where a reader learns that Underflight is the same service, each place
 # with its reason. The front page's two come down on their own days (tests/test_rename_transition.py). The rename
@@ -551,6 +578,10 @@ class WordingTests(unittest.TestCase):
         found = hits(OLD_BRAND, everything(), re.I)
         self.assertEqual(found, {}, 'the old name in public text (always "Underflight"):\n' + fmt(found))
 
+    def test_the_score_is_named_with_its_noun(self):
+        found = hits(SCORE_WITHOUT_ITS_NOUN, everything(), re.I, allowed=SCORE_WITHOUT_ITS_NOUN_ALLOWED)
+        self.assertEqual(found, {}, 'the brand where the score is meant (say "Underflight score"):\n' + fmt(found))
+
     def test_the_former_name_only_where_the_rename_is_explained(self):
         found = hits(FORMER_NAME, everything(), re.I, allowed=FORMER_NAME_ALLOWED)
         self.assertEqual(found, {}, '"Sky Score" outside the places that explain the rename (always "Underflight"):\n'
@@ -631,6 +662,25 @@ class RulesCatchTheirDefectsTests(unittest.TestCase):
         (WordingTests, 'test_the_old_name_is_gone', 'home/index.html', '<a title="London Flight Path Map">x</a>'),
         (WordingTests, 'test_the_former_name_only_where_the_rename_is_explained', 'about/index.html',
          '<p>Sky Score maps aircraft noise.</p>'),
+        # Audit M-2's two shapes: a figure typed in, and a figure in a script, which this gate reads as a hole.
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'about/index.html',
+         '<p><span>7.2</span> Underflight out of 10</p>'),
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'index.html',
+         '<script>const t = `<span class="chip">Underflight ${s} / 10</span>`;</script>'),
+        # The badge's embed code as the map writes it. (A template piece that opens its own tag, `<img alt="... ${x}">`,
+        # reads as nothing: the parser drops a tag left open by the hole. Older than this rule; every rule shares it.)
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'index.html',
+         '<script>const b = `<img src="${u}" ` + `width="220" height="64" alt="Underflight for ${escapeHtml(pc)}"></a>`;'
+         '</script>'),
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'about/index.html',
+         "<table><caption>London: each area's Underflight, its five parts and its average price</caption></table>"),
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'about/index.html',
+         '<dl><dt>score</dt><dd>Underflight, 0-10 (10 is best)</dd></dl>'),
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'score-demo/openapi.yaml',
+         'paths:\n  /v1/score:\n    get:\n      summary: Get Underflight for a single postcode or borough.\n'),
+        # The terms' "use Underflight for any unlawful purpose" is the service; on another page it is not allowed.
+        (WordingTests, 'test_the_score_is_named_with_its_noun', 'pricing.html',
+         '<p>Do not use Underflight for any unlawful purpose.</p>'),
         # An allowed phrase on one page is not allowed on another.
         (WordingTests, 'test_the_former_name_only_where_the_rename_is_explained', 'pricing.html',
          '<p>Underflight (formerly Sky Score) is a trading name.</p>'),

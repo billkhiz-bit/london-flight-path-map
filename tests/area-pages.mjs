@@ -171,7 +171,7 @@ for (const pg of pages) {
   // unmeasured ones). It renders nothing, the facts stay in the served HTML (checked below), and any
   // other script, or a second tag, still fails here.
   if (/<script/i.test(html.replace(COUNT_TAG, '').replace(BREADCRUMB_LD, ''))) noScript.push(pg.url);
-  if (!/Underflight out of 10/.test(html)) noScore.push(pg.url);
+  if (!/Underflight score out of 10/.test(html)) noScore.push(pg.url);
   // THE CALL-TO-ACTION MUST CARRY THE BOROUGH (2026-08-31, audit D1). Every
   // page links to `/?city=<key>&borough=<Name>`, and index.html read `city`
   // and never `borough` - so the one link the whole SEO surface exists to

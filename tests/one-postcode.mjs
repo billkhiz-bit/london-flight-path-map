@@ -566,6 +566,57 @@ console.log('Words that can be read');
   await ctx.close();
 }
 
+console.log('A focus ring that can be seen');
+{
+  // Audit M-9 (2026-12-11): the ring on "NO₂ in the air" fell half on the model's pale shadow (52% of its pixels under 3:1
+  // at 390, lowest 2.06), measured then on the still by a model of where the ring falls. Measured here on the page as
+  // drawn: each figure focused, its words and lines hidden, the colours just outside and just inside its ring, along the
+  // straight parts of its edges, against --focus (WCAG 1.4.11). The ring's own middle is read too: no ring, no pass. Its
+  // first run found one more: at 1366 the open card's orange bar stood 2 px under its figure, inside the ring (1.48:1).
+  const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  for (const [width, height] of [[1366, 900], [844, 390], [390, 844]]) {
+    const { ctx, page } = await visit({ width, height, motion: 'reduce' });
+    await page.locator('#apart').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => document.querySelector('#apart .apart-pic img')?.naturalWidth > 0 && document.querySelector('[data-apart="planes"] button'), null, { timeout: 10000 }).catch(() => {});
+    await page.addStyleTag({ content: '.apart-labels *, .apart-labels *::after, .apart-foot * { color: transparent !important; text-decoration-color: transparent !important } .apart-labels li::before, .ap-key::before { opacity: 0 !important }' });
+    const focus = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--focus').trim().match(/[0-9a-f]{2}/gi).map((h) => parseInt(h, 16)));
+    const stage = page.locator('#apart .apart-stage');
+    const rows = [];
+    for (const key of await page.locator('button.ap-key').all()) {
+      await key.focus();
+      const g = await key.evaluate((k) => {
+        const s = k.closest('.apart-stage').getBoundingClientRect();
+        const r = k.getBoundingClientRect();
+        const cs = getComputedStyle(k);
+        return { name: k.getAttribute('aria-controls'), seen: k.matches(':focus-visible'), x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height, off: parseFloat(cs.outlineOffset), ring: parseFloat(cs.outlineWidth) };
+      });
+      const png = (await stage.screenshot()).toString('base64');
+      const bands = await page.evaluate(async ([b64, k]) => {
+        const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+        const c = Object.assign(document.createElement('canvas'), { width: img.width, height: img.height }); const gc = c.getContext('2d'); gc.drawImage(img, 0, 0);
+        const d = gc.getImageData(0, 0, c.width, c.height).data;
+        // The stage's own 1 px edge is left out: a figure at the card's side has its halo cut there (844 wide), where the
+        // ring still stands on white on its inner side.
+        const px = (x, y) => { const [i, j] = [Math.floor(x), Math.floor(y)]; if (i < 1 || j < 1 || i >= c.width - 1 || j >= c.height - 1) return null; const n = (j * c.width + i) * 4; return [d[n], d[n + 1], d[n + 2]]; };
+        // The pixels at distance t outside the key's box (negative: inside), on its four straight edges, corners left out.
+        const band = (t) => {
+          const out = []; const [x0, y0, x1, y1] = [k.x - t, k.y - t, k.x + k.w + t, k.y + k.h + t]; const skip = 14;
+          for (let x = x0 + skip; x <= x1 - skip; x++) out.push(px(x, y0), px(x, y1 - 0.01));
+          for (let y = y0 + skip; y <= y1 - skip; y++) out.push(px(x0, y), px(x1 - 0.01, y));
+          return out.filter(Boolean);
+        };
+        return { ring: band(k.off + k.ring / 2), outside: band(k.off + k.ring + 1.5), inside: band(k.off - 1.5) };
+      }, [png, g]);
+      const drawn = bands.ring.filter((p) => p.every((v, i) => Math.abs(v - focus[i]) <= 40)).length / bands.ring.length;
+      const near = [...bands.outside, ...bands.inside].map((p) => ratio(p, focus));
+      rows.push({ name: g.name, seen: g.seen, drawn: Number(drawn.toFixed(2)), low: Number(Math.min(...near).toFixed(2)), under: Number((near.filter((r) => r < 3).length / near.length).toFixed(2)) });
+    }
+    ok(rows.length === 4 && rows.every((r) => r.seen && r.drawn >= 0.9 && r.low >= 3), `${width}x${height}: every figure's focus ring is drawn, with 3:1 against what is either side of it`, JSON.stringify(rows));
+    await ctx.close();
+  }
+}
+
 console.log('Where the labels sit');
 // Each layer's marker in the picture (1080 x 742, the render's labels.json at frame 100 less the 268 cropped off the top).
 const MARKS = [139.2, 267.5, 408.1, 543.2, 651.4].map((y) => (y / 742) * 100);
