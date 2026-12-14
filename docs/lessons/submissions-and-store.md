@@ -84,3 +84,32 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
 - The three length-limited fields (subtitle 30/30, keywords 99/100, promotional text) are written without a trailing
   newline, safe whether or not fastlane trims. Dependabot's Capacitor 7.6.9 PRs (#17, #19) were closed: master already
   held 7.6.9 in package.json and the lock file.
+
+## iOS 1.0.22: the app's bundle had no fonts and no planes (2026-12-14)
+
+- To make 1.0.22's new screenshots (Bill's pick A on claude.ai/artifact/3uC9rJk2XZxAYXaUyBGcms: May's three showed two
+  cities, advice and a plane height, and `skip_screenshots: true` would have kept them), the bundle was RENDERED as
+  Codemagic builds it: `copy-web.mjs` in a fresh `git clone --depth 1` of master, served from its root (the WebView's
+  `capacitor://localhost/` is the bundle and nothing else), a `window.Capacitor` stand-in so the page takes the app's
+  layout, Chromium at 440 x 956.
+- Two gaps no gate had seen. FONTS: `/fonts/fonts.css`, `inter.woff2` and `jetbrains-mono.woff2` were 404s. The fonts
+  moved onto the site on 2026-08-05 and `copy-web.mjs` never copied `fonts/`, so no app build had them (May's app
+  loaded Google Fonts); the page fell back to plain `monospace`. PLANES: `data/planes/` (915 files, 16 MB) and
+  `data/planes-layer/` are gitignored, so Codemagic's clone has none, and `copy-web.mjs` copies only top-level data
+  files anyway; underflight.app sends no CORS header on `/data/`, so the app cannot read them from the site either.
+  The page hid the planes without an error (headline, pill, tile, layer), while What's New, the description, the
+  promotional text and the review notes all promised them.
+- Bill's pick A: 1.0.22 ships WITHOUT the planes. `copy-web.mjs` copies `fonts/` (required: FATAL if missing) and
+  `favicon.ico`; the planes left every store text (the keyword "planes" stays: the app shows flight routes). The app
+  gets them when it reads `/data/` from the site, the bundle as fallback, which needs a CloudFront CORS header first
+  (Bill's to publish).
+- `tests/test_app_bundle.py` runs the REAL script into a new folder (`COPY_WEB_OUT`, refused if it exists: the script
+  empties its output) and asks for `SHELL_ASSETS`, every same-origin `<link>`/`<script>`/module import in index.html
+  and every `url()` in fonts.css. Proven red on master's script (the three fonts and the favicon) and on a mutant
+  without `icons/` (four icons named). Files the page fetches as it runs and can do without (the planes) are not its
+  business.
+- This clone hides such gaps: its gitignored data is on disk, so a bundle built HERE can hold what Codemagic's
+  cannot. Check an app build from a fresh clone.
+- `tests/stub-live-api.mjs` answers TW9 3PZ with a canned record (no ward, 2024 air): right for layout gates, wrong
+  for screenshots, where "TW9 3PZ · , Richmond upon Thames" looked like a bug. The map sends no API key, so a
+  screenshot run can use the live API.

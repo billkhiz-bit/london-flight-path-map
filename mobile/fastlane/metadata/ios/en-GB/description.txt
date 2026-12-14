@@ -1,13 +1,12 @@
-Underflight shows what the official figures say about a place: aircraft and road noise, air quality, flood risk and the planes overhead, beside prices, crime, schools, transport and healthcare. Search a postcode, a place or a council area. Every figure names its source and its year.
+Underflight shows what the official figures say about a place: aircraft and road noise, air quality and flood risk, beside prices, crime, schools, transport and healthcare. Search a postcode, a place or a council area. Every figure names its source and its year.
 
 WHAT YOU GET
 
 • An answer card for each postcode and council area: what stands out first, then the figures as tiles you can open.
 • Aircraft and road noise from DEFRA's strategic noise maps (Round 4, mapped for 2021), modelled for the postcode and set against the WHO guideline. Where DEFRA does not map aircraft noise, an estimate from the published flight routes, labelled as one.
-• Planes overhead: the planes counted over each postcode district, at airports whose counts pass a check against the CAA's monthly totals.
 • Air quality: DEFRA's modelled figure for the postcode's own 1 km square, beside the nearest monitor and sensor readings.
 • Flood risk from the Environment Agency's maps.
-• Map layers for aircraft noise, road noise, flood risk, air quality, flight routes and the planes overhead.
+• Map layers for aircraft noise, road noise, flood risk, air quality and flight routes.
 • A score out of 10 for quiet skies, affordability, price growth and liveability, weighted for the profile you choose: Balanced, Family, Investor, First-Time, Quiet Life or Renter.
 • Rankings of council areas, and a Saved list for the places you want to come back to.
 

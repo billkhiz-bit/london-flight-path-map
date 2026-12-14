@@ -560,6 +560,13 @@ Or just describe what you need, I have full context of this project.
   proven red on master). On a phone it stands above Layers, BESIDE it only under 374 px tall (there the spot above meets the
   search card; moving it on every short screen put it over a result's first line), and hides while Layers is open. **The iOS review notes may claim only what is app-only**: "shown only in the app" and "tabs ... only in the native
   app" both went 2026-12-07 (the tabs are `.is-tabbed`, the web's too since 27 Aug). Story: `docs/lessons/submissions-and-store.md`.
+- **The app's bundle holds every file its page starts with** (2026-12-14): Capacitor serves `mobile/www` as the app's
+  whole origin, so a file `copy-web.mjs` leaves out is a 404 with nothing behind it (the site's fonts, moved in-house
+  2026-08-05, reached no app build until then). `tests/test_app_bundle.py` runs the real script into a new folder
+  (`COPY_WEB_OUT`) and asks for `SHELL_ASSETS`, every `<link>`/`<script>`/module import and every font. The planes
+  counts are gitignored, so the app has NO planes (1.0.22 ships without them, Bill's pick A; no store text claims them)
+  until it reads `/data/` from the site, which needs a CORS header there first. Check an app build from a FRESH CLONE:
+  this one's gitignored data hides what Codemagic lacks (`docs/lessons/submissions-and-store.md`).
 - **No street basemap on the live map** (decided; the OS trial lives on the front page only).
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.

@@ -10,6 +10,10 @@
 //   ../index.html       → www/index.html       (main app shell)
 //   ../manifest.webmanifest → www/manifest.webmanifest
 //   ../sw.js            → www/sw.js            (service worker)
+//   ../favicon.ico      → www/favicon.ico      (the page names it)
+//   ../fonts/*          → www/fonts/*          (the page's fonts, on the site since
+//                                               2026-08-05; missing from the app until
+//                                               2026-12-14, tests/test_app_bundle.py)
 //   ../icons/*          → www/icons/*
 //   ../js/*             → www/js/*             (api-base.js, future shared JS)
 //   ../prototype/*      → www/prototype/*      (3D radar, kept in scope)
@@ -29,7 +33,14 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..', '..');
-const WWW = resolve(__dirname, '..', 'www');
+// COPY_WEB_OUT builds the bundle somewhere else (tests/test_app_bundle.py). That folder must not exist yet: this
+// script empties its output first, and a folder named from outside is never one it may empty.
+const OUT = process.env.COPY_WEB_OUT;
+const WWW = OUT ? resolve(OUT) : resolve(__dirname, '..', 'www');
+if (OUT && existsSync(WWW)) {
+  console.error(`  FATAL: COPY_WEB_OUT ${WWW} already exists; name a new folder.`);
+  process.exit(1);
+}
 
 async function copyDir(src, dst, filter = () => true) {
   await mkdir(dst, { recursive: true });
@@ -55,7 +66,7 @@ async function main() {
   await mkdir(WWW, { recursive: true });
 
   // Top-level shell files.
-  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js']) {
+  for (const f of ['index.html', 'manifest.webmanifest', 'sw.js', 'favicon.ico']) {
     const src = join(ROOT, f);
     if (existsSync(src)) {
       await copyFile(src, join(WWW, f));
@@ -68,6 +79,15 @@ async function main() {
       process.exit(1);
     }
   }
+
+  // The fonts: index.html links /fonts/fonts.css and sw.js precaches it with its woff2 files. Required, like the
+  // shell files: without them the app's text falls back to the phone's plain fonts, which no log would show.
+  if (!existsSync(join(ROOT, 'fonts', 'fonts.css'))) {
+    console.error('  FATAL: missing fonts/fonts.css');
+    process.exit(1);
+  }
+  await copyDir(join(ROOT, 'fonts'), join(WWW, 'fonts'));
+  console.log('  copy fonts/');
 
   // Asset directories.
   if (existsSync(join(ROOT, 'icons'))) {
