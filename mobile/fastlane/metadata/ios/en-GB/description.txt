@@ -2,7 +2,7 @@ Underflight shows what the official figures say about a place: aircraft and road
 
 WHAT YOU GET
 
-• An answer card for each postcode and council area: what stands out first, then the figures as tiles you can open.
+• An answer card for each postcode and council area: what stands out first, then each figure, which opens with a tap.
 • Aircraft and road noise from DEFRA's strategic noise maps (Round 4, mapped for 2021), modelled for the postcode and set against the WHO guideline. Where DEFRA does not map aircraft noise, an estimate from the published flight routes, labelled as one.
 • Air quality: DEFRA's modelled figure for the postcode's own 1 km square, beside the nearest monitor and sensor readings.
 • Flood risk from the Environment Agency's maps.

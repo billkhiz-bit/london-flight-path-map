@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-14 - On a phone held upright, one top bar and the map above the answer
+
+- **On a phone held upright, the full map has one top bar on every tab**: the city on the left, then the search. The
+  country tabs and the row of small city buttons are gone from phones; the city opens a menu listing every city, each
+  row large enough for a finger.
+- **With an answer, the map stays in sight in a strip above it**, with the postcode's pin in the strip. Reading down
+  folds the strip away. Its button opens the whole map, and "Back to the answer" (or Escape) returns.
+- **The findings are one column of rows**, each opening across the full width, and the answer's close button is larger.
+- On a phone held sideways, on a tablet and on a computer, nothing changes.
+- **The next iPhone app (1.0.22) has the same layout and the site's own fonts.** It leaves out how often planes pass
+  until it can read those figures from the site.
+
 ## 2026-12-11 - A phone held sideways shows messages and More whole; the open-data files take the new name
 
 - **On a phone held sideways, a message stands beside the map, as an answer does.** "Not covered yet", "Not found" and
