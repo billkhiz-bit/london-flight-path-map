@@ -434,7 +434,8 @@ for (const [press, query] of [['#result-close', 'Hounslow'], ['.mobile-nav-btn[d
   await answered(page, 'Hounslow');
   await settle(page);
   const up = await look(page);
-  check('390x844', 'upright, the answer is over the map as before', up.map.r - up.map.l === 390 && up.card.l === 8 && up.card.t > 190 && up.head, { map: round(up.map), card: round(up.card) });
+  // Upright is layout D (2026-12-14): the card edge to edge under the map's strip, the map whole behind both.
+  check('390x844', 'upright, the answer is under the map strip, the map whole behind it', up.map.r - up.map.l === 390 && up.card.l === 0 && up.card.t > 190 && up.head, { map: round(up.map), card: round(up.card) });
   await page.setViewportSize({ width: 844, height: 390 });
   await settle(page);
   const side = await look(page);

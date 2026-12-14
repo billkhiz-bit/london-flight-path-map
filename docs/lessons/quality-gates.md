@@ -270,3 +270,39 @@ after the answer when the score rows are already drawn, as they are with the tes
 pressing Enter first. It now holds the measure off and gives the controls back, then tests the two Escape listeners; with
 the card's own test of `defaultPrevented` taken out it is red. Moving it to a phone on its side was the wrong first fix:
 Layers is hidden there while an answer is open, on purpose.
+
+### An upright phone: layout D (2026-12-14, Bill's pick)
+
+Bill asked for the app "as mobile friendly as possible". Stitch drew five layouts (A to E; one Stitch project per draft,
+each read back by its thumbnail, each checked pixel by pixel for colours it had swapped); he liked B and C, and picked D
+of their two combinations (claude.ai/artifact/Eos8LbeTHjusgDdAzmxWW9). Upright, the full map had had three bars before the
+answer (country tabs, 8 px city chips on 24 px targets with half the cities off the screen, the search card) and a heading
+band, an answer floating over a map nobody could see, and findings as half-width tiles. D: one top bar (the city as a
+menu, then the search), the map in a strip under it with the pin in it, the card under the strip with its close inside,
+the findings as rows. Below 540 px wide only, so a phone on its side (at least 568 wide) keeps the 10 Dec layout.
+What the build taught:
+- A CUSTOM PROPERTY IS READ BACK AS ITS WORDS. `--strip-h: clamp(120px, 17dvh, 168px)` came back from `getComputedStyle()`
+  as that text, `parseFloat` made NaN, and the script saw no strip: the pin was aimed at the old middle, under the card.
+  `@property --strip-h { syntax: '<length>' }` makes the browser compute it to px.
+- A FLIGHT AIMED ON ONE PROJECTION, LANDED ON ANOTHER. Opening an answer hides the hint, the bar shortens, and the redraw
+  160 ms later fits the city to a taller band: the projection's y moved 454 to 427. The flight, already under way and
+  aimed with the old projection, put the pin 54 px above the strip's middle, under the bar; `showSubjectOnMap()` leaves a
+  flight alone. Logging the projection every 100 ms found it; reading the code had not. The redraw now stops a new
+  subject's flight under the strip and flies it again.
+- A SAFETY NET HID THE DEFECT FROM THE TEST. The first test passed with that fix taken out: on a first visit the Try chips
+  make the bar 109 px, the miss is bigger, the pin leaves the strip, and the second look 500 ms on brings it back. A
+  returning visitor's miss stays INSIDE the strip, where the second look does not act. The test runs both, and asks for
+  the strip's MIDDLE: "clear of the edges" passed the pin 18 px inside the top.
+- TWO ESCAPE LISTENERS ON ONE NODE RUN IN THE ORDER BOUND. The close's own, bound first, took the key from "the whole map"
+  and closed the answer: the new one listens in the capture phase.
+- A MENU HUNG FROM A CARD OF CHANGING HEIGHT. Hung from the search card's foot, it ran 10 px under the tab bar at 320x568,
+  where the hint makes the card 75 px tall; it hangs from the bar's row (56 px) now.
+- A GATE CAN HOLD A DECISION NOBODY WROTE DOWN ELSEWHERE. I hid the search on Rankings and Saved as "a second search box";
+  preflight's `native-sim-render.mjs` asserts it on every tab, a choice of the May redesign (90169af7, "search box visible
+  across states"). Kept, as D's bar: and the picker on Rankings changes the ranking's city, which nothing on that tab could.
+- MASTER'S CLONE HOLDS DATA A NEW WORKTREE DOES NOT. The answer card measured shorter on the branch at 568x320 and 1366: master's
+  clone holds the gitignored planes counts, so its headline led with the planes. Copied in (never a junction), every box and
+  the map's zoom matched master at 844x390, 568x320, 600x960 and 1366.
+`tests/phone-layout-d.mjs` reaches each state on purpose at 320, 390 and 440 (and a first visit at 390), and holds D to
+upright phones; red on master and on five mutants. `city-switch.mjs` goes through the picker upright and the chips on its
+side (844x390 joined it, or no phone pressed a chip any more); the city chips stay the registry's one holder.

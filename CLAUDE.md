@@ -301,6 +301,19 @@ Or just describe what you need, I have full context of this project.
   `ResizeObserver` redraws when the box changes with no window resize; a redraw puts the postcode's pin back, draws nothing
   while a city's outlines are on their way (`outlinesComing`: `switchCity()` draws them once), and never changes the visitor's
   zoom. The title is hidden there, so "SEARCHING..." goes through `saySearching()`, which shows it. `tests/sideways-answer.mjs`.
+- **An upright phone is layout D** (Bill's pick, 2026-12-14, claude.ai/artifact/Eos8LbeTHjusgDdAzmxWW9): below 540 px wide
+  only, ONE CSS block at the stylesheet's end (`@media (max-width: 539px)`). One top bar ON EVERY TAB (the search has stood on
+  Rankings and Saved since May, held by `native-sim-render.mjs`; the picker there changes the ranking's city): the city picker (`#city-pick`; its
+  menu `renderCityMenu()`, drawn from `CITY_DATA` with the chips, which stay the holder; a choice calls `switchCity()`), then
+  the search. With an answer (`.answer-card` or `.place-facts`) the map shows in a STRIP between the bar and the card, the pin
+  aimed into it by `answerStripBand()`, which `flyToSearchResult()`, `showSubjectOnMap()` and `redrawForViewport()` read (the
+  answer shortens the bar, the redraw moves the projection, and a flight on its way is flown again on the new one: it had
+  landed the pin under the bar); `--strip-h` is a registered `@property`, or the script reads "clamp(...)" and no number. The
+  card's close is inside it, the panel's heading kept for a screen reader only, the findings ONE column of rows. Reading down
+  folds the strip (`.strip-folded`); its button opens the whole map (`.map-open`: the answer set aside, `#answer-back`, Escape
+  in the CAPTURE phase or the close's own listener takes the key and the answer). Sideways, tablets and desktop matched
+  master box for box when built (a one-off measure); the test holds that none of D's controls show there.
+  `tests/phone-layout-d.mjs`, story in `docs/lessons/quality-gates.md`.
 - **Air measured nearby is ONE pair of functions** (`nearestSensor` / `nearestMonitor` in `js/street_report.mjs`)
   for the front page, the full map's panel (dynamic import) and both reports: 5 km, never "none nearby", a stale sensor file hidden, credits linked.
   **`/v1/environment` carries them as `airMeasuredNearby`** (Bill's pick A, 2026-11-18): the Lambda reads the SITE'S OWN two files (cached 1 h, never a copy) and `build_air_nearby` mirrors the JS, from the point asked; `backend/tests/test_air_nearby.py` runs the JS in node on the same files and holds every rule to it. Its figures go out as the file holds them and `distanceKm` as the site shows it (`shown_km`), so a caller rounds ONCE (review 2026-11-19: 1.0451 km read "1.1 km" in the extension). A monitor that closed during its year is worded by both as the days its mean covers, "1 January to 4 November 2024" (`monitorPeriod()` / `air_period_words()`, audit M-8, 2026-11-20; Canterbury had read "in 2024").

@@ -100,8 +100,11 @@ const url = TARGET || `http://localhost:${PORT}/index.html`;
 //
 // Phone first is deliberate. If both are going to fail, the phone failure is
 // the one worth reading first, because it is the one nothing else covers.
+// The upright phone switches through the top bar's city menu (layout D, 2026-12-14); a phone on its side still has the
+// chips, so it joins to keep a phone's chips switched too.
 const VIEWPORTS = [
   { width: 390, height: 844, label: 'phone 390x844' },
+  { width: 844, height: 390, label: 'phone on its side 844x390' },
   { width: 1440, height: 900, label: 'desktop 1440x900' },
 ];
 
@@ -173,23 +176,38 @@ for (const vp of VIEWPORTS) {
   for (const city of cities) {
   errors.length = 0;
 
-  // Switch countries through the tab, the way a user does — the chips for a
-  // country do not exist in the DOM until its tab is active.
-  await page.evaluate((c) => switchCountry(c), city.country);
-  await page.waitForTimeout(400);
+  // An upright phone picks its city from the top bar's menu (layout D, 2026-12-14): the chips are hidden there, so a
+  // visitor's way in is the picker. Read from what is drawn, never from the width.
+  const picker = await page.evaluate(() => (document.getElementById('city-pick')?.getBoundingClientRect().width || 0) > 0);
+  if (picker) {
+    await page.click('#city-pick');
+    const item = page.locator(`.city-menu-item[data-pick-city="${city.id}"]`);
+    if ((await item.count()) !== 1) {
+      console.log(`FAIL  ${city.label.padEnd(20)} not in the city menu once`);
+      fail += 1;
+      await page.keyboard.press('Escape');
+      continue;
+    }
+    await item.click();
+  } else {
+    // Switch countries through the tab, the way a user does — the chips for a
+    // country do not exist in the DOM until its tab is active.
+    await page.evaluate((c) => switchCountry(c), city.country);
+    await page.waitForTimeout(400);
 
-  const chip = page.locator(`.city-btn[data-city="${city.id}"]`);
-  const chipCount = await chip.count();
-  if (chipCount !== 1) {
-    console.log(`FAIL  ${city.label.padEnd(20)} no chip in the ${city.country} tab`);
-    fail += 1;
-    continue;
+    const chip = page.locator(`.city-btn[data-city="${city.id}"]`);
+    const chipCount = await chip.count();
+    if (chipCount !== 1) {
+      console.log(`FAIL  ${city.label.padEnd(20)} no chip in the ${city.country} tab`);
+      fail += 1;
+      continue;
+    }
+
+    // force: true because a chip can legitimately sit outside the visible part of
+    // the mobile scroll strip. Reachability is tests/responsive.mjs's job; this
+    // test is about what happens AFTER the click.
+    await chip.click({ force: true });
   }
-
-  // force: true because a chip can legitimately sit outside the visible part of
-  // the mobile scroll strip. Reachability is tests/responsive.mjs's job; this
-  // test is about what happens AFTER the click.
-  await chip.click({ force: true });
   await page.waitForTimeout(1800);
 
   const state = await page.evaluate(() => ({

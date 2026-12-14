@@ -787,6 +787,11 @@ check "phone on its side: answer + map"  node tests/sideways-answer.mjs
 # ...and a MESSAGE beside the map too, and More as a sheet with every link in reach (Bill's picks A and A, 2026-12-11): at
 # 568x320 "Not covered yet" showed one line over Layers, and More 8 of its links. Proven red on the page before the change.
 check "phone on its side: message + More" node tests/sideways-more.mjs
+# An UPRIGHT phone is layout D (Bill's pick, 2026-12-14): one top bar with the city as a menu, the map in a strip with the
+# answer's pin at its middle, the card under it, the findings as rows, the whole map and back; and nowhere else (on its
+# side, a tablet, a desktop). postcodes.io is stubbed. Proven red on master and on five mutants, one per piece of D,
+# among them a flight aimed on the projection a redraw then replaced (the pin 54 px off the strip's middle, still inside).
+check "phone upright: layout D"          node tests/phone-layout-d.mjs
 # The front page (home/index.html at /, since 2026-10-06; trialled at /preview/
 # from 2026-10-03 as tests/preview-home.mjs) is a tool: a borough tap opens its
 # figures, the search takes a postcode or a place name, the routes explain

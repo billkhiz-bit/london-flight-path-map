@@ -5357,6 +5357,391 @@
           pointer-events: auto;
         }
       }
+
+      /* ============================================================
+         AN UPRIGHT PHONE: LAYOUT D (Bill's pick, 2026-12-14; claude.ai/artifact/Eos8LbeTHjusgDdAzmxWW9, the board "B and
+         C combined"). One top bar, the city then the search; with an answer open, the map in a strip under the bar (the
+         gap the card leaves, the pin aimed into it by answerStripBand()), the answer card straight under it with its
+         close inside, and the findings as full-width rows that open in place. Below 540 px wide only: a phone on its side
+         is at least 568 wide and keeps the map beside the answer; a tablet keeps the layout above.
+         ============================================================ */
+      .city-pick,
+      .city-menu,
+      .map-strip,
+      .answer-back {
+        display: none;
+      }
+      /* Registered so getComputedStyle() reads it in px (answerStripBand()): an unregistered custom property is read back
+         as the words written, "clamp(...)", which is no number. 0px wherever the strip is not in use. */
+      @property --strip-h {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+      /* The tab bar's icons are lines in the text's colour at every phone size: the emoji were each phone's own drawings. */
+      .mobile-nav-btn .mobile-nav-icon svg {
+        display: block;
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @media (max-width: 539px) {
+        .app[data-mview='search'] {
+          --strip-h: clamp(120px, 17dvh, 168px);
+        }
+        /* ONE TOP BAR, EDGE TO EDGE, on every tab (`.app[data-mview]`). The country tabs and the city chips (8 px type,
+           24 px targets, half of them off the screen) become the picker at the bar's left; the search keeps the rest.
+           The hint and the Try chips stay under it until there is an answer. */
+        .app[data-mview] .country-selector,
+        .app[data-mview] .city-selector {
+          display: none;
+        }
+        .app[data-mview] .search-box {
+          top: 0;
+          margin: 0;
+          padding: 6px 8px 6px 4px;
+          display: grid;
+          grid-template-columns: auto minmax(0, 1fr);
+          column-gap: 6px;
+          align-items: center;
+          border: 0;
+          border-bottom: 1px solid var(--light);
+          border-radius: 0;
+          box-shadow: 0 2px 8px rgba(20, 20, 20, 0.06);
+        }
+        .app[data-mview] .search-box > .search-wrapper {
+          grid-column: 2;
+        }
+        .app[data-mview] .search-box > :is(.search-try, .search-hint) {
+          grid-column: 1 / -1;
+        }
+        .app[data-mview] .city-pick {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          min-height: 44px;
+          max-width: 42vw;
+          padding: 0 10px 0 8px;
+          border: 0;
+          border-right: 1px solid var(--light);
+          border-radius: 0;
+          background: none;
+          font: 600 15px var(--font-sans);
+          color: var(--dark);
+          cursor: pointer;
+        }
+        #city-pick-name {
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+        .city-pick-chev {
+          flex: none;
+          width: 7px;
+          height: 7px;
+          border-right: 1.6px solid currentColor;
+          border-bottom: 1.6px solid currentColor;
+          transform: translateY(-2px) rotate(45deg);
+        }
+        .city-pick[aria-expanded='true'] .city-pick-chev {
+          transform: translateY(2px) rotate(-135deg);
+        }
+        .app[data-mview] .city-pick:focus-visible {
+          outline: 2px solid var(--focus);
+          outline-offset: -2px;
+          border-radius: 6px;
+        }
+        /* The menu drops from the bar's own row (6 + 44 + 6 px), over the hint and the Try chips under it; it is in the
+           search card, whose stacking context is above the answer (the chips were in the map's, under it), and it stops
+           at the tab bar (56 px), scrolling past that. Every city a 44 px row under its country. Hung from the card's
+           foot instead, it ran 10 px under the tab bar at 320x568, where the hint makes the card 75 px tall. */
+        .app[data-mview] .city-menu:not([hidden]) {
+          display: block;
+          position: absolute;
+          top: 56px;
+          left: 0;
+          right: 0;
+          max-height: calc(100dvh - 56px - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+          border-top: 1px solid var(--light);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding: 4px 0 10px;
+          background: var(--white);
+          border-bottom: 1px solid var(--light);
+          box-shadow: 0 12px 24px rgba(20, 20, 20, 0.16);
+          z-index: 5;
+        }
+        .city-menu-head {
+          margin: 0;
+          padding: 12px 16px 4px;
+          font: 600 11px var(--font-mono);
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: var(--mid);
+        }
+        .city-menu-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          width: 100%;
+          min-height: 44px;
+          padding: 0 18px 0 16px;
+          border: 0;
+          background: none;
+          font: 500 15px var(--font-sans);
+          color: var(--dark);
+          text-align: left;
+          cursor: pointer;
+        }
+        /* The current city in weight and a tick, never colour alone. */
+        .city-menu-item[aria-pressed='true'] {
+          font-weight: 700;
+        }
+        .city-menu-item[aria-pressed='true']::after {
+          content: '';
+          flex: none;
+          width: 6px;
+          height: 11px;
+          margin-top: -3px;
+          border-right: 2px solid currentColor;
+          border-bottom: 2px solid currentColor;
+          transform: rotate(45deg);
+        }
+        .city-menu-item:focus-visible {
+          outline: 2px solid var(--focus);
+          outline-offset: -3px;
+        }
+
+        /* WITH AN ANSWER OPEN (a postcode's or a borough's card, or a San Francisco neighbourhood's facts). Messages keep
+           their card under the panel's heading, as before. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) .search-box > :is(.search-try, .search-hint) {
+          display: none;
+        }
+        /* The card names the place in its own first line, so the panel's heading band goes; the heading stays for a
+           screen reader, and stays the one holder of the subject. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sidebar-header {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+          border: 0;
+        }
+        /* THE STRIP: the gap is the map, its button opens the whole of it. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .map-strip {
+          display: block;
+          position: relative;
+          flex: none;
+          width: 100%;
+          height: var(--strip-h);
+          margin: 0;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          cursor: pointer;
+          transition: height 0.2s ease, visibility 0.2s;
+        }
+        /* Read far enough down the answer and the card rises over the strip; back at its top, the strip returns. */
+        .app.strip-folded[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .map-strip {
+          height: 0;
+          visibility: hidden;
+        }
+        .map-strip-icon {
+          position: absolute;
+          right: 10px;
+          bottom: 10px;
+          display: grid;
+          place-items: center;
+          width: 44px;
+          height: 44px;
+          background: var(--white);
+          border: 1px solid var(--light);
+          border-radius: 8px;
+          box-shadow: 0 2px 8px rgba(20, 20, 20, 0.12);
+          color: var(--dark);
+        }
+        .map-strip-icon svg {
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.8;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .map-strip:focus-visible {
+          outline: 2px solid var(--focus);
+          outline-offset: -3px;
+        }
+        /* THE CARD, FLAT UNDER THE STRIP: no float, no band above it, the rest of the screen its own to scroll. The
+           footer (Privacy, Terms, More) is on the map without an answer, where it always showed. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > #tab-analysis {
+          flex: 1 1 0;
+          min-height: 0;
+          max-height: none;
+          margin: 0;
+          padding: 12px 12px 20px;
+          border: 0;
+          border-top: 1px solid var(--light);
+          border-radius: 0;
+          box-shadow: 0 -2px 10px rgba(20, 20, 20, 0.08);
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sheet-footer {
+          display: none;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .answer-card {
+          margin: 0 0 4px;
+        }
+        /* THE CLOSE IS IN THE CARD'S FIRST ROW, beside Save: sticky, so it stays at the top of the card's window however
+           far the answer is read, and dark, so it reads on the card at rest and on the findings once they scroll under
+           it. Its net height is nil (6 + 44 - 50), so the card starts where it would without it. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #result-close {
+          top: 0;
+          margin: 6px 6px -50px auto;
+          width: 44px;
+          height: 44px;
+          border-radius: 8px;
+          background: var(--dark);
+          color: #ffffff;
+          z-index: 3;
+        }
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) #tab-analysis .ac-top {
+          padding-right: 44px;
+        }
+        .app[data-mview='search']:has(#tab-analysis .place-facts) #tab-analysis .place-facts {
+          padding-right: 48px;
+        }
+        /* THE WHOLE MAP, THE ANSWER KEPT: the strip's button sets .map-open; #answer-back, Escape, a new answer or the
+           close end it. */
+        .app.map-open[data-mview='search'] > .sidebar > #tab-analysis,
+        .app.map-open[data-mview='search'] > .sidebar > .map-strip {
+          display: none !important;
+        }
+        .app.map-open[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .answer-back {
+          display: inline-flex;
+          align-items: center;
+          align-self: center;
+          min-height: 44px;
+          margin: 10px auto 0;
+          padding: 0 20px;
+          border: 0;
+          border-radius: 999px;
+          background: var(--dark);
+          color: #ffffff;
+          font: 600 14px var(--font-sans);
+          box-shadow: 0 4px 14px rgba(20, 20, 20, 0.22);
+          cursor: pointer;
+        }
+        .answer-back:focus-visible {
+          outline: 2px solid var(--focus);
+          outline-offset: 2px;
+        }
+
+        /* THE FINDINGS AS ROWS (D's lists): one column, the name on the left, the verdict on the right, a chevron; a row
+           opens in place across the full width, nothing beside it (the reason "All the detail" went one column on a
+           phone, 2026-11-09). The pills' edge becomes a bar at the row's left. */
+        .app[data-mview='search'] #tab-analysis .tiles {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 0;
+          border: 1px solid var(--light);
+          border-top: 0;
+          border-radius: 10px;
+          overflow: hidden;
+          background: var(--white);
+        }
+        .app[data-mview='search'] #tab-analysis details.tile,
+        .app[data-mview='search'] #tab-analysis .tile-slot.is-waiting::before {
+          border: 0;
+          border-top: 1px solid var(--light);
+          border-left: 4px solid transparent;
+          border-radius: 0;
+        }
+        .app[data-mview='search'] #tab-analysis .tile-slot.is-waiting::before {
+          min-height: 56px;
+        }
+        /* A border, not a shadow: a contrast theme paints a border in its own colour and drops a shadow. */
+        .app[data-mview='search'] #tab-analysis details.tile.stands[data-stand='watch'] {
+          border-top: 1px solid var(--light);
+          border-left-color: var(--orange);
+        }
+        .app[data-mview='search'] #tab-analysis details.tile.stands[data-stand='good'] {
+          border-top: 1px solid var(--light);
+          border-left-color: #26f27d;
+        }
+        .app[data-mview='search'] #tab-analysis details.tile > summary {
+          position: relative;
+          grid-template-columns: minmax(0, 1fr) auto;
+          column-gap: 12px;
+          align-items: center;
+          align-content: center;
+          min-height: 56px;
+          padding: 9px 34px 9px 10px;
+        }
+        .app[data-mview='search'] #tab-analysis details.tile > summary .t-name {
+          grid-column: 1;
+          grid-row: 1;
+          font-size: 15px;
+          color: var(--dark);
+        }
+        .app[data-mview='search'] #tab-analysis details.tile > summary .t-sub {
+          grid-column: 1;
+          grid-row: 2;
+        }
+        .app[data-mview='search'] #tab-analysis details.tile > summary .t-level {
+          grid-column: 2;
+          grid-row: 1 / span 2;
+          text-align: right;
+        }
+        .app[data-mview='search'] #tab-analysis details.tile > summary::after {
+          top: 50%;
+          right: 15px;
+          margin-top: -4px;
+          transform: rotate(-45deg);
+        }
+        .app[data-mview='search'] #tab-analysis details.tile[open] > summary::after {
+          top: 50%;
+          margin-top: -6px;
+          transform: rotate(45deg);
+        }
+
+        /* RANKINGS AND SAVED keep the top bar, as every tab has kept the search since the May redesign (held by
+           tests/native-sim-render.mjs); the picker there changes the ranking's city, which nothing on that tab could
+           (the chips are in the map, hidden behind it). Their own headings say what they are, so the panel's heading
+           ("PROPERTY INTELLIGENCE" with nothing chosen) goes; the profile chips get room round their words. */
+        .app:is([data-mview='ranking'], [data-mview='saved']) > .sidebar > .sidebar-header {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+          border: 0;
+        }
+        .app[data-mview='ranking'] .persona-btn {
+          padding: 0 12px;
+          font-size: 12px;
+        }
+        /* The tab bar's words in the sans and in sentence case, as D drew them; colours and weight as they were. */
+        .mobile-nav-btn {
+          font-family: var(--font-sans);
+          font-size: 11px;
+          letter-spacing: 0;
+          text-transform: none;
+        }
+      }
+      @media (max-width: 539px) and (prefers-reduced-motion: reduce) {
+        .app[data-mview='search'] .map-strip {
+          transition: none;
+        }
+      }
     </style>
   </head>
   <body>
@@ -5909,6 +6294,12 @@
           <h2 id="sidebar-title">PROPERTY INTELLIGENCE</h2>
         </div>
         <div class="search-box">
+          <!-- THE CITY PICKER (Bill's pick D, 2026-12-14): on an upright phone the top bar is the city, then the search.
+               Shown there only; renderCityMenu() fills both from CITY_DATA, and a choice calls switchCity() as a chip does. -->
+          <button type="button" id="city-pick" class="city-pick" aria-expanded="false" aria-controls="city-menu">
+            <span class="sr-only">City: </span><span id="city-pick-name"></span><span class="city-pick-chev" aria-hidden="true"></span>
+          </button>
+          <div id="city-menu" class="city-menu" hidden></div>
           <div class="search-wrapper">
             <input
               type="text"
@@ -6015,6 +6406,15 @@
             SAVED
           </button>
         </nav>
+        <!-- THE MAP OVER THE ANSWER (Bill's pick D, 2026-12-14): on an upright phone with an answer open, the band between
+             the top bar and the card shows the map at the place (answerStripBand()), and this button over it opens the whole
+             map with the answer kept; #answer-back brings it back. Both hidden everywhere else. -->
+        <button type="button" id="map-strip" class="map-strip" aria-label="Show the whole map">
+          <span class="map-strip-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" focusable="false"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" /></svg>
+          </span>
+        </button>
+        <button type="button" id="answer-back" class="answer-back">Back to the answer</button>
         <!-- F-A11y-4 fix: tabpanel aria-labelledby must point to the tab
              *button*, not the panel itself. Earlier the panel referenced its
              own id, which is a self-reference that screen readers ignore. -->
@@ -6163,15 +6563,16 @@
            button per destination; aria-current marks the active view. -->
       <nav class="mobile-nav" id="mobile-nav" aria-label="Main">
         <button type="button" class="mobile-nav-btn active" data-mview="search" aria-current="page">
-          <span class="mobile-nav-icon" aria-hidden="true">&#128269;</span>
+          <!-- Line icons drawn in currentColor (Bill's pick D, 2026-12-14): the emoji drew in each phone's own colours. -->
+          <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5L21 21" /></svg></span>
           <span class="mobile-nav-label">Search</span>
         </button>
         <button type="button" class="mobile-nav-btn" data-mview="ranking" aria-current="false">
-          <span class="mobile-nav-icon" aria-hidden="true">&#128202;</span>
+          <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M4 20h16M7 20V10M12 20V4M17 20v-7" /></svg></span>
           <span class="mobile-nav-label">Rankings</span>
         </button>
         <button type="button" class="mobile-nav-btn" data-mview="saved" aria-current="false">
-          <span class="mobile-nav-icon" aria-hidden="true">&#9733;</span>
+          <span class="mobile-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.85 6.75 19.6l1-5.8L3.5 9.7l5.9-.9z" /></svg></span>
           <span class="mobile-nav-label">Saved</span>
         </button>
       </nav>
@@ -10918,6 +11319,21 @@
       function answerBesideMap(container) {
         return getComputedStyle(container).getPropertyValue('--answer-beside').trim() === '1';
       }
+      // THE MAP OVER THE ANSWER (Bill's pick D, 2026-12-14): on an upright phone the stylesheet gives the search view a
+      // strip height (--strip-h, below 540 px only), and the map shows in the band from the top bar's foot down that far,
+      // between the bar and the answer card. [top, bottom] in the map box's coordinates, or null where there is no strip:
+      // another layout, the whole map open (.map-open), or the card risen over it (.strip-folded). Read from the bar
+      // rather than the strip itself, so a search aims there before its card is drawn.
+      function answerStripBand(container) {
+        const app = container.closest('.app');
+        if (!app || app.dataset.mview !== 'search') return null;
+        if (app.classList.contains('map-open') || app.classList.contains('strip-folded')) return null;
+        const strip = parseFloat(getComputedStyle(app).getPropertyValue('--strip-h'));
+        const bar = app.querySelector('.search-box')?.getBoundingClientRect();
+        if (!(strip > 0) || !bar || !(bar.height > 0)) return null;
+        const top = bar.bottom - container.getBoundingClientRect().top;
+        return [top, top + strip];
+      }
       // Where the geography is centred, [x, y]. The middle of the box, but for that column: there the fit is bound by its
       // height, so the map sits against the column's right edge, as far as it can stand from the legend at its left.
       function mapCentre(container, w, h) {
@@ -14128,18 +14544,23 @@
         const t = d3.zoomTransform(svg.node());
         const sx = t.applyX(px);
         const sy = t.applyY(py);
+        // A new answer opens at its top, so on an upright phone its strip is open again.
+        container.closest('.app')?.classList.remove('strip-folded');
+        // On an upright phone the answer's card covers the map below its strip, so "on screen" is the strip.
+        const strip = answerStripBand(container);
         // Beside the answer the search card stands over the top of the map's column, so "on screen" starts under it.
-        const top = (answerBesideMap(container) && overlayBand(container, h)?.[0]) || 0;
+        const top = strip ? strip[0] : (answerBesideMap(container) && overlayBand(container, h)?.[0]) || 0;
+        const bottom = strip ? strip[1] : h;
         // Keep a margin clear of each edge: a pin 5px inside the frame is
         // technically visible and practically not.
         const mx = w * 0.2;
-        const my = (h - top) * 0.2;
-        const comfortablyVisible = sx > mx && sx < w - mx && sy > top + my && sy < h - my;
+        const my = (bottom - top) * 0.2;
+        const comfortablyVisible = sx > mx && sx < w - mx && sy > top + my && sy < bottom - my;
         if (comfortablyVisible && t.k >= 1.5) return;
         svg
           .transition()
           .duration(450)
-          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, (top + h) / 2 - py * 2).scale(2));
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, (top + bottom) / 2 - py * 2).scale(2));
       }
 
       // What the answer is about, in view on the map beside it: a postcode just searched as a search shows it; anything else
@@ -14159,15 +14580,18 @@
         const container = document.getElementById('map-container');
         const w = container.clientWidth;
         const h = container.clientHeight;
-        const top = overlayBand(container, h)?.[0] || 0;
+        // Under an upright phone's strip, the strip is all of the map in sight.
+        const strip = answerStripBand(container);
+        const top = strip ? strip[0] : overlayBand(container, h)?.[0] || 0;
+        const bottom = strip ? strip[1] : h;
         const t = d3.zoomTransform(svg.node());
         const [px, py] = at;
         const [sx, sy] = t.apply(at);
-        if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < h - 8) return;
+        if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < bottom - 8) return;
         svg
           .transition()
           .duration(450)
-          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * t.k, (top + h) / 2 - py * t.k).scale(t.k));
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * t.k, (top + bottom) / 2 - py * t.k).scale(t.k));
       }
 
       function renderPostcodePin(lat, lon) {
@@ -14635,8 +15059,9 @@
         );
         let covering = false;
         // Beside the answer (a phone on its side, 2026-12-10) the panel's BOX still holds the map's, but its card does not
-        // cover it: the map is there to be used, so another council is one tap away.
-        if (hasResult && !answerBesideMap(map)) {
+        // cover it: the map is there to be used, so another council is one tap away. Nor with the whole map opened from an
+        // upright phone's strip (.map-open, 2026-12-14): the answer is kept but set aside, the map in front.
+        if (hasResult && !answerBesideMap(map) && !map.closest('.app')?.classList.contains('map-open')) {
           const s = sidebar.getBoundingClientRect();
           const m = map.getBoundingClientRect();
           covering =
@@ -16298,6 +16723,7 @@
             box.appendChild(b);
           });
         renderCountrySelector(country);
+        renderCityMenu();
 
         // Bound once on the container, which survives every re-render (only its
         // children are replaced above), so this cannot stack listeners as
@@ -16314,6 +16740,77 @@
         updateCityStripFade();
         updateLocatorOffset();
       }
+      // THE CITY PICKER (Bill's pick D, 2026-12-14): the upright phone's chips as a menu at the top bar's left, every city
+      // under its country, from the same registry and in the same order, the current one pressed. Redrawn with the chips,
+      // so the two cannot disagree; shown by the stylesheet below 540 px only. A choice calls switchCity() as a chip does.
+      function renderCityMenu() {
+        const menu = document.getElementById('city-menu');
+        const name = document.getElementById('city-pick-name');
+        if (!menu || !name) return;
+        name.textContent = CITY_DATA[currentCity]?.label || '';
+        menu.textContent = '';
+        countriesInRegistry().forEach((country, i) => {
+          const group = document.createElement('div');
+          group.setAttribute('role', 'group');
+          const head = document.createElement('p');
+          head.className = 'city-menu-head';
+          head.id = `city-menu-head-${i}`;
+          head.textContent = country;
+          group.setAttribute('aria-labelledby', head.id);
+          group.append(head);
+          Object.keys(CITY_DATA)
+            .filter((id) => CITY_DATA[id].country === country)
+            .forEach((id) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'city-menu-item';
+              b.dataset.pickCity = id;
+              b.setAttribute('aria-pressed', String(id === currentCity));
+              b.textContent = CITY_DATA[id].label;
+              group.append(b);
+            });
+          menu.append(group);
+        });
+      }
+      function setCityMenu(open, { focusBack = false } = {}) {
+        const pick = document.getElementById('city-pick');
+        const menu = document.getElementById('city-menu');
+        if (!pick || !menu) return;
+        menu.hidden = !open;
+        pick.setAttribute('aria-expanded', String(open));
+        if (open) (menu.querySelector('[aria-pressed="true"]') || menu.querySelector('button'))?.focus();
+        else if (focusBack) pick.focus();
+      }
+      (function setupCityMenu() {
+        const pick = document.getElementById('city-pick');
+        const menu = document.getElementById('city-menu');
+        if (!pick || !menu) return;
+        pick.addEventListener('click', () => setCityMenu(menu.hidden));
+        menu.addEventListener('click', (ev) => {
+          const b = ev.target.closest('[data-pick-city]');
+          if (!b) return;
+          setCityMenu(false, { focusBack: true });
+          if (b.dataset.pickCity !== currentCity) switchCity(b.dataset.pickCity);
+        });
+        // Escape closes the menu and nothing else: marked used, so the result's close does not take the same key (M-14).
+        document.addEventListener(
+          'keydown',
+          (ev) => {
+            if (ev.key !== 'Escape' || menu.hidden) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            setCityMenu(false, { focusBack: true });
+          },
+          true
+        );
+        // A tap or a Tab stop anywhere else closes it.
+        document.addEventListener('pointerdown', (ev) => {
+          if (!menu.hidden && !menu.contains(ev.target) && !pick.contains(ev.target)) setCityMenu(false);
+        });
+        document.addEventListener('focusin', (ev) => {
+          if (!menu.hidden && !menu.contains(ev.target) && !pick.contains(ev.target)) setCityMenu(false);
+        });
+      })();
       // Asked again when the strip narrows beside an answer (2026-12-10): a chip in view in the wide row may not be in the column.
       function scrollToActiveCity() {
         const box = document.getElementById('city-selector');
@@ -18788,7 +19285,15 @@
             panelSubject.kind === 'postcode'
               ? `${panelSubject.analysis.lat},${panelSubject.analysis.lon}`
               : `${panelSubject.kind} ${currentCity} ${selectedBorough}`;
-          if (drawnBeside && (turned || subject !== shownSubject)) showSubjectOnMap(subject !== shownSubject);
+          // Under an upright phone's strip too (2026-12-14): the answer hides the search hint, the top bar shortens, the city
+          // is fitted to a taller band, and the search's flight, aimed with the projection this redraw has just replaced,
+          // landed the pin 54 px above the strip's middle, under the bar (measured: projection y 454 to 427 at zoom 2). So
+          // under the strip a new subject's flight on its way is stopped and flown again on the new projection.
+          const strip = answerStripBand(container);
+          if ((drawnBeside || strip) && (turned || subject !== shownSubject)) {
+            if (strip && subject !== shownSubject) svg.interrupt();
+            showSubjectOnMap(subject !== shownSubject);
+          }
           shownSubject = subject;
         }
         // Audit I-0521-5: redrawForViewport() tears down and rebuilds every
@@ -18942,6 +19447,68 @@
             const input = document.getElementById('search-input');
             if (input) input.value = '';
           });
+        }
+
+        // THE MAP OVER THE ANSWER (Bill's pick D, 2026-12-14; the layout is the stylesheet's, below 540 px). The strip's
+        // button opens the whole map with the answer kept, "Back to the answer" returns to it; the card rises over the strip
+        // once it is read past its first lines and gives it back at its top; and a card landing aims the map into the strip.
+        const strip = document.getElementById('map-strip');
+        const back = document.getElementById('answer-back');
+        const card = document.getElementById('tab-analysis');
+        const mapBox = document.getElementById('map-container');
+        if (strip && back && card && mapBox) {
+          const setMapOpen = (open) => {
+            if (app.classList.contains('map-open') === open) return;
+            app.classList.toggle('map-open', open);
+            scheduleMapInertSync();
+            (open ? back : strip).focus();
+            // The subject in sight of what is now shown: the whole map, or the strip again.
+            if (panelSubject) showSubjectOnMap(false);
+          };
+          strip.addEventListener('click', () => setMapOpen(true));
+          back.addEventListener('click', () => setMapOpen(false));
+          // Only an answer long enough to need it folds the strip: one that fitted once it rose would fall back to its top
+          // and open the strip again, and again.
+          card.addEventListener(
+            'scroll',
+            () => {
+              const top = card.scrollTop;
+              const room = card.scrollHeight - card.clientHeight;
+              const stripH = parseFloat(getComputedStyle(app).getPropertyValue('--strip-h')) || 0;
+              if (top > 24 && room > stripH + 24) app.classList.add('strip-folded');
+              else if (top <= 0) app.classList.remove('strip-folded');
+            },
+            { passive: true }
+          );
+          // A new card ends the whole-map view and, the moment the strip is first shown, brings the subject into it. A
+          // postcode is flown there as its search flies (zoom 2): the search aimed before the card was drawn, at a band
+          // the hint still made lower, and a pan at the old zoom would cut that flight short (measured: it ended at 1). A
+          // council tapped on the map is brought in at the zoom the visitor chose. A flight not yet landed is left alone
+          // by showSubjectOnMap(), so it asks again once it has.
+          let stripShown = false;
+          new MutationObserver(() => {
+            app.classList.remove('map-open');
+            const shown = !!answerStripBand(mapBox) && !!card.querySelector('.answer-card, .place-facts');
+            if (shown && !stripShown && panelSubject) {
+              showSubjectOnMap(panelSubject.kind === 'postcode');
+              setTimeout(() => panelSubject && answerStripBand(mapBox) && showSubjectOnMap(false), 500);
+            }
+            stripShown = shown;
+          }).observe(sidebarContent || card, { childList: true });
+          // Escape from the whole map goes back to the answer. In the capture phase: the close's listener above was bound
+          // first on the same node and would otherwise take the key and the answer with it (its own display is still
+          // flex while the card around it is hidden).
+          document.addEventListener(
+            'keydown',
+            (ev) => {
+              if (ev.key !== 'Escape' || ev.defaultPrevented || !app.classList.contains('map-open')) return;
+              const active = document.activeElement;
+              if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
+              ev.preventDefault();
+              setMapOpen(false);
+            },
+            true
+          );
         }
 
         // Search-first: phones and tablets open on the Search view. Applies to

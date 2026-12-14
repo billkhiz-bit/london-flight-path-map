@@ -87,10 +87,17 @@ console.log('Phone, 390');
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.city-btn', { timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1500);
-  for (const [name, sel] of [['a city button', '.city-btn'], ['a phone footer link', '.sheet-footer a'], ['the phone footer\'s More', '.sheet-footer summary']]) {
+  // An upright phone's cities are the top bar's picker and its menu (layout D, 2026-12-14), not the chips.
+  for (const [name, sel] of [['the city picker', '#city-pick'], ['a phone footer link', '.sheet-footer a'], ['the phone footer\'s More', '.sheet-footer summary']]) {
     const r = await ring(page, sel);
     check(`${name} takes the site's focus ring`, isSiteRing(r), JSON.stringify(r));
   }
+  await page.click('#city-pick');
+  {
+    const r = await ring(page, '.city-menu-item');
+    check("a city in the picker's menu takes the site's focus ring", isSiteRing(r), JSON.stringify(r));
+  }
+  await page.keyboard.press('Escape');
   // Every swatch's edge laid over the dark panel (#252524, the panel's rgba(20,20,20,0.92) over the map, measured
   // 2026-08-24) must stand 3:1 from it.
   const edges = await page.evaluate(() => {
