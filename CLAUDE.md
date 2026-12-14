@@ -437,6 +437,9 @@ Or just describe what you need, I have full context of this project.
 - **The public sample street report's FIGURES are gated** (audit I-10, 2026-11-12): `scripts/check_sample_report.mjs`
   (preflight `net_check`) recomputes its printed reference and headline from today's API, AIRAC and planes counts; red means
   regenerate the sample with `address_noise_report.mjs --sample`, then `build_report_still.py --write`, then `home-deploy`.
+  **Its DATED lines too** (2026-12-14): `tests/test_stored_pdf_dated_links.py` reds the day after a `HAVE_YOUR_SAY` `until`
+  while any published PDF still prints that link, compared with ALL whitespace removed (pypdf reads "22 Decem ber") and
+  typography folded (ligatures, curly quotes, soft hyphens): a match a PDF's printing can defeat passes unseen.
 - **The street report is THREE FIXED PAGES, the answer first, drawn as the site draws it** (Bill's pick 2026-11-11 v2
   claude.ai/artifact/1GAXwXEyNJBxVJCtG1hx38, v3 claude.ai/artifact/PETRJg3HpWznos2MV8TLuL, built 2026-11-12): page 1 the headline
   (`answerLead()`), four cards, the key figures, the map and a details box (reference, how current, check link); page 2 the routes,

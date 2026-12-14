@@ -761,6 +761,20 @@ Makefile, so a new file is held because it is published). Regenerating showed a 
 (nearest station, air measured nearby, have your say) to TWO pages; fitted back by layout only (margins 10/14/8 mm,
 `MAP.h` 345 -> 290, notes 7.6pt). A stored PDF cannot drop a time-limited line: regenerate it after any `until`.
 
+**That sentence was prose only until 2026-12-14.** Rehearsing the Heathrow consultation's close (every dated surface
+built as on 22 and on 23 December into a scratch folder; the 22 December build equal to disk byte for byte, so the
+difference was the close alone: 286 pages, each by its builder's `--write`) found the one surface no builder rewrites:
+the Kew sample's page 2 said "Heathrow's expansion consultation, open until 22 December", and nothing would have gone
+red on the 23rd. `tests/test_stored_pdf_dated_links.py` now reads every PDF the Makefile uploads
+(`test_public_wording.published_pdfs()`) against `HAVE_YOUR_SAY`'s dated links on the UTC day, as `haveYourSay()` does.
+Its rule compares with ALL whitespace removed (Bill's pick A): pypdf reads the sample as "22 Decem ber", so an exact
+match found nothing in the real PDF on 23 December and would have passed (measured), and the wording gate's own
+collapse-to-one-space misses it too. The code review the same day added the same family's other forms: a regenerated
+PDF could print a ligature, a curly apostrophe or a soft hyphen where the registry types plain text, so both sides are
+folded (NFKC, quotes straightened, U+00AD dropped) before the whitespace goes. Proven red: the real PDF as 23 December;
+an exact-match, a one-space, a whitespace-only (on each typography case) and a last-day-closed mutant, each caught by
+its own test. A dated entry the parser cannot read fails it (`until:` counted).
+
 ### The clutter audit and the `declutter` branch (2026-11-03)
 
 Bill: "Can we do an audit of all our web pages to see if there is clutter like this", then "do the proposed fixes".
