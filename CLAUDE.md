@@ -579,7 +579,10 @@ Or just describe what you need, I have full context of this project.
   (`COPY_WEB_OUT`) and asks for `SHELL_ASSETS`, every `<link>`/`<script>`/module import and every font. The planes
   counts are gitignored, so the app has NO planes (1.0.22 ships without them, Bill's pick A; no store text claims them)
   until it reads `/data/` from the site, which needs a CORS header there first. Check an app build from a FRESH CLONE:
-  this one's gitignored data hides what Codemagic lacks (`docs/lessons/submissions-and-store.md`).
+  this one's gitignored data hides what Codemagic lacks (`docs/lessons/submissions-and-store.md`). The app's page starts
+  BELOW the status bar (`overlaysWebView: false`): only the home bar's 34 pt reaches it. Check a layout there with
+  Chromium's `Emulation.setSafeAreaInsetsOverride` over CDP and the `window.Capacitor` stand-in (1.0.22 = layout D,
+  150/150, 2026-12-14).
 - **No street basemap on the live map** (decided; the OS trial lives on the front page only).
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.
@@ -826,7 +829,8 @@ Or just describe what you need, I have full context of this project.
   the badge "Unavailable" for a minute; only postcodes.io's own 404 is a miss.
 - **Extension** (`extension/`): unlisted MV3 demo on Rightmove, reads `/v1/environment`.
 - **Native**: Capacitor wrap in `mobile/`; iOS built by Codemagic (`codemagic.yaml`), Android locally. iOS
-  v1.0.21 live (App Store ID `6768118116`); Android pending; Capacitor 7.6.9 iOS rebuild is Bill's.
+  v1.0.21 live (App Store ID `6768118116`); 1.0.22 (Underflight, layout D, Capacitor 7.6.9) is ready on master, its
+  Codemagic build and submission Bill's; Android pending.
 - **Prototype** "Underflight Radar": `prototype/index.html`, standalone Three.js.
 
 ## Git

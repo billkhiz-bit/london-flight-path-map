@@ -113,3 +113,39 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
 - `tests/stub-live-api.mjs` answers TW9 3PZ with a canned record (no ward, 2024 air): right for layout gates, wrong
   for screenshots, where "TW9 3PZ · , Richmond upon Thames" looked like a bug. The map sends no API key, so a
   screenshot run can use the live API.
+
+## iOS 1.0.22 is layout D: checked under the notch (2026-12-14)
+
+- Phone layout D went live on /map/ (`1e75907c`) the same day, so a build from master carries it. Bill's pick (a):
+  1.0.22 IS the layout-D release (not a later 1.0.23). D is the web's layout for any screen under 540 px wide, so the
+  question was only whether it holds inside the app's view, under the notch and above the home bar.
+- **The app's page starts BELOW the status bar.** `capacitor.config.ts` sets `StatusBar.overlaysWebView: false`, and
+  @capacitor/status-bar 7.0.6's `resizeWebView()` then sets the web view's `origin.y` to the bar's height. So the page
+  is the screen less the status bar: its top safe-area inset is 0 (or 5 pt where the bar is 54 and the safe area 59),
+  its bottom inset the home bar's 34. D's only safe-area rule (the city menu's `max-height`) and the sidebar's
+  `padding-top: env(safe-area-inset-top)` therefore read almost nothing at the top. Read the plugin's Swift before
+  assuming an inset: the config option, not the meta viewport's `viewport-fit=cover`, decides where the page starts.
+- **How to simulate it**: Chromium's own `Emulation.setSafeAreaInsetsOverride` over CDP
+  (`ctx.newCDPSession(page)`, then `{ insets: { top, bottom, left, right } }`), which works in Playwright's Chromium
+  145; checked through the computed `env()` padding, so every `env(safe-area-inset-*)` in the page reads it. Plus
+  the `window.Capacitor` stand-in in an init script (`isNativePlatform: () => true`, `getPlatform: () => 'ios'`), which
+  gives the page its app classes (`is-native`, `is-tabbed`), and the bundle built from a FRESH clone (above).
+- The check: 150 of 150 at 440x894 (16 Pro Max, insets 0/34), 393x798 (16 / 15 Pro, 5/34), 375x762 (13 mini, 0/34),
+  375x647 (SE, 0/0), and a worst case of 440x956 with the page UNDER the status bar (62/34). Each: the bar at the
+  safe area, the strip and its pin, the card, the end of the answer above the tab bar, the tab labels clear of the
+  home bar, the city menu, the whole map and back, Rankings, Saved, every control pressable at its centre
+  (`elementFromPoint`), no page errors. Nothing to fix. The bundle's only 404s were the expected ones: `/map/index.html`
+  (sw.js's deliberate `cache.add(MAP_SHELL).catch()`), the planes files (not in the app) and the stray
+  `/${BADGE_BASE}` request (cause not found).
+- **Under D the answer scrolls in `#tab-analysis`, not `#sidebar`** (as `tests/phone-layout-d.mjs` reads it). The
+  first run scrolled `#sidebar` and failed 10 "end of answer" checks on every device: a probe's fault, not D's.
+- **App Store screenshots at 6.9 inches are 1320x2868**: the web view's 440x894 at 3x (1320x2682) under a 62 pt
+  status bar drawn at 3x (186 px) in the app's own `StatusBar.backgroundColor` (#fafaf9), 9:41 and full bars, as a
+  device's screenshot shows it (never the Dynamic Island). The raw shot is placed one image pixel per device pixel:
+  no resampling, so it is pixel-identical below the bar. Upload by hand: the `screenshots_only` lane ADDS
+  screenshots (no `overwrite_screenshots`), so May's three are deleted first.
+- The store text moved with it (`45b26b9e`): "each figure, which opens with a tap" for "tiles" (D shows rows
+  upright, tiles only sideways), and What's New names the new layout.
+- The scripts (notch check, screenshots, status bar, the review notes' path) are kept outside the repo, with a
+  README, in Bill's marketing folder beside the screenshots (`app-store-1.0.22-d-scripts`): they read Playwright from
+  this clone's `node_modules`.
