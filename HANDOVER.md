@@ -343,7 +343,14 @@ in the script, the s6 worked example (`check_worked_example.py` names every
 figure that moved), `build_area_pages.py --write`, then the data-pinned tests -
 six moved this time and one of them held a rounding coincidence (Tower Hamlets
 -17.0 real in both vintages). The quarter KEY moves only when the month leaves
-the quarter (the three-step roll in memory/project-trends-feature.md).
+the quarter. **Moving it** (since 2026-12-16, first for October 2026 -> 2026-Q4):
+`SNAPSHOT_VINTAGE` to the label's calendar quarter, `PREVIOUS_VINTAGE` to the old
+key, a `CPIH_12M_PCT` entry for the new key (the old key's entry stays: it is the
+previous vintage's deflator), then `python scripts/build_hpi_prices.py
+--write-previous`, which fills `LONDON_PREVIOUS_PT` from HPI for the old quarter's
+last month, so it does not matter whether it runs before or after `--write`.
+`--check` (`check_quarter`) reds on a key, previous key, table or deflator left
+behind; the three steps used to live only in memory/project-trends-feature.md.
 
 > **This banner said "BLOCKED ON ONE CONSOLE ACTION as of 2026-09-04" until
 > 2026-09-09** - naming a `FlightMapDeployPolicy` that was restored *that same

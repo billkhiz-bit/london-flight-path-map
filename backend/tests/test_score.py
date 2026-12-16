@@ -173,19 +173,21 @@ class TrendsFeatureTests(unittest.TestCase):
         body, status = app.resolve_query({'borough': 'Wandsworth', 'compare': 'previous'})
         self.assertEqual(status, 200)
         comp = body['comparison']
-        # Re-pinned at the 2026-Q3 roll (June 2026 HPI, 2026-08-25); the
-        # previous vintage is now the May snapshot this test used to call
-        # current.
-        self.assertEqual(comp['previousVintage'], '2026-Q2')
-        self.assertEqual(comp['currentVintage'], '2026-Q3')
-        self.assertEqual(comp['previousAvgPriceGbp'], 660000)
+        # Re-pinned at the 2026-Q4 roll (October 2026 HPI, 2026-12-16): the
+        # previous vintage is now September's HPI, the month 2026-Q3 ended on,
+        # filled by `build_hpi_prices.py --write-previous` (it was May's 660,000
+        # for 2026-Q2, re-pinned at the 2026-Q3 roll of 2026-08-25).
+        self.assertEqual(comp['previousVintage'], '2026-Q3')
+        self.assertEqual(comp['currentVintage'], '2026-Q4')
+        self.assertEqual(comp['previousAvgPriceGbp'], 692067)
         # 680,105 under June; the July roll (2026-09-16) refreshed 2026-Q3 in
         # place and left Q2 at May, so the previous price did not move.
         # 686,076 under July; 694,210 under August (2026-10-22), because the
         # August roll refreshed 2026-Q3 in place again and Wandsworth's average
         # rose 1.2%; Q2 still holds May's 660,000. 692,067 under September
-        # (2026-11-18), down 0.3%, Q2 again untouched.
-        self.assertEqual(body['context']['avgPriceGbp'], 692067)
+        # (2026-11-18), down 0.3%, Q2 again untouched. 683,911 under October
+        # (2026-12-16), down 1.2%, against September's 692,067 as the previous.
+        self.assertEqual(body['context']['avgPriceGbp'], 683911)
         self.assertEqual(comp['scoreChange'], round(body['score'] - comp['previousScore'], 1))
         # Under v3.3 the balanced persona does not weight growth, so
         # Wandsworth's growth signal still contributes nothing. The movement
@@ -239,7 +241,12 @@ class TrendsFeatureTests(unittest.TestCase):
         # 6.4 in BOTH vintages (was 6.2: London's NO2 reads lower under the new model), and the only attributed movement
         # is still affordability 0.2 -> 0.1 (-0.03 weighted). The higher `env` in both raw totals moved them across a
         # 1dp boundary: previous now 4.7, current 4.6.
-        self.assertEqual(comp['scoreChange'], -0.1)
+        #
+        # RE-PINNED -0.1 -> 0.0 at the 2026-Q4 roll (2026-12-16), whose previous
+        # vintage is September, not May. Both publish 4.6, and EVERY component
+        # is equal at 1dp (afford 0.079 -> 0.073, growth 3.005 -> 3.034, env 6.4
+        # both): one month apart, Wandsworth's balanced score has nothing to say.
+        self.assertEqual(comp['scoreChange'], 0.0)
         # Asserted so the 0.0 above cannot pass on a comparison that computed
         # nothing: the vintages genuinely differ and the comparison must have
         # seen it. A bare 0.0 is indistinguishable from a broken comparison,
@@ -270,15 +277,27 @@ class TrendsFeatureTests(unittest.TestCase):
         # Under September (2026-11-18) the current vintage reads 0.1 (692,067
         # against a p95 of 700,172), the previous one still 0.2, and growth
         # moves 3.5 -> 3.0 (Westminster's -21.3% the steepest fall again).
-        previous = app.calc_score(
-            'Wandsworth', 'london', app.PERSONAS['balanced'],
-            boroughs_override=app.previous_dataset('london'),
-        )
-        self.assertEqual(previous['components']['afford'], 0.2)
-        self.assertEqual(body['components']['afford'], 0.1)
-        self.assertNotEqual(previous['components']['growth'], body['components']['growth'])
-        self.assertEqual([u['factor'] for u in comp['why']['unweighted']], ['growth'])
-        self.assertIn('did not change the score', comp['why']['unweighted'][0]['note'])
+        #
+        # Under October (2026-12-16), against September, neither can: both read
+        # 0.1 and 3.0 in both vintages. The proof moves to what the comparison
+        # PUBLISHES about the two months, which did differ: September's price
+        # and trend beside October's, and the change between them.
+        self.assertEqual(comp['previousAvgPriceGbp'], 692067)
+        self.assertNotEqual(comp['previousAvgPriceGbp'], body['context']['avgPriceGbp'])
+        self.assertEqual(comp['priceChangePct'], -1.2)
+        self.assertEqual(comp['previousTrendRealPct'], -8.5)
+        self.assertEqual(body['context']['priceTrendRealPct'], -8.1)
+        # And the property the unweighted note exists for ("the market moved and
+        # my score didn't" must be explained, not vanish) moves to a borough
+        # where it is live: Hackney publishes 0.0 under balanced while its growth
+        # moved 3.5 -> 2.8, so growth must be reported as unweighted.
+        hackney, status = app.resolve_query({'borough': 'Hackney', 'compare': 'previous'})
+        self.assertEqual(status, 200)
+        h = hackney['comparison']
+        self.assertEqual(h['scoreChange'], 0.0)
+        self.assertNotEqual(h['previousComponents']['growth'], hackney['components']['growth'])
+        self.assertEqual([u['factor'] for u in h['why']['unweighted']], ['growth'])
+        self.assertIn('did not change the score', h['why']['unweighted'][0]['note'])
 
     def test_compare_absent_without_param(self):
         body, status = app.resolve_query({'borough': 'Wandsworth'})
@@ -307,7 +326,8 @@ class TrendsFeatureTests(unittest.TestCase):
         self.assertEqual(resp['statusCode'], 200)
         body = json.loads(resp['body'])
         self.assertEqual(body['summary']['boroughs'], 33)
-        self.assertEqual(body['currentVintage'], '2026-Q3')
+        self.assertEqual(body['currentVintage'], '2026-Q4')
+        self.assertEqual(body['previousVintage'], '2026-Q3')
         changes = body['changes']
         self.assertEqual(len(changes), 33)
         deltas = [abs(c['scoreChange']) for c in changes]
@@ -392,23 +412,37 @@ class TrendsFeatureTests(unittest.TestCase):
         # satisfy all four assertions below, so the subject was re-chosen from
         # that set rather than the assertions being softened to fit Ealing.
         #
+        #
+        # RE-AIMED Harrow -> Barking and Dagenham at the 2026-Q4 roll
+        # (2026-12-16), whose previous vintage is September, not May. Harrow's
+        # investor score now HOLDS at 5.0 (growth 3.9 -> 3.6 cancelled by the
+        # rest). Barking has the property the test needs, as Harrow had in
+        # August: its real trend crossed into negative (+1.4% -> -4.1%), growth
+        # 6.4 -> 4.0, score 6.2 -> 5.4. Measured the same day, 20 of 33 London
+        # boroughs satisfy the four assertions below; Barking moves most.
+        #
         # Under the investor view - the only persona that weights growth since
         # v3.3 - the explanation must say the score fell, name growth, and
         # disclose the scoring model.
-        harrow = self._investor_why('Harrow')
-        self.assertIn('fell', harrow['summary'])
-        self.assertIn('Growth', harrow['summary'])
+        barking = self._investor_why('Barking and Dagenham')
+        self.assertIn('fell', barking['summary'])
+        self.assertIn('Growth', barking['summary'])
         # The flat string must still disclose the model, not only the structured
         # form — a caller reading `explanation` alone should not lose it.
         # v3.4: the model is the 5.0 flat-market anchor plus the tail benchmark,
         # where v3.2 disclosed a floor at 0.
-        self.assertIn('flat market', harrow['summary'])
-        self.assertIn('steepest fall', harrow['summary'])
-        # Newham's price fell, so affordability improved even though the overall
-        # score dropped. The explanation must not flatten every factor into the
-        # same direction as the headline.
-        newham = self._investor_why('Newham')
-        afford = next(d for d in newham['drivers'] if d['factor'] == 'afford')
+        self.assertIn('flat market', barking['summary'])
+        self.assertIn('steepest fall', barking['summary'])
+        # A borough whose price fell, so affordability improved even though the
+        # overall score dropped. The explanation must not flatten every factor
+        # into the same direction as the headline.
+        # RE-AIMED Newham -> Brent at the 2026-Q4 roll (2026-12-16): against
+        # September, Newham's affordability no longer moves at 1dp, so it has no
+        # afford driver at all. Brent fell 567,223 -> 555,516, affordability
+        # 1.4 -> 1.5, while its investor score fell 4.8 -> 4.6. Newham's history
+        # below is kept as the record of the property under Q2.
+        brent = self._investor_why('Brent')
+        afford = next(d for d in brent['drivers'] if d['factor'] == 'afford')
         self.assertGreater(afford['change'], 0, 'affordability improved')
         # 9.5 -> 9.6 became 3.6 -> 3.8 at v5.0. Newham at GBP 403k was near the
         # cheap end of LONDON and is mid-table NATIONALLY, so the same borough
@@ -426,7 +460,8 @@ class TrendsFeatureTests(unittest.TestCase):
         # the national p95 ceiling FELL 732,271 -> 700,172 (the City of
         # London's average fell 8.7%), both lowering it against August. Its
         # price is still below Q2's, so it still rose against Q2: the property.
-        self.assertIn('3.6 → 3.9', afford['title'])
+        # Brent under October (2026-12-16), against September: 1.4 -> 1.5.
+        self.assertIn('1.4 → 1.5', afford['title'])
         self.assertTrue(any('price here fell' in st for st in afford['steps']), afford['steps'])
 
     def test_changes_publishes_weights_so_attribution_is_checkable(self):
@@ -474,12 +509,16 @@ class TrendsFeatureTests(unittest.TestCase):
         # Q2's -3.35%: the City of London (-14.6% -> -17.3%), Westminster
         # (-14.3% -> -18.5%) and Kensington and Chelsea (-13.8% -> -15.6%)
         # fell further.
+        # Under October (2026-12-16) the previous vintage is September, not May
+        # (the quarter key moved), and the mean fell again, -3.51% -> -3.74%.
         self.assertLess(m['meanTrendPct'], m['previousMeanTrendPct'])
-        self.assertEqual(m['previousFallingAreas'], 20)
+        # 20 while the previous vintage was May; 22 since it is September.
+        self.assertEqual(m['previousFallingAreas'], 22)
         # 21 under July; 22 under August (2026-10-22): Hounslow, Lewisham,
         # Southwark and Haringey turned negative, and Hillingdon, Merton and
-        # Richmond upon Thames reached 0.0% or better.
-        self.assertEqual(m['fallingAreas'], 22)
+        # Richmond upon Thames reached 0.0% or better. 22 under September;
+        # 28 under October (2026-12-16).
+        self.assertEqual(m['fallingAreas'], 28)
         # v5.2: the growth yardstick is the POOL's fastest real-terms riser,
         # and a London page may now name a borough outside London - qualified
         # with its city, so a reader can place it. Trafford, +6.3% real, July
@@ -493,8 +532,10 @@ class TrendsFeatureTests(unittest.TestCase):
         # Sunderland (Tyne and Wear) under September (2026-11-18): +4.7% real,
         # Calderdale having eased +4.4% -> +1.1%. Both vintages resolve to it;
         # London's best is Barking and Dagenham's +1.4%.
-        self.assertEqual(m['benchmarks']['strongestGrowthArea'], 'Sunderland (Tyne and Wear)')
-        self.assertEqual(m['previousBenchmarks']['strongestGrowthArea'], 'Sunderland (Tyne and Wear)')
+        # Hartlepool (Teesside) under October (2026-12-16): +5.1% real,
+        # Sunderland having eased +4.7% -> +2.3%. Both vintages resolve to it.
+        self.assertEqual(m['benchmarks']['strongestGrowthArea'], 'Hartlepool (Teesside)')
+        self.assertEqual(m['previousBenchmarks']['strongestGrowthArea'], 'Hartlepool (Teesside)')
         # ...and that "previous" Trafford figure is JULY's (Calderdale's
         # AUGUST figure since 2026-10-22): no city outside London is held at
         # the previous vintage. Audit I-1 (2026-09-25): the
@@ -546,8 +587,14 @@ class TrendsFeatureTests(unittest.TestCase):
     def test_why_shows_its_workings_for_relative_factors(self):
         # Growth and affordability are scored relative to other boroughs, so the
         # sum must be shown or a large swing looks arbitrary.
-        newham = self._investor_why('Newham')
-        growth = next(d for d in newham['drivers'] if d['factor'] == 'growth')
+        # RE-AIMED Newham -> Hackney at the 2026-Q4 roll (2026-12-16): against
+        # September, Newham's affordability no longer moves at 1dp, so it has no
+        # afford driver to show workings for. Hackney has both, in the falling
+        # tail (-9.1% real against Westminster's -20.6%, growth 3.5 -> 2.8;
+        # affordability 0.7 -> 0.8 on a price fall). Newham's notes below are its
+        # record under Q2.
+        hackney = self._investor_why('Hackney')
+        growth = next(d for d in hackney['drivers'] if d['factor'] == 'growth')
         # Names the benchmark and reproduces the arithmetic. What is asserted is
         # that BOTH appear, not which tail Newham happens to sit in.
         #
@@ -573,7 +620,7 @@ class TrendsFeatureTests(unittest.TestCase):
         # 'after' figure so the next vintage or deflator does not pin it again.
         self.assertIn(f'= {growth["after"]}', growth['workings'])
         self.assertIn('real terms', ' '.join(growth['steps']))
-        afford = next(d for d in newham['drivers'] if d['factor'] == 'afford')
+        afford = next(d for d in hackney['drivers'] if d['factor'] == 'afford')
         # = 9.6 became = 3.8 at v5.0, and the FORMULA behind it changed too:
         # min-max over the city cohort became a log scale against the national
         # p5-p95 band.
@@ -630,17 +677,21 @@ class TrendsFeatureTests(unittest.TestCase):
         moved."""
         barking = self._investor_why('Barking and Dagenham')
         growth = next(d for d in barking['drivers'] if d['factor'] == 'growth')
-        self.assertEqual(growth['previousRank'], 14)
+        # 14 (May's rank) until the 2026-Q4 roll (2026-12-16); since then the
+        # previous vintage is September, where Barking was 1st.
+        self.assertEqual(growth['previousRank'], 1)
         # 1st under June and July; 2nd under August (2026-10-22), because
         # Kingston upon Thames rose +0.2% -> +1.5% real and passed Barking,
         # which eased +2.1% -> +1.4%. Barking still moved 14th -> 2nd and the
         # steps still name both ranks, which is the property, so the subject
         # stays and its rank is re-pinned. 1st again under September
         # (2026-11-18): Kingston fell +1.5% -> -1.7% real while Barking held +1.4%.
-        self.assertEqual(growth['rank'], 1)
+        # 9th under October (2026-12-16), against September's 1st: Barking fell
+        # +1.4% -> -4.1% real. A DROP explained by rank, the docstring's case.
+        self.assertEqual(growth['rank'], 9)
         self.assertEqual(growth['rankOf'], 33)
         steps = ' '.join(growth['steps'])
-        self.assertIn('14th of 33 to 1st of 33', steps)
+        self.assertIn('1st of 33 to 9th of 33', steps)
 
     def test_why_explains_amplification_when_area_was_the_benchmark(self):
         """The main reason a big move looks extreme: the area WAS the yardstick.
@@ -833,7 +884,9 @@ class TrendsFeatureTests(unittest.TestCase):
         # (29, 31) again at the August roll (2026-10-22): K&C barely moved
         # (-16.7% -> -16.6% real) while Tower Hamlets eased -17.0% -> -16.1%
         # and passed it.
-        self.assertEqual((growth['previousRank'], growth['rank']), (29, 31))
+        # (31, 32) at the 2026-Q4 roll (2026-12-16), whose previous vintage is
+        # September, where K&C was already 31st; it slid one more place.
+        self.assertEqual((growth['previousRank'], growth['rank']), (31, 32))
 
         # And no borough may still publish the retired limitation as a caveat.
         body = json.loads(app.handle_changes({})['body'])
@@ -1117,8 +1170,9 @@ class CalcScoreTests(unittest.TestCase):
         self.assertEqual(result['components']['live'], 7.8)
         # 660000 under the May vintage; 680105 under June; 686076 under July;
         # 694210 under August (2026-10-22), the August HPI roll's Wandsworth
-        # average (+1.2%); 692067 under September (2026-11-18), down 0.3%.
-        self.assertEqual(result['context']['avgPriceGbp'], 692067)
+        # average (+1.2%); 692067 under September (2026-11-18), down 0.3%;
+        # 683911 under October (2026-12-16), down 1.2%.
+        self.assertEqual(result['context']['avgPriceGbp'], 683911)
         self.assertEqual(result['context']['noiseImpactBand'], 'moderate')
 
     def test_growth_clamped_to_scale(self):

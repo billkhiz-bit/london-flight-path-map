@@ -192,6 +192,10 @@ Or just describe what you need, I have full context of this project.
 - **Monthly HPI roll**: `sh scripts/deploy_hpi_roll.sh` (stops at the SAM changeset for review; after executing it,
   `--after-backend` ships web, area, meta and open data: audit M-12, 2026-11-19); it must move `SNAPSHOT_VINTAGE_LABEL`,
   `CPIH_12M_PCT[current]` and `SNAPSHOT_CPIH_PCT` together (`build_hpi_prices.py --check --all` reds otherwise).
+  A month that LEAVES the quarter (October, January, April, July HPI) moves the KEY too: `SNAPSHOT_VINTAGE` to its
+  calendar quarter, `PREVIOUS_VINTAGE` to the old one, a `CPIH_12M_PCT` entry for the new key, then `--write-previous`
+  (London's previous table from HPI for the old quarter's LAST month, never a copy of the current table); `check_quarter`
+  reds on any step missed (2026-12-16, first used for 2026-Q4; `tests/test_hpi_quarter.py`).
 - **DEFRA Round 4 maps 2021, a COVID year.** Never apply an estimated correction for it.
 - **DEFRA's air maps come from CMAQ-Urban since the 2025 year, published on GOV.UK as GIS** (2026-12-01; PCM on uk-air
   until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them

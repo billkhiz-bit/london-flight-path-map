@@ -86,4 +86,6 @@ echo "-- the worked example's postcode, live:"
 curl -s "https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/v1/score?postcode=SW11+1AA" \
   -H "x-api-key: ${SKY_SCORE_FREE_TIER_KEY:-}" | python -c "import sys,json; b=json.load(sys.stdin); print({k:b.get(k) for k in ('score','components','methodologyVersion')}); print({k:b['context'].get(k) for k in ('avgPriceGbp','priceTrendPct','priceTrendRealPct','inflationPct')})"
 echo
-echo "Expect: score 5.0, afford 0.3, growth 3.2, avgPriceGbp 686076, priceTrendPct -5.5, priceTrendRealPct -8.3, inflationPct 3.1 (METHODOLOGY s6)."
+# The expected figures are METHODOLOGY s6's, which every roll re-derives: never type them here (this line quoted the
+# July roll's until 2026-12-16, so every later roll printed a stale "Expect").
+echo "Expect: the figures in METHODOLOGY s6's worked example (avgPrice, trend, trendReal, CPIH, the score and its parts)."

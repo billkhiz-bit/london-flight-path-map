@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-16 - House prices updated to October 2026
+
+- **Prices and price trends now come from HM Land Registry's October 2026 House Price Index**, published today, for every
+  UK council area we cover, on the site, the area pages and the API. Growth is still scored after inflation, now ONS
+  CPIH for October (3.7%).
+- **"Compared with the previous quarter" now means October against September** for London: October is the first month
+  of a new quarter, so the previous quarter is the one that ended in September.
+- Most scores do not move: under the default profile 12 of 97 change, each by 0.1. The investor profile, which weights
+  price growth, moves on 63.
+- The worked example in the methodology (SW11 1AA) was worked through again: still 5.1.
+
 ## 2026-12-14 - On a phone held upright, one top bar and the map above the answer
 
 - **On a phone held upright, the full map has one top bar on every tab**: the city on the left, then the search. The

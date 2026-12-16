@@ -1393,7 +1393,8 @@ A real end-to-end calculation at **methodology v5.1**, using `SW11 1AA`
 (Battersea, in the London Borough of Wandsworth). Every figure below was taken
 from the live API on 2026-09-07 and re-derived from the engine; the growth
 working and the persona table were re-derived for v5.1 on 2026-09-15, and every
-price, growth and score figure again at the September 2026 HPI roll (2026-11-18).
+price, growth and score figure again at the September 2026 HPI roll (2026-11-18) and
+the October 2026 roll (2026-12-16).
 
 > **This section is now GATED.** `scripts/check_worked_example.py` re-derives
 > every number here from `backend/lambdas/score/app.py` and fails if any of them
@@ -1426,9 +1427,9 @@ Wandsworth's scored inputs, as `CITIES['london']['boroughs']['Wandsworth']`
 holds them:
 
 ```
-avgPrice:             692067      # HM Land Registry UK HPI, 2026-09 vintage
-trend:                -5.2        # annualised %, same source (nominal)
-trendReal:            -8.5        # v5.1: after CPIH of 3.6% for September 2026 (ONS L55O)
+avgPrice:             683911      # HM Land Registry UK HPI, 2026-10 vintage
+trend:                -4.7        # annualised %, same source (nominal)
+trendReal:            -8.1        # v5.1: after CPIH of 3.7% for October 2026 (ONS L55O)
 p8:                   0.49        # DfE Key Stage 4 Progress 8, 2023/24 Revised
 crimeRate:            76.6        # ONS Table C4, offences per 1,000 (year ending June 2026)
 transport:            'good'      # NaPTAN, share of postcodes within 800 m
@@ -1456,12 +1457,12 @@ carries `measuredAtLocation: true` here, meaning READ AT this postcode rather th
 
 **Affordability = 0.1.** Log scale against the NATIONAL price band (§4.2) since
 methodology v5.0, not the London cohort: the 5th and 95th percentiles of all 97
-borough medians in the sterling pool, `p5 = 159,341`, `p95 = 700,172`:
+borough medians in the sterling pool, `p5 = 161,589`, `p95 = 691,182`:
 
 ```
-afford = ln(700,172 / 692,067) / ln(700,172 / 159,341) x 10
-       = 0.01164 / 1.48028 x 10
-       = 0.0787...
+afford = ln(691,182 / 683,911) / ln(691,182 / 161,589) x 10
+       = 0.01058 / 1.45334 x 10
+       = 0.0728...
        -> 0.1
 ```
 
@@ -1471,7 +1472,7 @@ Wandsworth's affordability then stayed 0.3. A new city always moves the national
 band; that is the anchor doing what §4.2 says.)
 
 This is the figure that moves most at v5.0, and the direction is the point.
-Wandsworth's GBP 692,067 is mid-table among 33 London boroughs and under the
+Wandsworth's GBP 683,911 is mid-table among 33 London boroughs and under the
 old within-city scale scored **6.5**; it sits just under the national 95th
 percentile and scores **0.1**. Nothing about Wandsworth changed - it is now
 priced against the country rather than against its neighbours. Its within-city
@@ -1486,35 +1487,37 @@ boroughs whose own price moved most. At the July vintage it read 0.3 from GBP
 686,076 against 159,100 to 716,131; the August roll raised Wandsworth 1.2% and
 the band's top 2.3%, so the figure rose 0.285 -> 0.350 and still published 0.3.
 The September roll lowered Wandsworth 0.3% and the band's top 4.4%, to within
-1.2% of Wandsworth's own price, so the figure fell 0.350 -> 0.079 and publishes 0.1.)
+1.2% of Wandsworth's own price, so the figure fell 0.350 -> 0.079 and publishes 0.1.
+The October roll lowered Wandsworth 1.2% and the band's top 1.3%, and raised its foot
+1.4%, so the figure fell 0.079 -> 0.073 and still publishes 0.1.)
 
-**Growth = 3.0.** Real-terms trend first (§4.3): `((1 − 0.052) / (1 + 0.036) − 1) × 100 = −8.49 → −8.5`.
+**Growth = 3.0.** Real-terms trend first (§4.3): `((1 − 0.047) / (1 + 0.037) − 1) × 100 = −8.10 → −8.1`.
 Then the dual anchor against the STERLING POOL's REAL-terms extremes (§4.3,
-methodology v5.2 - every one of the 94 boroughs in the pool, not the London
-cohort): `min = -21.3` (Westminster), `max = 4.7` (Sunderland, Tyne and
-Wear); Wandsworth is falling, so it is scaled against the steepest fall:
+methodology v5.2 - every one of the 97 boroughs in the pool, not the London
+cohort): `min = -20.6` (Westminster), `max = 5.1` (Hartlepool, Teesside);
+Wandsworth is falling, so it is scaled against the steepest fall:
 
 ```
-growth = 5 - (-8.5 / -21.3) x 5
-       = 5 - 1.995
-       = 3.005
+growth = 5 - (-8.1 / -20.6) x 5
+       = 5 - 1.966
+       = 3.034
        -> 3.0
 ```
 
 Westminster is both London's and the pool's steepest faller, so for a
 falling London borough v5.2 changes nothing in this arithmetic; a RISING London
-borough is scaled against Sunderland's +4.7% rather than London's own leader,
-and a rising Teesside borough against the same +4.7% rather than its own city's
-leader - which is the point (§4.3). The within-city standing is
-published beside the score as `context.growthRankInCity`, 24 of 33 for
-Wandsworth.
+borough is scaled against Hartlepool's +5.1% rather than London's own leader,
+and so is a rising borough in Manchester or Bristol - which is the point (§4.3).
+The within-city standing is published beside the score as
+`context.growthRankInCity`, 23 of 33 for Wandsworth.
 
-(Nominal, this would be 3.6 from −5.2% against a nominal pool of −18.5 to
-+8.5. The 0.6 the borough loses is inflation. Wandsworth's own real trend did
+(Nominal, this would be 3.7 from −4.7% against a nominal pool of −17.7 to
++9.0. The 0.6 of a point the borough loses (3.67 to 3.03) is inflation. Wandsworth's own real trend did
 not move between July and August (−8.3% both); its growth fell 3.2 -> 2.6
 because the fall it is scaled against eased, Westminster's −23.1% giving way
 to the City of London's −17.3%. In September it fell to −8.5% and its growth
-ROSE 2.6 -> 3.0, because Westminster, at −21.3%, is the steepest fall again. At the June vintage, under the London cohort,
+ROSE 2.6 -> 3.0, because Westminster, at −21.3%, is the steepest fall again. In October it eased to
+−8.1% and Westminster to −20.6%, so growth held at 3.0 (3.005 -> 3.034). At the June vintage, under the London cohort,
 the real figure was 3.6, from −7.8% against −27.4 to +1.5.)
 
 Growth carries **weight 0.00** in every persona but `investor` (§5.1), so it
@@ -1590,7 +1593,8 @@ The August 2026 roll moved growth 3.2 -> 2.6 and the total not at all. The Octob
 year ending June 2026, moved Wandsworth's rate 76.4 -> 76.6 and its crime sub-score 8.24 -> 8.23;
 liveability stayed 7.8. The September 2026 roll moved affordability 0.3 -> 0.1 and the total
 5.1 -> 5.0: the engine weights the unrounded 0.079, so the total is 5.043. The December 2026 air roll, to DEFRA's
-CMAQ-Urban 2025, moved `env` 6.209 -> 6.404, and the engine's unrounded total 5.043 -> 5.070: 5.1 again.)
+CMAQ-Urban 2025, moved `env` 6.209 -> 6.404, and the engine's unrounded total 5.043 -> 5.070: 5.1 again.
+The October 2026 HPI roll moved affordability 0.079 -> 0.073 and left the unrounded total at 5.0696: 5.1 still.)
 
 ### Step 5, Verification against the live API
 
@@ -1603,10 +1607,10 @@ GET /v1/score?postcode=SW11+1AA
      "weights":    { "quiet": 0.32, "afford": 0.27, "growth": 0.00,
                      "live": 0.27, "env": 0.14 },
      "context": {
-       "avgPriceGbp": 692067,
-       "priceTrendPct": -5.2,
-       "priceTrendRealPct": -8.5,
-       "inflationPct": 3.6,
+       "avgPriceGbp": 683911,
+       "priceTrendPct": -4.7,
+       "priceTrendRealPct": -8.1,
+       "inflationPct": 3.7,
        "growthBasis": "real",
        "priceRankInCity": { "rank": 28, "of": 33 },
        "noiseImpactBand": "moderate",
@@ -1651,24 +1655,24 @@ after, so the honest contrast is three unrounded inputs against five.)
 
 ### Comparison: same postcode, every persona
 
-All eight re-derived from the engine at the September 2026 roll (2026-11-18),
+All eight re-derived from the engine at the October 2026 roll (2026-12-16),
 with the live raster reading for `quiet`, and each reproduces from the
 components above under its own weights:
 
 | Persona | q / a / g / l / e | Score | Why it differs |
 |---|---|---|---|
-| `balanced` | 0.32 / 0.27 / 0.00 / 0.27 / 0.14 | **5.0** | Default |
+| `balanced` | 0.32 / 0.27 / 0.00 / 0.27 / 0.14 | **5.1** | Default |
 | `commuter` | 0.21 / 0.30 / 0.00 / 0.35 / 0.14 | **5.0** | Liveability at 0.35 offsets the 0.30 on a 0.1 affordability |
-| `family` | 0.18 / 0.18 / 0.00 / 0.46 / 0.18 | **5.9** | Joint highest: liveability at 0.46, and excellent healthcare |
-| `firsttime` | 0.16 / 0.43 / 0.00 / 0.27 / 0.14 | **4.0** | Affordability at 0.43, and 0.1 is all but the national floor |
-| `investor` | 0.09 / 0.26 / 0.34 / 0.17 / 0.14 | **3.8** | Lowest: the only persona weighting growth, and the real trend is -8.5% |
-| `laterlife` | 0.36 / 0.14 / 0.00 / 0.32 / 0.18 | **5.9** | Joint highest: quiet-leaning and the lightest affordability weight |
-| `quietlife` | 0.48 / 0.19 / 0.00 / 0.19 / 0.14 | **5.4** | Nearly half the weight on a 6.4 |
+| `family` | 0.18 / 0.18 / 0.00 / 0.46 / 0.18 | **5.9** | Second highest: liveability at 0.46, and excellent healthcare |
+| `firsttime` | 0.16 / 0.43 / 0.00 / 0.27 / 0.14 | **4.1** | Affordability at 0.43, and 0.1 is all but the national floor |
+| `investor` | 0.09 / 0.26 / 0.34 / 0.17 / 0.14 | **3.8** | Lowest: the only persona weighting growth, and the real trend is -8.1% |
+| `laterlife` | 0.36 / 0.14 / 0.00 / 0.32 / 0.18 | **6.0** | Highest: quiet-leaning and the lightest affordability weight |
+| `quietlife` | 0.48 / 0.19 / 0.00 / 0.19 / 0.14 | **5.5** | Nearly half the weight on a 6.4 |
 | `renter` | 0.26 / 0.30 / 0.00 / 0.30 / 0.14 | **4.9** | Sits between firsttime and balanced |
 
-> This table was stale from v5.0 (2026-09-09) until 2026-09-15: it still carried the pre-v5.0 within-city affordability of 6.5, so every row was about 1.7 too high while the block above it said 5.0. Re-derived from the engine's own rounding with the five components above; it is not yet gated. It was stale again from the 2026-10-01 air-quality roll (+0.1 on seven rows; `balanced` read 5.0 beside step 4's 5.1) until the August roll re-derived all eight. Its closing line said "1.2 points" from before v5.0 until 2026-11-18; the spread was 2.3 at August.
+> This table was stale from v5.0 (2026-09-09) until 2026-09-15: it still carried the pre-v5.0 within-city affordability of 6.5, so every row was about 1.7 too high while the block above it said 5.0. Re-derived from the engine's own rounding with the five components above; it is not yet gated. It was stale again from the 2026-10-01 air-quality roll (+0.1 on seven rows; `balanced` read 5.0 beside step 4's 5.1) until the August roll re-derived all eight. Its closing line said "1.2 points" from before v5.0 until 2026-11-18; the spread was 2.3 at August. It was stale a third time from the 2026-12-01 air roll (`balanced` read 5.0 beside step 4's 5.1) until the October roll re-derived all eight; four rows rose 0.1 across the two rolls.
 
-The spread is **2.1 points on one postcode**, entirely from weighting. That is
+The spread is **2.2 points on one postcode**, entirely from weighting. That is
 the persona system doing its job, and it is why a single headline number is
 always published alongside the weights that produced it.
 
@@ -2094,7 +2098,7 @@ York keeps its curated FEMA-derived flood bands for the same reason.
 
 ### Data refresh policy
 
-The API uses an **embedded snapshot** of structural inputs (price band averages, crime rates, school quality categorisations) for the supported boroughs. Price and trend data: **2026-Q3** (July 2026 UK HPI, published 16 September 2026, applied the same day; 177 of the twelve cities' price/trend fields moved, gated by `build_hpi_prices.py --check --all` going to 0 disagreements across all 12 cities and both holders. The quarter key was first filled by the June 2026 release on 2026-08-25 and refreshed in place by July: HMLR publishes monthly, the comparison is quarterly, so a roll inside a quarter moves the numbers and the month label under the same key). Previous quarter for `?compare=previous`: 2026-Q2 (May). School, crime, transport, healthcare classifications: 2026-Q1, next due at the annual refresh. Refresh policy:
+The API uses an **embedded snapshot** of structural inputs (price band averages, crime rates, school quality categorisations) for the supported boroughs. Price and trend data: **2026-Q4** (October 2026 UK HPI, published 16 December 2026, applied the same day, gated by `build_hpi_prices.py --check --all` going to 0 disagreements across all 13 cities and both holders. October's release is the first to fill the 2026-Q4 key; November's and December's will refresh it in place: HMLR publishes monthly, the comparison is quarterly, so a roll inside a quarter moves the numbers and the month label under the same key). Previous quarter for `?compare=previous`: 2026-Q3 (September, the last month rolled into it, on 2026-11-18). School, crime, transport, healthcare classifications: 2026-Q1, next due at the annual refresh. Refresh policy:
 
 - **Annual full refresh** of school, crime, transport, healthcare classifications, aligned with ONS data publication
 - **Quarterly partial refresh** of price and trend data when material movement (≥3% change in cohort min/max) is observed
@@ -2417,6 +2421,7 @@ A city that is scoreable but has no provenance entry is a test failure (`test_ev
 
 ## 20. Changelog
 
+- **2026-12-16 (no version change)**, **monthly vintage roll to October 2026 HPI, all thirteen UK cities, the first roll since June to move the quarter key (2026-Q3 -> 2026-Q4).** `avgPrice`/`trend` moved to HPI 2026-10 in BOTH holders (87 of 97 prices, 91 of 97 trends; 178 fields past the check's tolerance), the deflator to ONS CPIH for October (3.7%, from September's 3.6%); every area page, `/how-it-works/` and the open-data CSV were rebuilt and §6 re-derived from the engine. `SNAPSHOT_VINTAGE` is now `2026-Q4` and `PREVIOUS_VINTAGE` `2026-Q3`, so London's `?compare=previous` and `/v1/changes` explain September-to-October movement: the previous table is September's HPI, written from HPI by `build_hpi_prices.py --write-previous`, never copied, and `check_quarter` (inside `--check`) fails on a key, previous key, previous table or deflator left behind. Effects: `balanced` moves 12 of 97 scores by 0.1 (7 up, among them Hounslow 3.4 -> 3.5; 5 down, among them Merton 6.0 -> 5.9; 50 affordability and 85 growth components moved); `investor` moves 63 of 97, the largest Kirklees 7.9 -> 6.9 and Sunderland 8.7 -> 7.8. The national band moved 159,341-700,172 -> 161,589-691,182. The pool's growth anchors: the steepest real fall is still Westminster's (-21.3% -> -20.6%), the fastest rise is now Hartlepool's +5.1% (Sunderland's +4.7% in September). §6's Wandsworth: affordability 0.079 -> 0.073, growth 3.005 -> 3.034, the total 5.1 unchanged; its persona table, stale since the 1 December air roll, re-derived. *Effect on scores:* the roll's only.
 - **2026-12-01 (data, no version change)**, **Air quality rolled to DEFRA's 2025 maps, which come from a new model, CMAQ-Urban, not PCM.** (1) *What changed at DEFRA:* for the 2025 compliance assessment DEFRA replaced its PCM model with CMAQ-Urban ("a new, more advanced national model", its full technical report still to come) and published the 1 km maps on GOV.UK as GIS downloads, not on uk-air as CSVs; uk-air's 2025 file stayed 404, which our freshness check read as "not published" from 9 October to 1 December. `scripts/convert_defra_air_gis.py` now converts the GOV.UK files into the same CSVs, on each pollutant's own 2024 grid (NO2 254,905 cells, PM2.5 254,904; the 2025 files' 157,578 cells off our grid are left out), and `scripts/check_air_quality_vintage.py` asks GOV.UK. (2) *Checked before rolling:* against DEFRA's own AURN background monitors (at least 75% capture), each model in its own year, CMAQ-Urban 2025 fits at least as well as PCM 2024 did: NO2 mean absolute error 1.63 vs 2.12 µg/m³ (74 and 75 sites), correlation 0.92 vs 0.89; PM2.5 0.77 vs 0.81, correlation 0.70 vs 0.54. In London PCM 2024 read background NO2 +2.07 µg/m³ high on average (8 sites; Bloomsbury 30.7 against 22.5 measured), CMAQ-Urban 2025 -0.31. Across all background sites the map's change matches the measured one (NO2 +6% mapped, +5% measured; PM2.5 +12%, +14%). (3) *Effects:* city NO2 falls (London's borough mean 18.8 -> 15.7) and many rural and suburban squares rise, PM2.5 rises almost everywhere; 22 air bands move (3 poor -> moderate, 17 good -> moderate, 2 moderate -> good); `env` moves on 75 of 97 UK boroughs and the `balanced` score on 21, each by 0.1 (9 up, among them Southwark 5.5 -> 5.6; 12 down, among them North Somerset 5.0 -> 4.9); §6's Wandsworth: ratio 1.89 -> 1.76, `env` 6.2 -> 6.4, total 5.0 -> 5.1. The monitors beside the model moved to 2025 too (`fetch_aurn.py`, pinned to the same year). The source line names the model, "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025"; the API's source id stays `defra-pcm` so that no caller's code breaks. *Effect on scores:* as above; the method did not change.
 - **2026-11-18 (no version change)**, **monthly vintage roll to September 2026 HPI, all thirteen UK cities, the third roll inside a quarter.** `avgPrice`/`trend` moved to HPI 2026-09 in BOTH holders (84 of 97 prices, 97 of 97 trends), the deflator to ONS CPIH for September (3.6%, from August's 3.3%); every area page, `/how-it-works/` and the open-data CSV were rebuilt and §6 re-derived from the engine. The quarter key stays `2026-Q3` and the previous snapshot May. Effects: `balanced` moves 36 of 97 scores by 0.1; `investor` moves 71 of 97, the largest Calderdale 8.3 -> 7.0. The national p95 fell 732,271 -> 700,172: it interpolates between the fifth and sixth dearest of 97, the City of London (726,633 -> 663,585) left the top six and Hammersmith and Fulham fell 754,825 -> 732,590, so Wandsworth, now the sixth, reads 0.1 for affordability. The pool's growth anchors moved: steepest real fall Westminster's -21.3% (the City of London's -17.3% in August), fastest rise Sunderland's +4.7% (Calderdale's +4.4%). §6 also corrects two lines no gate reads: the persona spread (it said 1.2 points; it was 2.3 at August and is 2.1 now) and the verification block's `methodologyVersion` (it said 5.1; the API says 5.7). *Tests:* `CompositeRenormalisationTests` rebuilt each score from the ROUNDED published components, a proxy the engine does not use (it weights quiet, afford and growth unrounded); this roll put City of London `quietlife`'s rounded components on exactly 5.05 while the engine's total is 5.0429, published 5.0 by the API and the site alike (all 1,128 borough-persona pairs compared). The weighting moved into `weighted_total()` unchanged (1,368 full results compared before and after, 0 differ) and the test reads the engine's own total from it; a constructed tie keeps it able to go red, and a mutated rescale turns it red. *Effect on scores:* the roll's only.
 - **2026-11-01 (no version change)**, **the COVID-year comparison rolled to the CAA's 2025 Heathrow contours.** ERCD Report 2601 (August 2026, Table 12) replaces ERCD 2501's 2024 figures in `scripts/measure_covid_understatement.py`: the 55 dB Lden area 148.4 → **142.4 km²** (the CAA attributes the 4% fall to quieter types and more easterly operation, 37% against 27%), so DEFRA's 2021 map (75.6 km², re-measured, unchanged) is **1.9x** smaller, still about half. The other levels: 60 dB 59.0, 65 dB 21.4, 70 dB 7.0, 75 dB 2.7 km². The JSON's CAA keys lost their year (`caa_km2`, `caa_year`), so the next edition is a change to the script alone; `--check` now also fails a JSON written for another edition, and `--verify-caa` a PDF whose Table 12 is titled for another year (both proven red). *Effect on scores:* none; the ratio is a caveat, never a correction (rule below).

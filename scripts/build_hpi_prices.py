@@ -36,6 +36,7 @@ Usage
     python scripts/build_hpi_prices.py --check --city london
     python scripts/build_hpi_prices.py --check --all
     python scripts/build_hpi_prices.py --emit --city westmidlands
+    python scripts/build_hpi_prices.py --write-previous   # when the quarter key moves
 
 `--check` compares what the score Lambda holds against HPI and exits non-zero on
 drift, so it can sit in preflight. `--emit` prints a paste-ready borough block
@@ -54,6 +55,7 @@ not a failure, because a roll is a deliberate step (HANDOVER.md s0).
 from __future__ import annotations
 
 import argparse
+import ast
 import calendar
 import csv
 import re
@@ -63,7 +65,7 @@ import urllib.request
 from pathlib import Path
 
 # The vintage the registry claims, in CITY_PROVENANCE and in CLAUDE.md.
-DEFAULT_VINTAGE = "2026-09-01"  # September 2026 UK HPI, rolled 2026-11-18
+DEFAULT_VINTAGE = "2026-10-01"  # October 2026 UK HPI, rolled 2026-12-16 (the quarter key's move to 2026-Q4)
 # One cache file PER VINTAGE. It was a single `data/hpi-average-prices.csv`
 # for every vintage until 2026-09-14 (audit M26): fetch() returned early on
 # any existing file, so `--vintage 2026-07` against a June cache could only
@@ -444,7 +446,7 @@ def check_vintage_words(vintage: str) -> int:
         print("      Every UK sourceBreakdown.afford is derived from this constant at runtime.")
         return 1
     print(f"provenance constant: SNAPSHOT_VINTAGE_LABEL = {label!r}")
-    return check_cpih(text, label)
+    return check_cpih(text, label) + check_quarter(text, label)
 
 
 def check_cpih(text: str, label: str) -> int:
@@ -486,6 +488,175 @@ def check_cpih(text: str, label: str) -> int:
         print(f"FAIL: CPIH_12M_PCT[{vintage!r}] is {held}; ONS L55O for {label} is {published}.")
         return 1
     print(f"deflator: CPIH_12M_PCT[{vintage!r}] = {held} == ONS L55O for {label}")
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# THE QUARTER KEY AND THE PREVIOUS TABLE (2026-12-13, for the October 2026
+# roll: the first to move the key since June's, 2026-08-25)
+# ---------------------------------------------------------------------------
+# `/v1/changes` and `?compare=previous` compare SNAPSHOT_VINTAGE with
+# PREVIOUS_VINTAGE, scoring the previous one from LONDON_PREVIOUS_PT. Moving
+# the key was three steps written down only in a memory file, and each one
+# failed silently: a key left behind calls five months "this quarter"; a
+# previous key left behind names the baseline's quarter wrongly; a previous
+# table left on its old values (the trap the memory file warned of) compares
+# the new month with a baseline two quarters old. Nothing went red for any of
+# them. `check_quarter` makes each one red. `--write-previous` fills the table
+# from HM Land Registry's own file for the month that stands for the previous
+# quarter, never from whatever the current table holds, so the order of the
+# roll's steps no longer matters.
+PREVIOUS_MARKER = "LONDON_PREVIOUS_PT = {"
+
+
+def quarter_key(year: int, month: int) -> str:
+    """'2026-Q4' for October 2026: the calendar quarter of an HPI month."""
+    return f"{year}-Q{(month - 1) // 3 + 1}"
+
+
+def quarter_before(key: str) -> str:
+    year, q = (int(part) for part in key.split("-Q"))
+    return f"{year - 1}-Q4" if q == 1 else f"{year}-Q{q - 1}"
+
+
+def quarter_end_vintage(key: str) -> str:
+    """The HPI month that stands for a FINISHED quarter: its last month, the
+    one live when the key moved on ('2026-Q3' -> '2026-09-01').
+
+    History is the one exception: 2026-Q2 is held as MAY, because June's roll
+    moved the key to 2026-Q3 a month early. This check would read that table
+    against June and fail, so it landed with the move to 2026-Q4, after which
+    no key reaches 2026-Q2 again."""
+    year, q = (int(part) for part in key.split("-Q"))
+    return f"{year}-{q * 3:02d}-01"
+
+
+def _label_month(label: str) -> tuple[int, int]:
+    name, year = label.split()
+    return int(year), list(calendar.month_name).index(name)
+
+
+def _ons_cpih(label: str) -> float:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from cost_real_growth import cpih_for
+    return cpih_for(label)
+
+
+def previous_table(text: str) -> dict[str, dict]:
+    """LONDON_PREVIOUS_PT as the Lambda's source text holds it. Read as a
+    literal, not executed: the block is plain data."""
+    lo, hi = _block_span(text, PREVIOUS_MARKER)
+    return ast.literal_eval(text[lo : hi + 1])
+
+
+def check_quarter(text: str, label: str, load=None, cpih=None) -> int:
+    """The quarter key, the previous key, the previous table and the previous
+    deflator all agree with the month the label names. Returns the number of
+    failures. `load` and `cpih` are the HPI and ONS readers (tests pass their
+    own)."""
+    load = load or load_hpi
+    cpih = cpih or _ons_cpih
+    m_v = re.search(r"^SNAPSHOT_VINTAGE\s*=\s*'([^']+)'", text, re.MULTILINE)
+    m_p = re.search(r"^PREVIOUS_VINTAGE\s*=\s*'([^']+)'", text, re.MULTILINE)
+    if not (m_v and m_p):
+        print("FAIL: SNAPSHOT_VINTAGE or PREVIOUS_VINTAGE not found in app.py.")
+        return 1
+    key, prev = m_v.group(1), m_p.group(1)
+    want = quarter_key(*_label_month(label))
+    if key != want:
+        print(f"FAIL: SNAPSHOT_VINTAGE is {key!r}, but {label} falls in {want}.")
+        print("      /v1/changes calls the gap between the two keys 'this quarter'. Moving the key")
+        print(f"      is the quarter roll: SNAPSHOT_VINTAGE = {want!r}, PREVIOUS_VINTAGE = {key!r},")
+        print("      a CPIH_12M_PCT entry for the new key, then --write-previous.")
+        return 1
+    if prev != quarter_before(key):
+        print(f"FAIL: PREVIOUS_VINTAGE is {prev!r}; the quarter before {key} is {quarter_before(key)}.")
+        return 1
+
+    vintage = quarter_end_vintage(prev)
+    hpi = load(vintage)
+    held = previous_table(text)
+    lads = CITY_LADS["london"]
+    stale = [f"{name}: not in the table" for name in lads if name not in held]
+    stale += [f"{name}: not a London borough" for name in held if name not in lads]
+    for name, code in lads.items():
+        have, row = held.get(name), hpi.get(code)
+        if have is None:
+            continue
+        if not row or row["price"] is None or row["trend"] is None:
+            stale.append(f"{name}: no HPI {vintage[:7]} row for {code}")
+        elif (abs(have["avgPrice"] - row["price"]) > PRICE_TOLERANCE
+              or abs(have["trend"] - row["trend"]) > TREND_TOLERANCE):
+            stale.append(f"{name}: table {have['avgPrice']:,} / {have['trend']}%, "
+                         f"HPI {row['price']:,.0f} / {row['trend']}%")
+    if stale:
+        print(f"FAIL: LONDON_PREVIOUS_PT is not HPI {vintage[:7]}, the month that stands for {prev}:")
+        for line in stale[:6]:
+            print(f"      {line}")
+        if len(stale) > 6:
+            print(f"      ... and {len(stale) - 6} more")
+        print("      Run --write-previous. A stale baseline reports movement that never happened.")
+        return len(stale)
+    print(f"previous quarter: LONDON_PREVIOUS_PT == HPI {vintage[:7]} for {prev} ({len(lads)} boroughs)")
+
+    # The previous vintage is deflated by ITS month (previous_dataset()), so
+    # its entry must be that month's rate, not the one before the key moved.
+    m_t = re.search(r"^CPIH_12M_PCT\s*=\s*\{(.*?)^\}", text, re.MULTILINE | re.DOTALL)
+    entries = dict(re.findall(r"'([^']+)':\s*(-?[\d.]+)", m_t.group(1))) if m_t else {}
+    if prev not in entries:
+        print(f"FAIL: CPIH_12M_PCT has no entry for PREVIOUS_VINTAGE {prev!r}; ?compare=previous deflates by it.")
+        return 1
+    prev_label = f"{calendar.month_name[int(vintage[5:7])]} {vintage[:4]}"
+    held_cpih = float(entries[prev])
+    try:
+        published = cpih(prev_label)
+    except SystemExit as exc:
+        print(f"INCONCLUSIVE: CPIH entry for {prev} is {held_cpih} but the ONS series could not be read ({exc}).")
+        return 0
+    except Exception as exc:  # noqa: BLE001 - network or parse; the entry's presence is already enforced
+        print(f"INCONCLUSIVE: CPIH entry for {prev} is {held_cpih} but the ONS series could not be read ({exc!r}).")
+        return 0
+    if abs(held_cpih - published) > 0.05:
+        print(f"FAIL: CPIH_12M_PCT[{prev!r}] is {held_cpih}; ONS L55O for {prev_label} is {published}.")
+        return 1
+    print(f"deflator: CPIH_12M_PCT[{prev!r}] = {held_cpih} == ONS L55O for {prev_label}")
+    return 0
+
+
+def write_previous(path: Path = SCORE_APP, load=None) -> int:
+    """Rewrite LONDON_PREVIOUS_PT from HPI for the month that stands for
+    PREVIOUS_VINTAGE. Returns the number of boroughs it could not fill, and
+    then writes nothing.
+
+    HPI's own figures, not a copy of the current table: `--write` leaves a
+    price within PRICE_TOLERANCE alone, so the table it leaves can sit a few
+    hundred pounds off the month it is credited to (at September 2026, Barnet
+    by £27 and Waltham Forest by £299). The previous vintage is the PUBLISHED
+    month, and a copy would only be right if taken before `--write` ran."""
+    load = load or load_hpi
+    text = path.read_text(encoding="utf-8")
+    m_p = re.search(r"^PREVIOUS_VINTAGE\s*=\s*'([^']+)'", text, re.MULTILINE)
+    if not m_p:
+        print("FAIL: PREVIOUS_VINTAGE not found.", file=sys.stderr)
+        return 1
+    vintage = quarter_end_vintage(m_p.group(1))
+    hpi = load(vintage)
+    lads = CITY_LADS["london"]
+    lines, missing = [], []
+    for name in sorted(lads):
+        row = hpi.get(lads[name])
+        if not row or row["price"] is None or row["trend"] is None:
+            missing.append(name)
+            continue
+        # `+ 0.0` turns a -0.0 from round() into 0.0.
+        lines.append(f"    {name!r}: {{'avgPrice': {row['price']:.0f}, 'trend': {row['trend'] + 0.0}}},")
+    if missing:
+        print(f"No HPI {vintage[:7]} row for {', '.join(missing)}; nothing written.", file=sys.stderr)
+        return len(missing)
+    lo, hi = _block_span(text, PREVIOUS_MARKER)
+    path.write_text(text[:lo] + "{\n" + "\n".join(lines) + "\n" + text[hi:], encoding="utf-8", newline="")
+    print(f"Wrote LONDON_PREVIOUS_PT from HPI {vintage[:7]} for {m_p.group(1)} ({len(lines)} boroughs). "
+          "Re-run --check.")
     return 0
 
 
@@ -839,10 +1010,16 @@ def main() -> int:
     ap.add_argument("--emit", action="store_true", help="print a paste-ready borough block")
     ap.add_argument("--write", action="store_true", help="correct `trend` in BOTH holders from HPI")
     ap.add_argument("--vintage", default=DEFAULT_VINTAGE, help=f"HPI month, default {DEFAULT_VINTAGE}")
+    ap.add_argument(
+        "--write-previous", action="store_true",
+        help="the quarter roll: rewrite LONDON_PREVIOUS_PT from HPI for the last month of PREVIOUS_VINTAGE",
+    )
     args = ap.parse_args()
 
+    if args.write_previous:
+        return 1 if write_previous() else 0
     if not (args.check or args.emit or args.write):
-        ap.error("pass --check, --emit or --write")
+        ap.error("pass --check, --emit, --write or --write-previous")
     if not args.city and not args.all:
         ap.error("pass --city, or --all with --check")
 

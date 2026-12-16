@@ -118,11 +118,11 @@ class ResponseShapeTests(unittest.TestCase):
         r = app.calc_score('Wandsworth', 'london', app.PERSONAS['investor'])
         ctx = r['context']
         self.assertEqual(ctx['growthBasis'], 'real')
-        # September 2026 vintage: -5.2% nominal under CPIH 3.6 (was -5.3 / -8.3 for
-        # August, -5.5 / -8.3 for July, -5.2 / -7.8 for June). June's nominal figure
-        # again, a different real one: the deflator alone moved it.
-        self.assertEqual(ctx['priceTrendPct'], -5.2)
-        self.assertEqual(ctx['priceTrendRealPct'], -8.5)
+        # October 2026 vintage: -4.7% nominal under CPIH 3.7 (was -5.2 / -8.5 for
+        # September, -5.3 / -8.3 for August, -5.5 / -8.3 for July, -5.2 / -7.8 for
+        # June).
+        self.assertEqual(ctx['priceTrendPct'], -4.7)
+        self.assertEqual(ctx['priceTrendRealPct'], -8.1)
         self.assertEqual(ctx['inflationPct'], app.CPIH_12M_PCT[app.SNAPSHOT_VINTAGE])
         # Reproducible from the response: the cohort extremes over the same quantity.
         trends = [app.scored_trend(b) for b in app.CITIES['london']['boroughs'].values()]

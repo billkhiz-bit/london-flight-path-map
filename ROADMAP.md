@@ -26,6 +26,17 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-16)
+>
+> **The October 2026 HPI roll is built and gated** (HMLR published 09:30; the first roll to move the quarter key, 2026-Q3 ->
+> 2026-Q4): 178 fields in 97 council areas moved in both holders, CPIH 3.7%, London's previous table is September's HPI
+> (`--write-previous`), `check_quarter` green; METHODOLOGY s6 re-derived from the engine against the real raster row
+> (Wandsworth afford 0.079 -> 0.073, growth 3.005 -> 3.034, still 5.1; the persona table, stale since the 1 Dec air roll,
+> re-derived); 97 area pages and How it works rebuilt; eight backend data pins re-pinned or re-aimed from measured
+> candidates. Effects: `balanced` 12 of 97 by 0.1, `investor` 63 of 97. Deploy: `sh scripts/deploy_hpi_roll.sh` (the SAM
+> changeset on Bill's OK), then `--after-backend`. After it: Bill's iOS 1.0.22 build from master; then the badge fix
+> (worktree `-badge`) and the `mobile-deps-2026-12` merge. CAA October still 404 (16 Dec 12:47).
+>
 > ## START HERE (2026-12-14)
 >
 > **Phone layout D is LIVE on /map/** (`1e75907c`, Bill's pick of claude.ai/artifact/Eos8LbeTHjusgDdAzmxWW9; preflight PASS,
