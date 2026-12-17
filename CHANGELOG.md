@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - A truer reason when the API cannot compare quarters
+
+- **When the API cannot compare with the previous quarter, it now says only what it holds**: "No 2026-Q3 figures are
+  held for Greater Manchester, so there is nothing to compare against." It had said the city "entered the dataset after
+  2026-Q3", which stopped being true when the October roll made Q3 the previous quarter: Greater Manchester and the
+  other UK city regions joined in August and September. No score or figure changed. Found by the weekly audit.
+
 ## 2026-12-16 - House prices updated to October 2026
 
 - **Prices and price trends now come from HM Land Registry's October 2026 House Price Index**, published today, for every

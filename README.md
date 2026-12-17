@@ -300,7 +300,7 @@ The score is reproducible by hand from [METHODOLOGY §4](./METHODOLOGY.md) and t
 | Lookup | postcode or borough | ZIP or borough | postcode or borough | **borough only** |
 | Aircraft noise | DEFRA raster where covered, else geometry | curated bands from approach geometry | **runway geometry only, not DEFRA** | **runway geometry only, not DEFRA** |
 | Liveability inputs | 4 of 4 (32 of 33 boroughs) | 4 of 4 | **4 of 4** | **3 of 4**; Cardiff has no Progress 8, Wales having no England measure |
-| Quarterly comparison | yes | yes | **declines** — no prior vintage exists | **declines** — no prior vintage |
+| Quarterly comparison | yes | yes | **declines** — no previous quarter's figures are held | **declines** — no previous quarter's figures are held |
 
 ### Exactly what the other UK cities are missing, against London
 

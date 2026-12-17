@@ -603,7 +603,8 @@ def previous_dataset(city):
       nyc         existed at PREVIOUS_VINTAGE but had no quarterly refresh, so
                   its previous dataset legitimately equals the current one and
                   a comparison honestly reports zero change.
-      manchester  did not exist at PREVIOUS_VINTAGE at all. Returning the current
+      manchester  no PREVIOUS_VINTAGE table is held (only London's prices are kept
+                  from one quarter to the next). Returning the current
                   set made ?compare=previous fabricate a *measured* zero change
                   for a city with no history — byte-identical to NYC's honest
                   zero, with nothing in the response letting a caller tell an
@@ -2182,7 +2183,7 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: this city did not exist at PREVIOUS_VINTAGE and
+        # Omitted, so False: no PREVIOUS_VINTAGE table is held for this city, and
         # ?compare=previous must decline rather than report a fabricated zero.
         # 'hasHistory': False,
     },
@@ -7609,7 +7610,7 @@ def _growth_breakdown_line(city):
         history = 'A previous vintage exists, so ?compare=previous reports real movement.'
     else:
         history = (
-            'No previous vintage exists for this city, so ?compare=previous declines rather '
+            'No previous vintage is held for this city, so ?compare=previous declines rather '
             'than reporting zero change.'
         )
     return f'{basis}. {history}'
@@ -11644,10 +11645,13 @@ def resolve_query(query):
             # Saying nothing would leave the caller assuming the parameter was
             # ignored; reporting zero change would assert a measurement nobody
             # took. Neither is acceptable, so the response says why explicitly.
+            # It says what is HELD, never when the city joined: "entered the dataset
+            # after 2026-Q3" was true while the previous quarter was Q2 and became
+            # false the day the 2026-Q4 roll moved it (audit I-1, 2026-12-17).
             comparison_unavailable = (
-                f'{CITIES[city]["name"]} entered the dataset after {PREVIOUS_VINTAGE}, '
-                'so no prior vintage exists to compare against. Reporting zero '
-                'change here would imply a measurement that was never taken.'
+                f'No {PREVIOUS_VINTAGE} figures are held for {CITIES[city]["name"]}, '
+                'so there is nothing to compare against. Reporting zero change '
+                'here would imply a measurement that was never taken.'
             )
         else:
             prev_data = calc_score(

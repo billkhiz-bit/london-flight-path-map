@@ -2905,6 +2905,33 @@ class CoreCitiesAuditTests(unittest.TestCase):
         finally:
             del app.CITIES['testville']
 
+    def test_every_city_that_declines_says_only_what_is_held(self):
+        # Audit I-1, 2026-12-17: the reason read "Greater Manchester entered the
+        # dataset after 2026-Q3", true while the previous quarter was Q2 and false
+        # from the day the 2026-Q4 roll moved it (Manchester joined on 9 Aug, inside
+        # Q3). A sentence about when a city joined goes stale at a quarter roll with
+        # nothing to notice, so the reason may say only what is held, for every city.
+        history_words = ('entered', 'exist', 'joined', 'added', 'after ')
+        for city, cfg in app.CITIES.items():
+            with self.subTest(city=city):
+                borough = sorted(cfg['boroughs'])[0]
+                body, status = app.resolve_query(
+                    {'borough': borough, 'city': city, 'compare': 'previous'}
+                )
+                self.assertEqual(status, 200, body)
+                if cfg.get('hasHistory'):
+                    self.assertIn('comparison', body)
+                    self.assertNotIn('comparisonUnavailable', body)
+                    continue
+                self.assertNotIn('comparison', body)
+                reason = body['comparisonUnavailable']
+                self.assertIn(f'No {app.PREVIOUS_VINTAGE} figures are held for {cfg["name"]}', reason)
+                for word in history_words:
+                    self.assertNotIn(word, reason.lower())
+                growth = app._growth_breakdown_line(city)
+                self.assertIn('No previous vintage is held for this city', growth)
+                self.assertNotIn('exists', growth.split('. ')[-1])
+
     def test_include_comparison_keeps_the_reason_there_is_none(self):
         filtered = app.filter_response(
             {'comparisonUnavailable': 'why', 'score': 1}, {'comparison'}
