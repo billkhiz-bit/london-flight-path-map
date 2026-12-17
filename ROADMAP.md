@@ -28,14 +28,19 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 
 > ## START HERE (2026-12-16)
 >
-> **The October 2026 HPI roll is built and gated** (HMLR published 09:30; the first roll to move the quarter key, 2026-Q3 ->
-> 2026-Q4): 178 fields in 97 council areas moved in both holders, CPIH 3.7%, London's previous table is September's HPI
-> (`--write-previous`), `check_quarter` green; METHODOLOGY s6 re-derived from the engine against the real raster row
-> (Wandsworth afford 0.079 -> 0.073, growth 3.005 -> 3.034, still 5.1; the persona table, stale since the 1 Dec air roll,
-> re-derived); 97 area pages and How it works rebuilt; eight backend data pins re-pinned or re-aimed from measured
-> candidates. Effects: `balanced` 12 of 97 by 0.1, `investor` 63 of 97. Deploy: `sh scripts/deploy_hpi_roll.sh` (the SAM
-> changeset on Bill's OK), then `--after-backend`. After it: Bill's iOS 1.0.22 build from master; then the badge fix
-> (worktree `-badge`) and the `mobile-deps-2026-12` merge. CAA October still 404 (16 Dec 12:47).
+> **The October 2026 HPI roll is LIVE** (`2a7d6e59`, pushed 18:00; HMLR published 09:30; the first roll to move the
+> quarter key, 2026-Q3 -> 2026-Q4): 178 fields in 97 council areas moved in both holders, CPIH 3.7%, London's previous
+> table is September's HPI (`--write-previous`), `check_quarter` green; METHODOLOGY s6 re-derived from the engine against
+> the real raster row (Wandsworth afford 0.079 -> 0.073, growth 3.005 -> 3.034, still 5.1; the persona table, stale since
+> the 1 Dec air roll, re-derived); 97 area pages and How it works rebuilt; eight backend data pins re-pinned or re-aimed
+> from measured candidates. Effects: `balanced` 12 of 97 by 0.1, `investor` 63 of 97. Deployed on Bill's "go live now":
+> the changeset (score Lambda code only) executed 16:59, then `--after-backend` (area freshness 152/152, drift PASS,
+> score sanity 29, site == API 6, SW11 1AA == METHODOLOGY s6), then a full preflight PASS on that exact tree and the
+> commit; CI green. The December news issue was left unsent (Bill's choice): its "updated to September" line is stale.
+> Next: Bill's iOS 1.0.22 build from master; then the badge fix (worktree `-badge`) and the `mobile-deps-2026-12` merge.
+> CAA October still 404 (16 Dec 18:15). OUTREACH_TARGETS' "Facts safe to quote" re-read the same evening: the planes,
+> air and sales rows had moved (Kew Jan-Sep 310/160/4; CMAQ-Urban 2025 air at the AQAP and research sites; 14,529 sales),
+> and the planes rule names nine airports, not ten.
 >
 > ## START HERE (2026-12-14)
 >
