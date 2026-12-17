@@ -838,12 +838,15 @@ news-deploy:
 	# equal to a fresh build. An "unlisted" issue's page asks not to be indexed
 	# and nothing links to it; /news/ exists only while an issue is public, and
 	# then meta-deploy ships the sitemap that lists it. No --delete: a page taken
-	# down is a decision, and its address may already be shared. max-age 3600 and
-	# the invalidation, as area-deploy (which once lacked it).
+	# down is a decision, and its address may already be shared. no-cache, as
+	# bay-area/index.html: the drift check holds every page it tracks to a
+	# revalidating Cache-Control, so a reworded issue reaches a browser that
+	# already has the page (max-age 3600 failed it on the first deploy). HTML
+	# only, so sw.js serves it as a navigation, network-first.
 	python scripts/build_news_pages.py --check
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync news/ \
-		s3://$(S3_BUCKET)/news/ \
-		--content-type "text/html" --cache-control "public,max-age=3600" \
+		s3://$(S3_BUCKET)/news/ --exclude "*" --include "*.html" \
+		--content-type "text/html" --cache-control "no-cache" \
 		--region $(AWS_REGION)
 	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
 		--distribution-id $(CF_DISTRIBUTION) --paths '/news/*'

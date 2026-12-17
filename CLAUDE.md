@@ -790,6 +790,7 @@ Or just describe what you need, I have full context of this project.
 - **Prefer make targets**: `fonts-deploy`, `data-deploy`, `web-deploy` (index.html -> `map/index.html`,
   privacy, pricing, changes, terms, `api/`, `how-it-works/` (+ its `img/`), `about/`, `js/`), `home-deploy` (front page, `/reports/`), `pwa-deploy`,
   `demo-deploy`, `prototype-deploy`, `meta-deploy`, `area-deploy`, `open-data-deploy`, `bay-area-deploy`,
+  `news-deploy` (the issues' pages, `no-cache`, HTML only; refuses unless `build_news_pages.py --check` passes),
   plus standalone `talks-deploy` and `deeplinks-deploy` (refuses placeholders), and `planes-pages-deploy` (after
   `planes-deploy`, before `meta-deploy`; refuses unless `build_planes_pages.py --check --strict` passes), and
   `planes-layer-deploy` (the full map's planes pictures: after `planes-deploy`, BEFORE the `web-deploy` that ships a
@@ -823,7 +824,7 @@ Or just describe what you need, I have full context of this project.
 - **Frontend**: single `index.html` (the full map, vanilla JS + D3, ~14k lines: measure, don't quote), the
   front page `home/index.html` + `js/home-engine.mjs`, B2B pages `api/`, `pricing.html`, `privacy.html`,
   `terms.html`, `changes.html`, `score-demo/` (Swagger, `openapi.yaml`), 102 generated `area/` pages,
-  `bay-area/`, `open-data/`.
+  `bay-area/`, `open-data/`, and `news/` (the news issues as pages, generated, unlisted unless public).
 - **Backend**: `backend/template.yaml` (SAM), 9 Lambdas in `backend/lambdas/<name>/app.py` (`news`, the monthly sender, has no route: OPERATIONS s3.11): `score`
   (`/v1/score` + batch, key-gated; `/v1/regions`, `/v1/changes`, `/v1/environment`, `/badge` open),
   `chat` (retrieval-only; `verify_answer()` discards unsupported numbers: never "simplify" it), `signup`,

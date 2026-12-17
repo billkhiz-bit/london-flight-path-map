@@ -26,6 +26,19 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-17)
+>
+> **The weekly audit (`AUDIT_REPORT_2026-12-17.md`): I-1 LIVE** (`78bcf262`, a score Lambda changeset): the API says what
+> it holds when it cannot compare quarters. **The other 14 findings are committed on branch `audit-2026-12-17`
+> (`ff27c86c`, worktree `-audit`, local), to merge AFTER Bill's iOS 1.0.22 build** (they touch index.html and js/, which
+> the app bundles), then `web-deploy` + `home-deploy` and the drift check.
+> **Underflight news on the website** (Bill's pick A, claude.ai/artifact/Ab4J1FzVXDFdcLY8595JuH, `76efa382`):
+> `scripts/build_news_pages.py` draws `/news/<YYYY-MM>/` from the issue file the email is sent from. December's is LIVE
+> and UNLISTED at /news/2026-12/, served no-cache since the drift check caught the first deploy's max-age. Its house
+> prices line now says October, and NewsFunction was redeployed (changeset: its code only; deployed issue == repo). The
+> December email is still UNSENT: Bill's to preview and send by 31 Dec (OPERATIONS s3.11). Next: Bill's iOS build; the
+> consultation close on 23 Dec; FAA 2613 on 24 Dec; the CAA's October table.
+
 > ## START HERE (2026-12-16)
 >
 > **The October 2026 HPI roll is LIVE** (`2a7d6e59`, pushed 18:00; HMLR published 09:30; the first roll to move the

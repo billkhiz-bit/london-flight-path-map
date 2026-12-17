@@ -1563,3 +1563,9 @@ than a hard-to-guess one (going public would change a shared link).
   written). The page and the email move together: a reword needs `--write` + `news-deploy` AND the function's changeset.
 - Red proofs: rewording one sentence of the issue file (not the page) failed two tests and `--check`; a page edited by
   hand, and a stray page, each red `--check`.
+- **`no-cache`, not the area pages' `max-age=3600`.** The first `news-deploy` copied area-deploy's header, and the drift
+  check FAILED it ("1 of 22 pages are served without a revalidating Cache-Control"): every page in its SURFACES must
+  revalidate, or a browser holding the page never sees a reworded issue. The target now syncs HTML only
+  (`--exclude "*" --include "*.html"`), which `tests/test_sw_no_cache_prefixes.py` treats as navigations, so sw.js (in the
+  app's bundle) needed no rule. A header-only change never reaches S3 through `aws s3 sync`, which compares size and
+  time: the page was `touch`ed before the second deploy, or it would have been skipped and the old header left.

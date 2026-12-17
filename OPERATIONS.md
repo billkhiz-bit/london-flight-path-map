@@ -984,7 +984,8 @@ full-width button. It replaced layout A, the letter.
    without the unsubscribe line or the campaign tags). Unlisted means it asks search engines not to index it, is left
    out of the sitemap and is linked from nowhere: a link to hand out, never a secret (the site has no log-in). To make
    it public, set `"web": "public"`, run `build_news_pages.py --write` and `build_area_pages.py --write` (the sitemap
-   and `/news/`, which exists only while an issue is public), preflight, then `news-deploy` and `meta-deploy`. A
+   and `/news/`, which exists only while an issue is public), preflight, then `news-deploy` and `meta-deploy`, and add
+   the page to README's table of pages (left out while unlisted: a listing there would undo the unlisting). A
    reworded issue needs BOTH its page (`--write`, `news-deploy`) and the function (step 1's changeset): preflight's
    "News pages == their issue files" reds until the page is rebuilt.
 
