@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-17 - A phone held upright keeps its place, and the keyboard keeps its way
+
+- **Each new answer on an upright phone opens at its top, with the map strip open and its pin in view.** After reading
+  down an answer and closing it, the next one used to open part-way down, folded, its pin under the card.
+- **The whole map stays open when figures arrive late**, and the focus stays where it was; it used to close under you.
+- **Closing an answer from the keyboard puts the focus in the search box**, ready for the next postcode; it had been lost
+  to the page. A tap moves nothing.
+- **Escape with the layers list open on the whole map closes the list alone**, and turning the phone with the city menu
+  open closes the menu.
+- **"Back to the answer" and the map strip show a clearer focus ring**, and with wider text spacing the answer's rows and
+  score values no longer run into each other or off the card.
+- **The city picker shows every city's whole name**, on two lines where it needs them: "San Francisco Bay Area" and
+  six others had been cut short on a small phone.
+- **With reduced motion set, the map moves to an answer in one step**, without the flight.
+- **A link to the front page with a postcode opens without the page jumping** as the answer arrives.
+
 ## 2026-12-17 - A truer reason when the API cannot compare quarters
 
 - **When the API cannot compare with the previous quarter, it now says only what it holds**: "No 2026-Q3 figures are

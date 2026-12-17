@@ -2620,6 +2620,12 @@
         letter-spacing: 0;
         color: var(--card-text);
       }
+      /* The value wraps at its spaces rather than run off the card: the base rule's flex-shrink: 0 held "not counted for
+         this profile" to one line, to x 337 on a 320 screen under WCAG text spacing (1.4.12; audit M-9, 2026-12-17). */
+      .answer-card .score-row-value {
+        flex-shrink: 1;
+        text-align: right;
+      }
       .answer-card .score-row-value small,
       .answer-card .ac-skip .score-row-value {
         font-weight: 400;
@@ -5434,10 +5440,14 @@
           color: var(--dark);
           cursor: pointer;
         }
+        /* The name is WHOLE, never cut (audit M-10, Bill's pick, 2026-12-17: at 320 seven of the twelve cities ended in an
+           ellipsis, at 390 two): 13 px, on two balanced lines where it needs them. Two lines are 30 px, inside the 44 px
+           row, so the bar keeps its height; nothing clamps them, so wider text spacing grows the row and hides no word. */
         #city-pick-name {
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
+          font-size: 13px;
+          line-height: 1.15;
+          text-align: left;
+          text-wrap: balance;
         }
         .city-pick-chev {
           flex: none;
@@ -5575,9 +5585,12 @@
           stroke-linecap: round;
           stroke-linejoin: round;
         }
+        /* A white band under the inset ring, so the ring meets white on both sides wherever it crosses the map's routes
+           (13% of it was under 3:1 over Heathrow's orange; audit M-7, 2026-12-17), as the front page's keys (its M-9). */
         .map-strip:focus-visible {
           outline: 2px solid var(--focus);
           outline-offset: -3px;
+          box-shadow: inset 0 0 0 5px #ffffff;
         }
         /* THE CARD, FLAT UNDER THE STRIP: no float, no band above it, the rest of the screen its own to scroll. The
            footer (Privacy, Terms, More) is on the map without an answer, where it always showed. */
@@ -5630,7 +5643,8 @@
           min-height: 44px;
           margin: 10px auto 0;
           padding: 0 20px;
-          border: 0;
+          /* Transparent, so a contrast theme draws it: the pill was a white shape on a light map with no edge (audit M-7). */
+          border: 2px solid transparent;
           border-radius: 999px;
           background: var(--dark);
           color: #ffffff;
@@ -5638,9 +5652,11 @@
           box-shadow: 0 4px 14px rgba(20, 20, 20, 0.22);
           cursor: pointer;
         }
+        /* Its ring INSIDE the dark pill (3.6:1), as the close's: 2 px outside, it sat in the pill's own shadow over the
+           routes, 94% of it under 3:1 (audit M-7, 2026-12-17). */
         .answer-back:focus-visible {
           outline: 2px solid var(--focus);
-          outline-offset: 2px;
+          outline-offset: -4px;
         }
 
         /* THE FINDINGS AS ROWS (D's lists): one column, the name on the left, the verdict on the right, a chevron; a row
@@ -5676,7 +5692,9 @@
         }
         .app[data-mview='search'] #tab-analysis details.tile > summary {
           position: relative;
-          grid-template-columns: minmax(0, 1fr) auto;
+          /* The name keeps at least its longest word and the verdict wraps: from 0, text spacing at 320 squeezed
+             "Schools" to 51 px under "Above average" (WCAG 1.4.12; audit M-8, 2026-12-17). */
+          grid-template-columns: minmax(min-content, 1fr) auto;
           column-gap: 12px;
           align-items: center;
           align-content: center;
@@ -14536,6 +14554,13 @@
       // leave the map alone and let the PIN move, which is the thing the user is
       // looking for. Only fly when the result is off-screen, near an edge, or
       // the map is zoomed too far out to read, and do it in 450ms.
+      // The map's own movements honour reduced motion: F-UX-11's CSS cannot reach a D3 transition, whose duration is set in
+      // code, so a search's flight, the subject brought into sight and the zoom buttons ran whatever the setting (audit
+      // M-11, 2026-12-17). Zero still runs as a transition, one frame long, so d3.active() and the flights' order hold.
+      function motionMs(ms) {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
+      }
+
       function flyToSearchResult(lat, lon) {
         const [px, py] = projection([lon, lat]);
         const container = document.getElementById('map-container');
@@ -14559,7 +14584,7 @@
         if (comfortablyVisible && t.k >= 1.5) return;
         svg
           .transition()
-          .duration(450)
+          .duration(motionMs(450))
           .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, (top + bottom) / 2 - py * 2).scale(2));
       }
 
@@ -14590,7 +14615,7 @@
         if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < bottom - 8) return;
         svg
           .transition()
-          .duration(450)
+          .duration(motionMs(450))
           .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * t.k, (top + bottom) / 2 - py * t.k).scale(t.k));
       }
 
@@ -16810,6 +16835,20 @@
         document.addEventListener('focusin', (ev) => {
           if (!menu.hidden && !menu.contains(ev.target) && !pick.contains(ev.target)) setCityMenu(false);
         });
+        // Turning the phone with the menu open (audit M-12, 2026-12-17): the picker is layout D's alone, so sideways the
+        // menu stayed open, hidden, its focus fallen to <body>, and showed again upright. It closes; a focus that was in it
+        // goes to the first of the picker, the active city chip (the holder on every other layout) or the search box that
+        // is on screen.
+        window.matchMedia('(max-width: 539px)').addEventListener('change', () => {
+          if (menu.hidden) return;
+          const hadFocus = menu.contains(document.activeElement) || document.activeElement === document.body;
+          setCityMenu(false);
+          if (!hadFocus) return;
+          const shown = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+          [pick, document.querySelector('#city-selector .city-btn.active'), document.getElementById('search-input')]
+            .find(shown)
+            ?.focus({ preventScroll: true });
+        });
       })();
       // Asked again when the strip narrows beside an answer (2026-12-10): a chip in view in the wide row may not be in the column.
       function scrollToActiveCity() {
@@ -18833,13 +18872,13 @@
         // Controls
         document
           .getElementById('zoom-in')
-          .addEventListener('click', () => svg.transition().duration(300).call(zoom.scaleBy, 1.5));
+          .addEventListener('click', () => svg.transition().duration(motionMs(300)).call(zoom.scaleBy, 1.5));
         document
           .getElementById('zoom-out')
-          .addEventListener('click', () => svg.transition().duration(300).call(zoom.scaleBy, 0.67));
+          .addEventListener('click', () => svg.transition().duration(motionMs(300)).call(zoom.scaleBy, 0.67));
         document
           .getElementById('zoom-reset')
-          .addEventListener('click', () => svg.transition().duration(500).call(zoom.transform, d3.zoomIdentity));
+          .addEventListener('click', () => svg.transition().duration(motionMs(500)).call(zoom.transform, d3.zoomIdentity));
 
         // Audit F-A11Y-3: legend collapse/expand on phones. The CSS general-
         // sibling rule does the visual hiding; this just flips aria-expanded
@@ -19423,6 +19462,7 @@
           // button's own click so there is ONE restore path rather than two
           // that can drift - and skipped while a field has focus, where
           // Escape conventionally clears the input instead.
+          let closeByKey = false;
           document.addEventListener('keydown', (ev) => {
             if (ev.key !== 'Escape') return;
             // Not when the key closed the Layers popover (audit M-14), whichever listener ran first.
@@ -19430,9 +19470,24 @@
             const active = document.activeElement;
             if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
             if (getComputedStyle(closeBtn).display === 'none') return;
-            closeBtn.click();
+            closeByKey = true;
+            try {
+              closeBtn.click();
+            } finally {
+              closeByKey = false;
+            }
           });
           closeBtn.addEventListener('click', () => {
+            // A close from the KEYBOARD (Escape, or Enter/Space on a focused x) gives the focus to the search box, which
+            // stands on every layout; it fell to <body> with the hidden button (audit M-6, 2026-12-17, the open item of
+            // 11 Dec). A tap moves nothing: focusing a text box can bring a phone's keyboard up. Read at the press, as the
+            // locate button's rule (M-8 of 11 Dec).
+            const byKeyboard = closeByKey || closeBtn.matches(':focus-visible');
+            // The card goes back to its top BEFORE it is hidden, and the strip unfolds: a hidden box keeps its offset,
+            // so the next answer opened folded and part-way down, its pin under the card (audit I-2, 2026-12-17).
+            const answerBox = document.getElementById('tab-analysis');
+            if (answerBox) answerBox.scrollTop = 0;
+            app.classList.remove('strip-folded');
             // This city's empty panel, from the one builder (2026-11-11). It restored a copy taken at boot, which was
             // London's in every city. The builder writes only constants and the registry's words, escaped.
             showEmptyState(currentCity);
@@ -19446,6 +19501,7 @@
             // on the same chip, so one tap fired two searches.
             const input = document.getElementById('search-input');
             if (input) input.value = '';
+            if (byKeyboard && input) input.focus({ preventScroll: true });
           });
         }
 
@@ -19457,11 +19513,13 @@
         const card = document.getElementById('tab-analysis');
         const mapBox = document.getElementById('map-container');
         if (strip && back && card && mapBox) {
-          const setMapOpen = (open) => {
+          // `focus: false` leaves the focus where it is, unless it was on the button this hides (a new answer arriving).
+          const setMapOpen = (open, { focus = true } = {}) => {
             if (app.classList.contains('map-open') === open) return;
+            const onHidden = document.activeElement === (open ? strip : back);
             app.classList.toggle('map-open', open);
             scheduleMapInertSync();
-            (open ? back : strip).focus();
+            if (focus || onHidden) (open ? back : strip).focus();
             // The subject in sight of what is now shown: the whole map, or the strip again.
             if (panelSubject) showSubjectOnMap(false);
           };
@@ -19485,9 +19543,26 @@
           // the hint still made lower, and a pan at the old zoom would cut that flight short (measured: it ended at 1). A
           // council tapped on the map is brought in at the zoom the visitor chose. A flight not yet landed is left alone
           // by showSubjectOnMap(), so it asks again once it has.
+          // Only a NEW answer does any of this, never a redraw of the one on screen: the observer sees every change of the
+          // panel's children, and data landing late (the council figures, the outlines, San Francisco's neighbourhoods)
+          // closed the whole map under the visitor, the focus with it (audit M-1, 2026-12-17). A postcode is its search
+          // (a redraw keeps the token); a council or Bay Area place its city and name; anything else, a message.
+          const answerKey = () =>
+            panelSubject.kind === 'postcode'
+              ? `postcode ${panelSubject.token}`
+              : panelSubject.kind === 'borough'
+                ? `borough ${currentCity} ${panelSubject.bay ? `${panelSubject.bay.p?.name} ${panelSubject.bay.zip?.code ?? ''} ${panelSubject.bay.tier}` : selectedBorough}`
+                : `none ${sidebarContent?.textContent.slice(0, 80) ?? ''}`;
           let stripShown = false;
+          let shownKey = answerKey();
           new MutationObserver(() => {
-            app.classList.remove('map-open');
+            const key = answerKey();
+            if (key === shownKey) return;
+            shownKey = key;
+            // A new answer opens at its top with the strip open (audit I-2), and ends the whole-map view.
+            card.scrollTop = 0;
+            app.classList.remove('strip-folded');
+            setMapOpen(false, { focus: false });
             const shown = !!answerStripBand(mapBox) && !!card.querySelector('.answer-card, .place-facts');
             if (shown && !stripShown && panelSubject) {
               showSubjectOnMap(panelSubject.kind === 'postcode');
@@ -19502,6 +19577,9 @@
             'keydown',
             (ev) => {
               if (ev.key !== 'Escape' || ev.defaultPrevented || !app.classList.contains('map-open')) return;
+              // One key, one effect (M-14): with Layers open, its own listener takes this Escape and the map stays
+              // whole. In the capture phase this ran first and closed both (audit M-2, 2026-12-17).
+              if (document.getElementById('layers-trigger')?.getAttribute('aria-expanded') === 'true') return;
               const active = document.activeElement;
               if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
               ev.preventDefault();

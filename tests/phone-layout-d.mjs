@@ -23,14 +23,16 @@
 //
 //   node tests/phone-layout-d.mjs
 
+/* global d3, projection, panelSubject, currentCity, CITY_DATA, switchCity -- the page's own, read inside page.evaluate */
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, dirname } from 'node:path';
+import { extname, join, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8987;
+// RED-PROOF: SKY_INDEX serves another copy of the map (e.g. master's, from `git show master:index.html`).
+const MAP = process.env.SKY_INDEX;
 const TYPES = {
   '.html': 'text/html',
   '.js': 'application/javascript',
@@ -42,20 +44,45 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json',
   '.png': 'image/png',
 };
+// Only files under ROOT, and only to a request that names this server (audit M-5, 2026-12-17): `/..%2F` decoded to a
+// path outside the repo, and any Host was answered, so a page elsewhere could read the files by DNS rebinding.
 const server = createServer(async (req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]);
-  if (!extname(p)) p = p.replace(/\/$/, '') + '/index.html';
+  const end = (code) => {
+    res.writeHead(code);
+    res.end();
+  };
+  if (req.headers.host !== `127.0.0.1:${server.address().port}`) return end(421);
+  let p;
   try {
-    const buf = await readFile(join(ROOT, p));
+    p = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    return end(400);
+  }
+  if (!extname(p)) p = p.replace(/\/$/, '') + '/index.html';
+  let file;
+  if (MAP && p === '/index.html') file = resolve(MAP);
+  else {
+    file = resolve(ROOT, '.' + p);
+    const rel = relative(ROOT, file);
+    if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) return end(403);
+  }
+  try {
+    const buf = await readFile(file);
     res.writeHead(200, { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream' });
     res.end(buf);
   } catch {
-    res.writeHead(404);
-    res.end('not found');
+    end(404);
   }
 });
-await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${PORT}/`;
+// A free port, so this can run beside another test; Chromium refuses a few ports outright (net::ERR_UNSAFE_PORT), and
+// this PC's Windows hands out ephemeral ports from 1024 (the loop of scripts/render_bay_area_share.mjs).
+const UNSAFE_PORTS = new Set([1719, 1720, 1723, 2049, 3659, 4045, 4190, 5060, 5061, 6000, 6566, 6665, 6666, 6667, 6668, 6669, 6679, 6697, 10080]);
+for (;;) {
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  if (!UNSAFE_PORTS.has(server.address().port)) break;
+  await new Promise((ok) => server.close(ok));
+}
+const BASE = `http://127.0.0.1:${server.address().port}/`;
 
 // A real postcodes.io shape, trimmed to what the page reads.
 const SW11 = {
@@ -91,10 +118,37 @@ function check(where, what, ok, saw) {
 
 const browser = await chromium.launch();
 
-async function open(width, height, first = true) {
+/** Measures used inside the page, installed as a script in every page this test opens. */
+function installMeasures() {
+  const lum = (colour) => {
+    const v = colour.match(/[\d.]+/g).slice(0, 3).map((n) => {
+      const c = n / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  };
+  window.__measure = {
+    lum,
+    // WCAG's contrast ratio of two computed colours.
+    ratio: (a, b) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+      return (x + 0.05) / (y + 0.05);
+    },
+    // The painted extent of an element's text: its box can be narrower than the text that overflows it.
+    textRect: (el) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      return r.getBoundingClientRect();
+    },
+  };
+}
+
+async function open(width, height, first = true, { before, ...options } = {}) {
   const touch = width < 1000;
-  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, serviceWorkers: 'block' });
+  const ctx = await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch, serviceWorkers: 'block', ...options });
   const page = await ctx.newPage();
+  if (before) await before(page);
+  await page.addInitScript(installMeasures);
   if (!first) await page.addInitScript(() => localStorage.setItem('flightmap_hint_seen', '1'));
   page.errors = [];
   page.on('pageerror', (e) => page.errors.push(e.message));
@@ -124,6 +178,15 @@ const box = (page, sel) =>
     const r = el.getBoundingClientRect();
     return r.width > 1 && r.height > 1 ? { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height } : null;
   }, sel);
+/** Where the postcode's own point is drawn on screen, from the projection and the zoom (null with no pin). */
+const pinAt = (page) =>
+  page.evaluate(() => {
+    if (!document.querySelector('.postcode-pin')) return null;
+    const t = d3.zoomTransform(document.querySelector('#map-svg'));
+    const [x, y] = projection([panelSubject.analysis.lon, panelSubject.analysis.lat]);
+    const top = document.getElementById('map-container').getBoundingClientRect().top;
+    return { x: t.applyX(x), y: t.applyY(y) + top };
+  });
 /** Would a finger at the element's centre reach it? */
 const reach = (page, sel) =>
   page.evaluate((s) => {
@@ -284,10 +347,51 @@ for (const [w, h, first] of UPRIGHT) {
   const backAgain = await page.evaluate(() => ({ card: !!document.querySelector('#sidebar-content .answer-card'), where: document.querySelector('.answer-card .ac-where')?.textContent, shown: document.getElementById('tab-analysis').getBoundingClientRect().height > 0, focus: document.activeElement?.id }));
   check(at, 'Escape brings the same answer back, the focus on the strip', backAgain.card && backAgain.shown && backAgain.where === where && backAgain.focus === 'map-strip', backAgain);
 
-  // THE CLOSE.
+  // ONE KEY, ONE EFFECT (audit M-2, 2026-12-17): with Layers open on the whole map, Escape closes Layers alone. The whole
+  // map's listener, in the capture phase, ran first and closed both.
+  await page.click('#map-strip');
+  await page.waitForTimeout(700);
+  await page.click('#layers-trigger');
+  await page.waitForTimeout(300);
+  const layersOpen = await page.getAttribute('#layers-trigger', 'aria-expanded');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  const oneKey = await page.evaluate(() => ({ mapOpen: document.querySelector('.app').classList.contains('map-open'), layers: document.getElementById('layers-trigger').getAttribute('aria-expanded') }));
+  check(at, 'with Layers open on the whole map, one Escape closes Layers and the map stays whole', layersOpen === 'true' && oneKey.layers === 'false' && oneKey.mapOpen, { layersOpen, ...oneKey });
+  // Back to the answer, whichever way that went, so each step below has its own verdict.
+  if (oneKey.layers === 'true') await page.click('#layers-trigger');
+  if (oneKey.mapOpen) await page.click('#answer-back');
+  await page.waitForTimeout(500);
+
+  // CLOSED FROM THE KEYBOARD, READ DOWN (audit I-2 and M-6, 2026-12-17): the focus goes to the search box, not <body>;
+  // and the next answer opens at its top with its strip, the pin in it. The hidden card had kept its offset, so the next
+  // answer opened folded and part-way down, the pin under the card.
+  await page.evaluate(() => { document.getElementById('tab-analysis').scrollTop = 300; });
+  await page.waitForTimeout(500);
+  const wasFolded = await page.evaluate(() => document.querySelector('.app').classList.contains('strip-folded'));
+  await page.focus('#result-close');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  const keyClose = await page.evaluate(() => ({ answer: !!document.querySelector('#sidebar-content .answer-card'), focus: document.activeElement?.id || document.activeElement?.tagName }));
+  check(at, 'read down, Enter on the close takes the answer and gives the focus to the search box', wasFolded && !keyClose.answer && keyClose.focus === 'search-input', { wasFolded, ...keyClose });
+  await search(page, 'SW11 1AA');
+  const strip2 = await box(page, '#map-strip');
+  const pin2 = await pinAt(page);
+  const top2 = await page.evaluate(() => ({ scrollTop: document.getElementById('tab-analysis').scrollTop, folded: document.querySelector('.app').classList.contains('strip-folded') }));
+  check(at, 'the next answer opens at its top, its strip open', top2.scrollTop === 0 && !top2.folded && Math.abs((strip2?.height || 0) - stripH) <= 1, { ...top2, strip2, stripH });
+  check(at, "and its pin at the strip's middle", !!pin2 && !!strip2 && Math.abs(pin2.y - (strip2.top + strip2.bottom) / 2) <= strip2.height * 0.2, { pin2, strip2 });
+  await page.focus('#tab-analysis details.tile > summary');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  const escClose = await page.evaluate(() => ({ answer: !!document.querySelector('#sidebar-content .answer-card'), focus: document.activeElement?.id || document.activeElement?.tagName }));
+  check(at, 'Escape from a findings row closes the answer, the focus to the search box', !escClose.answer && escClose.focus === 'search-input', escClose);
+  await search(page, 'SW11 1AA');
+
+  // THE CLOSE, BY A TAP: it moves no focus to the search box, which could bring a phone's keyboard up over the map.
   await page.click('#result-close', { timeout: 5000 });
   await page.waitForTimeout(500);
   check(at, 'the close takes the answer and the strip away', !(await page.$('#sidebar-content .answer-card')) && !(await box(page, '#map-strip')));
+  check(at, 'a tap on the close puts no focus in the search box', (await page.evaluate(() => document.activeElement?.id)) !== 'search-input');
   check(at, 'the picker stays', (await reach(page, '#city-pick')) === 'yes', await reach(page, '#city-pick'));
 
   // RANKINGS keeps the bar (every tab has kept the search since the May redesign), and the picker there changes the
@@ -305,6 +409,215 @@ for (const [w, h, first] of UPRIGHT) {
   const rk2 = await page.evaluate(() => ({ city: currentCity, view: document.querySelector('.app').dataset.mview, ranked: document.getElementById('borough-ranking')?.textContent || '' }));
   check(at, "a city chosen on Rankings ranks that city's areas, and stays on Rankings", rk2.city === 'bristol' && rk2.view === 'ranking' && /South Gloucestershire|North Somerset/.test(rk2.ranked), { city: rk2.city, view: rk2.view, ranked: rk2.ranked.slice(0, 80) });
   check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+
+// EDGES (audit 2026-12-17), each reached on purpose at one size.
+const textSpacing = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+{
+  // M-1: the council figures landing while the whole map is open redraw the answer under it. The map stays whole and the
+  // focus stays on "Back to the answer"; both went (mapOpen false, focus <body>).
+  const at = '390 late';
+  console.log('\n390x844, the council figures landing late (M-1)');
+  let release;
+  const held = new Promise((r) => (release = r));
+  const { ctx, page } = await open(390, 844, false, {
+    before: (p) => p.route(/\/data\/borough-extra\.json/, async (route) => { await held; await route.continue(); }),
+  });
+  try {
+    await search(page, 'SW11 1AA');
+    await page.focus('#map-strip');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(700);
+    await page.evaluate(() => {
+      window.__redraws = 0;
+      new MutationObserver(() => window.__redraws++).observe(document.getElementById('sidebar-content'), { childList: true });
+    });
+    const landed = page.waitForResponse(/\/data\/borough-extra\.json/);
+    release();
+    await landed;
+    await page.waitForTimeout(2000);
+    const late = await page.evaluate(() => ({ redraws: window.__redraws, mapOpen: document.querySelector('.app').classList.contains('map-open'), focus: document.activeElement?.id || document.activeElement?.tagName }));
+    check(at, 'the answer was drawn again under the whole map (the case is reached)', late.redraws > 0, late);
+    check(at, 'and the map stays whole, the focus on "Back to the answer"', late.mapOpen && late.focus === 'answer-back', late);
+    // The rings are read on the whole map, opened from the keyboard again wherever the late data closed it.
+    if (!late.mapOpen || late.focus !== 'answer-back') {
+      if (!late.mapOpen) {
+        await page.focus('#map-strip');
+        await page.keyboard.press('Enter');
+      } else {
+        await page.focus('#answer-back');
+        await page.keyboard.press('Shift');
+      }
+      await page.waitForTimeout(700);
+    }
+
+    // M-7: the way back's ring lies inside the dark pill and stands 3:1 from it; the strip's ring has white on both sides.
+    const ring = await page.evaluate(() => {
+      const { ratio } = window.__measure;
+      const s = getComputedStyle(document.getElementById('answer-back'));
+      return { visible: document.getElementById('answer-back').matches(':focus-visible'), inside: parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth) <= 0, ratio: ratio(s.outlineColor, s.backgroundColor), border: parseFloat(s.borderTopWidth) };
+    });
+    check(at, '"Back to the answer": its ring inside the dark pill, 3:1 from it', ring.visible && ring.inside && ring.ratio >= 3, ring);
+    check(at, 'and an edge a contrast theme can draw', ring.border >= 1, ring);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(500);
+    const halo = await page.evaluate(() => {
+      const { lum, ratio } = window.__measure;
+      const el = document.getElementById('map-strip');
+      const s = getComputedStyle(el);
+      const inset = /inset/.test(s.boxShadow) ? s.boxShadow : '';
+      const px = inset.match(/(-?[\d.]+)px/g)?.map(parseFloat) || [];
+      const spread = px.length >= 4 ? px[3] : 0;
+      const colour = inset.match(/rgba?\([^)]*\)/)?.[0] || 'rgb(0, 0, 0)';
+      return { focused: document.activeElement === el && el.matches(':focus-visible'), spread, ring: -parseFloat(s.outlineOffset), white: lum(colour) > 0.99, ratio: ratio(s.outlineColor, colour) };
+    });
+    check(at, "the strip's ring sits on white both sides, 3:1 from it", halo.focused && halo.white && halo.spread > halo.ring && halo.ratio >= 3, halo);
+
+    // M-12: the city menu open, the phone turned. It closes, the focus on a control on screen, and stays closed upright.
+    if (await box(page, '#result-close')) await page.click('#result-close');
+    await page.waitForTimeout(400);
+    await page.focus('#city-pick');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    const menuOpen = await page.evaluate(() => !document.getElementById('city-menu').hidden && document.getElementById('city-menu').contains(document.activeElement));
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    const turned = await page.evaluate(() => {
+      const a = document.activeElement;
+      return { hidden: document.getElementById('city-menu').hidden, expanded: document.getElementById('city-pick').getAttribute('aria-expanded'), focus: a?.id || a?.className || a?.tagName, drawn: !!a && a !== document.body && a.getClientRects().length > 0 };
+    });
+    check(at, 'the city menu open, the phone turned: it closes, the focus on a control on screen', menuOpen && turned.hidden && turned.expanded === 'false' && turned.drawn, { menuOpen, ...turned });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(600);
+    check(at, 'upright again, the menu stays closed', await page.evaluate(() => document.getElementById('city-menu').hidden));
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+{
+  // M-11: with reduced motion the map JUMPS to the answer. It flew 1 to 2 over ~0.7 s (34 distinct transforms).
+  const at = '390 still';
+  console.log('\n390x844, reduced motion (M-11)');
+  const { ctx, page } = await open(390, 844, false, { reducedMotion: 'reduce' });
+  try {
+    await page.evaluate(() => {
+      window.__zooms = [];
+      const node = document.querySelector('#map-svg');
+      const tick = () => {
+        window.__zooms.push(String(d3.zoomTransform(node)));
+        if (window.__zooms.length < 600) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    await search(page, 'SW11 1AA');
+    const zooms = await page.evaluate(() => [...new Set(window.__zooms)]);
+    check(at, 'the map moves to the answer in jumps, never a flight', zooms.length >= 2 && zooms.length <= 4 && /scale\(2\)$/.test(zooms.at(-1)), zooms);
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+// M-10: every city's name is WHOLE in the picker (Bill's pick, 2026-12-17: two lines, never an ellipsis). At 320 seven of
+// the twelve were cut, at 390 two. Measured on the name's TEXT against the picker's box, at most two lines, and the bar
+// the same height for every city, so a long name never moves the strip or the answer under it.
+for (const [w, h] of [[320, 568], [390, 844]]) {
+  const at = `${w} names`;
+  console.log(`\n${w}x${h}, every city's name in the picker (M-10)`);
+  const { ctx, page } = await open(w, h, false);
+  try {
+    const ids = await page.evaluate(() => Object.keys(CITY_DATA));
+    const seen = [];
+    for (const id of ids) {
+      await page.evaluate((c) => switchCity(c), id);
+      await page.waitForFunction((c) => document.getElementById('city-pick-name')?.textContent === CITY_DATA[c].label, id);
+      await page.waitForTimeout(250);
+      seen.push(await page.evaluate(() => {
+        const name = document.getElementById('city-pick-name');
+        const pick = document.getElementById('city-pick').getBoundingClientRect();
+        const r = document.createRange();
+        r.selectNodeContents(name);
+        const lines = [...r.getClientRects()].filter((q) => q.width > 0);
+        const t = r.getBoundingClientRect();
+        // The text inside the NAME's own box, where an ellipsis clips it (the picker's padding and chevron gave a cut
+        // name 24 px to spill into and still read as inside), and that box inside the picker. Up and down, a text box
+        // stands ~1 px past a 1.15 line by the font's own ascent, where a clamped third line would be ~15 px out: 3 px.
+        const own = name.getBoundingClientRect();
+        const within = (a, b, v = 0.5) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - v && a.bottom <= b.bottom + v;
+        return {
+          name: name.textContent,
+          lines: new Set(lines.map((q) => Math.round(q.top))).size,
+          inside: within(t, own, 3) && within(own, pick),
+          bar: Math.round(document.querySelector('.search-box').getBoundingClientRect().height * 10) / 10,
+        };
+      }));
+    }
+    check(at, 'every city in CITY_DATA was named (the case is reached)', seen.length === ids.length && seen.length >= 12, seen.map((s) => s.name));
+    check(at, "every city's name lies whole inside the picker", seen.every((s) => s.inside), seen.filter((s) => !s.inside).map((s) => s.name));
+    check(at, 'on at most two lines', seen.every((s) => s.lines >= 1 && s.lines <= 2), seen.filter((s) => s.lines > 2 || s.lines < 1));
+    check(at, 'and the bar keeps one height for every city', new Set(seen.map((s) => s.bar)).size === 1, [...new Set(seen.map((s) => s.bar))]);
+    // WCAG 1.4.12's text spacing may take a third line; nothing clamps the name, so it hides no word.
+    const longest = ids.reduce((a, b) => (seen[ids.indexOf(b)].name.length > seen[ids.indexOf(a)].name.length ? b : a));
+    await page.addStyleTag({ content: textSpacing });
+    await page.evaluate((c) => switchCity(c), longest);
+    await page.waitForFunction((c) => document.getElementById('city-pick-name')?.textContent === CITY_DATA[c].label, longest);
+    await page.waitForTimeout(250);
+    const spaced = await page.evaluate(() => {
+      const name = document.getElementById('city-pick-name');
+      const pick = document.getElementById('city-pick').getBoundingClientRect();
+      const own = name.getBoundingClientRect();
+      const t = window.__measure.textRect(name);
+      const within = (a, b, v = 0.5) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - v && a.bottom <= b.bottom + v;
+      return { whole: within(t, own, 3) && within(own, pick), text: [t.left, t.right, t.top, t.bottom].map(Math.round), own: [own.left, own.right, own.top, own.bottom].map(Math.round) };
+    });
+    check(at, `with WCAG text spacing, "${seen[ids.indexOf(longest)].name}" still lies whole inside the picker`, spaced.whole, spaced);
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+{
+  // M-8 and M-9: WCAG 1.4.12's text spacing at 320. No findings row's name runs into its verdict, and no score row's
+  // value runs off the card. Measured on the TEXT, which overflowed boxes that stayed in place.
+  const at = '320 spaced';
+  console.log('\n320x568, WCAG text spacing (M-8, M-9)');
+  const { ctx, page } = await open(320, 568, false);
+  try {
+    await search(page, 'SW11 1AA');
+    await page.addStyleTag({ content: textSpacing });
+    await page.evaluate(() => document.querySelectorAll('.answer-card details').forEach((d) => (d.open = true)));
+    await page.waitForTimeout(400);
+    const spaced = await page.evaluate(() => {
+      const { textRect } = window.__measure;
+      const card = document.querySelector('.answer-card').getBoundingClientRect();
+      const rows = [...document.querySelectorAll('#tab-analysis details.tile > summary')];
+      const overlaps = rows
+        .map((s) => {
+          const level = s.querySelector('.t-level');
+          if (!level || !level.textContent.trim()) return null;
+          const lv = textRect(level);
+          const hit = [...s.querySelectorAll('.t-name, .t-sub')].find((el) => {
+            const t = textRect(el);
+            return t.width && t.right > lv.left + 0.5 && t.bottom > lv.top && t.top < lv.bottom;
+          });
+          return hit ? hit.textContent.trim() : null;
+        })
+        .filter(Boolean);
+      const values = [...document.querySelectorAll('.answer-card .score-row-value')].filter((v) => v.getClientRects().length);
+      const past = values.filter((v) => textRect(v).right > card.right + 0.5).map((v) => `${v.textContent.trim()} to ${Math.round(textRect(v).right)}`);
+      return { rows: rows.length, values: values.length, overlaps, past, cardRight: card.right };
+    });
+    check(at, 'findings and score rows measured (the case is reached)', spaced.rows >= 5 && spaced.values >= 5, spaced);
+    check(at, "no findings row's name runs into its verdict", spaced.overlaps.length === 0, spaced.overlaps);
+    check(at, "no score row's value runs off the card", spaced.past.length === 0, spaced.past);
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
   } catch (e) {
     check(at, 'every step could be taken', false, e.message.split('\n')[0]);
   }

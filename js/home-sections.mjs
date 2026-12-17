@@ -262,6 +262,11 @@ function showApart() {
 }
 function bindApart() {
   const fig = document.getElementById('apart');
+  // The roles said outright (audit 2026-12-17): WebKit drops a list's role under list-style: none, and its items' under
+  // display: contents. Set here, as .ap-days and .way-chips are, because html-validate refuses them in the markup.
+  const labels = fig?.querySelector('.apart-labels');
+  labels?.setAttribute('role', 'list');
+  labels?.querySelectorAll(':scope > li').forEach((li) => li.setAttribute('role', 'listitem'));
   const button = document.getElementById('apart-play');
   const pic = fig?.querySelector('.apart-pic');
   if (!pic || !button || !fig.dataset.film) return;
