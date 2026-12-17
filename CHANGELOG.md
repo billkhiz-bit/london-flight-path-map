@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-17 - Underflight news on the website
+
+- **Each issue of Underflight news can now be read as a page**, at `/news/<month>/`, in the email's own look. It is
+  drawn from the same file the email is sent from, so the page and the email cannot say different things. December's
+  is unlisted for now: search engines are asked not to index it and nothing links to it.
+- **December's issue now says house prices run to October 2026**, the roll of 16 December. It had said September.
+
 ## 2026-12-17 - A truer reason when the API cannot compare quarters
 
 - **When the API cannot compare with the previous quarter, it now says only what it holds**: "No 2026-Q3 figures are

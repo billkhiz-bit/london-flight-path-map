@@ -1863,6 +1863,19 @@ STATIC_URLS = [
     # Console emailed "Excluded by 'noindex' tag" for a sitemap page. write_sitemap() now refuses one.
 ]
 
+# UNDERFLIGHT NEWS ON THE WEBSITE (Bill's pick A, 2026-12-17): an issue's page is listed only when its file says
+# "web": "public". This is the rule's one holder: scripts/build_news_pages.py draws the pages (and /news/) and refuses
+# to build if its own reading of the files disagrees. An "unlisted" page asks not to be indexed, so write_sitemap()
+# would refuse it anyway.
+NEWS_ISSUES = REPO / 'backend' / 'lambdas' / 'news' / 'issues'
+
+
+def public_news() -> list[str]:
+    """The ids of the issues whose page is public, oldest first."""
+    return [p.stem for p in sorted(NEWS_ISSUES.glob('*.json'))
+            if json.loads(p.read_text(encoding='utf-8')).get('web') == 'public']
+
+
 # A page that asks search engines not to index it, read from its own <meta name="robots"> (or "googlebot"): the
 # only place our pages say it, as CloudFront sends no X-Robots-Tag. Attributes in either order, any case.
 META_TAG = re.compile(r'<meta\b[^>]*>', re.IGNORECASE)
@@ -1956,6 +1969,10 @@ def write_sitemap(paths: list[str]) -> None:
     urls = [(loc, prio, freq) for loc, prio, freq in STATIC_URLS]
     urls.append(('/area/', '0.8', 'monthly'))
     urls += [(f'/area/{p}/', '0.6', 'monthly') for p in sorted(paths)]
+    news = public_news()
+    if news:
+        urls.append(('/news/', '0.5', 'monthly'))
+        urls += [(f'/news/{i}/', '0.5', 'yearly') for i in news]
     files = [source_file(loc) for loc, _, _ in urls]
     missing = [f for f in files if not (REPO / f).exists()]
     if missing:

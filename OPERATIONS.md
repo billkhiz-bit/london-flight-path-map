@@ -978,6 +978,15 @@ full-width button. It replaced layout A, the letter.
    link), `failed`, and `stopped_early` (it keeps 5 s of its 28 in hand on a long list). If any failed or it stopped early,
    run the same event again: each member's copy is CLAIMED (`sent#<YYYY-MM>#<hash>`, a conditional write) before it is
    sent, so nothing goes twice, and a failed send gives its claim back for the next run (audit M-2, 2026-11-27).
+5. **On the website (optional; Bill's pick A, 2026-12-17, claude.ai/artifact/Ab4J1FzVXDFdcLY8595JuH):** add
+   `"web": "unlisted"` to the issue file, then `python scripts/build_news_pages.py --write` and `make news-deploy`. The
+   page is `https://underflight.app/news/<YYYY-MM>/`, drawn from the SAME file (through `load_issue()`, in layout D,
+   without the unsubscribe line or the campaign tags). Unlisted means it asks search engines not to index it, is left
+   out of the sitemap and is linked from nowhere: a link to hand out, never a secret (the site has no log-in). To make
+   it public, set `"web": "public"`, run `build_news_pages.py --write` and `build_area_pages.py --write` (the sitemap
+   and `/news/`, which exists only while an issue is public), preflight, then `news-deploy` and `meta-deploy`. A
+   reworded issue needs BOTH its page (`--write`, `news-deploy`) and the function (step 1's changeset): preflight's
+   "News pages == their issue files" reds until the page is rebuilt.
 
 Each email: confirmed members only (`updates#` with a consent), the do-not-email list read before every send, the
 member's own unsubscribe link and RFC 8058 `List-Unsubscribe` / `List-Unsubscribe-Post` headers (the signup Lambda's

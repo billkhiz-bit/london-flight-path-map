@@ -555,6 +555,14 @@ Or just describe what you need, I have full context of this project.
   `mailboxKey()`, which `backend/tests/test_mailbox_key_parity.py` holds equal to the Lambda's `mailbox_key()`, so
   "Use a different address" cannot offer an inbox a send the Lambda would skip. The map's alert, once asked for, stays
   asked for through a redraw (`notifyAsked`, M-7); the masked address is said in words to a screen reader (M-20).
+- **An issue can also be a PAGE, `/news/<YYYY-MM>/`** (Bill's pick A, 2026-12-17, claude.ai/artifact/Ab4J1FzVXDFdcLY8595JuH):
+  `scripts/build_news_pages.py` draws it from the issue file the email is sent from, through the Lambda's own `load_issue()`
+  and colours (layout D, no unsubscribe line, no campaign tags); the site bar, head and footer are read out of the Open data
+  template. The file's `"web"`: absent = no page; `"unlisted"` = noindex, no sitemap, linked from NOWHERE (unlisted, never
+  secret: the site has no log-in; `tests/test_build_news_pages.py` refuses a page that links it); `"public"` = indexable, in
+  the sitemap and on `/news/` through `build_area_pages.public_news()`, the rule's ONE holder (the builder refuses to build if
+  it reads the files differently). `--check` reds on a page that differs or one no issue calls for, and never deletes a page
+  (its address may be shared). A reworded issue needs its page rebuilt (`--write`, `news-deploy`) AND the function's changeset.
 - **News by email's issues go out from `NewsFunction`, which BILL runs** (no route; the console's Test tab; OPERATIONS s3.11;
   Bill's picks 2026-11-23: the fixed subject "Underflight news: <Month YYYY>", links tagged for totals only; LAYOUT D since
   2026-12-01, Stitch's layout rebuilt, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU: the orange on the dark masthead only, each

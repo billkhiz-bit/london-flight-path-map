@@ -24,7 +24,7 @@ PALETTE = {
 HELD = (
     '404.html', 'about/index.html', 'api/index.html', 'home/index.html', 'home/reports/index.html',
     'home/reports/street/index.html', 'how-it-works/index.html', 'pricing.html',
-    'area/', 'open-data/', 'bay-area/',
+    'area/', 'open-data/', 'bay-area/', 'news/',
 )
 
 WAITING = {}

@@ -50,6 +50,7 @@ const CASES = [
   { path: '/404.html', sans: 'Inter', mono: 'JetBrains Mono' },
   { path: '/open-data/index.html', sans: 'Inter', mono: 'JetBrains Mono' },
   { path: '/bay-area/index.html', sans: 'Inter', mono: 'JetBrains Mono' },
+  { path: '/news/2026-12/index.html', sans: 'Inter', mono: 'JetBrains Mono' },
   { path: '/home/index.html', sans: 'Inter', mono: 'JetBrains Mono' },
   { path: '/home/reports/index.html', sans: 'Inter', mono: 'JetBrains Mono' },
   { path: '/home/reports/street/index.html', sans: 'Inter', mono: 'JetBrains Mono' },

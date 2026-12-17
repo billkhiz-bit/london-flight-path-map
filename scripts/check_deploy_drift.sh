@@ -110,6 +110,13 @@ for picture in bay-area/aircraft-noise-*.png; do
 $picture|$picture"
 done
 
+# Underflight news (2026-12-17): one page per issue that has one, written by scripts/build_news_pages.py, so the
+# entries are derived from what is on disk, like the picture above (a typed line would go stale at the next issue).
+for page in news/*/index.html news/index.html; do
+  [ -f "$page" ] && SURFACES="$SURFACES
+$page|${page%index.html}"
+done
+
 DRIFTED=0
 CHECKED=0
 

@@ -336,6 +336,10 @@ check "New York bands == fitted estimate"   python scripts/build_nyc_impact.py -
 # outlines and BTS's noise picture, and this re-renders it: a new CIFP cycle,
 # or a hand edit, reds here until --write is re-run. Offline, a few seconds.
 check "Bay Area page == its inputs"    python scripts/build_bay_area_page.py --check
+# Underflight news on the website (2026-12-17): each issue's page at /news/<YYYY-MM>/ is drawn from the issue file its
+# email is sent from. Reds when a page differs from its file (an issue reworded and not rebuilt) or when a page is left
+# that no issue calls for. Offline, under a second.
+check "News pages == their issue files" python scripts/build_news_pages.py --check
 # The Bay Area's ZIP table (2026-10-04): which city a ZIP is in, how much of
 # it, and where its centre is. Re-derived from the Census files whenever they
 # are on disk (data/census/, gitignored); always checked against a second

@@ -62,6 +62,8 @@ const PAGES = [
   { path: '/404.html', name: 'not found page' },
   { path: '/open-data/', name: 'open data' },
   { path: '/bay-area/', name: 'Bay Area flight paths' },
+  // Underflight news on the website (2026-12-17): the email's look (layout D) as a page, so its contrast is read here.
+  { path: '/news/2026-12/', name: 'news, December 2026' },
   // The front page, its reports page and the free street report. Their SOURCE is
   // home/ (live at /, /reports/ and /reports/street/ since 2026-10-06); this
   // gate serves the repo, where / is still index.html, the full map.
