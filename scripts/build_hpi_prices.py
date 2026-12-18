@@ -496,7 +496,9 @@ def check_cpih(text: str, label: str) -> int:
 # roll: the first to move the key since June's, 2026-08-25)
 # ---------------------------------------------------------------------------
 # `/v1/changes` and `?compare=previous` compare SNAPSHOT_VINTAGE with
-# PREVIOUS_VINTAGE, scoring the previous one from LONDON_PREVIOUS_PT. Moving
+# PREVIOUS_VINTAGE, scoring the previous one from PREVIOUS_PRICE_TREND (every
+# sterling city's table since 2026-12-18; London's alone, as LONDON_PREVIOUS_PT,
+# until then, so every other city entered the previous pool at today's prices). Moving
 # the key was three steps written down only in a memory file, and each one
 # failed silently: a key left behind calls five months "this quarter"; a
 # previous key left behind names the baseline's quarter wrongly; a previous
@@ -506,7 +508,7 @@ def check_cpih(text: str, label: str) -> int:
 # from HM Land Registry's own file for the month that stands for the previous
 # quarter, never from whatever the current table holds, so the order of the
 # roll's steps no longer matters.
-PREVIOUS_MARKER = "LONDON_PREVIOUS_PT = {"
+PREVIOUS_MARKER = "PREVIOUS_PRICE_TREND = {"
 
 
 def quarter_key(year: int, month: int) -> str:
@@ -543,10 +545,36 @@ def _ons_cpih(label: str) -> float:
 
 
 def previous_table(text: str) -> dict[str, dict]:
-    """LONDON_PREVIOUS_PT as the Lambda's source text holds it. Read as a
-    literal, not executed: the block is plain data."""
+    """PREVIOUS_PRICE_TREND (city -> borough -> {avgPrice, trend}) as the
+    Lambda's source text holds it. Read as a literal, not executed: the block
+    is plain data."""
     lo, hi = _block_span(text, PREVIOUS_MARKER)
     return ast.literal_eval(text[lo : hi + 1])
+
+
+def stale_previous(held: dict[str, dict], hpi: dict[str, dict], vintage: str) -> list[str]:
+    """Every way PREVIOUS_PRICE_TREND differs from HPI `vintage`, one line each:
+    a city or borough missing or extra, a row HPI does not have, a figure
+    outside tolerance. Empty when the table IS that month."""
+    stale = [f"{city}: no table" for city in CITY_LADS if city not in held]
+    stale += [f"{city}: not a sterling city of this script" for city in held if city not in CITY_LADS]
+    for city, lads in CITY_LADS.items():
+        table = held.get(city)
+        if table is None:
+            continue
+        stale += [f"{city}/{name}: not in the table" for name in lads if name not in table]
+        stale += [f"{city}/{name}: not a borough of {city}" for name in table if name not in lads]
+        for name, code in lads.items():
+            have, row = table.get(name), hpi.get(code)
+            if have is None:
+                continue
+            if not row or row["price"] is None or row["trend"] is None:
+                stale.append(f"{city}/{name}: no HPI {vintage[:7]} row for {code}")
+            elif (abs(have["avgPrice"] - row["price"]) > PRICE_TOLERANCE
+                  or abs(have["trend"] - row["trend"]) > TREND_TOLERANCE):
+                stale.append(f"{city}/{name}: table {have['avgPrice']:,} / {have['trend']}%, "
+                             f"HPI {row['price']:,.0f} / {row['trend']}%")
+    return stale
 
 
 def check_quarter(text: str, label: str, load=None, cpih=None) -> int:
@@ -575,29 +603,18 @@ def check_quarter(text: str, label: str, load=None, cpih=None) -> int:
 
     vintage = quarter_end_vintage(prev)
     hpi = load(vintage)
-    held = previous_table(text)
-    lads = CITY_LADS["london"]
-    stale = [f"{name}: not in the table" for name in lads if name not in held]
-    stale += [f"{name}: not a London borough" for name in held if name not in lads]
-    for name, code in lads.items():
-        have, row = held.get(name), hpi.get(code)
-        if have is None:
-            continue
-        if not row or row["price"] is None or row["trend"] is None:
-            stale.append(f"{name}: no HPI {vintage[:7]} row for {code}")
-        elif (abs(have["avgPrice"] - row["price"]) > PRICE_TOLERANCE
-              or abs(have["trend"] - row["trend"]) > TREND_TOLERANCE):
-            stale.append(f"{name}: table {have['avgPrice']:,} / {have['trend']}%, "
-                         f"HPI {row['price']:,.0f} / {row['trend']}%")
+    stale = stale_previous(previous_table(text), hpi, vintage)
     if stale:
-        print(f"FAIL: LONDON_PREVIOUS_PT is not HPI {vintage[:7]}, the month that stands for {prev}:")
+        print(f"FAIL: PREVIOUS_PRICE_TREND is not HPI {vintage[:7]}, the month that stands for {prev}:")
         for line in stale[:6]:
             print(f"      {line}")
         if len(stale) > 6:
             print(f"      ... and {len(stale) - 6} more")
         print("      Run --write-previous. A stale baseline reports movement that never happened.")
         return len(stale)
-    print(f"previous quarter: LONDON_PREVIOUS_PT == HPI {vintage[:7]} for {prev} ({len(lads)} boroughs)")
+    boroughs = sum(len(lads) for lads in CITY_LADS.values())
+    print(f"previous quarter: PREVIOUS_PRICE_TREND == HPI {vintage[:7]} for {prev} "
+          f"({len(CITY_LADS)} cities, {boroughs} boroughs)")
 
     # The previous vintage is deflated by ITS month (previous_dataset()), so
     # its entry must be that month's rate, not the one before the key moved.
@@ -624,9 +641,9 @@ def check_quarter(text: str, label: str, load=None, cpih=None) -> int:
 
 
 def write_previous(path: Path = SCORE_APP, load=None) -> int:
-    """Rewrite LONDON_PREVIOUS_PT from HPI for the month that stands for
-    PREVIOUS_VINTAGE. Returns the number of boroughs it could not fill, and
-    then writes nothing.
+    """Rewrite PREVIOUS_PRICE_TREND, every sterling city, from HPI for the
+    month that stands for PREVIOUS_VINTAGE. Returns the number of boroughs it
+    could not fill, and then writes nothing.
 
     HPI's own figures, not a copy of the current table: `--write` leaves a
     price within PRICE_TOLERANCE alone, so the table it leaves can sit a few
@@ -641,22 +658,27 @@ def write_previous(path: Path = SCORE_APP, load=None) -> int:
         return 1
     vintage = quarter_end_vintage(m_p.group(1))
     hpi = load(vintage)
-    lads = CITY_LADS["london"]
-    lines, missing = [], []
-    for name in sorted(lads):
-        row = hpi.get(lads[name])
-        if not row or row["price"] is None or row["trend"] is None:
-            missing.append(name)
-            continue
-        # `+ 0.0` turns a -0.0 from round() into 0.0.
-        lines.append(f"    {name!r}: {{'avgPrice': {row['price']:.0f}, 'trend': {row['trend'] + 0.0}}},")
+    lines, missing, count = [], [], 0
+    # The registry's city order (CITY_LADS), boroughs sorted: a re-run on the
+    # same month rewrites the block byte for byte.
+    for city, lads in CITY_LADS.items():
+        lines.append(f"    {city!r}: {{")
+        for name in sorted(lads):
+            row = hpi.get(lads[name])
+            if not row or row["price"] is None or row["trend"] is None:
+                missing.append(f"{city}/{name}")
+                continue
+            # `+ 0.0` turns a -0.0 from round() into 0.0.
+            lines.append(f"        {name!r}: {{'avgPrice': {row['price']:.0f}, 'trend': {row['trend'] + 0.0}}},")
+            count += 1
+        lines.append("    },")
     if missing:
         print(f"No HPI {vintage[:7]} row for {', '.join(missing)}; nothing written.", file=sys.stderr)
         return len(missing)
     lo, hi = _block_span(text, PREVIOUS_MARKER)
     path.write_text(text[:lo] + "{\n" + "\n".join(lines) + "\n" + text[hi:], encoding="utf-8", newline="")
-    print(f"Wrote LONDON_PREVIOUS_PT from HPI {vintage[:7]} for {m_p.group(1)} ({len(lines)} boroughs). "
-          "Re-run --check.")
+    print(f"Wrote PREVIOUS_PRICE_TREND from HPI {vintage[:7]} for {m_p.group(1)} "
+          f"({len(CITY_LADS)} cities, {count} boroughs). Re-run --check.")
     return 0
 
 
@@ -1012,7 +1034,7 @@ def main() -> int:
     ap.add_argument("--vintage", default=DEFAULT_VINTAGE, help=f"HPI month, default {DEFAULT_VINTAGE}")
     ap.add_argument(
         "--write-previous", action="store_true",
-        help="the quarter roll: rewrite LONDON_PREVIOUS_PT from HPI for the last month of PREVIOUS_VINTAGE",
+        help="the quarter roll: rewrite PREVIOUS_PRICE_TREND (every sterling city) from HPI for the last month of PREVIOUS_VINTAGE",
     )
     args = ap.parse_args()
 

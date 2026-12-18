@@ -503,12 +503,13 @@
     document.getElementById('market-summary').textContent = m.summary;
     // `=== true`, never truthiness: a response from before 2026-09-25 lacks
     // the field, and there the old row is the best available. Where it is
-    // true the "previous" figure is the CURRENT one standing in (only London
-    // holds an earlier vintage), and printing it as "Was" repeated July's
-    // number as May's - audit I-1.
+    // true the "previous" figure is the CURRENT one standing in (its city
+    // holds no earlier vintage), and printing it as "Was" repeated July's
+    // number as May's - audit I-1. Every UK city holds one since 2026-12-18,
+    // so the API sends false for the sterling pool and "Was" is measured.
     const prevBm = m.previousBenchmarks;
     const was = prevBm.strongestGrowthStandIn === true
-      ? 'Not held: only London has the earlier vintage'
+      ? 'Not held: no earlier figures for that area'
       : prevBm.strongestGrowthArea + ' (' + signed(prevBm.strongestGrowthTrendPct, '%') + ')';
     const stats = [
       ['Average trend', signed(m.previousMeanTrendPct, '%') + ' → ' + signed(m.meanTrendPct, '%')],

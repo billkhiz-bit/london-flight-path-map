@@ -533,17 +533,23 @@ class TrendsFeatureTests(unittest.TestCase):
         # Calderdale having eased +4.4% -> +1.1%. Both vintages resolve to it;
         # London's best is Barking and Dagenham's +1.4%.
         # Hartlepool (Teesside) under October (2026-12-16): +5.1% real,
-        # Sunderland having eased +4.7% -> +2.3%. Both vintages resolve to it.
+        # Sunderland having eased +4.7% -> +2.3%. Both vintages resolved to it,
+        # and the "previous" Hartlepool was its OCTOBER figure standing in:
+        # until 2026-12-18 no city outside London was held at the previous
+        # vintage (audit I-1, 2026-09-25, made the summary say so).
+        # Since 2026-12-18 every sterling city enters the previous pool at its
+        # own September (pool_slices), so the previous yardstick is MEASURED:
+        # Sunderland's September +4.7%, and the summary can say it changed.
         self.assertEqual(m['benchmarks']['strongestGrowthArea'], 'Hartlepool (Teesside)')
-        self.assertEqual(m['previousBenchmarks']['strongestGrowthArea'], 'Hartlepool (Teesside)')
-        # ...and that "previous" Trafford figure is JULY's (Calderdale's
-        # AUGUST figure since 2026-10-22): no city outside London is held at
-        # the previous vintage. Audit I-1 (2026-09-25): the
-        # summary called it a change from itself. It must say it stands in.
-        self.assertTrue(m['previousBenchmarks']['strongestGrowthStandIn'])
+        self.assertEqual(m['previousBenchmarks']['strongestGrowthArea'], 'Sunderland (Tyne and Wear)')
+        self.assertEqual(m['previousBenchmarks']['strongestGrowthTrendPct'], 4.7)
+        self.assertFalse(m['previousBenchmarks']['strongestGrowthStandIn'])
+        self.assertFalse(m['previousBenchmarks']['steepestFallStandIn'])
         self.assertFalse(m['benchmarks']['strongestGrowthStandIn'])
-        self.assertNotIn('changed from', m['summary'])
-        self.assertIn('cannot say whether that yardstick moved', m['summary'])
+        self.assertIn(
+            'changed from Sunderland (Tyne and Wear) (+4.7%) to Hartlepool (Teesside) (+5.1%)', m['summary']
+        )
+        self.assertNotIn('cannot say whether that yardstick moved', m['summary'])
         self.assertIn('sterling pool', m['summary'])
         s = body['summary']
         self.assertIn(f"{s['risers']} rose, {s['fallers']} fell", m['summary'])
@@ -569,6 +575,22 @@ class TrendsFeatureTests(unittest.TestCase):
 
         moved = app.market_context(with_top(b, 60.0), with_top(a, 50.0))
         self.assertIn(f'changed from {a} (+50.0%) to {b} (+60.0%)', moved['summary'])
+
+    def test_a_yardstick_from_a_city_with_no_previous_figures_says_it_stands_in(self):
+        # CONSTRUCTED: a plain dict is not a PreviousVintage, so pool_slices
+        # keeps every other city at its CURRENT figures, which is what a pool
+        # holding a city without a previous table does. A London cohort whose
+        # best riser is below the pool's top puts the yardstick outside London
+        # at a current figure: it must say it stands in, never "changed from".
+        base = app.CITIES['london']['boroughs']
+        flat = {k: {**v, 'trend': -30.0, 'trendReal': -30.0} for k, v in base.items()}
+        m = app.market_context(flat, {k: dict(v) for k, v in flat.items()})
+        self.assertTrue(m['previousBenchmarks']['strongestGrowthStandIn'])
+        self.assertFalse(m['benchmarks']['strongestGrowthStandIn'])
+        self.assertNotIn('changed from', m['summary'])
+        self.assertIn('cannot say whether that yardstick moved', m['summary'])
+        self.assertIn("no earlier vintage for that yardstick's city", m['summary'])
+        self.assertNotIn('London only', m['summary'])
 
     def test_market_context_sentence_counts_scores_not_trend(self):
         # The July 2026 shape, constructed: the trend falls while most scores
@@ -986,6 +1008,170 @@ class TrendsFeatureTests(unittest.TestCase):
                         f"{persona}: {factor['factor']} explained at weight "
                         f"{factor['weight']}, but this persona weights it "
                         f"{expected[factor['factor']]}")
+
+class PreviousVintageEveryCityTests(unittest.TestCase):
+    """Every sterling city holds the previous quarter (2026-12-18).
+
+    Until then only London did, so ?compare=previous declined for the other
+    twelve UK cities, and London's own previous score was anchored on a pool of
+    London's September beside every other city's CURRENT prices: its previous
+    growth yardstick was Hartlepool's October +5.1% (a stand-in) where
+    September's was Sunderland's +4.7%, and its previous band's p5 was
+    October's. The fix is the one national_price_bounds' docstring asked for:
+    a previous-vintage price for every city.
+    """
+
+    STERLING = [c for c, cfg in app.CITIES.items() if cfg['currency'] == 'GBP']
+
+    def test_every_sterling_city_holds_a_table_for_exactly_its_boroughs(self):
+        self.assertEqual(len(self.STERLING), 13)
+        self.assertEqual(set(app.PREVIOUS_PRICE_TREND), set(self.STERLING))
+        for city in self.STERLING:
+            with self.subTest(city=city):
+                self.assertTrue(app.CITIES[city].get('hasHistory'))
+                table = app.PREVIOUS_PRICE_TREND[city]
+                self.assertEqual(set(table), set(app.CITIES[city]['boroughs']))
+                for name, row in table.items():
+                    self.assertEqual(set(row), {'avgPrice', 'trend'}, name)
+        # A table that merely copied today's figures would compare a quarter
+        # with itself. October moved 87 of 97 prices, so most must differ.
+        rows = [(c, n) for c in self.STERLING for n in app.PREVIOUS_PRICE_TREND[c]]
+        differ = sum(
+            app.PREVIOUS_PRICE_TREND[c][n]['avgPrice'] != app.CITIES[c]['boroughs'][n]['avgPrice'] for c, n in rows
+        )
+        self.assertGreater(differ, len(rows) // 2, f'only {differ} of {len(rows)} previous prices differ from today')
+
+    def test_a_sterling_city_declaring_history_without_a_table_is_loud_not_a_zero(self):
+        # NYC's "no table" means an honest zero (no quarterly refresh). A
+        # sterling city is refreshed every month, so the same fall-through would
+        # publish a measured zero nobody measured.
+        held = app.PREVIOUS_PRICE_TREND.pop('bristol')
+        try:
+            with self.assertRaises(KeyError):
+                app.previous_dataset('bristol')
+        finally:
+            app.PREVIOUS_PRICE_TREND['bristol'] = held
+        self.assertIsInstance(app.previous_dataset('nyc'), app.PreviousVintage)
+        self.assertEqual(app.previous_dataset('nyc'), app.CITIES['nyc']['boroughs'])
+
+    def test_the_previous_pool_is_every_city_at_its_previous_figures(self):
+        prices = [row['avgPrice'] for table in app.PREVIOUS_PRICE_TREND.values() for row in table.values()]
+        want_band = (app._percentile(prices, 0.05), app._percentile(prices, 0.95))
+        reals = [bd['trendReal'] for c in self.STERLING for bd in app.previous_dataset(c).values()]
+        want_trend = (max(reals), min(reals))
+        now = app.CITIES['london']['boroughs']
+        self.assertNotEqual(want_band, app.national_price_bounds('london', now, 'GBP'),
+                            'the test needs a roll that moved the band to mean anything')
+        self.assertNotEqual(want_trend, app.national_trend_bounds('london', now, 'GBP'))
+        for city in self.STERLING:
+            with self.subTest(city=city):
+                prev = app.previous_dataset(city)
+                self.assertIsInstance(prev, app.PreviousVintage)
+                self.assertEqual(app.national_price_bounds(city, prev, 'GBP'), want_band)
+                self.assertEqual(app.national_trend_bounds(city, prev, 'GBP'), want_trend)
+                slices = list(app.pool_slices(city, prev, 'GBP'))
+                self.assertEqual({other for other, _, _ in slices}, set(self.STERLING))
+                self.assertTrue(all(held for _, _, held in slices))
+                bm = app.benchmarks(prev, city, previous=True)
+                self.assertFalse(bm['strongestGrowthStandIn'])
+                self.assertFalse(bm['steepestFallStandIn'])
+
+    def test_a_boroughs_first_record_is_its_own_citys(self):
+        # PREVIOUS_PRICE_TREND keys on every sterling borough's name. A writer
+        # that searched the whole file for "'<name>': {" once rewrote 81 lines of
+        # the previous table (build_borough_bands.py; every writer is scoped to
+        # its city's dict since). Placed below the last *_BOROUGHS dict, a first
+        # match still lands on the right dict if one ever is not.
+        path = os.path.join(os.path.dirname(app.__file__), 'app.py')
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+        for city in app.PREVIOUS_PRICE_TREND:
+            lo = text.index(f'{city.upper()}_BOROUGHS = {{')
+            hi = text.index('\n}\n', lo)
+            for name in app.CITIES[city]['boroughs']:
+                with self.subTest(city=city, borough=name):
+                    self.assertTrue(lo < text.find(f'{name!r}: {{') < hi)
+
+    def test_a_constructed_cohort_keeps_the_other_cities_current(self):
+        # A plain dict is a test's cohort, not a vintage: only its own slice
+        # stands in, as every constructed test in TrendsFeatureTests expects.
+        cohort = {k: dict(v) for k, v in app.CITIES['london']['boroughs'].items()}
+        for other, source, held in app.pool_slices('london', cohort, 'GBP'):
+            self.assertFalse(held, other)
+            self.assertIs(source, cohort if other == 'london' else app.CITIES[other]['boroughs'])
+
+    def test_every_sterling_city_compares_against_its_own_previous_quarter(self):
+        moved = 0
+        for city in self.STERLING:
+            for borough in sorted(app.CITIES[city]['boroughs']):
+                with self.subTest(city=city, borough=borough):
+                    body, status = app.resolve_query(
+                        {'borough': borough, 'city': city, 'compare': 'previous', 'persona': 'investor'}
+                    )
+                    self.assertEqual(status, 200, body)
+                    self.assertNotIn('comparisonUnavailable', body)
+                    comp = body['comparison']
+                    self.assertEqual(comp['previousVintage'], app.PREVIOUS_VINTAGE)
+                    row = app.PREVIOUS_PRICE_TREND[city][borough]
+                    self.assertEqual(comp['previousAvgPriceGbp'], row['avgPrice'])
+                    self.assertEqual(comp['previousTrendPct'], row['trend'])
+                    moved += comp['scoreChange'] != 0
+        # investor weights growth, so a real quarter moves many of them; a
+        # comparison that silently used today's figures would move none.
+        self.assertGreater(moved, 20)
+
+    def test_every_citys_explanation_names_its_own_city(self):
+        # build_why() was reached only by London (and New York's zero) until
+        # every UK city could compare; it said "every London borough" and "the
+        # rest of London" to Trafford (code review 2026-12-18). The rank is
+        # within the borough's own city; the affordability band is national.
+        def strings(node):
+            if isinstance(node, str):
+                yield node
+            elif isinstance(node, dict):
+                for v in node.values():
+                    yield from strings(v)
+            elif isinstance(node, list):
+                for v in node:
+                    yield from strings(v)
+
+        ranked, unchanged, paces = set(), 0, set()
+        for city in self.STERLING:
+            name = app.CITIES[city]['name']
+            for borough in sorted(app.CITIES[city]['boroughs']):
+                with self.subTest(city=city, borough=borough):
+                    body, _ = app.resolve_query(
+                        {'borough': borough, 'city': city, 'compare': 'previous', 'persona': 'investor'}
+                    )
+                    comp = body['comparison']
+                    text = ' '.join(strings({'e': comp['explanation'], 'w': comp['why']}))
+                    self.assertNotIn('rest of London', text)
+                    if city != 'london':
+                        # A national yardstick is labelled with ITS city,
+                        # "Westminster (London)": that is right, so set aside.
+                        self.assertNotIn('London', text.replace('(London)', ''))
+                    # The pace sentence says which way the trend moved.
+                    pace = re.search(r'rising ([+-][\d.]+)% a year; now they are rising ([+-][\d.]+)% a year\. '
+                                     r'(Still rising, but more slowly|Rising faster than before|Rising at the same pace)',
+                                     text)
+                    if pace:
+                        was, now, said = float(pace[1]), float(pace[2]), pace[3]
+                        want = ('Still rising, but more slowly' if now < was
+                                else 'Rising faster than before' if now > was else 'Rising at the same pace')
+                        self.assertEqual(said, want, (was, now))
+                        paces.add(said)
+                    self.assertNotIn('far more slowly', text)
+                    if 'Ranked against' in text:
+                        self.assertIn(f'Ranked against every borough in {name} for price growth', text)
+                        ranked.add(city)
+                    if 'did not change' in text:
+                        self.assertIn('What moved was the national band it is measured against', text)
+                        unchanged += 1
+        # Each branch REACHED, or the checks above pass on nothing.
+        self.assertGreater(len(ranked - {'london'}), 5, ranked)
+        self.assertGreater(unchanged, 0)
+        self.assertLessEqual({'Still rising, but more slowly', 'Rising faster than before'}, paces)
+
 
 class NormaliseBoroughTests(unittest.TestCase):
     def test_canonical_london(self):

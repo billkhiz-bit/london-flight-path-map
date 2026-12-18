@@ -194,8 +194,14 @@ Or just describe what you need, I have full context of this project.
   `CPIH_12M_PCT[current]` and `SNAPSHOT_CPIH_PCT` together (`build_hpi_prices.py --check --all` reds otherwise).
   A month that LEAVES the quarter (October, January, April, July HPI) moves the KEY too: `SNAPSHOT_VINTAGE` to its
   calendar quarter, `PREVIOUS_VINTAGE` to the old one, a `CPIH_12M_PCT` entry for the new key, then `--write-previous`
-  (London's previous table from HPI for the old quarter's LAST month, never a copy of the current table); `check_quarter`
-  reds on any step missed (2026-12-16, first used for 2026-Q4; `tests/test_hpi_quarter.py`).
+  (`PREVIOUS_PRICE_TREND`, EVERY sterling city's previous table, from HPI for the old quarter's LAST month, never a copy
+  of the current tables); `check_quarter` reds on any step missed or any city's table left behind (2026-12-16, first used
+  for 2026-Q4; `tests/test_hpi_quarter.py`).
+- **Every UK city compares with the previous quarter** (2026-12-18; London alone until then): a set from `previous_dataset()`
+  is a `PreviousVintage`, and a pool built around one takes EVERY city at its own previous figures (`pool_slices`, the one
+  rule the band, growth extremes and yardsticks read), or London's previous score is anchored on other cities' current
+  prices (its September yardstick read Hartlepool's October +5.1%). A sterling city with `hasHistory` and no table RAISES:
+  never NYC's honest zero. `PREVIOUS_PRICE_TREND` sits below the last `*_BOROUGHS` dict (`test_a_boroughs_first_record_is_its_own_citys`).
 - **DEFRA Round 4 maps 2021, a COVID year.** Never apply an estimated correction for it.
 - **DEFRA's air maps come from CMAQ-Urban since the 2025 year, published on GOV.UK as GIS** (2026-12-01; PCM on uk-air
   until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them

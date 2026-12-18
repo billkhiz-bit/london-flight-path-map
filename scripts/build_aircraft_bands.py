@@ -418,7 +418,8 @@ def _block(text, marker, end):
     through this. It exists because a global search for `'Hillingdon': {` once
     matched LONDON_PREVIOUS_PT rather than LONDON_BOROUGHS and rewrote 81 lines
     of the previous-vintage table - the values were plausible, so nothing failed
-    until the diff was read."""
+    until the diff was read. (Since 2026-12-18 that table is PREVIOUS_PRICE_TREND,
+    every sterling city's, below the last *_BOROUGHS dict; the scoping stays.)"""
     i = text.index(marker)
     j = text.index(end, i)
     return i, j, text[i:j]

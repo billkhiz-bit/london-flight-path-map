@@ -474,8 +474,9 @@ SNAPSHOT_VINTAGE = '2026-Q4'  # October 2026 UK HPI, applied 2026-12-16 (2026-Q3
 # 2026-Q4 with October's HPI and next moves with January 2027's (2027-Q1).
 # Moving it: SNAPSHOT_VINTAGE to the new quarter, PREVIOUS_VINTAGE to the old
 # one, a CPIH_12M_PCT entry for the new key, then `build_hpi_prices.py
-# --write-previous`, which fills LONDON_PREVIOUS_PT from HPI for the old
-# quarter's last month. `--check` fails on each step missed (check_quarter).
+# --write-previous`, which fills PREVIOUS_PRICE_TREND (every sterling city;
+# London's alone until 2026-12-18) from HPI for the old quarter's last month.
+# `--check` fails on each step missed (check_quarter).
 #
 # The label in the words a customer reads. It was written out by hand in
 # THIRTEEN provenance strings until 2026-09-09, one per city, so a roll had to
@@ -555,78 +556,70 @@ COMPARISON_NOTE = (
     'so scoreChange isolates data movement between vintages, not formula changes.'
 )
 
-LONDON_PREVIOUS_PT = {
-    'Barking and Dagenham': {'avgPrice': 372551, 'trend': 5.1},
-    'Barnet': {'avgPrice': 592919, 'trend': -3.2},
-    'Bexley': {'avgPrice': 416683, 'trend': 1.4},
-    'Brent': {'avgPrice': 567223, 'trend': 1.1},
-    'Bromley': {'avgPrice': 523668, 'trend': 1.1},
-    'Camden': {'avgPrice': 789180, 'trend': -10.0},
-    'City of London': {'avgPrice': 663585, 'trend': -17.3},
-    'Croydon': {'avgPrice': 394870, 'trend': -0.7},
-    'Ealing': {'avgPrice': 578526, 'trend': 1.3},
-    'Enfield': {'avgPrice': 472238, 'trend': -0.2},
-    'Greenwich': {'avgPrice': 472682, 'trend': 1.1},
-    'Hackney': {'avgPrice': 630415, 'trend': -3.2},
-    'Hammersmith and Fulham': {'avgPrice': 732590, 'trend': -6.8},
-    'Haringey': {'avgPrice': 606907, 'trend': -5.4},
-    'Harrow': {'avgPrice': 531211, 'trend': -1.4},
-    'Havering': {'avgPrice': 443269, 'trend': 0.5},
-    'Hillingdon': {'avgPrice': 480044, 'trend': 1.3},
-    'Hounslow': {'avgPrice': 513853, 'trend': -3.6},
-    'Islington': {'avgPrice': 672151, 'trend': -4.9},
-    'Kensington and Chelsea': {'avgPrice': 1170938, 'trend': -15.6},
-    'Kingston upon Thames': {'avgPrice': 591640, 'trend': 1.8},
-    'Lambeth': {'avgPrice': 534608, 'trend': -6.8},
-    'Lewisham': {'avgPrice': 498548, 'trend': 0.1},
-    'Merton': {'avgPrice': 614462, 'trend': -1.6},
-    'Newham': {'avgPrice': 391492, 'trend': -5.1},
-    'Redbridge': {'avgPrice': 493066, 'trend': -2.1},
-    'Richmond upon Thames': {'avgPrice': 796378, 'trend': -2.6},
-    'Southwark': {'avgPrice': 559311, 'trend': -5.5},
-    'Sutton': {'avgPrice': 447982, 'trend': -0.4},
-    'Tower Hamlets': {'avgPrice': 456306, 'trend': -10.5},
-    'Waltham Forest': {'avgPrice': 531913, 'trend': 0.0},
-    'Wandsworth': {'avgPrice': 692067, 'trend': -5.2},
-    'Westminster': {'avgPrice': 861130, 'trend': -18.5},
-}
+# The previous quarter's prices and trends, every sterling city's, are in
+# PREVIOUS_PRICE_TREND, placed BELOW the last *_BOROUGHS dict on purpose: it
+# keys on borough names, and a writer that searched the whole file for
+# Hillingdon's record once found the previous table first and rewrote 81 lines
+# of it (the old LONDON_PREVIOUS_PT stood here). Below them, a first match is
+# always the city's own dict (test_a_boroughs_first_record_is_its_own_citys;
+# this comment once broke it by quoting the record's opening).
+
+
+class PreviousVintage(dict):
+    """A city's borough set AS OF PREVIOUS_VINTAGE, as previous_dataset()
+    builds it. The type is the signal: a pool built around one of these
+    (pool_slices) takes every other city at ITS previous figures too, so a
+    previous score is anchored on the previous quarter's national band and
+    growth extremes, not on today's prices standing in for them. A plain dict
+    passed as an override (a test's constructed cohort) keeps the other cities
+    at their current figures, as before."""
 
 
 def previous_dataset(city):
-    """The borough dataset as of PREVIOUS_VINTAGE, or None if the city had no
-    presence in the dataset at that vintage.
+    """The borough dataset as of PREVIOUS_VINTAGE (a PreviousVintage), or None
+    if no figures are held for the city at that vintage.
 
-    Three genuinely different cases, which this used to collapse into two:
+    Three genuinely different cases:
 
-      london      refreshed between vintages — current data overlaid with the
-                  superseded price/trend pairs.
+      sterling    refreshed between vintages: current data overlaid with the
+                  superseded price/trend pairs from PREVIOUS_PRICE_TREND, which
+                  `build_hpi_prices.py --write-previous` writes from HM Land
+                  Registry's own file for the month that stands for the previous
+                  quarter. London alone until 2026-12-18; every sterling city
+                  since, because HPI publishes every council each month.
       nyc         existed at PREVIOUS_VINTAGE but had no quarterly refresh, so
                   its previous dataset legitimately equals the current one and
                   a comparison honestly reports zero change.
-      manchester  no PREVIOUS_VINTAGE table is held (only London's prices are kept
-                  from one quarter to the next). Returning the current
+      bayarea     no PREVIOUS_VINTAGE figures are held. Returning the current
                   set made ?compare=previous fabricate a *measured* zero change
-                  for a city with no history — byte-identical to NYC's honest
-                  zero, with nothing in the response letting a caller tell an
-                  unchanged market from a city that was not being tracked yet.
+                  for a city with no history (Greater Manchester's case until it
+                  got its own table) - byte-identical to NYC's honest zero, with
+                  nothing in the response letting a caller tell an unchanged
+                  market from a city that was not being tracked.
 
     Returning None for the third case makes callers decline to compare instead of
-    inventing a baseline.
+    inventing a baseline. `hasHistory` decides it, and a sterling city that
+    declares history must hold a table: it cannot fall through to NYC's zero.
     """
     cfg = CITIES[city]
     if not cfg.get('hasHistory', False):
         return None
     current = cfg['boroughs']
-    if city != 'london':
-        return current
+    table = PREVIOUS_PRICE_TREND.get(city)
+    if table is None:
+        if cfg['currency'] == 'GBP':
+            # Refreshed every month from HPI, so "no table" can never mean "no
+            # change". Loud rather than a quiet zero.
+            raise KeyError(f'{city} declares hasHistory but PREVIOUS_PRICE_TREND holds no {PREVIOUS_VINTAGE} table')
+        return PreviousVintage(current)
     merged = {}
     for name, bd in current.items():
-        prev = LONDON_PREVIOUS_PT.get(name)
+        prev = table.get(name)
         merged[name] = {**bd, **prev} if prev else dict(bd)
     # v5.1: the overlay above replaces `trend` and leaves the CURRENT vintage's
     # `trendReal` in place, which would score May's prices against June's
     # inflation. Re-derive it from the previous vintage's own CPIH entry.
-    return with_real_trends(merged, PREVIOUS_VINTAGE, cfg['currency'])
+    return PreviousVintage(with_real_trends(merged, PREVIOUS_VINTAGE, cfg['currency']))
 
 
 def build_comparison(current, previous, city, weights, name=None):
@@ -849,12 +842,14 @@ def benchmarks(boroughs, city='london', previous=False):
     `_afford_breakdown_line` for the anchor a response actually names.
 
     `previous=True` marks the set as a PREVIOUS vintage (2026-09-25 audit
-    I-1). Only London's slice is held at that vintage (previous_dataset), so
-    every other city enters the pool at its CURRENT figures - and a yardstick
-    drawn from one of them is a current number standing in for a previous
-    one. `strongestGrowthStandIn` / `steepestFallStandIn` say so. Without
-    them `/v1/changes` published "changed from Trafford (+6.3%) to Trafford
-    (+6.3%)": the same July figure on both sides, called a change.
+    I-1). A yardstick drawn from a city that pool_slices could NOT take at that
+    vintage is a current number standing in for a previous one, and
+    `strongestGrowthStandIn` / `steepestFallStandIn` say so. Without them
+    `/v1/changes` published "changed from Trafford (+6.3%) to Trafford
+    (+6.3%)": the same July figure on both sides, called a change. Every
+    sterling city has held a previous table since 2026-12-18, so in that pool
+    both are False wherever the set is a PreviousVintage; they stay for a pool
+    with a city that has none, and for a constructed cohort (a plain dict).
     """
     # The trend growth is SCORED on - real terms where an inflation series is
     # held (v5.1), nominal otherwise - because a yardstick in a different unit
@@ -872,18 +867,23 @@ def benchmarks(boroughs, city='london', previous=False):
     bottom = sorted(label for label, t in pool if t == min_trend)
     dearest = max(prices, key=lambda n: prices[n])
     cheapest = min(prices, key=lambda n: prices[n])
-    # A tie that includes one of this city's own boroughs is a measured
-    # yardstick: its figure IS held at this vintage.
-    own = set(boroughs)
+    # A tie that includes one of this city's own boroughs, or a borough of a
+    # city pool_slices took at the previous vintage, is a measured yardstick:
+    # its figure IS held at this vintage. Labels built as national_trend_pool
+    # builds them.
+    held = set(boroughs)
+    for other, source, at_previous in pool_slices(city, boroughs, pool_of(city)):
+        if other != city and at_previous:
+            held.update(f"{name} ({CITIES[other]['name']})" for name in source)
     return {
         'strongestGrowthArea': top[0],
         'strongestGrowthAreas': top,
         'strongestGrowthTrendPct': max_trend,
-        'strongestGrowthStandIn': previous and not any(label in own for label in top),
+        'strongestGrowthStandIn': previous and not any(label in held for label in top),
         'steepestFallArea': bottom[0],
         'steepestFallAreas': bottom,
         'steepestFallTrendPct': min_trend,
-        'steepestFallStandIn': previous and not any(label in own for label in bottom),
+        'steepestFallStandIn': previous and not any(label in held for label in bottom),
         # v5.1: which unit the two trend yardsticks above are in.
         'growthBasis': 'real' if any('trendReal' in bd for bd in boroughs.values()) else 'nominal',
         'dearestArea': dearest,
@@ -958,9 +958,9 @@ def _yardstick_sentence(cur_bm, prev_bm):
     lead = 'Growth is scored against the strongest real-terms riser in the sterling pool'
     if prev_bm.get('strongestGrowthStandIn'):
         return (
-            f'{lead}, now {now}. Underflight holds the earlier vintage for London only, so the '
-            'comparison reads boroughs outside London at their current figures and cannot say '
-            'whether that yardstick moved. '
+            f'{lead}, now {now}. Underflight holds no earlier vintage for that yardstick\'s city, so '
+            'the comparison reads it at its current figure and cannot say whether that yardstick '
+            'moved. '
         )
     was = f'{prev_bm["strongestGrowthArea"]} ({prev_bm["strongestGrowthTrendPct"]:+}%)'
     if was == now:
@@ -1145,9 +1145,18 @@ def build_why(
         if f['factor'] == 'growth' and cur_trend is not None and prev_trend is not None:
             # Step 1: what actually happened to prices, in words not scores.
             if cur_trend > 0 and prev_trend > 0:
+                # Said by which way the pace moved: "just far more slowly" was
+                # printed for EVERY pair of rises, Sandwell's +1.8% -> +2.7%
+                # included, once every UK city could compare (2026-12-18).
+                if cur_trend < prev_trend:
+                    how = 'Still rising, but more slowly.'
+                elif cur_trend > prev_trend:
+                    how = 'Rising faster than before.'
+                else:
+                    how = 'Rising at the same pace.'
                 pace = (
                     f'Prices here were rising {prev_trend:+}% a year; now they are rising {cur_trend:+}% a year. '
-                    'Still rising, just far more slowly.'
+                    + how
                 )
             elif cur_trend < 0 <= prev_trend:
                 pace = (
@@ -1166,7 +1175,11 @@ def build_why(
                 driver['previousRank'] = rank_before
                 driver['rankOf'] = rank_of
                 driver['steps'].append(
-                    f'Ranked against every London borough for price growth, {subject_lower} went from '
+                    # growth_ranks() ranks the borough's OWN city (code review
+                    # 2026-12-18: this said "every London borough" to Trafford
+                    # once every UK city could compare).
+                    f'Ranked against every borough in {CITIES[city]["name"]} for price growth, '
+                    f'{subject_lower} went from '
                     f'{_ordinal(rank_before)} of {rank_of} to {_ordinal(rank_now)} of {rank_of}.'
                 )
 
@@ -1255,8 +1268,10 @@ def build_why(
                 )
             else:
                 driver['steps'].append(
-                    f"The average price here did not change ({_money(cur_price, city)}). What moved was the rest "
-                    'of London.'
+                    # The band is national (v5.0), as the next step says: "the
+                    # rest of London" was wrong even for London (review 2026-12-18).
+                    f"The average price here did not change ({_money(cur_price, city)}). What moved was the "
+                    'national band it is measured against: prices in other areas.'
                 )
             # v5.0. This used to say affordability was "a league table: the
             # cheapest borough scores 10 and the dearest scores 0", and show the
@@ -2124,6 +2139,140 @@ BAYAREA_BOROUGHS = {
 }
 # BAYAREA-BOROUGHS:END
 
+# PREVIOUS_VINTAGE's price and trend for every sterling city, city -> borough:
+# HM Land Registry HPI for the month that stands for that quarter, written by
+# `scripts/build_hpi_prices.py --write-previous`, never copied from the current
+# tables (`--write` leaves a price within tolerance alone, so a copy sits a few
+# hundred pounds off the month it is credited to). `--check` fails on a table
+# left on the quarter before (check_quarter). Read by previous_dataset(); plain
+# data, read by the script as a literal. Below every *_BOROUGHS dict on purpose:
+# see the note above PreviousVintage.
+PREVIOUS_PRICE_TREND = {
+    'london': {
+        'Barking and Dagenham': {'avgPrice': 372551, 'trend': 5.1},
+        'Barnet': {'avgPrice': 592919, 'trend': -3.2},
+        'Bexley': {'avgPrice': 416683, 'trend': 1.4},
+        'Brent': {'avgPrice': 567223, 'trend': 1.1},
+        'Bromley': {'avgPrice': 523668, 'trend': 1.1},
+        'Camden': {'avgPrice': 789180, 'trend': -10.0},
+        'City of London': {'avgPrice': 663585, 'trend': -17.3},
+        'Croydon': {'avgPrice': 394870, 'trend': -0.7},
+        'Ealing': {'avgPrice': 578526, 'trend': 1.3},
+        'Enfield': {'avgPrice': 472238, 'trend': -0.2},
+        'Greenwich': {'avgPrice': 472682, 'trend': 1.1},
+        'Hackney': {'avgPrice': 630415, 'trend': -3.2},
+        'Hammersmith and Fulham': {'avgPrice': 732590, 'trend': -6.8},
+        'Haringey': {'avgPrice': 606907, 'trend': -5.4},
+        'Harrow': {'avgPrice': 531211, 'trend': -1.4},
+        'Havering': {'avgPrice': 443269, 'trend': 0.5},
+        'Hillingdon': {'avgPrice': 480044, 'trend': 1.3},
+        'Hounslow': {'avgPrice': 513853, 'trend': -3.6},
+        'Islington': {'avgPrice': 672151, 'trend': -4.9},
+        'Kensington and Chelsea': {'avgPrice': 1170938, 'trend': -15.6},
+        'Kingston upon Thames': {'avgPrice': 591640, 'trend': 1.8},
+        'Lambeth': {'avgPrice': 534608, 'trend': -6.8},
+        'Lewisham': {'avgPrice': 498548, 'trend': 0.1},
+        'Merton': {'avgPrice': 614462, 'trend': -1.6},
+        'Newham': {'avgPrice': 391492, 'trend': -5.1},
+        'Redbridge': {'avgPrice': 493066, 'trend': -2.1},
+        'Richmond upon Thames': {'avgPrice': 796378, 'trend': -2.6},
+        'Southwark': {'avgPrice': 559311, 'trend': -5.5},
+        'Sutton': {'avgPrice': 447982, 'trend': -0.4},
+        'Tower Hamlets': {'avgPrice': 456306, 'trend': -10.5},
+        'Waltham Forest': {'avgPrice': 531913, 'trend': 0.0},
+        'Wandsworth': {'avgPrice': 692067, 'trend': -5.2},
+        'Westminster': {'avgPrice': 861130, 'trend': -18.5},
+    },
+    'manchester': {
+        'Bolton': {'avgPrice': 202170, 'trend': 2.8},
+        'Bury': {'avgPrice': 245206, 'trend': 3.3},
+        'Manchester': {'avgPrice': 254604, 'trend': 1.4},
+        'Oldham': {'avgPrice': 216189, 'trend': 2.7},
+        'Rochdale': {'avgPrice': 212685, 'trend': 4.1},
+        'Salford': {'avgPrice': 226019, 'trend': -1.6},
+        'Stockport': {'avgPrice': 321895, 'trend': 5.2},
+        'Tameside': {'avgPrice': 215409, 'trend': 2.4},
+        'Trafford': {'avgPrice': 394017, 'trend': 4.7},
+        'Wigan': {'avgPrice': 198228, 'trend': 4.0},
+    },
+    'westmidlands': {
+        'Birmingham': {'avgPrice': 235089, 'trend': 0.5},
+        'Coventry': {'avgPrice': 227043, 'trend': 3.5},
+        'Dudley': {'avgPrice': 234188, 'trend': 2.8},
+        'Sandwell': {'avgPrice': 212235, 'trend': 1.8},
+        'Solihull': {'avgPrice': 332345, 'trend': -0.8},
+        'Walsall': {'avgPrice': 220855, 'trend': 5.6},
+        'Wolverhampton': {'avgPrice': 216494, 'trend': 2.3},
+    },
+    'westyorkshire': {
+        'Bradford': {'avgPrice': 185948, 'trend': 1.7},
+        'Calderdale': {'avgPrice': 194844, 'trend': 4.7},
+        'Kirklees': {'avgPrice': 214579, 'trend': 7.4},
+        'Leeds': {'avgPrice': 249295, 'trend': 2.7},
+        'Wakefield': {'avgPrice': 198717, 'trend': 1.7},
+    },
+    'southyorkshire': {
+        'Barnsley': {'avgPrice': 175039, 'trend': 2.3},
+        'Doncaster': {'avgPrice': 174374, 'trend': 4.5},
+        'Rotherham': {'avgPrice': 192034, 'trend': 1.0},
+        'Sheffield': {'avgPrice': 219177, 'trend': 1.0},
+    },
+    'merseyside': {
+        'Knowsley': {'avgPrice': 193829, 'trend': 2.0},
+        'Liverpool': {'avgPrice': 189281, 'trend': 5.3},
+        'Sefton': {'avgPrice': 222763, 'trend': 3.0},
+        'St Helens': {'avgPrice': 185799, 'trend': 4.7},
+        'Wirral': {'avgPrice': 221869, 'trend': 3.7},
+    },
+    'tyneandwear': {
+        'Gateshead': {'avgPrice': 156753, 'trend': 3.6},
+        'Newcastle upon Tyne': {'avgPrice': 211451, 'trend': 5.3},
+        'North Tyneside': {'avgPrice': 202879, 'trend': 1.8},
+        'South Tyneside': {'avgPrice': 164563, 'trend': 6.3},
+        'Sunderland': {'avgPrice': 150440, 'trend': 8.5},
+    },
+    'bristol': {
+        'Bath and North East Somerset': {'avgPrice': 407914, 'trend': -3.1},
+        'City of Bristol': {'avgPrice': 350229, 'trend': -0.2},
+        'North Somerset': {'avgPrice': 313405, 'trend': 3.8},
+        'South Gloucestershire': {'avgPrice': 335341, 'trend': 0.8},
+    },
+    'nottingham': {
+        'Broxtowe': {'avgPrice': 249973, 'trend': -4.8},
+        'City of Nottingham': {'avgPrice': 190350, 'trend': -1.6},
+        'Gedling': {'avgPrice': 247567, 'trend': 2.7},
+        'Rushcliffe': {'avgPrice': 334719, 'trend': -0.1},
+    },
+    'leicester': {
+        'Blaby': {'avgPrice': 294274, 'trend': 3.9},
+        'Charnwood': {'avgPrice': 272877, 'trend': 0.7},
+        'Harborough': {'avgPrice': 339482, 'trend': 2.6},
+        'Hinckley and Bosworth': {'avgPrice': 255915, 'trend': -1.4},
+        'Leicester': {'avgPrice': 234330, 'trend': 0.1},
+        'Melton': {'avgPrice': 296707, 'trend': 3.7},
+        'North West Leicestershire': {'avgPrice': 282327, 'trend': 0.0},
+        'Oadby and Wigston': {'avgPrice': 262847, 'trend': 1.8},
+    },
+    'teesside': {
+        'Darlington': {'avgPrice': 160349, 'trend': 2.7},
+        'Hartlepool': {'avgPrice': 139174, 'trend': 7.2},
+        'Middlesbrough': {'avgPrice': 140207, 'trend': 2.0},
+        'Redcar and Cleveland': {'avgPrice': 150625, 'trend': 0.0},
+        'Stockton-on-Tees': {'avgPrice': 172483, 'trend': 2.3},
+    },
+    'cardiff': {
+        'Caerphilly': {'avgPrice': 199817, 'trend': 6.0},
+        'Cardiff': {'avgPrice': 276577, 'trend': 3.2},
+        'Newport': {'avgPrice': 225398, 'trend': 0.1},
+        'Vale of Glamorgan': {'avgPrice': 295748, 'trend': 0.9},
+    },
+    'norwich': {
+        'Broadland': {'avgPrice': 317043, 'trend': 4.0},
+        'Norwich': {'avgPrice': 226687, 'trend': -1.8},
+        'South Norfolk': {'avgPrice': 311332, 'trend': -0.5},
+    },
+}
+
 # The Census's top code for ACS table B25077: a city whose median home value is "$2,000,000+" is carried as
 # 2,000,001 (scripts/build_bayarea_prices.py; Bill, 2026-10-17: kept in the formula, flagged) and published as
 # at least this, never as a price (calc_score; validate_us_fields holds the encoding).
@@ -2183,9 +2332,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: no PREVIOUS_VINTAGE table is held for this city, and
-        # ?compare=previous must decline rather than report a fabricated zero.
-        # 'hasHistory': False,
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'westyorkshire': {
         'boroughs': WESTYORKSHIRE_BOROUGHS,
@@ -2203,8 +2353,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'southyorkshire': {
         'boroughs': SOUTHYORKSHIRE_BOROUGHS,
@@ -2222,8 +2374,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'merseyside': {
         'boroughs': MERSEYSIDE_BOROUGHS,
@@ -2241,8 +2395,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'tyneandwear': {
         'boroughs': TYNEANDWEAR_BOROUGHS,
@@ -2260,8 +2416,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'leicester': {
         'boroughs': LEICESTER_BOROUGHS,
@@ -2274,8 +2432,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'teesside': {
         'boroughs': TEESSIDE_BOROUGHS,
@@ -2288,6 +2448,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'bristol': {
         'boroughs': BRISTOL_BOROUGHS,
@@ -2305,8 +2469,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'cardiff': {
         'boroughs': CARDIFF_BOROUGHS,
@@ -2324,8 +2490,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'norwich': {
         'boroughs': NORWICH_BOROUGHS,
@@ -2338,8 +2506,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'nottingham': {
         'boroughs': NOTTINGHAM_BOROUGHS,
@@ -2357,6 +2527,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'manchester': {
         'boroughs': MANCHESTER_BOROUGHS,
@@ -2379,10 +2553,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted deliberately, which means False: Greater Manchester did not
-        # exist at PREVIOUS_VINTAGE, so ?compare=previous must DECLINE rather
-        # than return the current set and present a fabricated zero change.
-        # 'hasHistory': False,
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     # The San Francisco Bay Area's 50 cities (release 2, 2026-10-22): the API scores them, and the site's full
     # map and area pages since 2026-11-07 from the same records. Its own POOL
@@ -9543,25 +9717,51 @@ def pool_of(city):
     return CITIES[city].get('pool') or CITIES[city]['currency']
 
 
+def pool_slices(city, boroughs, pool):
+    """(other city, its slice, held at the previous vintage) for every city in
+    `pool`, `boroughs` standing in for `city`'s own slice. ONE rule for which
+    figures each city enters a pool with, read by the price band, the growth
+    extremes and the yardsticks a comparison names.
+
+    When `boroughs` is a PreviousVintage, every other city enters at ITS
+    previous figures (previous_dataset), so a previous score is anchored on the
+    previous quarter's pool. Until 2026-12-18 only London held a previous table
+    and the other 64 sterling boroughs entered at today's prices: London's
+    "previous" growth yardstick was Hartlepool's October +5.1% where
+    September's was Sunderland's +4.7%. A city with no previous figures still
+    enters at its current ones, and says so (the third value is False).
+
+    Any other override (a test's constructed cohort) leaves the others current.
+    """
+    previous = isinstance(boroughs, PreviousVintage)
+    for other, cfg in CITIES.items():
+        if pool_of(other) != pool:
+            continue
+        if other == city:
+            yield other, boroughs, previous
+        elif previous:
+            held = previous_dataset(other)
+            yield other, (cfg['boroughs'] if held is None else held), held is not None
+        else:
+            yield other, cfg['boroughs'], False
+
+
 def national_trend_pool(city, boroughs, pool):
     """Every borough in the pool (pool_of) with the trend growth is SCORED on,
     as (label, trend) pairs - v5.2's growth cohort.
 
-    `boroughs` stands in for `city`'s own slice, exactly as in
-    national_price_bounds, so a previous-vintage comparison anchors on a pool
-    with that slice at the previous vintage. Labels outside `city` carry the
+    `boroughs` stands in for `city`'s own slice, and the other cities enter as
+    pool_slices says, so a previous-vintage comparison anchors on the previous
+    vintage's pool. Labels outside `city` carry the
     city's name - "Trafford (Greater Manchester)" - because a yardstick a
     London response names may now be a Manchester borough, and a bare
     "Trafford" in a London explanation reads as a borough the reader cannot
     find on the London map.
     """
     members = []
-    for other, cfg in CITIES.items():
-        if pool_of(other) != pool:
-            continue
-        source = boroughs if other == city else cfg['boroughs']
+    for other, source, _ in pool_slices(city, boroughs, pool):
         for name, bd in source.items():
-            label = name if other == city else f"{name} ({cfg['name']})"
+            label = name if other == city else f"{name} ({CITIES[other]['name']})"
             members.append((label, scored_trend(bd)))
     return members
 
@@ -9618,25 +9818,24 @@ def national_price_bounds(city, boroughs, pool):
     implying a national US comparison the data cannot support.
 
     `boroughs` stands in for `city`'s own slice, so scoring a previous vintage
-    anchors on a pool with that slice at the previous vintage. That pool is an
-    APPROXIMATION of the previous-vintage pool, not a reproduction of it
-    (audit M8, corrected 2026-09-14): only London holds a real previous dataset
-    - `previous_dataset` returns the CURRENT set for every other city - so the
-    other 61 sterling boroughs enter at today's prices, and the June 2026 roll
-    moved 54 of those 61. Measured effect on the day it was written down: zero,
-    because p5 and p95 both land on boroughs the roll did not move. Latent
-    rather than absent - a roll that moves a percentile borough will make
-    `previousScore` for London drift by whatever the anchor moved, and the
-    honest fix is a previous-vintage price for every city, not this docstring.
+    anchors on a pool with that slice at the previous vintage, and every other
+    city at ITS previous figures (pool_slices). Until 2026-12-18 that pool was
+    an APPROXIMATION (audit M8, written down 2026-09-14): only London held a
+    previous dataset, so the other sterling boroughs entered at today's prices,
+    and the docstring here said "the honest fix is a previous-vintage price for
+    every city". It was measured harmless when written (p5 and p95 on boroughs
+    that roll did not move) and was not by October's: London's previous band
+    read 161,589-700,172, October's p5 beside September's p95. Now it is
+    September's HPI's own, 159,630-700,172. (The band PUBLISHED for September
+    read 159,341 at the low end, from the live tables, which `--write` had left
+    with Darlington at 159,988 against HPI's 160,349, inside PRICE_TOLERANCE;
+    the previous table is HPI's own figures, as `--write-previous` writes it.)
     """
     override = boroughs is not CITIES[city]['boroughs']
     if not override and pool in _NATIONAL_AFFORD_BOUNDS:
         return _NATIONAL_AFFORD_BOUNDS[pool]
     prices = []
-    for other, cfg in CITIES.items():
-        if pool_of(other) != pool:
-            continue
-        source = boroughs if other == city else cfg['boroughs']
+    for _, source, _ in pool_slices(city, boroughs, pool):
         prices.extend(b['avgPrice'] for b in source.values())
     bounds = (_percentile(prices, 0.05), _percentile(prices, 0.95))
     if not override:
@@ -11984,9 +12183,11 @@ def handle_changes(event):
             'methodologyVersion': METHODOLOGY_VERSION,
             'methodologyUrl': METHODOLOGY_URL,
             'apiVersion': API_VERSION,
-            # /v1/changes covers the London cohort only - previous_dataset() has
-            # no vintage for any other city - so London's provenance is the
-            # accurate claim here rather than a default that happens to fit.
+            # /v1/changes covers the London cohort only (every sterling city has a
+            # previous vintage since 2026-12-18, so ?compare=previous answers for
+            # each; this listing stays London's), so London's provenance is the
+            # accurate claim here rather than a default that happens to fit. The
+            # previous POOL is every sterling city's September, through pool_slices.
             #
             # THE POSTCODE LINE IS DROPPED (2026-09-07, audit I3). This route
             # resolves no postcode at all, so the line describing which resolver

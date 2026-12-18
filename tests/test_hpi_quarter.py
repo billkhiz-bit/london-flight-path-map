@@ -1,7 +1,8 @@
-"""The HPI quarter key, the previous key and LONDON_PREVIOUS_PT move together.
+"""The HPI quarter key, the previous key and PREVIOUS_PRICE_TREND move together.
 
 `/v1/changes` and `?compare=previous` compare SNAPSHOT_VINTAGE with
-PREVIOUS_VINTAGE, scoring the previous one from LONDON_PREVIOUS_PT. Until
+PREVIOUS_VINTAGE, scoring the previous one from PREVIOUS_PRICE_TREND (every
+sterling city since 2026-12-18; London's alone, LONDON_PREVIOUS_PT, before). Until
 2026-12-13 moving the key was three steps held in a memory file, and a step
 missed failed silently. `build_hpi_prices.check_quarter` (inside `--check`,
 which preflight runs) makes each one red; `--write-previous` fills the table
@@ -17,13 +18,15 @@ from .conftest import load_script
 
 bhp = load_script("build_hpi_prices")
 LONDON = bhp.CITY_LADS["london"]
+BOROUGHS = sum(len(lads) for lads in bhp.CITY_LADS.values())
+ALL = [(city, name, code) for city, lads in bhp.CITY_LADS.items() for name, code in lads.items()]
 
 
 def hpi_for(offset):
-    """A made-up HPI month for London: every borough's price and trend shifted."""
+    """A made-up HPI month for every sterling council: price and trend shifted."""
     return {
-        code: {"name": name, "price": 400000.0 + i * 1000 + offset, "trend": round(-2.0 + offset / 10000, 1)}
-        for i, (name, code) in enumerate(LONDON.items())
+        code: {"name": name, "price": 200000.0 + i * 1000 + offset, "trend": round(-2.0 + offset / 10000, 1)}
+        for i, (_, name, code) in enumerate(ALL)
     }
 
 
@@ -31,12 +34,19 @@ SEPTEMBER = hpi_for(0)
 JUNE = hpi_for(25000)
 
 
-def table_from(hpi):
-    rows = "\n".join(
-        f"    {name!r}: {{'avgPrice': {hpi[code]['price']:.0f}, 'trend': {hpi[code]['trend']}}},"
-        for name, code in sorted(LONDON.items())
-    )
-    return "{\n" + rows + "\n}"
+def table_from(hpi, skip=()):
+    """PREVIOUS_PRICE_TREND as write_previous lays it out; `skip` leaves cities out."""
+    rows = []
+    for city, lads in bhp.CITY_LADS.items():
+        if city in skip:
+            continue
+        rows.append(f"    {city!r}: {{")
+        rows += [
+            f"        {name!r}: {{'avgPrice': {hpi[code]['price']:.0f}, 'trend': {hpi[code]['trend']}}},"
+            for name, code in sorted(lads.items())
+        ]
+        rows.append("    },")
+    return "{\n" + "\n".join(rows) + "\n}"
 
 
 def lambda_text(key="2026-Q4", prev="2026-Q3", table=None, cpih=None):
@@ -46,7 +56,7 @@ def lambda_text(key="2026-Q4", prev="2026-Q3", table=None, cpih=None):
         f"SNAPSHOT_VINTAGE = '{key}'\n"
         f"PREVIOUS_VINTAGE = '{prev}'\n"
         f"CPIH_12M_PCT = {{\n{entries}\n}}\n\n"
-        f"LONDON_PREVIOUS_PT = {table or table_from(SEPTEMBER)}\n\n"
+        f"PREVIOUS_PRICE_TREND = {table or table_from(SEPTEMBER)}\n\n"
         "def previous_dataset(city):\n    return None\n"
     )
 
@@ -76,7 +86,7 @@ def test_the_quarter_helpers():
 def test_a_moved_quarter_with_its_table_passes(capsys):
     assert run(lambda_text()) == 0
     out = capsys.readouterr().out
-    assert "LONDON_PREVIOUS_PT == HPI 2026-09 for 2026-Q3 (33 boroughs)" in out
+    assert f"PREVIOUS_PRICE_TREND == HPI 2026-09 for 2026-Q3 (13 cities, {BOROUGHS} boroughs)" in out
     assert "CPIH_12M_PCT['2026-Q3'] = 3.6 == ONS L55O for September 2026" in out
 
 
@@ -92,16 +102,30 @@ def test_the_previous_key_left_behind_is_red(capsys):
 
 def test_a_table_left_on_the_old_quarter_is_red(capsys):
     """The trap: both keys moved, the table still holding the quarter before."""
-    assert run(lambda_text(table=table_from(JUNE))) == len(LONDON)
+    assert run(lambda_text(table=table_from(JUNE))) == BOROUGHS
     out = capsys.readouterr().out
-    assert "LONDON_PREVIOUS_PT is not HPI 2026-09" in out
+    assert "PREVIOUS_PRICE_TREND is not HPI 2026-09" in out
     assert "--write-previous" in out
 
 
 def test_a_borough_missing_from_the_table_is_red(capsys):
-    table = re.sub(r"\n    'Hounslow': [^\n]*", "", table_from(SEPTEMBER))
+    table = re.sub(r"\n        'Hounslow': [^\n]*", "", table_from(SEPTEMBER))
     assert run(lambda_text(table=table)) == 1
-    assert "Hounslow: not in the table" in capsys.readouterr().out
+    assert "london/Hounslow: not in the table" in capsys.readouterr().out
+
+
+def test_a_city_missing_from_the_table_is_red(capsys):
+    """A city with no table would decline (or, with hasHistory, fail loudly in the
+    Lambda): the roll must not leave one out."""
+    assert run(lambda_text(table=table_from(SEPTEMBER, skip=("bristol",)))) == 1
+    assert "bristol: no table" in capsys.readouterr().out
+
+
+def test_one_city_left_on_the_old_quarter_is_red(capsys):
+    """Every city's rows are read, not London's alone."""
+    mixed = {**SEPTEMBER, **{code: JUNE[code] for code in bhp.CITY_LADS["teesside"].values()}}
+    assert run(lambda_text(table=table_from(mixed))) == len(bhp.CITY_LADS["teesside"])
+    assert "teesside/Hartlepool: table" in capsys.readouterr().out
 
 
 def test_a_table_within_tolerance_passes():
@@ -133,7 +157,8 @@ def test_write_previous_fills_the_table_the_check_reads(tmp_path):
     written = path.read_text(encoding="utf-8")
     assert run(written) == 0
     # Only the table's span changed.
-    head, tail = stale.split("LONDON_PREVIOUS_PT = ")[0], stale.split("\n}\n", 2)[-1]
+    head = stale.split("PREVIOUS_PRICE_TREND = ")[0]
+    tail = stale[stale.index("\n\ndef previous_dataset"):]
     assert written.startswith(head) and written.endswith(tail)
 
 
@@ -174,7 +199,8 @@ def test_the_lambdas_previous_table_is_its_quarters_hpi():
         pytest.skip(f"needs {bhp.cache_path(vintage)} (gitignored; `build_hpi_prices.py --check` fetches it)")
     held = bhp.previous_table(text)
     hpi = bhp.load_hpi(vintage)
-    assert sorted(held) == sorted(LONDON)
-    for name, code in LONDON.items():
-        assert abs(held[name]["avgPrice"] - hpi[code]["price"]) <= bhp.PRICE_TOLERANCE, name
-        assert abs(held[name]["trend"] - hpi[code]["trend"]) <= bhp.TREND_TOLERANCE, name
+    assert list(held) == list(bhp.CITY_LADS)
+    for city, name, code in ALL:
+        assert sorted(held[city]) == sorted(bhp.CITY_LADS[city]), city
+        assert abs(held[city][name]["avgPrice"] - hpi[code]["price"]) <= bhp.PRICE_TOLERANCE, (city, name)
+        assert abs(held[city][name]["trend"] - hpi[code]["trend"]) <= bhp.TREND_TOLERANCE, (city, name)

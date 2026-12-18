@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-18 - Every UK city can compare with the previous quarter
+
+- **The API's `?compare=previous` now answers for all 13 UK city regions**, not London alone: each score comes back
+  beside what it was with September's house prices, and why it moved. Until today the other twelve said "No 2026-Q3
+  figures are held". New York still compares at zero change (its figures had no quarterly update); the Bay Area still
+  says no earlier figures are held.
+- **London's comparison is more accurate too.** Its September scores had been worked out against every other city's
+  October prices, so the fastest-rising area it named for September was Hartlepool's October figure. Each city now
+  takes its own September prices, and the fastest riser for September reads correctly: Sunderland, +4.7% after
+  inflation. Three of London's 76 earlier scores move by 0.1. No current score changes.
+- **The comparison's explanation reads true in every city.** It named London to every borough, said "the rest of
+  London" moved when a price had not (the price range it is measured against is national), and said prices were
+  rising "far more slowly" even where they rose faster. Each now says what happened.
+
 ## 2026-12-17 - Underflight news on the website
 
 - **Each issue of Underflight news can now be read as a page**, at `/news/<month>/`, in the email's own look. It is

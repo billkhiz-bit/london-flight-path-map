@@ -85,32 +85,37 @@ class TrendRealAttachmentTests(unittest.TestCase):
 
 class PreviousVintageDeflationTests(unittest.TestCase):
     def test_previous_dataset_uses_the_previous_months_cpih(self):
-        prev = app.previous_dataset('london')
+        # Every sterling city since 2026-12-18 (London's alone until then).
         cpih_prev = app.CPIH_12M_PCT[app.PREVIOUS_VINTAGE]
         cpih_now = app.CPIH_12M_PCT[app.SNAPSHOT_VINTAGE]
         self.assertNotEqual(cpih_prev, cpih_now, 'the test needs two different months to mean anything')
-        coincidences = 0
-        for name, bd in prev.items():
-            with self.subTest(borough=name):
-                self.assertEqual(bd['trendReal'], app.real_trend_pct(bd['trend'], cpih_prev))
-                # And NOT the current vintage's figure left over from the overlay.
-                # Guarded on the CURRENT record's figure, not on a re-deflation
-                # of the previous trend: the July 2026 roll put Tower Hamlets at
-                # -14.4% under CPIH 3.1 and its May figure was -14.5% under 3.0,
-                # both -17.0 real - two different vintages landing on one value.
-                # The equality assertion above already proves the previous row
-                # is right; this one can only add something when the two differ.
-                current = app.CITIES['london']['boroughs'][name]['trendReal']
-                if app.real_trend_pct(bd['trend'], cpih_prev) != current:
-                    self.assertNotEqual(bd['trendReal'], current)
-                else:
-                    coincidences += 1
+        coincidences = rows = 0
+        for city in app.PREVIOUS_PRICE_TREND:
+            prev = app.previous_dataset(city)
+            for name, bd in prev.items():
+                rows += 1
+                with self.subTest(city=city, borough=name):
+                    self.assertEqual(bd['trendReal'], app.real_trend_pct(bd['trend'], cpih_prev))
+                    # And NOT the current vintage's figure left over from the overlay.
+                    # Guarded on the CURRENT record's figure, not on a re-deflation
+                    # of the previous trend: the July 2026 roll put Tower Hamlets at
+                    # -14.4% under CPIH 3.1 and its May figure was -14.5% under 3.0,
+                    # both -17.0 real - two different vintages landing on one value.
+                    # The equality assertion above already proves the previous row
+                    # is right; this one can only add something when the two differ.
+                    current = app.CITIES[city]['boroughs'][name]['trendReal']
+                    if app.real_trend_pct(bd['trend'], cpih_prev) != current:
+                        self.assertNotEqual(bd['trendReal'], current)
+                    else:
+                        coincidences += 1
         # A leftover overlay would make EVERY borough coincide; a genuine
-        # coincidence is one or two. Bound it so the branch cannot go blind.
-        self.assertLess(coincidences, len(prev) // 4, f'{coincidences} of {len(prev)} previous rows equal the current')
+        # coincidence is a handful. Bound it so the branch cannot go blind.
+        self.assertLess(coincidences, rows // 4, f'{coincidences} of {rows} previous rows equal the current')
 
     def test_a_city_without_history_still_declines_to_compare(self):
-        self.assertIsNone(app.previous_dataset('manchester'))
+        # Greater Manchester was this test's city until 2026-12-18, when every
+        # sterling city got a previous table. The Bay Area has none.
+        self.assertIsNone(app.previous_dataset('bayarea'))
 
 
 class ResponseShapeTests(unittest.TestCase):

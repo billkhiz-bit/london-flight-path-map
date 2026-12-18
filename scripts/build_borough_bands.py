@@ -1181,6 +1181,8 @@ def write_lambda(results, write, fields=LAMBDA_FIELDS):
         # LONDON_BOROUGHS at line 782, and writes the scoring field into the
         # previous-vintage price table that ?compare=previous reads. Measured:
         # it silently patched 81 lines of the wrong dict on the first run.
+        # (Since 2026-12-18 that table is PREVIOUS_PRICE_TREND, every sterling
+        # city's, placed after the last *_BOROUGHS dict; the scope stays.)
         anchor = f'{city.upper()}_BOROUGHS = {{'
         if src.find(anchor) < 0:
             print(f'    {city}: no {anchor.rstrip(" ={")} in the Lambda source')

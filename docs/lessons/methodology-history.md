@@ -245,3 +245,35 @@ computation wrong for everyone who does not know to switch.
 - **The gate's tolerance is DERIVED (0.10), never the measured 0.069** - an
   observed worst case asserted as a constant is the `0.60 threshold` trap.
 
+
+## The previous quarter for every UK city (2026-12-18)
+
+- **Only London held a previous-vintage table** (`LONDON_PREVIOUS_PT`) from the trends feature (2026-07-24)
+  until 2026-12-18, so `?compare=previous` declined for the other twelve UK cities, and London's OWN previous
+  score was anchored on a pool of London's September beside every other city's current prices. The M8
+  docstring (2026-09-14) called it an approximation, measured harmless that day; by the October roll it was not:
+  London's September yardstick read Hartlepool's October +5.1% (a stand-in, said so) where September's was
+  Sunderland's +4.7%, and the previous band's p5 was October's 161,589.
+- **The fix: one table, every city, and a TYPE that says "previous"**. `PREVIOUS_PRICE_TREND` holds all 97
+  sterling boroughs (HPI's own September figures, `--write-previous`). `previous_dataset()` returns a
+  `PreviousVintage` (a dict subclass), and `pool_slices()` takes every other city at its previous figures when
+  the slice is one. An explicit flag on `calc_score` was rejected: a set built by `previous_dataset()` would then
+  score against a mixed pool whenever a caller forgot the flag, the defect itself. A plain dict override (the
+  constructed cohorts in `TrendsFeatureTests`) keeps the other cities current, as those tests expect.
+- **A sterling city with `hasHistory` and no table RAISES** rather than fall through to NYC's honest zero
+  (NYC had no quarterly refresh; a sterling city is refreshed monthly, so "no table" can never mean "no change").
+- **The table sits below the last `*_BOROUGHS` dict** so a whole-file first-match search lands on the real
+  dict (the 81-line incident). Measured: on the old placement all 33 London boroughs' first record was in
+  the previous table. The first run of the new guard found ONE miss: the comment explaining the placement
+  quoted the record's opening, so it is worded around it now.
+- **A mutation harness that parsed only `FAILED` lines reported three of four mutants as caught by the
+  live-data test alone**: pytest reports a failing `subTest` as `SUBFAIL`, so the new constructed tests were
+  red on every mutant and uncounted. Count both before judging a gate.
+- **The published September band read 159,341 at the low end; HPI's own figures give 159,630**: `--write`
+  leaves a price within `PRICE_TOLERANCE` (500) alone, and Darlington sat at 159,988 against HPI's 160,349.
+  The previous table is HPI's figures (as `--write-previous` always wrote London's), so quote 159,630.
+- **Code review caught the explanation naming London to every city** (`build_why()`, reached by London alone until
+  then): "every London borough" (the rank is the own city's), "the rest of London" (the band is national since v5.0,
+  as its own next step says) and "Still rising, just far more slowly" for EVERY pair of rises (Sandwell, +1.8% to
+  +2.7%). Opening a code path to new callers opens its WORDS to them too: read every sentence it can print for a
+  caller it never had. `test_every_citys_explanation_names_its_own_city` holds all three, each branch reached.

@@ -560,9 +560,12 @@ paths:
             scored against the previous quarterly data vintage under the
             current methodology, with `previousScore`, `scoreChange`,
             `previousComponents` and price movement. Vintages are identified
-            by quarter (e.g. `2026-Q1` → `2026-Q2`). Where a city had no
-            refresh between vintages the comparison honestly reports zero
-            change.
+            by quarter (e.g. `2026-Q1` → `2026-Q2`). Every UK city compares,
+            its previous score anchored on the previous quarter's prices for
+            the whole sterling pool. Where a city had no refresh between
+            vintages (New York) the comparison honestly reports zero change;
+            where no previous figures are held (the Bay Area) the response
+            carries `comparisonUnavailable`, saying why, instead.
           schema:
             type: string
             enum: [previous]
