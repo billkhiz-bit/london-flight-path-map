@@ -751,6 +751,21 @@ that sets its own cookies, and the pages allow none. Counted as `<page>-linkedin
 it sits beside Bill's own profile, relabelled "Bilal on LinkedIn" so the two are not both called "LinkedIn".
 Four breaks proven red: a stale copy, the phone footer's copy gone, `sameAs` dropped, the count removed.
 
+## The YouTube channel (2026-12-19)
+
+The map-story Shorts went up on the channel @cubitt33 from 13 Dec, whose header links underflight.app; the site did not
+link back. The 19 Dec read (claude.ai/artifact/Qa4kia1eGGhWdJ7onXQpVK) found youtube.com had referred 2 visits against
+~10,600 Short views, so the case is not traffic either way: it is `sameAs`, which tells search engines and assistants the
+channel and the site are one brand. The channel was named "Bilal | Your area in maps"; Claude renamed it "Underflight |
+Your area in maps" in Studio first (Bill's ask; 1 of YouTube's 2 name changes in 14 days), then Bill's pick A: the
+LinkedIn page's places exactly, held the same way (`YOUTUBE_URL`, `tests/test_youtube_channel_link.py`).
+
+Two choices of its own. The link is the channel's ID (`/channel/UC...`), never `/@cubitt33`: a handle can be changed
+(twice in 14 days), the ID cannot, so the holder never moves; and the handle names the company, which only privacy and
+terms name. The test also refuses any YouTube embed on a published page (an iframe sets YouTube's cookies; About's
+hackathon film is a link out for the same reason). Four breaks proven red: the @handle on About, `sameAs` dropped, an
+embed, one map footer's copy gone. About's 16f count now ends `about-linkedin`, `about-youtube`.
+
 ### The sample street report is a READER of every file the report reads (2026-11-03)
 
 `home/reports/sample-street-report-kew.pdf` is a stored render of `js/street_report.mjs`. The 1 Nov CAA roll moved

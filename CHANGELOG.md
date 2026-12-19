@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-19 - The site links to Underflight's YouTube channel
+
+- **A YouTube link beside LinkedIn's**: in the front page's footer, both of the full map's footers and About's "Get in
+  touch". The channel, renamed "Underflight | Your area in maps" the same day, carries the short map explainers; its
+  header already linked back here. A plain link out: nothing from YouTube loads on our pages.
+- **Search engines are told the channel is ours**: the front page's organisation data lists it beside the App Store and
+  LinkedIn.
+
 ## 2026-12-18 - Every UK city can compare with the previous quarter
 
 - **The API's `?compare=previous` now answers for all 13 UK city regions**, not London alone: each score comes back

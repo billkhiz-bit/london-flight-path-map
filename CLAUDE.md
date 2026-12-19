@@ -497,7 +497,7 @@ Or just describe what you need, I have full context of this project.
 - **`frame-ancestors` never goes in a meta CSP** (removed 2026-11-06, `tests/test_meta_csp.py`): browsers ignore it there and log an error on every load. Framing is refused by CloudFront's `X-Frame-Options: DENY`, which the drift check holds.
 - **Analytics only through `js/count.mjs`**; never GoatCounter's own script (it sends the query string).
   Campaign tags are an allow-list (`CAMPAIGN_KEYS`). The top bar's clicks are counted there too (`nav-<slug>`, `-menu` from the
-  phone menu): reorder the bar from them, not from a guess (Bill, 2026-10-23; the first read, 4-20 Nov, was too few clicks to reorder from, so the bar is KEPT, his pick 2026-11-20: read again ~20 Dec). A check of the live site counts too: set `localStorage.skipgc = 't'` from `/llms.txt` (it counts nothing) before any counted page. Email buttons
+  phone menu): reorder the bar from them, not from a guess (Bill, 2026-10-23; the first read, 4-20 Nov, was too few clicks to reorder from, so the bar is KEPT, his pick 2026-11-20; read again 19 Dec: 46 clicks in six and a half weeks, still too few, KEPT again, his pick 2026-12-19: next read only once the front page passes ~1,000 views a month). A check of the live site counts too: set `localStorage.skipgc = 't'` from `/llms.txt` (it counts nothing) before any counted page. Email buttons
   too (`email-<page>-<what>`): the what comes from an ALLOW-LIST of our subjects, never the link (the map's
   correction subject holds a postcode), and a link with its own `data-event` is skipped (counted once). The About
   page's film and prototype too (`about-film`, `about-prototype`), from `WATCHED_LINKS`, exact destinations only.
@@ -509,7 +509,9 @@ Or just describe what you need, I have full context of this project.
 - **The company LinkedIn link has ONE holder, `js/count.mjs` `LINKEDIN_URL`** (Bill, 2026-11-03): the front page's footer
   and Organization `sameAs`, both map footers and /about/'s "Get in touch" only, never the generated area/planes pages
   (a footer change re-dates them all in the sitemap); counted `<page>-linkedin`; `tests/test_linkedin_company_link.py`
-  holds every copy, so at the rename change the holder and it names what is left.
+  holds every copy, so at the rename change the holder and it names what is left. **The YouTube channel likewise,
+  `YOUTUBE_URL`** (Bill's pick A, 2026-12-19): the same places, by the channel's ID, never its @handle (a handle changes;
+  it names the company); a link out, never an embed; counted `<page>-youtube`; `tests/test_youtube_channel_link.py`.
 - **`sw.js`**: `SHELL_ASSETS` is atomic (`cache.addAll`), so a precached file missing at the origin stops the
   worker installing everywhere; `/data/` and `/reports/` (the report picture keeps one name, M-26) are network-first; `/badge` and same-origin `/v1/` pass through (`/v1/signup/*` pages carry a token: audit M-2, 2026-11-23); every `no-cache` upload in
   the Makefile must be network-first (`tests/test_sw_no_cache_prefixes.py`).

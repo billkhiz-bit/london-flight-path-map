@@ -1794,9 +1794,10 @@ const aboutSent = await page.evaluate(() => {
   for (const a of document.querySelectorAll('main a[href]')) a.click();
   return window.__gc.slice();
 });
-// The company's LinkedIn page (2026-11-03) counts as about-linkedin; Bill's own profile beside it counts nothing.
-ok(JSON.stringify(aboutSent) === JSON.stringify(['about-film', 'about-prototype', 'email-about-support', 'about-linkedin']),
-  '/about/: the film, the prototype and the company LinkedIn page are counted, the support email keeps its name, and no other link counts',
+// The company's LinkedIn page (2026-11-03) counts as about-linkedin, the YouTube channel (2026-12-19) as about-youtube;
+// Bill's own profile beside them counts nothing.
+ok(JSON.stringify(aboutSent) === JSON.stringify(['about-film', 'about-prototype', 'email-about-support', 'about-linkedin', 'about-youtube']),
+  '/about/: the film, the prototype, the company LinkedIn page and the YouTube channel are counted, the support email keeps its name, and no other link counts',
   JSON.stringify(aboutSent));
 
 // 16g. BOOK A DEMO (Bill, 2026-10-29: in the bar of /pricing and /api/ only, FILLED and LAST; a line on each page,
