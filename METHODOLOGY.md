@@ -1134,6 +1134,39 @@ some therefore rank high; each response names the input and the reason in `conte
 `coverage.notices`. Colma and Emeryville, small cities whose shops draw far more people by day than live there,
 carry `context.crimeNote` beside an unchanged rate and score.
 
+### 4.9 Energy ratings per council, context and not scored (added 2026-12-19)
+
+`/v1/score` returns `context.epcDistribution` for every UK council area: how its homes' Energy Performance
+Certificates fall across bands A to G, overall and by tenure (owner-occupied, private rented, social rented), with
+the median energy efficiency score. **No component reads it**, so no score moves.
+
+- **Source.** MHCLG's Energy Performance of Buildings Register, the full domestic file (rebuilt on the 1st of each
+  month; the count of 2026-12-19 used the file of 2026-12-01). Open Government Licence v3.0 for every field read.
+- **Rule.** The latest certificate per home (UPRN) lodged in the ten years before the file's date (2016-12-01 to
+  2026-11-30), counted by the council's ONS code (`LOCAL_AUTHORITY`; a certificate under Barnsley's or Sheffield's pre-2023
+  code would be mapped to the current one, though this count found none), its band, its tenure as the assessor recorded it, and its score. A certificate with no
+  UPRN cannot be matched to a home and is left out; each council's `certificatesWithoutUprn` says how many (2.1%
+  overall, up to 11.3% in Haringey, where converted flats are often not matched).
+- **Shares** are worked out from the counts when the API answers, each rounded once to one decimal. A tenure with
+  fewer than 100 homes keeps its count and gets no shares.
+- **Coverage is not every home.** A home must have a certificate when it is built, sold or let, so rented homes are
+  likely better covered than owner-occupied ones, and the shares are of the homes counted. A band is the home as it
+  was assessed.
+- **Not a 2030 test.** The government's response of 21 January 2026 set 1 October 2030 for privately rented homes
+  to reach the EPC C equivalent on new measures (fabric first, then heating or smart readiness). A band C share
+  under the current certificate is context for that, never a count of homes that comply.
+
+**Checked against ONS.** ONS's *Energy efficiency of housing in England and Wales* (28 October 2025) publishes each
+council's median score and share at band C or better from the latest certificate per home over ten years to March
+2025. Counted on ONS's own window (`build_epc_distribution.py --measure --as-of 2025-04-01`), our median equals
+ONS's for 70 of 97 councils and is within one point for 94; the band C share is within 2 points for 81 (mean -0.95).
+The furthest is Barking and Dagenham (52.2% against ONS's 62.7%), not explained by the certificates without a UPRN
+(0.9% of its rows there). A lead for the next count (code review, 2026-12-19): new-build flats lodged against
+their building's shared UPRN would count as one home, lowering the share where much is newly built. On the current window the band C share reads 4.3 points higher on average: certificates
+lodged since April 2025 rate higher. Built by `scripts/build_epc_distribution.py`; its `--check` (preflight) holds
+`data/epc-distribution.json` equal to the Lambda's block. The register's file lists homes by address: it is deleted
+once counted, and only figures for whole council areas are kept (§15).
+
 ### 4.6 DEFRA raster sampling (v3.1, loaded 2026-07-26, quarantined 2026-08-03)
 
 When correctly populated, the v3.1 raster tier replaces Haversine with direct sampling of the DEFRA Strategic Noise Mapping (Round 4, 2022) Lden GeoTIFF at the postcode centroid. That remains the intended gold-standard method — but it is an aspiration, not a description of what runs today. **The table was loaded, found to be wrong, and the tier is quarantined; see the warning in §4.5.** This section describes the design, not the live path.
@@ -1685,6 +1718,7 @@ always published alongside the weights that produced it.
 | **HM Land Registry Price Paid Data** | Historic sold prices at postcode resolution | Open Government Licence v3.0 | Monthly |
 | **ONS CPIH, 12-month rate, all items** (series L55O, dataset MM23) | Deflates the HPI trend to real terms for the `growth` component, since v5.1. One value per vintage month, held in the engine (`CPIH_12M_PCT`) and compared against the ONS series by `build_hpi_prices.py --check` | Open Government Licence v3.0 | Monthly, rolled with the HPI vintage |
 | **MHCLG Energy Performance Certificates** (new "Get energy performance of buildings data" service from 2026-05-30) | Per-property EPC bands | Open Government Licence v3.0 | Quarterly |
+| **MHCLG Energy Performance of Buildings Register, full domestic file** | `context.epcDistribution`: the latest certificate per home in ten years, counted per council by band and tenure (§4.9). Context, not scored | Open Government Licence v3.0 | The file monthly; counted when we choose to roll it |
 | **TfL Open Data** | Transport accessibility, station and live line status | TfL Open Data terms, commercial use permitted with attribution | Real-time |
 | **OpenStreetMap, via the Overpass API** (`overpass-api.de`, FOSSGIS e.V.) | GP, pharmacy and hospital proximity for the `live` component | Data under **ODbL 1.0** (share-alike, *not* OGL) — attribution required. Service provided best-effort with no SLA | Continuous (community-maintained) |
 | **ONS** | Population estimates, boundary geometry | Open Government Licence v3.0 + OS Open Licence | Annual |
@@ -2323,6 +2357,7 @@ Underflight's positioning combines noise + livability composite scoring with hal
 - The consumer site does not store personally identifiable data beyond a session cookie. Saved favourites are scoped to a free-text userId; no email, name, or device identifier collected.
 - The B2B API (`/v1/score` and `/v1/score/batch`) does not return per-property data, borough-level scoring keyed by postcode. No personal data exposed.
 - Per-property EPC data may include household-identifiable address fields. The consumer site shows aggregated postcode-level summaries by default; per-address detail rendered only when explicitly searched.
+- The energy ratings per council (§4.9) are counted from the EPC register's full file, which lists homes by address. The file is downloaded, counted (no address field is used) and deleted; only figures for whole council areas (the counts per band and tenure, the median score, the certificates left out) are kept and published (privacy policy s5, `#epc-counts`).
 - Future per-UPRN endpoint, if introduced, will require authenticated customers with documented lawful basis (typically UK GDPR Article 6(1)(f) legitimate-interest for due diligence).
 - All data processed in **AWS eu-west-2 (London)** for UK data residency. **AWS is the sole sub-processor of customer data for the scoring path**, and Bedrock in `us-east-1` is an AWS service reached only by the key-gated `POST /v1/chat`. It is **not** the only sub-processor overall: `SUBPROCESSORS.md` lists eighteen rows, including Overpass in Germany for `/nhs`. Corrected 2026-09-07; `SECURITY.md` had this same sentence corrected on 2026-08-03 and this copy was missed. Cloudflare provides DNS and domain registration services (no access to API requests, responses, or customer data); GoatCounter handles consumer-site analytics on the marketing surface only (no API traffic) and stores no PII.
 - A Data Processing Agreement (DPA) is signed with B2B customers handling personal data through the API.

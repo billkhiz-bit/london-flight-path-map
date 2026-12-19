@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-19, later - Energy ratings for every UK council area, in the API
+
+- **`/v1/score` now gives each UK council area's energy ratings**, as `context.epcDistribution`: how its homes with
+  an Energy Performance Certificate split across bands A to G, overall and for owner-occupied, private rented and
+  social rented homes, with the median score. It is context: no score changes, and New York and the Bay Area have
+  none.
+- **Counted from MHCLG's register**: the latest certificate for each home lodged in the last ten years. On ONS's own
+  ten years, the count matches ONS's published median for 70 of 97 council areas and comes within a point for 94.
+- **What it leaves out is said**: certificates with no property reference cannot be matched to a home, so each
+  council area's answer gives how many were left out (about 2% overall, more in parts of inner London).
+- **The privacy policy says how it was made** (section 5): the register's full file lists homes by address, so it is
+  deleted once counted, and only figures for whole council areas are kept.
+- The API's list of planned additions no longer names it.
+
 ## 2026-12-19 - The site links to Underflight's YouTube channel
 
 - **A YouTube link beside LinkedIn's**: in the front page's footer, both of the full map's footers and About's "Get in

@@ -26,6 +26,18 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-19)
+>
+> **Energy ratings per council, `context.epcDistribution` in `/v1/score`: BUILT** (Bill's picks: route B, the full
+> register, API first; research claude.ai/artifact/FNdKtQm2VNCf4o11yovFVe). `scripts/build_epc_distribution.py` counted
+> MHCLG's full domestic file (rebuilt 1 Dec, 8.34 GB): the latest certificate per UPRN lodged 1 Dec 2016 to 30 Nov 2026,
+> 6,007,784 homes in 97 councils, by band and tenure; 146,681 certificates without a UPRN left out and said per council.
+> On ONS's own window the median equals ONS's for 70 of 97 (94 within a point). The file is DELETED; privacy s5
+> `#epc-counts` + a /changes notice; an annex in the Desktop LIA. Preflight stage "energy ratings == EPC count". NEXT:
+> committed and pushed after a full preflight PASS; Bill said YES to going live (19 Dec), deferred to the next session:
+> the score Lambda's reviewed changeset (/careful first), then `demo-deploy` (spec) and `web-deploy` (privacy, changes);
+> a live provenance fixture; area pages only after a mock-up. Also 19 Dec: the site links the YouTube channel (`dbef169a`).
+>
 > ## START HERE (2026-12-18)
 >
 > **`?compare=previous` answers for all 13 UK city regions: LIVE 15:10, `1d0d4e2d` pushed** (Bill's yes; "your call later"

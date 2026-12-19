@@ -360,6 +360,14 @@ imply is published as `context.priceRankInCity` and `context.growthRankInCity`.
 2026-09-16, a year's worth of methodology after it stopped being true of
 affordability.)
 
+**Energy ratings per council (`context.epcDistribution`, 2026-12-19) are
+context, not scored.** For every UK council area: how the homes with an Energy
+Performance Certificate split across bands A to G, overall and by tenure, with
+the median score, counted from MHCLG's register (the latest certificate per home
+in ten years) by `scripts/build_epc_distribution.py`. The register's file lists
+homes by address, so it is deleted once counted; only council-wide figures are kept
+(METHODOLOGY §4.9).
+
 ### Environmental measurements (`/v1/environment`), as at 2026-08-08
 
 These are **reported, not scored** — weighting them would change every score the

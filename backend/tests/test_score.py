@@ -2193,7 +2193,10 @@ class PostcodeTableTests(_LocalTierFixture, unittest.TestCase):
         # Single-city batches stay unprefixed, so the common case is unchanged.
         ev1 = {'body': json.dumps({'queries': [{'borough': 'Wandsworth'}]})}
         body1 = json.loads(app.handle_batch(ev1)['body'])
-        self.assertEqual(body1['sources'], app.build_sources('london'))
+        # Plus the energy ratings' credit, which joins a city's lines when its results carry them (2026-12-19).
+        self.assertEqual(body1['sources'], [*app.build_sources('london'), app.epc_source_line()])
+        self.assertIn(f'[london] {app.epc_source_line()}', body['sources'])
+        self.assertFalse([s for s in body['sources'] if s.startswith('[nyc]') and 'Energy ratings' in s])
 
     def test_spaced_form_derivation(self):
         # `pcds` is derived, not stored: the inward code is always the final

@@ -294,6 +294,12 @@ check "demo key reaches only /v1/score" node tests/demo-key-scope.mjs
 # Proven able to fail: it went red on exactly that defect, 0/33 trends agreeing,
 # which is why it was not wired in here until the data agreed.
 check "prices == HM Land Registry"     python scripts/build_hpi_prices.py --check --all
+# Added 2026-12-19. The energy ratings per council (`context.epcDistribution`) are COUNTED once from MHCLG's
+# register into data/epc-distribution.json and the score Lambda's EPC-DISTRIBUTION block; the register file holds
+# addresses and is deleted after counting, so this checks the two holders against each other, every council the
+# Lambda scores present, and the counts adding up (bands to the total, tenures to the bands). Offline. Proven red
+# on a hand-edited block and on a missing council.
+check "energy ratings == EPC count"    python scripts/build_epc_distribution.py --check
 # Aircraft `impact` was the last score input with NO script behind it, and it
 # was wrong: a Heathrow-calibrated distance ladder applied unweighted to
 # airports up to 485x smaller, which banded Stockton-on-Tees `severe` off an

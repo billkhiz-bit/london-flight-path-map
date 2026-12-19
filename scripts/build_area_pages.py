@@ -499,7 +499,10 @@ def gather(city: str, borough: str) -> dict | None:
         # Said on a US-scaled city's page, under its score (Bill's rule): its scales are not the UK's.
         'us_scales': bay_records.us_scales(len(app.CITIES[city]['boroughs'])) if us_scaled else '',
         'facts': facts,
-        'sources': body.get('sources') or [],
+        # Every credit the API gives, but the energy ratings': the page shows none of them yet (Bill's picks,
+        # 2026-12-19: the API first, area pages after a mock-up), and a credit stands only beside what it credits.
+        # When a page shows `epcDistribution`, this filter goes and the line comes back with it.
+        'sources': [s for s in body.get('sources') or [] if s != app.epc_source_line()],
         'methodology': body.get('methodologyVersion'),
         # What the visuals draw, as held: absent stays absent, and a missing figure simply draws no bar.
         'figures': {key: merged.get(key) for key in VISUAL_FIGURES},

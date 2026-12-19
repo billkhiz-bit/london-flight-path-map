@@ -212,6 +212,15 @@ Or just describe what you need, I have full context of this project.
 - **A terminated postcode gets no postcode-level readings** (audit I-2, 2026-12-04): every air reload runs `--live-only`,
   so its rows hold the FIRST load's maps (2022's, which went out labelled 2025). `calc_score(point_readings=False)` leaves
   `build_environment()` out and `TERMINATED_NOTE` joins `coverage.notices`, which survives `?include=`; the score is unchanged.
+- **Energy ratings per council are COUNTS of MHCLG's register, context and never scored** (Bill's picks, 2026-12-19,
+  claude.ai/artifact/FNdKtQm2VNCf4o11yovFVe): `build_epc_distribution.py --write` counts the register's full file
+  (8.34 GB; it LISTS HOMES BY ADDRESS) into `data/epc-distribution.json` and the Lambda's `EPC-DISTRIBUTION` block, the
+  latest certificate per UPRN in ten years by band and tenure, six columns read by position and no other used; the zip
+  is DELETED after counting (privacy s5 `#epc-counts`). `--check` (preflight) holds the two holders equal, and
+  `tests/test_build_epc_distribution.py` holds the RULE on a zip it writes (`--check` alone passed a wrong rule). Served as
+  `context.epcDistribution`, UK councils only, shares from counts at serve time, under `EPC_FEW_HOMES` a count only,
+  `certificatesWithoutUprn` said (to 11% in inner London). Never "compliant" or a 2030 claim (the standard is on new
+  measures). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /
