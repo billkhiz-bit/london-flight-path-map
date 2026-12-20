@@ -942,6 +942,12 @@ components:
           enum: [raster, postcode, borough]
         fittedTo:
           type: string
+        note:
+          type: string
+          description: |
+            Why an entry names no source. Given only where the city
+            region has no operating commercial airport (South Yorkshire),
+            on `components.quiet` and the aircraft fields built from it.
 
     Source:
       type: object

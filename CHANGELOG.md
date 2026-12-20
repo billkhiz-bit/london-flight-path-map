@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-20 - Energy ratings live; Birmingham and Manchester credit every source of their aircraft estimate
+
+- **The energy ratings below are live** in `/v1/score` from 20 December, with the privacy policy's section 5 and the
+  API's published description.
+- **Birmingham's and Manchester's aircraft noise estimate now names all its sources.** Where it is estimated from
+  the airport's runways, each figure's provenance names the runway data (OurAirports) and the DEFRA footprint it is
+  scaled to, as every other city's estimate does; until now these two named only the published routes. No score
+  changes.
+- **South Yorkshire's aircraft figures say why they name no source.** With no operating commercial airport in the
+  city region there is no aviation dataset to credit, so their provenance stays empty and now carries a `note` saying
+  so, rather than reading as a gap. The API description lists the new `note`.
+
 ## 2026-12-19, later - Energy ratings for every UK council area, in the API
 
 - **`/v1/score` now gives each UK council area's energy ratings**, as `context.epcDistribution`: how its homes with

@@ -11378,6 +11378,12 @@ PROVENANCE_SOURCES = {
                    'period': None, 'note': 'given with each reading'},
 }
 
+# A city region with no operating commercial airport (South Yorkshire since Doncaster Sheffield closed in 2022): its
+# aviation line credits no dataset, so the figures it answers carry empty sources and this note says why.
+NO_AIRPORT_LINE = r'Aviation noise context: No operating commercial airport'
+NO_AIRPORT_NOTE = ('There is no operating commercial airport in this city region, so no aviation dataset is credited; '
+                   'the aviation line in sources says why.')
+
 # A credit line (in `sources`, or a figure's own *Source line) -> the registry ids it names. Matched from the
 # START of the line, so a line no pattern knows stays unmatched and tests/test_provenance.py names it.
 PROVENANCE_LINE_IDS = (
@@ -11397,7 +11403,12 @@ PROVENANCE_LINE_IDS = (
     (r'Healthcare: NHS Organisation Data Service', ('nhs-ods',)),
     (r'Postcode resolution: postcodes\.io', ('postcodes-io',)),
     (r'Aviation noise context: Estimated from .*published in the UK AIP', ('uk-aip', 'defra-noise-aircraft')),
-    (r'Aviation noise context: Estimated from .*runway \S+ geometry', ('ourairports', 'defra-noise-aircraft')),
+    # The runway designator is optional: Birmingham's and Manchester's lines say "runway geometry" with none, and until
+    # 2026-12-20 they matched nothing, so their quiet score credited the AIP alone (found by a live Birmingham fixture).
+    (r'Aviation noise context: Estimated from .*runway (?:\S+ )?geometry', ('ourairports', 'defra-noise-aircraft')),
+    # A known line that names NO dataset (South Yorkshire: no airport to credit). Empty, not unknown: the figures it
+    # answers keep empty sources and say why in `NO_AIRPORT_NOTE` (Bill's call, 2026-12-20: keep empty, add a note).
+    (NO_AIRPORT_LINE, ()),
     (r'Flight routes: FAA Coded Instrument Flight Procedures', ('faa-cifp',)),
     (r'Runway use: counted by Underflight from aircraft positions', ('adsb-runway-use',)),
     (r'Aviation noise context: DEFRA', ('defra-noise-aircraft',)),
@@ -11517,7 +11528,14 @@ def _quiet(body, sources):
         if 'defra-noise-aircraft' in aviation:
             entry['fittedTo'] = 'defra-noise-aircraft'
         return entry
-    return _derived(aviation, basis=tier)
+    return _with_no_airport_note(_derived(aviation, basis=tier), sources)
+
+
+def _with_no_airport_note(entry, sources):
+    """An entry left with no source because the city region has no airport says so, rather than reading as a gap."""
+    if not entry.get('sources') and any(re.match(NO_AIRPORT_LINE, line) for line in sources):
+        entry['note'] = NO_AIRPORT_NOTE
+    return entry
 
 
 def build_provenance(body):
@@ -11579,8 +11597,9 @@ def build_provenance(body):
         elif key == 'growthRankInCity':
             out[path] = _derived(trend + inflation)
         elif key in ('noiseImpactBand', 'aircraftQuiet'):
-            out[path] = _derived((out.get('components.quiet') or {}).get('sources')
-                                 or provenance_line_ids(ctx.get('aircraftNoiseSource', '')) or [])
+            out[path] = _with_no_airport_note(_derived((out.get('components.quiet') or {}).get('sources')
+                                                       or provenance_line_ids(ctx.get('aircraftNoiseSource', '')) or []),
+                                              sources)
         else:
             out[path] = {'sources': [], 'method': None}
 

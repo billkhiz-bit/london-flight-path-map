@@ -263,7 +263,9 @@ Or just describe what you need, I have full context of this project.
   then cut to what `?include=` sends; 2026-10-23). A new context field or credit line needs its rule and its
   registry source (`backend/tests/test_provenance.py` names it); a loader roll moves `PROVENANCE_PERIODS` with it
   (`tests/test_provenance_periods.py`); a credit-line pattern names its city's OWN airports (the Bay Area once
-  matched New York's); only an instrument's reading is `measured`: DEFRA's and the EA's maps are `modelled`.
+  matched New York's), and EVERY line `CITY_PROVENANCE` writes must match one, fixture or not (Birmingham's and
+  Manchester's matched none until 2026-12-20); a figure with no source says why (`NO_AIRPORT_NOTE`, South Yorkshire's
+  aircraft figures, Bill's call 2026-12-20); only an instrument's reading is `measured`: DEFRA's and the EA's maps are `modelled`.
   `aircraftQuietCoverage` follows it (`modelled`/`city`/`outside` since 2026-11-04; every reader tests only `=== 'outside'`).
 
 ### Frontend

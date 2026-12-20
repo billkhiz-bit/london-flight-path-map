@@ -12,6 +12,11 @@ it on every scored field) and ZIP 94010 (`score-bayarea-zip.json`, scored as Bur
 `location.zipResidents`). Palo Alto is here because without it the Bay Area's aircraft line matched NEW YORK's
 pattern and Palo Alto would have credited the Port Authority's monitors, and seven of its ten credit lines matched
 nothing.
+
+`score-birmingham-epc.json` is LIVE, captured on 2026-12-20 straight after `context.epcDistribution` went live: no
+other fixture carried the block, so the every-value loop below never saw it (the same gap audit M-10 found for
+`airMeasuredNearby`). `score-southyorkshire-no-airport.json` (S1 2HE) is LIVE from the same day: the one city region
+with no airport, whose aircraft figures credit no dataset and carry `NO_AIRPORT_NOTE` instead (Bill, 2026-12-20).
 """
 
 import copy
@@ -37,28 +42,54 @@ def fixtures():
 class EveryValueHasItsSource(unittest.TestCase):
     def test_the_fixtures_are_all_there(self):
         # 12 since 2026-11-19: environment-sw11-nearby is a live answer WITH airMeasuredNearby (audit M-10: no fixture had
-        # it, so the every-value loop below never saw the block).
-        self.assertEqual(len(fixtures()), 12)
+        # it, so the every-value loop below never saw the block). 14 since 2026-12-20: score-birmingham-epc carries
+        # context.epcDistribution, for the same reason, and score-southyorkshire-no-airport the no-airport note.
+        self.assertEqual(len(fixtures()), 14)
 
     def test_every_credit_line_is_known(self):
         unknown = {(name, line[:60]) for name, body in fixtures().items()
                    for line in body.get('sources', []) if isinstance(line, str) and app.provenance_line_ids(line) is None}
         self.assertEqual(unknown, set())
 
+    def test_every_written_credit_line_of_every_city_is_known(self):
+        # The fixtures reach only the cities captured: Birmingham's and Manchester's "runway geometry" lines (no runway
+        # designator) matched no pattern from 2026-10-23 to 2026-12-20 because no fixture held either. This reads every
+        # line CITY_PROVENANCE writes, so a city without a fixture is held too. South Yorkshire's "No operating commercial
+        # airport" line is KNOWN as naming no dataset (an empty tuple, never None).
+        unknown = {(city, line[:60]) for city, prov in app.CITY_PROVENANCE.items() for line in prov.get('sources', [])
+                   if isinstance(line, str) and ': ' in line and app.provenance_line_ids(line) is None}
+        self.assertEqual(unknown, set())
+
     def test_every_value_names_a_source_and_a_method(self):
+        # One exception, said in the entry itself: a city region with no airport credits no aviation dataset, so its
+        # aircraft figures keep empty sources WITH `NO_AIRPORT_NOTE` (Bill's call, 2026-12-20: keep empty, add a note).
         empty = set()
         for name, body in fixtures().items():
             prov, _ = app.build_provenance(body)
-            empty |= {(name, k) for k, e in prov.items() if not e.get('sources') or e.get('method') not in app.PROVENANCE_METHODS}
+            empty |= {(name, k) for k, e in prov.items()
+                      if (not e.get('sources') and e.get('note') != app.NO_AIRPORT_NOTE)
+                      or e.get('method') not in app.PROVENANCE_METHODS}
         self.assertEqual(empty, set())
+
+    def test_the_no_airport_note_goes_only_where_no_airport_is_the_reason(self):
+        # Exactly South Yorkshire's aircraft figures: never on an entry that names a source, never in another city.
+        noted = {(name, k) for name, body in fixtures().items() for k, e in app.build_provenance(body)[0].items()
+                 if e.get('note') == app.NO_AIRPORT_NOTE}
+        self.assertEqual(noted, {('score-southyorkshire-no-airport', 'components.quiet'),
+                                 ('score-southyorkshire-no-airport', 'context.noiseImpactBand')})
+        named = {(name, k) for name, body in fixtures().items() for k, e in app.build_provenance(body)[0].items()
+                 if e.get('note') == app.NO_AIRPORT_NOTE and e.get('sources')}
+        self.assertEqual(named, set())
 
     def test_every_value_in_the_body_has_an_entry(self):
         # The SET of value fields a body carries == the set provenance describes: a new context field with no rule
         # shows up here by name instead of going out uncredited.
         nearby_seen = 0
+        epc_seen = 0
         for name, body in fixtures().items():
             prov, _ = app.build_provenance(body)
             section = 'context' if 'context' in body else 'environment'
+            epc_seen += 'epcDistribution' in body[section]
             values = {f'{section}.{k}' for k in body[section]
                       if not k.endswith(('Source', 'Resolution', 'Coverage')) and k not in app._DESCRIBES_ITSELF
                       and k != 'airMeasuredNearby'}
@@ -72,6 +103,7 @@ class EveryValueHasItsSource(unittest.TestCase):
             values |= {'score'} if 'score' in body else set()
             self.assertEqual(values - set(prov), set(), name)
         self.assertGreaterEqual(nearby_seen, 2, 'no fixture carried airMeasuredNearby: the loop checked none of it')
+        self.assertGreaterEqual(epc_seen, 1, 'no fixture carried epcDistribution: the loop checked none of it')
 
     def test_the_index_holds_exactly_the_sources_used(self):
         for name, body in fixtures().items():

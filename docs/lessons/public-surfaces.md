@@ -292,6 +292,20 @@ nothing by itself; it removes an objection for councils (bids cite evidence), da
 questionnaires) and agent platforms, and the binding constraint is still the outreach gates. Finish it, extend it
 only when a buyer asks.
 
+**A fixture holds only the cities captured (2026-12-20).** Capturing a live Birmingham answer (the first fixture with
+`context.epcDistribution`) turned `test_every_credit_line_is_known` red on its AVIATION line, not the new one:
+"Estimated from Birmingham Airport runway geometry" has no runway designator, and the pattern wanted `runway \S+
+geometry` (Leeds's "runway 14/32 geometry"). Birmingham and Manchester, the two lines written without one, had matched
+nothing since 2026-10-23, so their estimated Quiet Skies credited the AIP alone, without OurAirports or the DEFRA
+footprint it is fitted to; no fixture held either city, so no test could see it. The designator is optional now, and
+`test_every_written_credit_line_of_every_city_is_known` reads every line `CITY_PROVENANCE` writes (red on the old
+pattern for both cities). South Yorkshire's "No operating commercial airport" line names no dataset, so its
+`components.quiet` and `context.noiseImpactBand` carried empty sources with nothing saying why. Bill's call (same day):
+keep them empty, add a note. `NO_AIRPORT_LINE` is a KNOWN line naming no ids (an empty tuple, never None), and
+`_with_no_airport_note()` gives those entries `NO_AIRPORT_NOTE` (the spec's `ProvenanceEntry.note`); a live S1 2HE
+fixture holds it, and `test_the_no_airport_note_goes_only_where_no_airport_is_the_reason` keeps it to exactly those
+two entries. Each new test was proven red on its own mutant.
+
 ## Area and planes pages: findings, not a table (2026-11-04)
 
 Bill chose Stitch's layout for the site after four rounds of charts on the map's panel. The area page's facts table became a score block and four groups of findings. `gather()` did not change:
