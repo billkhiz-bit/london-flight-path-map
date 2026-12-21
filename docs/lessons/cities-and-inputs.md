@@ -185,3 +185,31 @@ only the certificates for the window's years are read. Each yearly file holds on
   certificates in the window carry the new ones (`oldCodeMapped` 0), but the mapping stays for older files.
 - **Never say "compliant".** The government's response of 21 January 2026 put the private rented minimum at EPC C
   equivalent by 1 October 2030 on new measures; a band C share today is context for that, nothing more.
+
+### On the area pages (2026-12-20)
+
+Bill picked option A of three on the mock-up (claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY, real Birmingham figures, the
+live page photographed beside them): bars against the region, then by tenure. B drew every band in the certificate's
+seven colours (new colours to hold, and A at 0.4% and G at 0.3% vanish in a stacked bar); C was words only.
+
+- **The yardstick pools the region's counts.** An average of the councils' shares weights Melton's 13,049 homes like
+  Birmingham's 258,226; pooled, the West Midlands reads 52.6%. `epc_region()` sums the Lambda's own records and rounds
+  once with `_epc_shares()`; the test pools `data/epc-distribution.json` by hand, the register's other holder.
+- **Shares take their own scale.** `pair_bars()` scales to its tallest row (right for prices, which have no ceiling), so a
+  52.7% bar would have drawn at 89% of the track. `share_rows()` draws every share on 0 to 100.
+- **The credit came back with the figure.** From 19 Dec `gather()` filtered the register's line out of each page's
+  sources, because no page showed the figures; that filter went, and `tests/area-pages.mjs` now names MHCLG among the
+  datasets a page must credit if it cites them (red on exactly the 97 pages when the filter was put back).
+- **A missing tenure share is not zero.** A tenure under `EPC_FEW_HOMES` carries `fewHomes` and no share; the page says
+  "too few for a share" with its count and draws no bar. None is under the floor in December 2026, so a stub reaches it.
+- **A total can sit above every one of its parts on show** (2026-12-21, read off the built pages before the commit).
+  Barking and Dagenham said 58.0% over bars of 47.1, 50.7 and 48.9: 8,684 homes have no tenure recorded and 97.5% of
+  them are rated C or above (the median council's: 93.6%), so they lift the total and sit in no bar. Ten of 97 councils
+  read that way, every figure right and the page looking wrong. The note now gives those homes' share on every page
+  (`epc_untenured_share()`), and on those ten says why; `tests/test_area_energy_ratings.py` works both out from the
+  counts file. Wherever a total stands over a split, ask what is in the total and in none of its parts.
+- **Two traps met on the way.** The sitemap rebuilt with it moved `/`, `/map/`, `/about/`, `/privacy` and `/changes` to
+  19 Dec: they had changed in that day's commits and the sitemap had not been rebuilt, so `meta-deploy` goes with
+  `area-deploy`. And a local look at `127.0.0.1:8765` showed the OLD map ("Sky Score: noise and liveability map"): a
+  service worker from an earlier session served its cached shell for every navigation there. Unregister it (and clear
+  its caches) before reading anything off a local page.

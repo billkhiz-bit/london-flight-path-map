@@ -38,8 +38,16 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > FIXED in the pattern; `score-birmingham-epc.json` (live, the first fixture with `epcDistribution`) and
 > `test_every_written_credit_line_of_every_city_is_known`, both red on the old pattern. South Yorkshire's aircraft
 > figures named no source with nothing saying why: Bill's call, keep empty and add a note (`NO_AIRPORT_NOTE`, live
-> S1 2HE fixture, the spec's `ProvenanceEntry.note`). Both fixes go out in one score Lambda changeset + `demo-deploy`
-> (Bill's yes, 20 Dec). NEXT: area pages' energy ratings only after a mock-up.
+> S1 2HE fixture, the spec's `ProvenanceEntry.note`). **Both fixes LIVE 20 Dec 17:11Z** (`3b7509ee`, Bill's yes;
+> preflight PASS): changeset `samcli-deploy1797786648`, ScoreFunction Code again the only direct change; live app.py ==
+> `3b7509ee`'s; `demo-deploy`; drift PASS; sanity PASS (29); live B1 1BB and M1 1AE quiet credit `ourairports` + `uk-aip`
+> fitted to `defra-noise-aircraft`, S1 2HE carries the note on `components.quiet` and `context.noiseImpactBand` only.
+> **Area pages' energy ratings BUILT 20 Dec evening** (Bill's pick A of the mock-up,
+> claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY): 97 UK pages, under Property, the C-or-above share beside the city
+> region's pooled counts, then by tenure; `tests/test_area_energy_ratings.py` red on seven mutants; the sitemap rebuild
+> also catches up five pages changed 19 Dec. 21 Dec: the note also gives the share of the homes with no tenure recorded,
+> and says why where the total sits above every tenure's bar (ten councils; the figures were right and read as a mistake).
+> Ships with `area-deploy` + `meta-deploy` after preflight, on Bill's yes.
 >
 > ## START HERE (2026-12-19)
 >

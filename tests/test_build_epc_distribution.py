@@ -110,13 +110,19 @@ def test_every_skip_is_counted(counted):
     assert report['files'] == [f'certificates-{y}.csv' for y in (2016, 2020, 2026)]
 
 
-def test_no_area_page_credits_energy_ratings_it_does_not_show():
-    # The area pages print the API's `sources`; until a page shows `epcDistribution` (after a mock-up, Bill's picks
-    # 2026-12-19), build_area_pages.py leaves the energy ratings' line out. A plain --write must not bring it back.
+def test_the_built_area_pages_credit_energy_ratings_exactly_where_they_show_them():
+    # The area pages print the API's `sources`. Until a page showed `epcDistribution` (2026-12-19 to 2026-12-20) the
+    # builder left the register's line out; since Bill's pick A (2026-12-20) every UK council's page shows the figures,
+    # so the line stands on exactly those pages, beside what it credits, and on no New York or Bay Area page. Read from
+    # the BUILT pages: tests/test_area_energy_ratings.py holds the same rule on the builder's render.
     pages = sorted((REPO / 'area').rglob('index.html'))
     assert len(pages) > 100
-    shown = [p.relative_to(REPO).as_posix() for p in pages if 'Energy ratings: MHCLG' in p.read_text(encoding='utf-8')]
-    assert shown == []
+    text = {p.relative_to(REPO).as_posix(): p.read_text(encoding='utf-8') for p in pages}
+    credited = {path for path, html in text.items() if 'Energy ratings: MHCLG' in html}
+    shown = {path for path, html in text.items() if '<p class="find-d">Energy ratings</p>' in html}
+    assert credited == shown
+    assert len(shown) == len(app.EPC_DISTRIBUTION)
+    assert not any(path.startswith(('area/nyc/', 'area/bayarea/')) for path in shown)
 
 
 def test_the_lambda_reads_the_counts_in_the_builders_order(counted):

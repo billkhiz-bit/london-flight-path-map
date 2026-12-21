@@ -220,7 +220,10 @@ Or just describe what you need, I have full context of this project.
   `tests/test_build_epc_distribution.py` holds the RULE on a zip it writes (`--check` alone passed a wrong rule). Served as
   `context.epcDistribution`, UK councils only, shares from counts at serve time, under `EPC_FEW_HOMES` a count only,
   `certificatesWithoutUprn` said (to 11% in inner London). Never "compliant" or a 2030 claim (the standard is on new
-  measures). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
+  measures). **The UK area pages show them** (Bill's pick A, 2026-12-20, claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY):
+  under Property, the API's C-or-above share beside its city region's POOLED counts (`epc_region()`, never an average of
+  shares), then by tenure, every bar on one 0-100 scale (`share_rows()`, not `pair_bars`), "Not part of the score", no
+  pill or headline, the credit beside it only (`tests/test_area_energy_ratings.py`, red on seven mutants). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /

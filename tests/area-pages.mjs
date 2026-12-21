@@ -292,6 +292,8 @@ const CITED = [
   [/NaPTAN/i, 'NaPTAN'],
   [/HM Land Registry/i, 'HM Land Registry'],
   [/NHS/i, 'NHS'],
+  // The energy ratings' register (2026-12-20): its line was held back from the credits while no page showed it.
+  [/MHCLG/i, 'MHCLG'],
 ];
 const uncredited = [];
 // COUNTED, because the first version of this check read `page.html`, which does

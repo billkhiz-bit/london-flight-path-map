@@ -1155,6 +1155,13 @@ the median energy efficiency score. **No component reads it**, so no score moves
 - **Not a 2030 test.** The government's response of 21 January 2026 set 1 October 2030 for privately rented homes
   to reach the EPC C equivalent on new measures (fabric first, then heating or smart readiness). A band C share
   under the current certificate is context for that, never a count of homes that comply.
+- **On the area pages (since 2026-12-20).** Each UK council's page shows its share at band C or above beside its
+  city region's, then by tenure, under Property. The region's figure pools its councils' counts (every home with a
+  certificate in the region, counted the same way), never an average of their shares, and is rounded once by the
+  same rule. The page says it is not part of the score; the score's headline and highlights never read it. Homes
+  whose tenure was not recorded (a median of 10.6% of a council's) are in its share for all homes and in no tenure's:
+  the page gives their number and their own share, and says so where they lift the share for all homes above every
+  tenure's (ten councils in this count).
 
 **Checked against ONS.** ONS's *Energy efficiency of housing in England and Wales* (28 October 2025) publishes each
 council's median score and share at band C or better from the latest certificate per home over ten years to March

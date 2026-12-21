@@ -1,7 +1,15 @@
 # Changelog
 
-## 2026-12-20 - Energy ratings live; Birmingham and Manchester credit every source of their aircraft estimate
+## 2026-12-20 - Energy ratings live, and on the area pages; Birmingham and Manchester credit every source of their aircraft estimate
 
+- **Every UK council's area page now shows its energy ratings**, under Property: the share of its homes with a
+  certificate rated C or above, beside its city region's (every home in the region counted together, never an
+  average of the councils), then for owner-occupied, private rented and social rented homes, each a bar from zero.
+  The note under it names the register and its ten years, says the shares are of homes with a certificate, not of
+  every home, and gives every count left out. Homes with no tenure recorded are mostly rated C or above, so the note
+  gives their share too, and says why where the share for all homes is higher than each tenure's (ten councils). They
+  are not part of the score, so the card at the top of the page never reads them. New York and Bay Area pages are
+  unchanged.
 - **The energy ratings below are live** in `/v1/score` from 20 December, with the privacy policy's section 5 and the
   API's published description.
 - **Birmingham's and Manchester's aircraft noise estimate now names all its sources.** Where it is estimated from

@@ -366,7 +366,8 @@ Performance Certificate split across bands A to G, overall and by tenure, with
 the median score, counted from MHCLG's register (the latest certificate per home
 in ten years) by `scripts/build_epc_distribution.py`. The register's file lists
 homes by address, so it is deleted once counted; only council-wide figures are kept
-(METHODOLOGY §4.9).
+(METHODOLOGY §4.9). Since 2026-12-20 each UK council's area page shows its share at
+band C or above beside its city region's, and by tenure.
 
 ### Environmental measurements (`/v1/environment`), as at 2026-08-08
 
