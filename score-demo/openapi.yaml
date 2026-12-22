@@ -560,9 +560,12 @@ paths:
             scored against the previous quarterly data vintage under the
             current methodology, with `previousScore`, `scoreChange`,
             `previousComponents` and price movement. Vintages are identified
-            by quarter (e.g. `2026-Q1` → `2026-Q2`). Where a city had no
-            refresh between vintages the comparison honestly reports zero
-            change.
+            by quarter (e.g. `2026-Q1` → `2026-Q2`). Every UK city compares,
+            its previous score anchored on the previous quarter's prices for
+            the whole sterling pool. Where a city had no refresh between
+            vintages (New York) the comparison honestly reports zero change;
+            where no previous figures are held (the Bay Area) the response
+            carries `comparisonUnavailable`, saying why, instead.
           schema:
             type: string
             enum: [previous]
@@ -939,6 +942,12 @@ components:
           enum: [raster, postcode, borough]
         fittedTo:
           type: string
+        note:
+          type: string
+          description: |
+            Why an entry names no source. Given only where the city
+            region has no operating commercial airport (South Yorkshire),
+            on `components.quiet` and the aircraft fields built from it.
 
     Source:
       type: object
@@ -1252,6 +1261,14 @@ components:
 
             To exclude thinly-measured boroughs, read `environmentResolution`,
             which reports `partial` at exactly two of three.
+        epcDistribution:
+          $ref: '#/components/schemas/EpcDistribution'
+        epcSource:
+          type: string
+          description: >-
+            The credit line for `epcDistribution`, present exactly when it is:
+            the register, the ten years of certificates counted, and the
+            Open Government Licence v3.0. The same line is added to `sources`.
         quietResolution:
           type: string
           enum: [borough, postcode, raster]
@@ -1277,6 +1294,96 @@ components:
 
             Integrators can use this to surface precision metadata to end
             users or filter for higher-precision results.
+
+    EpcDistribution:
+      type: object
+      description: |
+        Energy ratings of the council area's homes (added 2026-12-19, UK
+        council areas only; absent for New York and the Bay Area). Counted by
+        Underflight from MHCLG's Energy Performance of Buildings Register:
+        the latest certificate per home (UPRN) lodged in the ten years in
+        `lodged`, by band A to G and by tenure as the assessor recorded it.
+        Context, NOT scored: no component reads it.
+
+        Shares are of the homes WITH a certificate, not of every home (a home
+        must have one when it is built, sold or let, so rented homes are
+        likely better covered than owner-occupied ones). A band is the home as
+        assessed on the day. It is not a test of the 2030 minimum standard
+        for privately rented homes, which is set on new measures.
+      required: [homesWithCertificate, bandsPct, bandCOrAbovePct, medianScore, byTenure, tenureNotRecorded, certificatesWithoutUprn, lodged, note]
+      properties:
+        homesWithCertificate:
+          type: integer
+          description: Homes counted, one certificate each.
+        bandsPct:
+          $ref: '#/components/schemas/EpcBands'
+        bandCOrAbovePct:
+          type: number
+          description: Share at band A, B or C, in per cent, one decimal.
+        medianScore:
+          type: number
+          description: >-
+            The middle energy efficiency score (1 to 100, higher is better; a
+            home that exports energy can pass 100). It can be a half point, the
+            mean of the middle two.
+        byTenure:
+          type: object
+          properties:
+            ownerOccupied:
+              $ref: '#/components/schemas/EpcTenure'
+            privateRented:
+              $ref: '#/components/schemas/EpcTenure'
+            socialRented:
+              $ref: '#/components/schemas/EpcTenure'
+        tenureNotRecorded:
+          type: integer
+          description: Homes whose certificate records no tenure (mostly new homes); counted in the totals only.
+        certificatesWithoutUprn:
+          type: integer
+          description: >-
+            Certificates lodged in the window for this council with no property
+            reference (UPRN). They cannot be matched to a home, so they are left
+            out of every figure above. A small share in most council areas, more
+            in parts of inner London, where converted flats are often not
+            matched: compare it with `homesWithCertificate`.
+        lodged:
+          type: object
+          required: [from, to]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        note:
+          type: string
+    EpcBands:
+      type: object
+      description: Per cent of the homes counted, by band, each rounded once to one decimal (so they may not add to exactly 100).
+      properties:
+        A: {type: number}
+        B: {type: number}
+        C: {type: number}
+        D: {type: number}
+        E: {type: number}
+        F: {type: number}
+        G: {type: number}
+    EpcTenure:
+      type: object
+      required: [homesWithCertificate]
+      description: >-
+        One tenure's homes. Under 100 homes the shares are left out and
+        `fewHomes` is true: a handful of certificates is not a council's picture.
+      properties:
+        homesWithCertificate:
+          type: integer
+        bandsPct:
+          $ref: '#/components/schemas/EpcBands'
+        bandCOrAbovePct:
+          type: number
+        fewHomes:
+          type: boolean
 
     Location:
       type: object

@@ -294,6 +294,12 @@ check "demo key reaches only /v1/score" node tests/demo-key-scope.mjs
 # Proven able to fail: it went red on exactly that defect, 0/33 trends agreeing,
 # which is why it was not wired in here until the data agreed.
 check "prices == HM Land Registry"     python scripts/build_hpi_prices.py --check --all
+# Added 2026-12-19. The energy ratings per council (`context.epcDistribution`) are COUNTED once from MHCLG's
+# register into data/epc-distribution.json and the score Lambda's EPC-DISTRIBUTION block; the register file holds
+# addresses and is deleted after counting, so this checks the two holders against each other, every council the
+# Lambda scores present, and the counts adding up (bands to the total, tenures to the bands). Offline. Proven red
+# on a hand-edited block and on a missing council.
+check "energy ratings == EPC count"    python scripts/build_epc_distribution.py --check
 # Aircraft `impact` was the last score input with NO script behind it, and it
 # was wrong: a Heathrow-calibrated distance ladder applied unweighted to
 # airports up to 485x smaller, which banded Stockton-on-Tees `severe` off an
@@ -336,6 +342,10 @@ check "New York bands == fitted estimate"   python scripts/build_nyc_impact.py -
 # outlines and BTS's noise picture, and this re-renders it: a new CIFP cycle,
 # or a hand edit, reds here until --write is re-run. Offline, a few seconds.
 check "Bay Area page == its inputs"    python scripts/build_bay_area_page.py --check
+# Underflight news on the website (2026-12-17): each issue's page at /news/<YYYY-MM>/ is drawn from the issue file its
+# email is sent from. Reds when a page differs from its file (an issue reworded and not rebuilt) or when a page is left
+# that no issue calls for. Offline, under a second.
+check "News pages == their issue files" python scripts/build_news_pages.py --check
 # The Bay Area's ZIP table (2026-10-04): which city a ZIP is in, how much of
 # it, and where its centre is. Re-derived from the Census files whenever they
 # are on disk (data/census/, gitignored); always checked against a second

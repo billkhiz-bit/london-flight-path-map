@@ -347,7 +347,8 @@ the quarter. **Moving it** (since 2026-12-16, first for October 2026 -> 2026-Q4)
 `SNAPSHOT_VINTAGE` to the label's calendar quarter, `PREVIOUS_VINTAGE` to the old
 key, a `CPIH_12M_PCT` entry for the new key (the old key's entry stays: it is the
 previous vintage's deflator), then `python scripts/build_hpi_prices.py
---write-previous`, which fills `LONDON_PREVIOUS_PT` from HPI for the old quarter's
+--write-previous`, which fills `PREVIOUS_PRICE_TREND` (every sterling city since
+2026-12-18; `LONDON_PREVIOUS_PT`, London alone, before) from HPI for the old quarter's
 last month, so it does not matter whether it runs before or after `--write`.
 `--check` (`check_quarter`) reds on a key, previous key, table or deflator left
 behind; the three steps used to live only in memory/project-trends-feature.md.

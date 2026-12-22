@@ -144,3 +144,72 @@ answer in the question, which no documented caller does.
 
 Sky Score, a property noise + livability data tool for UK and NYC. Originally built for the Amazon Nova AI Hackathon; pivoted in May 2026 from "AI-powered" to "data-first" positioning. Consumer site is the marketing engine; the B2B `/v1/score` API is the product. Single-page frontend (`index.html`) plus B2B funnel pages (`/api/`, `/pricing`, `/privacy`) backed by the 8 active AWS Lambda functions orchestrated via SAM (the 4 dormant Bedrock Lambdas live in git history only; `live_flights` was removed in May 2026 pending OpenSky licensing).
 
+
+<!-- 2026-12-19: energy ratings per council (CLAUDE.md "Energy ratings per council are COUNTS") -->
+
+## Energy ratings per council: the register, counted once (2026-12-19)
+
+Bill's picks on the research page (claude.ai/artifact/FNdKtQm2VNCf4o11yovFVe): route B, the full register, because
+ONS's council tables (median score, band C share) have no tenure split per council, and the private rented split is
+what a council's housing team asks for. The register's full domestic file comes from MHCLG's
+`/api/files/domestic/csv` with the EPC bearer token (a 302 to a presigned S3 address; `/info` gives its size, 8.34 GB,
+and its rebuild date, the 1st of each month). It holds 38 CSVs, `certificates-YYYY.csv` and `recommendations-YYYY.csv`;
+only the certificates for the window's years are read. Each yearly file holds only its own year (`wrongYearFile` 0).
+
+- **The address lines are personal data** and the address fields are Ordnance Survey / Royal Mail data. The builder
+  reads six columns by position, writes counts only, and the zip is deleted after the count. The privacy policy says
+  so (s5 `#epc-counts`, with a /changes notice), and so does an annex to the legitimate interests assessment on the
+  Desktop.
+- **A memory ceiling shaped the counter.** The PC had about 2.5 GB free; 6.9 million certificates as Python tuples
+  would not fit, so each is one int64 (`days << 20 | council << 12 | tenure << 10 | band << 7 | score`) beside its
+  UPRN, sorted once by numpy (`lexsort`) to keep the latest per UPRN. A full count takes about ten minutes.
+- **Check a recount against ONS on ONS's OWN window.** On ours, band C+ read 4.3 points above ONS on average (Bradford
+  +11), which looked like a method fault. `--measure --as-of 2025-04-01` counted ONS's ten years to March 2025: the
+  median then equals ONS's for 70 of 97 councils (94 within a point), band C+ within 2 points for 81. The gap was the
+  window: certificates lodged since April 2025 rate higher.
+- **A guess about the outliers was measured and dropped.** Barking and Dagenham reads 10.5 points under ONS on ONS's
+  window, beside Newham, Brent and Barnet: new building, so the guess was new homes lodged before they have a UPRN.
+  Measured (a pass over the rows without a UPRN, no address field used): 0.9% of its rows, and counting the
+  new-dwelling ones moved it 0.3 points. The cause is still unknown; the rule stays the latest per UPRN. The code
+  review's lead, for the NEXT download (it cannot be tested without the file): new-build flats lodged against their
+  building's shared (parent) UPRN would collapse a block of band B flats into one home. Count the UPRNs carrying
+  many new-dwelling certificates lodged close together, per council, before the next roll.
+- **The counter has its own test** (code review, 2026-12-19): `--check` compares the data file with a block the same
+  script renders, so a recount keeping the EARLIEST certificate, or reading tenure codes 2 and 3 the wrong way round,
+  added up and passed. `tests/test_build_epc_distribution.py` writes a small zip, one row placed to break each part
+  of the rule, and runs the Lambda on the rendered block; red on four mutants.
+- **Rows without a UPRN are long-standing in inner London** (Haringey 11.6% on ONS's window, 11.3% on ours; Camden,
+  Hammersmith and Fulham, Islington, Wandsworth over 7%): converted flats. They are left out and each council's count
+  is served as `certificatesWithoutUprn`, so nobody reads 89% as everything.
+- **Barnsley and Sheffield** are under their pre-2023 codes (E08000016, E08000019) in ONS's tables; the register's
+  certificates in the window carry the new ones (`oldCodeMapped` 0), but the mapping stays for older files.
+- **Never say "compliant".** The government's response of 21 January 2026 put the private rented minimum at EPC C
+  equivalent by 1 October 2030 on new measures; a band C share today is context for that, nothing more.
+
+### On the area pages (2026-12-20)
+
+Bill picked option A of three on the mock-up (claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY, real Birmingham figures, the
+live page photographed beside them): bars against the region, then by tenure. B drew every band in the certificate's
+seven colours (new colours to hold, and A at 0.4% and G at 0.3% vanish in a stacked bar); C was words only.
+
+- **The yardstick pools the region's counts.** An average of the councils' shares weights Melton's 13,049 homes like
+  Birmingham's 258,226; pooled, the West Midlands reads 52.6%. `epc_region()` sums the Lambda's own records and rounds
+  once with `_epc_shares()`; the test pools `data/epc-distribution.json` by hand, the register's other holder.
+- **Shares take their own scale.** `pair_bars()` scales to its tallest row (right for prices, which have no ceiling), so a
+  52.7% bar would have drawn at 89% of the track. `share_rows()` draws every share on 0 to 100.
+- **The credit came back with the figure.** From 19 Dec `gather()` filtered the register's line out of each page's
+  sources, because no page showed the figures; that filter went, and `tests/area-pages.mjs` now names MHCLG among the
+  datasets a page must credit if it cites them (red on exactly the 97 pages when the filter was put back).
+- **A missing tenure share is not zero.** A tenure under `EPC_FEW_HOMES` carries `fewHomes` and no share; the page says
+  "too few for a share" with its count and draws no bar. None is under the floor in December 2026, so a stub reaches it.
+- **A total can sit above every one of its parts on show** (2026-12-21, read off the built pages before the commit).
+  Barking and Dagenham said 58.0% over bars of 47.1, 50.7 and 48.9: 8,684 homes have no tenure recorded and 97.5% of
+  them are rated C or above (the median council's: 93.6%), so they lift the total and sit in no bar. Ten of 97 councils
+  read that way, every figure right and the page looking wrong. The note now gives those homes' share on every page
+  (`epc_untenured_share()`), and on those ten says why; `tests/test_area_energy_ratings.py` works both out from the
+  counts file. Wherever a total stands over a split, ask what is in the total and in none of its parts.
+- **Two traps met on the way.** The sitemap rebuilt with it moved `/`, `/map/`, `/about/`, `/privacy` and `/changes` to
+  19 Dec: they had changed in that day's commits and the sitemap had not been rebuilt, so `meta-deploy` goes with
+  `area-deploy`. And a local look at `127.0.0.1:8765` showed the OLD map ("Sky Score: noise and liveability map"): a
+  service worker from an earlier session served its cached shell for every navigation there. Unregister it (and clear
+  its caches) before reading anything off a local page.

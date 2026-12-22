@@ -474,8 +474,9 @@ SNAPSHOT_VINTAGE = '2026-Q4'  # October 2026 UK HPI, applied 2026-12-16 (2026-Q3
 # 2026-Q4 with October's HPI and next moves with January 2027's (2027-Q1).
 # Moving it: SNAPSHOT_VINTAGE to the new quarter, PREVIOUS_VINTAGE to the old
 # one, a CPIH_12M_PCT entry for the new key, then `build_hpi_prices.py
-# --write-previous`, which fills LONDON_PREVIOUS_PT from HPI for the old
-# quarter's last month. `--check` fails on each step missed (check_quarter).
+# --write-previous`, which fills PREVIOUS_PRICE_TREND (every sterling city;
+# London's alone until 2026-12-18) from HPI for the old quarter's last month.
+# `--check` fails on each step missed (check_quarter).
 #
 # The label in the words a customer reads. It was written out by hand in
 # THIRTEEN provenance strings until 2026-09-09, one per city, so a roll had to
@@ -555,78 +556,70 @@ COMPARISON_NOTE = (
     'so scoreChange isolates data movement between vintages, not formula changes.'
 )
 
-LONDON_PREVIOUS_PT = {
-    'Barking and Dagenham': {'avgPrice': 372551, 'trend': 5.1},
-    'Barnet': {'avgPrice': 592919, 'trend': -3.2},
-    'Bexley': {'avgPrice': 416683, 'trend': 1.4},
-    'Brent': {'avgPrice': 567223, 'trend': 1.1},
-    'Bromley': {'avgPrice': 523668, 'trend': 1.1},
-    'Camden': {'avgPrice': 789180, 'trend': -10.0},
-    'City of London': {'avgPrice': 663585, 'trend': -17.3},
-    'Croydon': {'avgPrice': 394870, 'trend': -0.7},
-    'Ealing': {'avgPrice': 578526, 'trend': 1.3},
-    'Enfield': {'avgPrice': 472238, 'trend': -0.2},
-    'Greenwich': {'avgPrice': 472682, 'trend': 1.1},
-    'Hackney': {'avgPrice': 630415, 'trend': -3.2},
-    'Hammersmith and Fulham': {'avgPrice': 732590, 'trend': -6.8},
-    'Haringey': {'avgPrice': 606907, 'trend': -5.4},
-    'Harrow': {'avgPrice': 531211, 'trend': -1.4},
-    'Havering': {'avgPrice': 443269, 'trend': 0.5},
-    'Hillingdon': {'avgPrice': 480044, 'trend': 1.3},
-    'Hounslow': {'avgPrice': 513853, 'trend': -3.6},
-    'Islington': {'avgPrice': 672151, 'trend': -4.9},
-    'Kensington and Chelsea': {'avgPrice': 1170938, 'trend': -15.6},
-    'Kingston upon Thames': {'avgPrice': 591640, 'trend': 1.8},
-    'Lambeth': {'avgPrice': 534608, 'trend': -6.8},
-    'Lewisham': {'avgPrice': 498548, 'trend': 0.1},
-    'Merton': {'avgPrice': 614462, 'trend': -1.6},
-    'Newham': {'avgPrice': 391492, 'trend': -5.1},
-    'Redbridge': {'avgPrice': 493066, 'trend': -2.1},
-    'Richmond upon Thames': {'avgPrice': 796378, 'trend': -2.6},
-    'Southwark': {'avgPrice': 559311, 'trend': -5.5},
-    'Sutton': {'avgPrice': 447982, 'trend': -0.4},
-    'Tower Hamlets': {'avgPrice': 456306, 'trend': -10.5},
-    'Waltham Forest': {'avgPrice': 531913, 'trend': 0.0},
-    'Wandsworth': {'avgPrice': 692067, 'trend': -5.2},
-    'Westminster': {'avgPrice': 861130, 'trend': -18.5},
-}
+# The previous quarter's prices and trends, every sterling city's, are in
+# PREVIOUS_PRICE_TREND, placed BELOW the last *_BOROUGHS dict on purpose: it
+# keys on borough names, and a writer that searched the whole file for
+# Hillingdon's record once found the previous table first and rewrote 81 lines
+# of it (the old LONDON_PREVIOUS_PT stood here). Below them, a first match is
+# always the city's own dict (test_a_boroughs_first_record_is_its_own_citys;
+# this comment once broke it by quoting the record's opening).
+
+
+class PreviousVintage(dict):
+    """A city's borough set AS OF PREVIOUS_VINTAGE, as previous_dataset()
+    builds it. The type is the signal: a pool built around one of these
+    (pool_slices) takes every other city at ITS previous figures too, so a
+    previous score is anchored on the previous quarter's national band and
+    growth extremes, not on today's prices standing in for them. A plain dict
+    passed as an override (a test's constructed cohort) keeps the other cities
+    at their current figures, as before."""
 
 
 def previous_dataset(city):
-    """The borough dataset as of PREVIOUS_VINTAGE, or None if the city had no
-    presence in the dataset at that vintage.
+    """The borough dataset as of PREVIOUS_VINTAGE (a PreviousVintage), or None
+    if no figures are held for the city at that vintage.
 
-    Three genuinely different cases, which this used to collapse into two:
+    Three genuinely different cases:
 
-      london      refreshed between vintages — current data overlaid with the
-                  superseded price/trend pairs.
+      sterling    refreshed between vintages: current data overlaid with the
+                  superseded price/trend pairs from PREVIOUS_PRICE_TREND, which
+                  `build_hpi_prices.py --write-previous` writes from HM Land
+                  Registry's own file for the month that stands for the previous
+                  quarter. London alone until 2026-12-18; every sterling city
+                  since, because HPI publishes every council each month.
       nyc         existed at PREVIOUS_VINTAGE but had no quarterly refresh, so
                   its previous dataset legitimately equals the current one and
                   a comparison honestly reports zero change.
-      manchester  no PREVIOUS_VINTAGE table is held (only London's prices are kept
-                  from one quarter to the next). Returning the current
+      bayarea     no PREVIOUS_VINTAGE figures are held. Returning the current
                   set made ?compare=previous fabricate a *measured* zero change
-                  for a city with no history — byte-identical to NYC's honest
-                  zero, with nothing in the response letting a caller tell an
-                  unchanged market from a city that was not being tracked yet.
+                  for a city with no history (Greater Manchester's case until it
+                  got its own table) - byte-identical to NYC's honest zero, with
+                  nothing in the response letting a caller tell an unchanged
+                  market from a city that was not being tracked.
 
     Returning None for the third case makes callers decline to compare instead of
-    inventing a baseline.
+    inventing a baseline. `hasHistory` decides it, and a sterling city that
+    declares history must hold a table: it cannot fall through to NYC's zero.
     """
     cfg = CITIES[city]
     if not cfg.get('hasHistory', False):
         return None
     current = cfg['boroughs']
-    if city != 'london':
-        return current
+    table = PREVIOUS_PRICE_TREND.get(city)
+    if table is None:
+        if cfg['currency'] == 'GBP':
+            # Refreshed every month from HPI, so "no table" can never mean "no
+            # change". Loud rather than a quiet zero.
+            raise KeyError(f'{city} declares hasHistory but PREVIOUS_PRICE_TREND holds no {PREVIOUS_VINTAGE} table')
+        return PreviousVintage(current)
     merged = {}
     for name, bd in current.items():
-        prev = LONDON_PREVIOUS_PT.get(name)
+        prev = table.get(name)
         merged[name] = {**bd, **prev} if prev else dict(bd)
     # v5.1: the overlay above replaces `trend` and leaves the CURRENT vintage's
     # `trendReal` in place, which would score May's prices against June's
     # inflation. Re-derive it from the previous vintage's own CPIH entry.
-    return with_real_trends(merged, PREVIOUS_VINTAGE, cfg['currency'])
+    return PreviousVintage(with_real_trends(merged, PREVIOUS_VINTAGE, cfg['currency']))
 
 
 def build_comparison(current, previous, city, weights, name=None):
@@ -849,12 +842,14 @@ def benchmarks(boroughs, city='london', previous=False):
     `_afford_breakdown_line` for the anchor a response actually names.
 
     `previous=True` marks the set as a PREVIOUS vintage (2026-09-25 audit
-    I-1). Only London's slice is held at that vintage (previous_dataset), so
-    every other city enters the pool at its CURRENT figures - and a yardstick
-    drawn from one of them is a current number standing in for a previous
-    one. `strongestGrowthStandIn` / `steepestFallStandIn` say so. Without
-    them `/v1/changes` published "changed from Trafford (+6.3%) to Trafford
-    (+6.3%)": the same July figure on both sides, called a change.
+    I-1). A yardstick drawn from a city that pool_slices could NOT take at that
+    vintage is a current number standing in for a previous one, and
+    `strongestGrowthStandIn` / `steepestFallStandIn` say so. Without them
+    `/v1/changes` published "changed from Trafford (+6.3%) to Trafford
+    (+6.3%)": the same July figure on both sides, called a change. Every
+    sterling city has held a previous table since 2026-12-18, so in that pool
+    both are False wherever the set is a PreviousVintage; they stay for a pool
+    with a city that has none, and for a constructed cohort (a plain dict).
     """
     # The trend growth is SCORED on - real terms where an inflation series is
     # held (v5.1), nominal otherwise - because a yardstick in a different unit
@@ -872,18 +867,23 @@ def benchmarks(boroughs, city='london', previous=False):
     bottom = sorted(label for label, t in pool if t == min_trend)
     dearest = max(prices, key=lambda n: prices[n])
     cheapest = min(prices, key=lambda n: prices[n])
-    # A tie that includes one of this city's own boroughs is a measured
-    # yardstick: its figure IS held at this vintage.
-    own = set(boroughs)
+    # A tie that includes one of this city's own boroughs, or a borough of a
+    # city pool_slices took at the previous vintage, is a measured yardstick:
+    # its figure IS held at this vintage. Labels built as national_trend_pool
+    # builds them.
+    held = set(boroughs)
+    for other, source, at_previous in pool_slices(city, boroughs, pool_of(city)):
+        if other != city and at_previous:
+            held.update(f"{name} ({CITIES[other]['name']})" for name in source)
     return {
         'strongestGrowthArea': top[0],
         'strongestGrowthAreas': top,
         'strongestGrowthTrendPct': max_trend,
-        'strongestGrowthStandIn': previous and not any(label in own for label in top),
+        'strongestGrowthStandIn': previous and not any(label in held for label in top),
         'steepestFallArea': bottom[0],
         'steepestFallAreas': bottom,
         'steepestFallTrendPct': min_trend,
-        'steepestFallStandIn': previous and not any(label in own for label in bottom),
+        'steepestFallStandIn': previous and not any(label in held for label in bottom),
         # v5.1: which unit the two trend yardsticks above are in.
         'growthBasis': 'real' if any('trendReal' in bd for bd in boroughs.values()) else 'nominal',
         'dearestArea': dearest,
@@ -958,9 +958,9 @@ def _yardstick_sentence(cur_bm, prev_bm):
     lead = 'Growth is scored against the strongest real-terms riser in the sterling pool'
     if prev_bm.get('strongestGrowthStandIn'):
         return (
-            f'{lead}, now {now}. Underflight holds the earlier vintage for London only, so the '
-            'comparison reads boroughs outside London at their current figures and cannot say '
-            'whether that yardstick moved. '
+            f'{lead}, now {now}. Underflight holds no earlier vintage for that yardstick\'s city, so '
+            'the comparison reads it at its current figure and cannot say whether that yardstick '
+            'moved. '
         )
     was = f'{prev_bm["strongestGrowthArea"]} ({prev_bm["strongestGrowthTrendPct"]:+}%)'
     if was == now:
@@ -1145,9 +1145,18 @@ def build_why(
         if f['factor'] == 'growth' and cur_trend is not None and prev_trend is not None:
             # Step 1: what actually happened to prices, in words not scores.
             if cur_trend > 0 and prev_trend > 0:
+                # Said by which way the pace moved: "just far more slowly" was
+                # printed for EVERY pair of rises, Sandwell's +1.8% -> +2.7%
+                # included, once every UK city could compare (2026-12-18).
+                if cur_trend < prev_trend:
+                    how = 'Still rising, but more slowly.'
+                elif cur_trend > prev_trend:
+                    how = 'Rising faster than before.'
+                else:
+                    how = 'Rising at the same pace.'
                 pace = (
                     f'Prices here were rising {prev_trend:+}% a year; now they are rising {cur_trend:+}% a year. '
-                    'Still rising, just far more slowly.'
+                    + how
                 )
             elif cur_trend < 0 <= prev_trend:
                 pace = (
@@ -1166,7 +1175,11 @@ def build_why(
                 driver['previousRank'] = rank_before
                 driver['rankOf'] = rank_of
                 driver['steps'].append(
-                    f'Ranked against every London borough for price growth, {subject_lower} went from '
+                    # growth_ranks() ranks the borough's OWN city (code review
+                    # 2026-12-18: this said "every London borough" to Trafford
+                    # once every UK city could compare).
+                    f'Ranked against every borough in {CITIES[city]["name"]} for price growth, '
+                    f'{subject_lower} went from '
                     f'{_ordinal(rank_before)} of {rank_of} to {_ordinal(rank_now)} of {rank_of}.'
                 )
 
@@ -1255,8 +1268,10 @@ def build_why(
                 )
             else:
                 driver['steps'].append(
-                    f"The average price here did not change ({_money(cur_price, city)}). What moved was the rest "
-                    'of London.'
+                    # The band is national (v5.0), as the next step says: "the
+                    # rest of London" was wrong even for London (review 2026-12-18).
+                    f"The average price here did not change ({_money(cur_price, city)}). What moved was the "
+                    'national band it is measured against: prices in other areas.'
                 )
             # v5.0. This used to say affordability was "a league table: the
             # cheapest borough scores 10 and the dearest scores 0", and show the
@@ -2124,6 +2139,140 @@ BAYAREA_BOROUGHS = {
 }
 # BAYAREA-BOROUGHS:END
 
+# PREVIOUS_VINTAGE's price and trend for every sterling city, city -> borough:
+# HM Land Registry HPI for the month that stands for that quarter, written by
+# `scripts/build_hpi_prices.py --write-previous`, never copied from the current
+# tables (`--write` leaves a price within tolerance alone, so a copy sits a few
+# hundred pounds off the month it is credited to). `--check` fails on a table
+# left on the quarter before (check_quarter). Read by previous_dataset(); plain
+# data, read by the script as a literal. Below every *_BOROUGHS dict on purpose:
+# see the note above PreviousVintage.
+PREVIOUS_PRICE_TREND = {
+    'london': {
+        'Barking and Dagenham': {'avgPrice': 372551, 'trend': 5.1},
+        'Barnet': {'avgPrice': 592919, 'trend': -3.2},
+        'Bexley': {'avgPrice': 416683, 'trend': 1.4},
+        'Brent': {'avgPrice': 567223, 'trend': 1.1},
+        'Bromley': {'avgPrice': 523668, 'trend': 1.1},
+        'Camden': {'avgPrice': 789180, 'trend': -10.0},
+        'City of London': {'avgPrice': 663585, 'trend': -17.3},
+        'Croydon': {'avgPrice': 394870, 'trend': -0.7},
+        'Ealing': {'avgPrice': 578526, 'trend': 1.3},
+        'Enfield': {'avgPrice': 472238, 'trend': -0.2},
+        'Greenwich': {'avgPrice': 472682, 'trend': 1.1},
+        'Hackney': {'avgPrice': 630415, 'trend': -3.2},
+        'Hammersmith and Fulham': {'avgPrice': 732590, 'trend': -6.8},
+        'Haringey': {'avgPrice': 606907, 'trend': -5.4},
+        'Harrow': {'avgPrice': 531211, 'trend': -1.4},
+        'Havering': {'avgPrice': 443269, 'trend': 0.5},
+        'Hillingdon': {'avgPrice': 480044, 'trend': 1.3},
+        'Hounslow': {'avgPrice': 513853, 'trend': -3.6},
+        'Islington': {'avgPrice': 672151, 'trend': -4.9},
+        'Kensington and Chelsea': {'avgPrice': 1170938, 'trend': -15.6},
+        'Kingston upon Thames': {'avgPrice': 591640, 'trend': 1.8},
+        'Lambeth': {'avgPrice': 534608, 'trend': -6.8},
+        'Lewisham': {'avgPrice': 498548, 'trend': 0.1},
+        'Merton': {'avgPrice': 614462, 'trend': -1.6},
+        'Newham': {'avgPrice': 391492, 'trend': -5.1},
+        'Redbridge': {'avgPrice': 493066, 'trend': -2.1},
+        'Richmond upon Thames': {'avgPrice': 796378, 'trend': -2.6},
+        'Southwark': {'avgPrice': 559311, 'trend': -5.5},
+        'Sutton': {'avgPrice': 447982, 'trend': -0.4},
+        'Tower Hamlets': {'avgPrice': 456306, 'trend': -10.5},
+        'Waltham Forest': {'avgPrice': 531913, 'trend': 0.0},
+        'Wandsworth': {'avgPrice': 692067, 'trend': -5.2},
+        'Westminster': {'avgPrice': 861130, 'trend': -18.5},
+    },
+    'manchester': {
+        'Bolton': {'avgPrice': 202170, 'trend': 2.8},
+        'Bury': {'avgPrice': 245206, 'trend': 3.3},
+        'Manchester': {'avgPrice': 254604, 'trend': 1.4},
+        'Oldham': {'avgPrice': 216189, 'trend': 2.7},
+        'Rochdale': {'avgPrice': 212685, 'trend': 4.1},
+        'Salford': {'avgPrice': 226019, 'trend': -1.6},
+        'Stockport': {'avgPrice': 321895, 'trend': 5.2},
+        'Tameside': {'avgPrice': 215409, 'trend': 2.4},
+        'Trafford': {'avgPrice': 394017, 'trend': 4.7},
+        'Wigan': {'avgPrice': 198228, 'trend': 4.0},
+    },
+    'westmidlands': {
+        'Birmingham': {'avgPrice': 235089, 'trend': 0.5},
+        'Coventry': {'avgPrice': 227043, 'trend': 3.5},
+        'Dudley': {'avgPrice': 234188, 'trend': 2.8},
+        'Sandwell': {'avgPrice': 212235, 'trend': 1.8},
+        'Solihull': {'avgPrice': 332345, 'trend': -0.8},
+        'Walsall': {'avgPrice': 220855, 'trend': 5.6},
+        'Wolverhampton': {'avgPrice': 216494, 'trend': 2.3},
+    },
+    'westyorkshire': {
+        'Bradford': {'avgPrice': 185948, 'trend': 1.7},
+        'Calderdale': {'avgPrice': 194844, 'trend': 4.7},
+        'Kirklees': {'avgPrice': 214579, 'trend': 7.4},
+        'Leeds': {'avgPrice': 249295, 'trend': 2.7},
+        'Wakefield': {'avgPrice': 198717, 'trend': 1.7},
+    },
+    'southyorkshire': {
+        'Barnsley': {'avgPrice': 175039, 'trend': 2.3},
+        'Doncaster': {'avgPrice': 174374, 'trend': 4.5},
+        'Rotherham': {'avgPrice': 192034, 'trend': 1.0},
+        'Sheffield': {'avgPrice': 219177, 'trend': 1.0},
+    },
+    'merseyside': {
+        'Knowsley': {'avgPrice': 193829, 'trend': 2.0},
+        'Liverpool': {'avgPrice': 189281, 'trend': 5.3},
+        'Sefton': {'avgPrice': 222763, 'trend': 3.0},
+        'St Helens': {'avgPrice': 185799, 'trend': 4.7},
+        'Wirral': {'avgPrice': 221869, 'trend': 3.7},
+    },
+    'tyneandwear': {
+        'Gateshead': {'avgPrice': 156753, 'trend': 3.6},
+        'Newcastle upon Tyne': {'avgPrice': 211451, 'trend': 5.3},
+        'North Tyneside': {'avgPrice': 202879, 'trend': 1.8},
+        'South Tyneside': {'avgPrice': 164563, 'trend': 6.3},
+        'Sunderland': {'avgPrice': 150440, 'trend': 8.5},
+    },
+    'bristol': {
+        'Bath and North East Somerset': {'avgPrice': 407914, 'trend': -3.1},
+        'City of Bristol': {'avgPrice': 350229, 'trend': -0.2},
+        'North Somerset': {'avgPrice': 313405, 'trend': 3.8},
+        'South Gloucestershire': {'avgPrice': 335341, 'trend': 0.8},
+    },
+    'nottingham': {
+        'Broxtowe': {'avgPrice': 249973, 'trend': -4.8},
+        'City of Nottingham': {'avgPrice': 190350, 'trend': -1.6},
+        'Gedling': {'avgPrice': 247567, 'trend': 2.7},
+        'Rushcliffe': {'avgPrice': 334719, 'trend': -0.1},
+    },
+    'leicester': {
+        'Blaby': {'avgPrice': 294274, 'trend': 3.9},
+        'Charnwood': {'avgPrice': 272877, 'trend': 0.7},
+        'Harborough': {'avgPrice': 339482, 'trend': 2.6},
+        'Hinckley and Bosworth': {'avgPrice': 255915, 'trend': -1.4},
+        'Leicester': {'avgPrice': 234330, 'trend': 0.1},
+        'Melton': {'avgPrice': 296707, 'trend': 3.7},
+        'North West Leicestershire': {'avgPrice': 282327, 'trend': 0.0},
+        'Oadby and Wigston': {'avgPrice': 262847, 'trend': 1.8},
+    },
+    'teesside': {
+        'Darlington': {'avgPrice': 160349, 'trend': 2.7},
+        'Hartlepool': {'avgPrice': 139174, 'trend': 7.2},
+        'Middlesbrough': {'avgPrice': 140207, 'trend': 2.0},
+        'Redcar and Cleveland': {'avgPrice': 150625, 'trend': 0.0},
+        'Stockton-on-Tees': {'avgPrice': 172483, 'trend': 2.3},
+    },
+    'cardiff': {
+        'Caerphilly': {'avgPrice': 199817, 'trend': 6.0},
+        'Cardiff': {'avgPrice': 276577, 'trend': 3.2},
+        'Newport': {'avgPrice': 225398, 'trend': 0.1},
+        'Vale of Glamorgan': {'avgPrice': 295748, 'trend': 0.9},
+    },
+    'norwich': {
+        'Broadland': {'avgPrice': 317043, 'trend': 4.0},
+        'Norwich': {'avgPrice': 226687, 'trend': -1.8},
+        'South Norfolk': {'avgPrice': 311332, 'trend': -0.5},
+    },
+}
+
 # The Census's top code for ACS table B25077: a city whose median home value is "$2,000,000+" is carried as
 # 2,000,001 (scripts/build_bayarea_prices.py; Bill, 2026-10-17: kept in the formula, flagged) and published as
 # at least this, never as a price (calc_score; validate_us_fields holds the encoding).
@@ -2183,9 +2332,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: no PREVIOUS_VINTAGE table is held for this city, and
-        # ?compare=previous must decline rather than report a fabricated zero.
-        # 'hasHistory': False,
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'westyorkshire': {
         'boroughs': WESTYORKSHIRE_BOROUGHS,
@@ -2203,8 +2353,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'southyorkshire': {
         'boroughs': SOUTHYORKSHIRE_BOROUGHS,
@@ -2222,8 +2374,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'merseyside': {
         'boroughs': MERSEYSIDE_BOROUGHS,
@@ -2241,8 +2395,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'tyneandwear': {
         'boroughs': TYNEANDWEAR_BOROUGHS,
@@ -2260,8 +2416,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'leicester': {
         'boroughs': LEICESTER_BOROUGHS,
@@ -2274,8 +2432,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'teesside': {
         'boroughs': TEESSIDE_BOROUGHS,
@@ -2288,6 +2448,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'bristol': {
         'boroughs': BRISTOL_BOROUGHS,
@@ -2305,8 +2469,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'cardiff': {
         'boroughs': CARDIFF_BOROUGHS,
@@ -2324,8 +2490,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'norwich': {
         'boroughs': NORWICH_BOROUGHS,
@@ -2338,8 +2506,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted, so False: postdates PREVIOUS_VINTAGE, so ?compare=previous
-        # must decline rather than report a fabricated zero change.
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'nottingham': {
         'boroughs': NOTTINGHAM_BOROUGHS,
@@ -2357,6 +2527,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     'manchester': {
         'boroughs': MANCHESTER_BOROUGHS,
@@ -2379,10 +2553,10 @@ CITIES = {
             if local_postcode_served()
             else 'postcodes.io'
         ),
-        # Omitted deliberately, which means False: Greater Manchester did not
-        # exist at PREVIOUS_VINTAGE, so ?compare=previous must DECLINE rather
-        # than return the current set and present a fabricated zero change.
-        # 'hasHistory': False,
+        # A PREVIOUS_VINTAGE table is held (PREVIOUS_PRICE_TREND, every sterling city since
+        # 2026-12-18), so ?compare=previous reports real movement. Before that this city
+        # declined, rather than report a fabricated zero change.
+        'hasHistory': True,
     },
     # The San Francisco Bay Area's 50 cities (release 2, 2026-10-22): the API scores them, and the site's full
     # map and area pages since 2026-11-07 from the same records. Its own POOL
@@ -8495,20 +8669,27 @@ def build_source_breakdown(city='london', bd=None):
     return {key: _resolve(value) for key, value in prov['breakdown'].items()}
 
 
-def build_batch_sources(cities):
+def build_batch_sources(cities, epc_cities=()):
     """Sources for a batch response, which may span several cities.
 
     One response covers many queries, so any single city's list would be a
     false claim for every result drawn from another city. With one city the
     list is exact; with several, each line carries the city it belongs to so
-    nothing is credited to a city that never used it.
+    nothing is credited to a city that never used it. `epc_cities` names the
+    cities whose results carry `context.epcDistribution`: their energy ratings'
+    credit joins their lines, as it joins a single answer's `sources`.
     """
     seen = sorted({c for c in cities if c})
     if not seen:
         return []
+    epc = set(epc_cities)
+
+    def lines(c):
+        return [*build_sources(c), *([epc_source_line()] if c in epc else [])]
+
     if len(seen) == 1:
-        return build_sources(seen[0])
-    return [f'[{c}] {line}' for c in seen for line in build_sources(c)]
+        return lines(seen[0])
+    return [f'[{c}] {line}' for c in seen for line in lines(c)]
 
 
 def round_1dp(x):
@@ -9543,25 +9724,51 @@ def pool_of(city):
     return CITIES[city].get('pool') or CITIES[city]['currency']
 
 
+def pool_slices(city, boroughs, pool):
+    """(other city, its slice, held at the previous vintage) for every city in
+    `pool`, `boroughs` standing in for `city`'s own slice. ONE rule for which
+    figures each city enters a pool with, read by the price band, the growth
+    extremes and the yardsticks a comparison names.
+
+    When `boroughs` is a PreviousVintage, every other city enters at ITS
+    previous figures (previous_dataset), so a previous score is anchored on the
+    previous quarter's pool. Until 2026-12-18 only London held a previous table
+    and the other 64 sterling boroughs entered at today's prices: London's
+    "previous" growth yardstick was Hartlepool's October +5.1% where
+    September's was Sunderland's +4.7%. A city with no previous figures still
+    enters at its current ones, and says so (the third value is False).
+
+    Any other override (a test's constructed cohort) leaves the others current.
+    """
+    previous = isinstance(boroughs, PreviousVintage)
+    for other, cfg in CITIES.items():
+        if pool_of(other) != pool:
+            continue
+        if other == city:
+            yield other, boroughs, previous
+        elif previous:
+            held = previous_dataset(other)
+            yield other, (cfg['boroughs'] if held is None else held), held is not None
+        else:
+            yield other, cfg['boroughs'], False
+
+
 def national_trend_pool(city, boroughs, pool):
     """Every borough in the pool (pool_of) with the trend growth is SCORED on,
     as (label, trend) pairs - v5.2's growth cohort.
 
-    `boroughs` stands in for `city`'s own slice, exactly as in
-    national_price_bounds, so a previous-vintage comparison anchors on a pool
-    with that slice at the previous vintage. Labels outside `city` carry the
+    `boroughs` stands in for `city`'s own slice, and the other cities enter as
+    pool_slices says, so a previous-vintage comparison anchors on the previous
+    vintage's pool. Labels outside `city` carry the
     city's name - "Trafford (Greater Manchester)" - because a yardstick a
     London response names may now be a Manchester borough, and a bare
     "Trafford" in a London explanation reads as a borough the reader cannot
     find on the London map.
     """
     members = []
-    for other, cfg in CITIES.items():
-        if pool_of(other) != pool:
-            continue
-        source = boroughs if other == city else cfg['boroughs']
+    for other, source, _ in pool_slices(city, boroughs, pool):
         for name, bd in source.items():
-            label = name if other == city else f"{name} ({cfg['name']})"
+            label = name if other == city else f"{name} ({CITIES[other]['name']})"
             members.append((label, scored_trend(bd)))
     return members
 
@@ -9618,25 +9825,24 @@ def national_price_bounds(city, boroughs, pool):
     implying a national US comparison the data cannot support.
 
     `boroughs` stands in for `city`'s own slice, so scoring a previous vintage
-    anchors on a pool with that slice at the previous vintage. That pool is an
-    APPROXIMATION of the previous-vintage pool, not a reproduction of it
-    (audit M8, corrected 2026-09-14): only London holds a real previous dataset
-    - `previous_dataset` returns the CURRENT set for every other city - so the
-    other 61 sterling boroughs enter at today's prices, and the June 2026 roll
-    moved 54 of those 61. Measured effect on the day it was written down: zero,
-    because p5 and p95 both land on boroughs the roll did not move. Latent
-    rather than absent - a roll that moves a percentile borough will make
-    `previousScore` for London drift by whatever the anchor moved, and the
-    honest fix is a previous-vintage price for every city, not this docstring.
+    anchors on a pool with that slice at the previous vintage, and every other
+    city at ITS previous figures (pool_slices). Until 2026-12-18 that pool was
+    an APPROXIMATION (audit M8, written down 2026-09-14): only London held a
+    previous dataset, so the other sterling boroughs entered at today's prices,
+    and the docstring here said "the honest fix is a previous-vintage price for
+    every city". It was measured harmless when written (p5 and p95 on boroughs
+    that roll did not move) and was not by October's: London's previous band
+    read 161,589-700,172, October's p5 beside September's p95. Now it is
+    September's HPI's own, 159,630-700,172. (The band PUBLISHED for September
+    read 159,341 at the low end, from the live tables, which `--write` had left
+    with Darlington at 159,988 against HPI's 160,349, inside PRICE_TOLERANCE;
+    the previous table is HPI's own figures, as `--write-previous` writes it.)
     """
     override = boroughs is not CITIES[city]['boroughs']
     if not override and pool in _NATIONAL_AFFORD_BOUNDS:
         return _NATIONAL_AFFORD_BOUNDS[pool]
     prices = []
-    for other, cfg in CITIES.items():
-        if pool_of(other) != pool:
-            continue
-        source = boroughs if other == city else cfg['boroughs']
+    for _, source, _ in pool_slices(city, boroughs, pool):
         prices.extend(b['avgPrice'] for b in source.values())
     bounds = (_percentile(prices, 0.05), _percentile(prices, 0.95))
     if not override:
@@ -9954,6 +10160,9 @@ def calc_score(borough_name, city, weights, lat=None, lon=None, postcode_clean=N
             # boroughs are coastal Teesside and inland Leicester, where flood is
             # plausibly the input they would score worst on.
             'environmentSingleInput': env_single_input(bd),
+            # Energy ratings of the council's homes (2026-12-19), CONTEXT AND NOT SCORED, with their own credit line.
+            # UK councils the register was counted for only; absent, never empty, everywhere else.
+            **epc_context(city, borough_name),
             # Measured environmental readings at this postcode, REPORTED AND
             # NOT SCORED. Present only where a real sample exists; the key is
             # absent rather than null or a default when it does not, because a
@@ -10373,6 +10582,187 @@ LAD_TO_BOROUGH = {
     'W06000022': ('cardiff', 'Newport'),
     'W06000018': ('cardiff', 'Caerphilly'),
 }
+
+# Energy ratings per council (`epcDistribution`, Bill's picks 2026-12-19): COUNTS of the latest certificate per home
+# lodged on MHCLG's register in ten years, by band A-G and by tenure, keyed on the codes above. Counted once from the
+# register's full file, which holds addresses and is deleted after counting; only these counts are kept.
+# EPC-DISTRIBUTION:BEGIN (scripts/build_epc_distribution.py --write; never edit by hand)
+# Counts written with data/epc-distribution.json, which names the register file they came from.
+EPC_LODGED = ('2016-12-01', '2026-11-30')
+EPC_DISTRIBUTION = {
+    'E06000001': ((287, 3688, 10745, 8179, 1253, 109, 39), (116, 1187, 3654, 4086, 787, 90, 33), (4, 153, 2335, 1634, 348, 11, 3), (6, 338, 4667, 2332, 71, 0, 1), (161, 2010, 89, 127, 47, 8, 2), 70, 200),
+    'E06000002': ((435, 5101, 14043, 11973, 2027, 162, 67), (42, 907, 4739, 5877, 1195, 128, 49), (3, 173, 3477, 3363, 651, 19, 13), (12, 448, 5572, 2463, 93, 1, 1), (378, 3573, 255, 270, 88, 14, 4), 70, 486),
+    'E06000003': ((306, 3914, 11080, 10309, 2320, 294, 97), (97, 881, 4547, 6535, 1490, 244, 77), (0, 112, 2235, 2380, 689, 20, 13), (8, 189, 3999, 1208, 75, 23, 2), (201, 2732, 299, 186, 66, 7, 5), 69, 651),
+    'E06000004': ((686, 6698, 18616, 14042, 2185, 206, 68), (317, 1710, 8645, 8640, 1393, 158, 43), (8, 363, 4401, 2789, 546, 21, 9), (13, 332, 5179, 2235, 149, 15, 0), (348, 4293, 391, 378, 97, 12, 16), 70, 458),
+    'E06000005': ((393, 4428, 9896, 9338, 2306, 252, 68), (79, 1297, 4272, 6522, 1606, 209, 52), (11, 195, 2016, 1937, 574, 17, 11), (2, 199, 3428, 716, 46, 8, 2), (301, 2737, 180, 163, 80, 18, 3), 70, 208),
+    'E06000016': ((529, 6414, 28690, 30664, 7187, 526, 157), (59, 1678, 11189, 14450, 3418, 398, 105), (46, 1086, 8093, 10401, 2982, 59, 31), (24, 529, 7193, 4858, 590, 54, 16), (400, 3121, 2215, 955, 197, 15, 5), 68, 1331),
+    'E06000018': ((808, 9129, 39398, 31059, 6876, 478, 125), (268, 1868, 10123, 11671, 2986, 376, 85), (16, 2116, 12514, 11294, 3001, 31, 17), (336, 2004, 14888, 7190, 669, 50, 10), (188, 3141, 1873, 904, 220, 21, 13), 70, 1223),
+    'E06000022': ((347, 6332, 17687, 15811, 5018, 776, 185), (97, 1337, 6543, 8919, 2903, 625, 154), (8, 368, 4187, 4612, 1705, 71, 21), (21, 367, 6188, 2040, 341, 73, 5), (221, 4260, 769, 240, 69, 7, 5), 69, 550),
+    'E06000023': ((849, 13694, 46324, 38061, 8557, 957, 252), (165, 2675, 16801, 20324, 4373, 617, 169), (26, 2302, 15565, 12656, 3124, 63, 38), (129, 914, 10149, 2898, 501, 240, 26), (529, 7803, 3809, 2183, 559, 37, 19), 70, 4314),
+    'E06000024': ((1675, 8104, 19430, 15923, 4545, 732, 172), (350, 2435, 10593, 11435, 3190, 664, 151), (8, 471, 4902, 3536, 1169, 48, 17), (115, 984, 3424, 703, 99, 7, 1), (1202, 4214, 511, 249, 87, 13, 3), 70, 626),
+    'E06000025': ((2194, 13706, 23744, 17179, 4481, 795, 179), (499, 3059, 12491, 11901, 2875, 667, 141), (17, 420, 6003, 3586, 1015, 66, 26), (33, 437, 3877, 1176, 423, 36, 2), (1645, 9790, 1373, 516, 168, 26, 10), 71, 389),
+    'E07000129': ((224, 3537, 7125, 7556, 1381, 200, 50), (97, 735, 4522, 5451, 1038, 177, 45), (0, 67, 1076, 1089, 254, 15, 3), (2, 82, 1427, 923, 58, 4, 2), (125, 2653, 100, 93, 31, 4, 0), 69, 115),
+    'E07000130': ((579, 7522, 16325, 12712, 3033, 381, 97), (158, 1177, 7523, 8344, 2038, 339, 85), (4, 242, 3638, 3012, 787, 27, 12), (1, 207, 4743, 1184, 138, 9, 0), (416, 5896, 421, 172, 70, 6, 0), 71, 338),
+    'E07000131': ((342, 7273, 7405, 6199, 1768, 329, 81), (198, 1566, 4441, 4550, 1231, 287, 66), (3, 83, 1313, 1168, 457, 31, 12), (14, 169, 1327, 409, 47, 8, 0), (127, 5455, 324, 72, 33, 3, 3), 72, 233),
+    'E07000132': ((287, 3896, 10315, 8601, 2172, 305, 63), (71, 928, 5239, 5986, 1565, 269, 56), (4, 107, 1794, 1501, 477, 29, 5), (2, 100, 3038, 986, 85, 4, 0), (210, 2761, 244, 128, 45, 3, 2), 70, 379),
+    'E07000133': ((239, 2997, 3666, 4018, 1743, 297, 89), (106, 1150, 1989, 2818, 949, 242, 72), (0, 46, 719, 860, 539, 42, 15), (0, 24, 769, 299, 240, 10, 2), (133, 1777, 189, 41, 15, 3, 0), 69, 76),
+    'E07000134': ((477, 7208, 8245, 7146, 1920, 308, 81), (142, 1678, 4006, 4788, 1301, 268, 74), (1, 72, 1484, 1322, 506, 19, 5), (55, 291, 2461, 985, 90, 16, 1), (279, 5167, 294, 51, 23, 5, 1), 72, 157),
+    'E07000135': ((161, 1716, 3924, 4861, 951, 74, 17), (34, 540, 2353, 3540, 689, 66, 16), (1, 28, 732, 1003, 206, 3, 1), (63, 71, 729, 265, 37, 5, 0), (63, 1077, 110, 53, 19, 0, 0), 68, 183),
+    'E07000144': ((892, 6301, 8448, 9092, 2790, 512, 95), (129, 1733, 5216, 6604, 1891, 422, 81), (8, 61, 1483, 1480, 712, 61, 11), (18, 76, 1446, 707, 105, 16, 2), (737, 4431, 303, 301, 82, 13, 1), 70, 108),
+    'E07000148': ((85, 3332, 19127, 12796, 2313, 180, 44), (34, 854, 6231, 5537, 1141, 140, 30), (4, 424, 5674, 4335, 859, 20, 11), (39, 599, 6593, 2337, 159, 9, 2), (8, 1455, 629, 587, 154, 11, 1), 70, 332),
+    'E07000149': ((1111, 8839, 9949, 8438, 4067, 838, 195), (339, 2853, 5015, 5624, 2617, 719, 164), (8, 128, 1852, 1564, 1123, 69, 13), (110, 461, 2397, 974, 189, 19, 4), (654, 5397, 685, 276, 138, 31, 14), 72, 224),
+    'E07000172': ((239, 2988, 9155, 10716, 2235, 218, 57), (56, 520, 4221, 6656, 1415, 166, 46), (0, 90, 1746, 2350, 623, 29, 6), (5, 107, 2865, 1494, 144, 11, 3), (178, 2271, 323, 216, 53, 12, 2), 68, 151),
+    'E07000173': ((405, 3878, 9008, 9709, 2326, 317, 43), (162, 1841, 4735, 6942, 1646, 257, 39), (55, 129, 1941, 2094, 518, 22, 4), (2, 119, 2099, 488, 117, 29, 0), (186, 1789, 233, 185, 45, 9, 0), 69, 302),
+    'E07000176': ((786, 7966, 9345, 8591, 2266, 275, 79), (179, 1808, 5240, 6239, 1511, 241, 66), (13, 116, 1902, 1657, 668, 24, 10), (19, 221, 1873, 514, 55, 7, 0), (575, 5821, 330, 181, 32, 3, 3), 71, 240),
+    'E08000001': ((407, 6456, 26496, 19868, 3528, 488, 132), (146, 2077, 11952, 12229, 2198, 400, 98), (2, 529, 6971, 4638, 900, 33, 24), (15, 307, 6943, 2663, 362, 42, 3), (244, 3543, 630, 338, 68, 13, 7), 70, 321),
+    'E08000002': ((345, 3205, 16946, 15520, 2836, 298, 77), (46, 801, 7399, 9068, 1833, 252, 60), (5, 265, 4034, 3586, 745, 34, 12), (205, 604, 5190, 2580, 191, 9, 4), (89, 1535, 323, 286, 67, 3, 1), 69, 431),
+    'E08000003': ((663, 29324, 78835, 41336, 7425, 532, 176), (147, 6219, 21057, 15489, 2858, 344, 123), (121, 4510, 24632, 15776, 3093, 123, 36), (43, 1534, 28854, 9003, 1175, 48, 8), (352, 17061, 4292, 1068, 299, 17, 9), 72, 2002),
+    'E08000004': ((353, 3601, 21095, 15069, 2655, 342, 96), (85, 1110, 9139, 9081, 1885, 307, 85), (2, 179, 4250, 3598, 539, 29, 10), (7, 148, 7515, 2268, 201, 3, 0), (259, 2164, 191, 122, 30, 3, 1), 70, 670),
+    'E08000005': ((174, 5799, 23489, 14122, 2268, 305, 107), (20, 1365, 10209, 8645, 1552, 240, 90), (19, 199, 4180, 3079, 493, 26, 9), (13, 479, 8735, 2185, 172, 32, 2), (122, 3756, 365, 213, 51, 7, 6), 71, 541),
+    'E08000006': ((661, 22592, 40512, 17302, 3149, 291, 210), (74, 4144, 12224, 9072, 1580, 190, 67), (7, 2226, 10141, 5343, 997, 35, 17), (55, 1375, 14464, 2544, 506, 61, 124), (525, 14847, 3683, 343, 66, 5, 2), 74, 1781),
+    'E08000007': ((234, 6042, 21480, 23926, 4795, 545, 130), (39, 1369, 12297, 17749, 3382, 472, 113), (20, 252, 3408, 3944, 944, 41, 14), (35, 543, 4635, 1477, 247, 8, 2), (140, 3878, 1140, 756, 222, 24, 1), 68, 261),
+    'E08000008': ((158, 4567, 23186, 16571, 2800, 333, 87), (21, 1205, 10242, 11101, 1956, 279, 71), (10, 253, 4610, 3405, 643, 26, 11), (22, 459, 7786, 1888, 155, 23, 1), (105, 2650, 548, 177, 46, 5, 4), 70, 340),
+    'E08000009': ((129, 6014, 18395, 17218, 3637, 457, 112), (45, 1391, 8958, 11671, 2476, 380, 90), (2, 753, 3851, 3546, 877, 49, 14), (2, 204, 4092, 1473, 143, 11, 1), (80, 3666, 1494, 528, 141, 17, 7), 69, 610),
+    'E08000010': ((639, 11604, 26860, 22945, 3556, 402, 99), (88, 1975, 12959, 14486, 2334, 343, 78), (2, 309, 6543, 5122, 934, 36, 16), (41, 421, 6841, 2982, 173, 12, 0), (508, 8899, 517, 355, 115, 11, 5), 70, 493),
+    'E08000011': ((316, 8318, 22116, 6726, 1182, 242, 86), (109, 1960, 6889, 4456, 743, 218, 66), (1, 138, 2573, 1213, 283, 15, 16), (13, 1182, 12462, 964, 129, 8, 3), (193, 5038, 192, 93, 27, 1, 1), 73, 246),
+    'E08000012': ((699, 17009, 70615, 39201, 6598, 890, 408), (102, 4012, 22223, 17929, 3435, 652, 285), (122, 2113, 17733, 11697, 2445, 146, 81), (23, 1947, 28082, 8566, 455, 65, 29), (452, 8937, 2577, 1009, 263, 27, 13), 71, 2548),
+    'E08000013': ((280, 5401, 19226, 15240, 1889, 273, 91), (60, 1387, 7326, 7926, 1342, 233, 72), (2, 188, 3003, 2827, 390, 28, 13), (8, 400, 8731, 4355, 138, 10, 2), (210, 3426, 166, 132, 19, 2, 4), 70, 176),
+    'E08000014': ((398, 6747, 26606, 21722, 4066, 529, 227), (96, 1726, 13139, 14119, 2559, 422, 176), (4, 368, 5640, 4312, 1052, 71, 32), (2, 454, 7077, 2554, 293, 8, 6), (296, 4199, 750, 737, 162, 28, 13), 69, 1022),
+    'E08000015': ((303, 6370, 30299, 30786, 6313, 748, 285), (65, 1843, 11830, 17948, 4272, 634, 222), (16, 392, 6850, 7283, 1540, 71, 40), (25, 578, 11063, 5133, 357, 24, 10), (197, 3557, 556, 422, 144, 19, 13), 68, 616),
+    'E08000017': ((619, 10300, 25320, 27934, 4726, 575, 214), (127, 2445, 11373, 14147, 2711, 463, 145), (49, 301, 6133, 6490, 1445, 78, 55), (14, 375, 7165, 6921, 484, 14, 5), (429, 7179, 649, 376, 86, 20, 9), 69, 935),
+    'E08000018': ((493, 7007, 25872, 22899, 3886, 578, 143), (131, 1848, 9647, 12092, 2770, 525, 111), (2, 249, 4616, 4265, 971, 45, 29), (12, 286, 11166, 6387, 100, 6, 1), (348, 4624, 443, 155, 45, 2, 2), 69, 364),
+    'E08000021': ((915, 10661, 32737, 22773, 3634, 237, 52), (282, 2838, 11189, 10901, 1827, 190, 37), (3, 966, 11546, 6882, 1238, 19, 8), (8, 773, 9389, 4811, 537, 25, 3), (622, 6084, 613, 179, 32, 3, 4), 70, 1118),
+    'E08000022': ((597, 6130, 23361, 14496, 2315, 215, 54), (234, 2605, 11117, 9624, 1573, 166, 49), (2, 220, 4537, 2366, 387, 12, 3), (47, 758, 6863, 2343, 321, 36, 1), (314, 2547, 844, 163, 34, 1, 1), 71, 671),
+    'E08000023': ((136, 3136, 17406, 14746, 1693, 103, 34), (15, 537, 5607, 6323, 1059, 87, 32), (4, 116, 2539, 1844, 305, 8, 1), (32, 507, 9068, 6536, 310, 7, 1), (85, 1976, 192, 43, 19, 1, 0), 69, 167),
+    'E08000024': ((760, 9481, 33964, 24842, 3925, 230, 98), (196, 2351, 9891, 11218, 2380, 196, 81), (7, 378, 5769, 4450, 1025, 19, 13), (47, 2394, 17789, 8951, 448, 10, 1), (510, 4358, 515, 223, 72, 5, 3), 70, 1486),
+    'E08000025': ((1144, 29537, 105438, 98301, 20716, 2241, 849), (162, 5141, 32261, 47159, 10785, 1493, 583), (229, 4486, 23207, 27413, 6250, 219, 102), (192, 3167, 44697, 22005, 3258, 499, 129), (561, 16743, 5273, 1724, 423, 30, 35), 69, 3572),
+    'E08000026': ((795, 8994, 38567, 29049, 5045, 502, 141), (260, 3125, 14322, 17111, 3008, 422, 121), (10, 832, 8598, 8176, 1467, 44, 13), (14, 860, 14836, 3362, 501, 29, 5), (511, 4177, 811, 400, 69, 7, 2), 70, 1000),
+    'E08000027': ((285, 4953, 28456, 29522, 5264, 666, 184), (111, 1973, 11715, 16091, 3261, 478, 124), (2, 200, 3492, 3990, 1092, 37, 20), (6, 544, 12732, 9077, 814, 134, 30), (166, 2236, 517, 364, 97, 17, 10), 68, 464),
+    'E08000028': ((286, 5235, 31567, 29183, 4827, 527, 166), (48, 1866, 12152, 14134, 2691, 400, 124), (3, 532, 5215, 5920, 1420, 48, 17), (14, 697, 13693, 8769, 606, 75, 19), (221, 2140, 507, 360, 110, 4, 6), 69, 372),
+    'E08000029': ((233, 5719, 18519, 16626, 3339, 382, 101), (116, 2121, 9948, 12206, 2369, 339, 79), (3, 308, 3148, 2462, 676, 24, 17), (54, 354, 4847, 1787, 271, 15, 3), (60, 2936, 576, 171, 23, 4, 2), 69, 191),
+    'E08000030': ((273, 4939, 22846, 22738, 4570, 421, 141), (74, 1385, 9934, 12413, 2674, 367, 113), (7, 339, 4145, 3902, 1109, 23, 20), (66, 804, 8372, 6213, 711, 25, 7), (126, 2411, 395, 210, 76, 6, 1), 69, 484),
+    'E08000031': ((627, 4568, 20071, 19893, 4287, 462, 141), (30, 978, 9311, 12328, 2757, 398, 115), (10, 188, 4135, 4830, 1134, 48, 19), (25, 321, 5888, 2467, 326, 12, 3), (562, 3081, 737, 268, 70, 4, 4), 69, 786),
+    'E08000032': ((455, 10221, 42949, 43243, 11821, 1350, 753), (126, 2762, 18610, 26444, 7632, 1152, 602), (4, 726, 9106, 9528, 3275, 141, 127), (17, 425, 14109, 6028, 545, 24, 6), (308, 6308, 1124, 1243, 369, 33, 18), 68, 1396),
+    'E08000033': ((262, 3497, 18300, 18965, 6045, 832, 360), (53, 784, 6718, 11910, 4043, 738, 303), (1, 275, 3397, 4049, 1535, 69, 51), (88, 446, 7702, 2746, 407, 15, 3), (120, 1992, 483, 260, 60, 10, 3), 67, 338),
+    'E08000034': ((724, 8812, 32693, 38234, 8240, 981, 407), (137, 2714, 16298, 23513, 5722, 870, 347), (7, 456, 6955, 7854, 2140, 60, 49), (42, 244, 8995, 6478, 297, 40, 5), (538, 5398, 445, 389, 81, 11, 6), 68, 665),
+    'E08000035': ((1498, 26373, 77762, 66977, 15070, 1984, 675), (240, 5922, 28433, 37571, 8003, 1214, 370), (11, 2937, 21685, 18716, 5237, 184, 112), (49, 1296, 24334, 9421, 1447, 566, 181), (1198, 16218, 3310, 1269, 383, 20, 12), 69, 1970),
+    'E08000036': ((1482, 13234, 35612, 34179, 4872, 543, 156), (171, 2878, 11388, 15307, 3065, 431, 114), (8, 476, 5913, 5658, 1288, 58, 30), (287, 825, 17739, 12862, 428, 32, 4), (1016, 9055, 572, 352, 91, 22, 8), 69, 444),
+    'E08000037': ((166, 4049, 19712, 15480, 2088, 180, 56), (78, 1190, 8749, 8498, 1440, 152, 47), (3, 343, 5063, 2763, 395, 8, 3), (18, 402, 5613, 4086, 207, 16, 3), (67, 2114, 287, 133, 46, 4, 3), 70, 285),
+    'E08000038': ((596, 7506, 22779, 24476, 4121, 360, 94), (183, 1583, 10491, 12109, 2461, 299, 78), (5, 337, 4403, 4292, 923, 27, 13), (17, 524, 7456, 7865, 633, 28, 2), (391, 5062, 429, 210, 104, 6, 1), 69, 269),
+    'E08000039': ((713, 13207, 57630, 47890, 9758, 999, 326), (108, 2737, 19262, 26616, 5898, 791, 223), (4, 1823, 11896, 9843, 3011, 75, 41), (18, 1297, 23571, 10652, 451, 99, 30), (583, 7350, 2901, 779, 398, 34, 32), 69, 1469),
+    'E09000001': ((3, 1161, 1884, 1037, 338, 10, 4), (1, 457, 698, 422, 122, 7, 3), (2, 324, 906, 450, 191, 2, 1), (0, 18, 180, 140, 22, 1, 0), (0, 362, 100, 25, 3, 0, 0), 74, 196),
+    'E09000002': ((330, 10896, 15432, 16376, 2669, 172, 52), (113, 1751, 5339, 6765, 1168, 107, 43), (21, 927, 6383, 6257, 853, 21, 3), (6, 394, 3260, 3171, 620, 36, 5), (190, 7824, 450, 183, 28, 8, 1), 70, 546),
+    'E09000003': ((484, 18678, 37124, 31815, 6942, 565, 145), (112, 3116, 12909, 14835, 3791, 419, 95), (7, 2614, 14695, 10955, 2111, 53, 31), (10, 833, 7080, 5423, 921, 76, 14), (355, 12115, 2440, 602, 119, 17, 5), 70, 4508),
+    'E09000004': ((259, 4947, 18190, 19372, 4390, 459, 113), (32, 1097, 8802, 13605, 3401, 415, 100), (9, 334, 4144, 3888, 747, 21, 11), (3, 378, 4536, 1701, 203, 17, 2), (215, 3138, 708, 178, 39, 6, 0), 68, 396),
+    'E09000005': ((63, 18195, 29867, 24791, 4330, 269, 110), (9, 1967, 8910, 9111, 1775, 168, 77), (8, 1827, 13561, 12527, 1883, 59, 21), (4, 1478, 5644, 2502, 603, 29, 9), (42, 12923, 1752, 651, 69, 13, 3), 71, 4162),
+    'E09000006': ((207, 5683, 26564, 26747, 6719, 644, 183), (76, 1659, 14196, 19634, 5433, 587, 159), (4, 707, 5988, 4704, 993, 29, 14), (2, 473, 5218, 2141, 230, 24, 7), (125, 2844, 1162, 268, 63, 4, 3), 68, 851),
+    'E09000007': ((64, 8302, 29553, 18528, 4043, 320, 80), (24, 1525, 8634, 6105, 1464, 131, 41), (9, 1499, 13022, 8001, 1784, 60, 24), (3, 727, 6761, 4095, 708, 115, 10), (28, 4551, 1136, 327, 87, 14, 5), 71, 6393),
+    'E09000008': ((315, 13381, 33641, 32307, 7075, 559, 174), (53, 2579, 13474, 17876, 4231, 448, 120), (8, 1571, 11287, 10787, 2231, 74, 37), (19, 849, 6813, 3109, 501, 31, 8), (235, 8382, 2067, 535, 112, 6, 9), 69, 2268),
+    'E09000009': ((178, 18799, 33157, 28517, 5279, 366, 129), (34, 2098, 12389, 12801, 2555, 290, 100), (24, 2009, 12894, 12591, 1978, 45, 20), (17, 737, 5298, 2423, 543, 15, 4), (103, 13955, 2576, 702, 203, 16, 5), 71, 3911),
+    'E09000010': ((174, 6051, 27606, 29325, 6004, 442, 140), (33, 1262, 9181, 13068, 3054, 334, 86), (3, 927, 11060, 11318, 1919, 35, 19), (5, 552, 6478, 4642, 968, 68, 31), (133, 3310, 887, 297, 63, 5, 4), 68, 2097),
+    'E09000011': ((270, 19049, 25871, 18784, 3487, 276, 91), (35, 3426, 10810, 10331, 2205, 228, 74), (10, 2738, 8566, 5770, 960, 30, 15), (63, 858, 5814, 2476, 277, 17, 2), (162, 12027, 681, 207, 45, 1, 0), 73, 2566),
+    'E09000012': ((119, 12438, 34007, 15774, 2664, 113, 65), (24, 2523, 9122, 4930, 836, 64, 40), (18, 2618, 13770, 6554, 1286, 28, 20), (8, 888, 10073, 4025, 486, 19, 5), (69, 6409, 1042, 265, 56, 2, 0), 73, 5121),
+    'E09000013': ((14, 9961, 25483, 16839, 3027, 178, 98), (3, 1073, 8713, 6545, 1245, 99, 47), (2, 1324, 9253, 6596, 1167, 43, 29), (4, 482, 6367, 3304, 535, 33, 17), (5, 7082, 1150, 394, 80, 3, 5), 71, 5866),
+    'E09000014': ((145, 9516, 24478, 21521, 4107, 265, 88), (21, 1313, 8225, 8645, 1669, 186, 53), (1, 1465, 10317, 9445, 1894, 50, 23), (0, 462, 4819, 3101, 486, 26, 8), (123, 6276, 1117, 330, 58, 3, 4), 70, 8559),
+    'E09000015': ((178, 7700, 20514, 19878, 3895, 317, 96), (32, 1106, 7683, 9782, 2404, 271, 73), (13, 1091, 8277, 8408, 1195, 27, 16), (41, 571, 3190, 1306, 227, 14, 3), (92, 4932, 1364, 382, 69, 5, 4), 69, 1676),
+    'E09000016': ((243, 6281, 20148, 22335, 5041, 445, 94), (36, 1555, 10043, 15349, 3883, 400, 77), (11, 768, 4649, 4648, 938, 31, 13), (3, 359, 4649, 2003, 181, 10, 4), (193, 3599, 807, 335, 39, 4, 0), 68, 394),
+    'E09000017': ((99, 8845, 24556, 23702, 4589, 377, 176), (33, 1609, 10774, 13241, 2780, 296, 155), (6, 1310, 7420, 6768, 1078, 35, 13), (1, 395, 5153, 3019, 601, 32, 6), (59, 5531, 1209, 674, 130, 14, 2), 69, 1032),
+    'E09000018': ((247, 11782, 25362, 19561, 3499, 228, 115), (69, 2465, 9946, 9457, 1823, 170, 85), (4, 1400, 8616, 7139, 1245, 26, 22), (26, 746, 5678, 2413, 345, 23, 3), (148, 7171, 1122, 552, 86, 9, 5), 71, 1577),
+    'E09000019': ((62, 9489, 32433, 17574, 2895, 194, 80), (3, 1841, 9367, 5881, 1047, 86, 52), (2, 2687, 11405, 6349, 1157, 34, 10), (0, 1060, 10814, 5187, 657, 70, 17), (57, 3901, 847, 157, 34, 4, 1), 72, 6103),
+    'E09000020': ((14, 3860, 26426, 17866, 4544, 299, 110), (7, 919, 10424, 7932, 2087, 181, 58), (3, 854, 10685, 7264, 1943, 52, 37), (0, 307, 4445, 2310, 415, 44, 8), (4, 1780, 872, 360, 99, 22, 7), 70, 4220),
+    'E09000021': ((85, 4768, 16337, 14477, 3527, 309, 118), (35, 1010, 8056, 9088, 2377, 254, 89), (2, 551, 4696, 3798, 968, 30, 12), (3, 191, 2935, 1395, 132, 21, 11), (45, 3016, 650, 196, 50, 4, 6), 69, 547),
+    'E09000022': ((114, 11385, 43581, 28781, 5053, 330, 155), (42, 2176, 13226, 10710, 2203, 193, 73), (3, 1764, 14173, 9807, 1713, 73, 39), (15, 729, 14833, 7707, 1019, 58, 32), (54, 6716, 1349, 557, 118, 6, 11), 71, 6035),
+    'E09000023': ((95, 10692, 36580, 25480, 4346, 362, 136), (35, 2119, 11437, 12269, 2508, 272, 88), (6, 1568, 10174, 8078, 1498, 43, 32), (8, 1091, 14052, 4778, 273, 42, 14), (46, 5914, 917, 355, 67, 5, 2), 71, 3021),
+    'E09000024': ((275, 5153, 20824, 17199, 3296, 290, 101), (30, 1117, 9483, 9395, 1983, 243, 75), (2, 633, 7072, 5998, 1043, 24, 21), (4, 304, 3343, 1563, 234, 20, 4), (239, 3099, 926, 243, 36, 3, 1), 70, 1248),
+    'E09000025': ((66, 26784, 34169, 25415, 2971, 162, 74), (22, 3059, 7357, 6092, 869, 91, 50), (3, 4211, 14891, 13521, 1441, 49, 18), (11, 723, 10830, 5374, 604, 21, 4), (30, 18791, 1091, 428, 57, 1, 2), 73, 2073),
+    'E09000026': ((119, 5927, 23398, 24035, 4430, 315, 110), (40, 1045, 8323, 10820, 2538, 270, 76), (1, 1174, 11364, 10783, 1554, 30, 25), (0, 305, 2935, 2047, 279, 10, 2), (78, 3403, 776, 385, 59, 5, 7), 69, 1251),
+    'E09000027': ((145, 2844, 17720, 17101, 4428, 357, 96), (40, 839, 9598, 10395, 2826, 305, 73), (6, 494, 5444, 5073, 1363, 33, 20), (23, 393, 2218, 1427, 195, 14, 1), (76, 1118, 460, 206, 44, 5, 2), 68, 699),
+    'E09000028': ((115, 19322, 32965, 17679, 3548, 259, 94), (24, 4267, 12492, 8449, 1722, 173, 57), (4, 3144, 13392, 6864, 1232, 50, 23), (3, 1163, 5848, 2099, 544, 36, 7), (84, 10748, 1233, 267, 50, 0, 7), 74, 2599),
+    'E09000029': ((153, 4751, 20141, 16302, 3913, 367, 93), (60, 1057, 9844, 10932, 2804, 307, 78), (4, 602, 4203, 3225, 810, 32, 10), (14, 503, 5548, 1929, 247, 20, 3), (75, 2589, 546, 216, 52, 8, 2), 70, 326),
+    'E09000030': ((218, 36215, 44153, 14667, 2596, 144, 40), (8, 5535, 11662, 3845, 724, 58, 15), (10, 8320, 21624, 7061, 1341, 49, 16), (0, 1611, 9474, 3443, 498, 35, 9), (200, 20749, 1393, 318, 33, 2, 0), 77, 3604),
+    'E09000031': ((97, 8646, 26352, 22869, 3669, 325, 115), (20, 877, 8165, 9283, 1757, 231, 83), (17, 1346, 9627, 9885, 1444, 42, 13), (34, 883, 7996, 3349, 416, 44, 12), (26, 5540, 564, 352, 52, 8, 7), 70, 2560),
+    'E09000032': ((124, 18532, 41607, 26655, 4936, 340, 168), (32, 4087, 16745, 12751, 2637, 239, 104), (14, 3118, 15109, 10199, 1839, 61, 37), (3, 749, 7458, 3288, 409, 32, 22), (75, 10578, 2295, 417, 51, 8, 5), 72, 7850),
+    'E09000033': ((56, 11303, 42074, 21822, 5451, 322, 102), (2, 2442, 14049, 8189, 2115, 171, 58), (7, 2431, 18532, 10118, 2654, 104, 32), (8, 736, 7901, 3077, 585, 42, 9), (39, 5694, 1592, 438, 97, 5, 3), 72, 5319),
+    'W06000014': ((615, 5241, 12577, 9680, 2082, 369, 96), (115, 1807, 5765, 6226, 1402, 307, 75), (2, 199, 2542, 2674, 583, 43, 16), (148, 288, 4018, 631, 49, 2, 1), (350, 2947, 252, 149, 48, 17, 4), 71, 305),
+    'W06000015': ((1857, 13773, 41378, 28654, 4831, 355, 129), (378, 2528, 16543, 14800, 2570, 282, 93), (24, 2064, 12244, 9937, 1931, 39, 22), (271, 1053, 11673, 3538, 216, 17, 4), (1184, 8128, 918, 379, 114, 17, 10), 71, 1945),
+    'W06000018': ((576, 2811, 18042, 13733, 2279, 244, 90), (167, 705, 6888, 8523, 1705, 229, 84), (4, 70, 2068, 2425, 428, 4, 3), (68, 344, 8857, 2574, 84, 4, 0), (337, 1692, 229, 211, 62, 7, 3), 70, 265),
+    'W06000022': ((572, 5812, 15214, 11131, 2040, 227, 64), (133, 1206, 8574, 8188, 1505, 204, 55), (4, 142, 1623, 1556, 296, 20, 7), (110, 420, 4630, 1235, 208, 2, 0), (325, 4044, 387, 152, 31, 1, 2), 71, 814),
+}
+# EPC-DISTRIBUTION:END
+
+EPC_BANDS = 'ABCDEFG'
+EPC_TENURES = ('ownerOccupied', 'privateRented', 'socialRented')
+# A tenure group this small keeps its count but gets no shares: a handful of certificates is not a council's picture.
+EPC_FEW_HOMES = 100
+EPC_NOTE = (
+    'Shares of the homes in this council area with a certificate lodged in these ten years (the latest one each), '
+    'not of every home: a home must have one when it is built, sold or let. A band is the home as it was assessed, '
+    'and tenure as the assessor recorded it. A certificate with no property reference (UPRN) cannot be matched to a home '
+    'and is left out; certificatesWithoutUprn counts them. Context, not scored; and not a test of the 2030 standard for '
+    'privately rented homes, which is set on new measures.'
+)
+_EPC_CODE_OF = {(city, name): code for code, (city, name) in LAD_TO_BOROUGH.items()}
+_MONTHS = ('January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+           'November', 'December')
+
+
+def _epc_day_words(iso):
+    y, m, d = (int(p) for p in iso.split('-'))
+    return f'{d} {_MONTHS[m - 1]} {y}'
+
+
+def epc_period_words():
+    """'1 December 2016 to 30 November 2026': the lodgement window the counts cover; None before any count."""
+    if not EPC_LODGED:
+        return None
+    return f'{_epc_day_words(EPC_LODGED[0])} to {_epc_day_words(EPC_LODGED[1])}'
+
+
+def epc_source_line():
+    return (f'Energy ratings: MHCLG Energy Performance of Buildings Register, domestic certificates lodged '
+            f'{epc_period_words()}, the latest per home counted by Underflight (Open Government Licence v3.0)')
+
+
+def _epc_shares(counts):
+    """{band: % of these homes}, each from the counts and rounded once, and the share at band C or better."""
+    total = sum(counts)
+    return ({b: round(100 * n / total, 1) for b, n in zip(EPC_BANDS, counts, strict=True)},
+            round(100 * sum(counts[:3]) / total, 1))
+
+
+def epc_context(city, borough_name):
+    """`context.epcDistribution` and its credit line for a council the register was counted for; {} otherwise
+    (every US place, and any council with no count): absent, never an empty block or a zero."""
+    code = _EPC_CODE_OF.get((city, borough_name))
+    rec = EPC_DISTRIBUTION.get(code) if code else None
+    if not rec or not EPC_LODGED:
+        return {}
+    bands, owner, private, social, not_recorded, median, without_uprn = rec
+    shares, c_or_above = _epc_shares(bands)
+    by_tenure = {}
+    for name, counts in zip(EPC_TENURES, (owner, private, social), strict=True):
+        n = sum(counts)
+        entry = {'homesWithCertificate': n}
+        if n >= EPC_FEW_HOMES:
+            entry['bandsPct'], entry['bandCOrAbovePct'] = _epc_shares(counts)
+        else:
+            entry['fewHomes'] = True
+        by_tenure[name] = entry
+    return {
+        'epcDistribution': {
+            'homesWithCertificate': sum(bands),
+            'bandsPct': shares,
+            'bandCOrAbovePct': c_or_above,
+            'medianScore': median,
+            'byTenure': by_tenure,
+            'tenureNotRecorded': sum(not_recorded),
+            'certificatesWithoutUprn': without_uprn,
+            'lodged': {'from': EPC_LODGED[0], 'to': EPC_LODGED[1]},
+            'note': EPC_NOTE,
+        },
+        'epcSource': epc_source_line(),
+    }
+
 
 def lookup_postcode(postcode, include_terminated=False):
     """Resolve a UK postcode to a postcodes.io-shaped result dict.
@@ -10910,6 +11300,12 @@ PROVENANCE_SOURCES = {
     'nhs-ods': {'publisher': 'NHS England', 'dataset': 'Organisation Data Service, GP practices', 'licence': OGL,
                 'method': 'register', 'resolution': 'share of the local authority', 'period': NOT_RECORDED,
                  'note': _NOT_RECORDED_NOTE},
+    # Counts of the register's certificates (2026-12-19): the register is the source; the shares are Underflight's
+    # count of it, so a value's entry is `derived` (build_provenance), this record the register it was counted from.
+    'mhclg-epc': {'publisher': 'Ministry of Housing, Communities and Local Government',
+                  'dataset': 'Energy Performance of Buildings Register, domestic certificates', 'licence': OGL,
+                  'method': 'register', 'resolution': 'local authority',
+                  'period': f'certificates lodged {epc_period_words()}' if EPC_LODGED else NOT_RECORDED},
     'ons-nspl': {'publisher': 'Office for National Statistics', 'dataset': 'National Statistics Postcode Lookup',
                  'licence': OGL, 'method': 'register', 'resolution': 'postcode', 'period': PROVENANCE_PERIODS['ons-nspl']},
     'uk-aip': {'publisher': 'NATS', 'dataset': 'UK Aeronautical Information Publication', 'method': 'register',
@@ -10982,6 +11378,12 @@ PROVENANCE_SOURCES = {
                    'period': None, 'note': 'given with each reading'},
 }
 
+# A city region with no operating commercial airport (South Yorkshire since Doncaster Sheffield closed in 2022): its
+# aviation line credits no dataset, so the figures it answers carry empty sources and this note says why.
+NO_AIRPORT_LINE = r'Aviation noise context: No operating commercial airport'
+NO_AIRPORT_NOTE = ('There is no operating commercial airport in this city region, so no aviation dataset is credited; '
+                   'the aviation line in sources says why.')
+
 # A credit line (in `sources`, or a figure's own *Source line) -> the registry ids it names. Matched from the
 # START of the line, so a line no pattern knows stays unmatched and tests/test_provenance.py names it.
 PROVENANCE_LINE_IDS = (
@@ -11001,7 +11403,12 @@ PROVENANCE_LINE_IDS = (
     (r'Healthcare: NHS Organisation Data Service', ('nhs-ods',)),
     (r'Postcode resolution: postcodes\.io', ('postcodes-io',)),
     (r'Aviation noise context: Estimated from .*published in the UK AIP', ('uk-aip', 'defra-noise-aircraft')),
-    (r'Aviation noise context: Estimated from .*runway \S+ geometry', ('ourairports', 'defra-noise-aircraft')),
+    # The runway designator is optional: Birmingham's and Manchester's lines say "runway geometry" with none, and until
+    # 2026-12-20 they matched nothing, so their quiet score credited the AIP alone (found by a live Birmingham fixture).
+    (r'Aviation noise context: Estimated from .*runway (?:\S+ )?geometry', ('ourairports', 'defra-noise-aircraft')),
+    # A known line that names NO dataset (South Yorkshire: no airport to credit). Empty, not unknown: the figures it
+    # answers keep empty sources and say why in `NO_AIRPORT_NOTE` (Bill's call, 2026-12-20: keep empty, add a note).
+    (NO_AIRPORT_LINE, ()),
     (r'Flight routes: FAA Coded Instrument Flight Procedures', ('faa-cifp',)),
     (r'Runway use: counted by Underflight from aircraft positions', ('adsb-runway-use',)),
     (r'Aviation noise context: DEFRA', ('defra-noise-aircraft',)),
@@ -11020,6 +11427,7 @@ PROVENANCE_LINE_IDS = (
     (r'Residents: US Census Bureau, 2020 Census block', ('census-2020-blocks',)),
     (r'Road noise: USDOT Bureau of Transportation Statistics', ('bts-noise-map',)),
     (r'Flood risk: FEMA National Flood Hazard Layer', ('fema-nfhl',)),
+    (r'Energy ratings: MHCLG Energy Performance of Buildings Register', ('mhclg-epc',)),
     (r'Licence note:', ()),
 )
 
@@ -11120,7 +11528,14 @@ def _quiet(body, sources):
         if 'defra-noise-aircraft' in aviation:
             entry['fittedTo'] = 'defra-noise-aircraft'
         return entry
-    return _derived(aviation, basis=tier)
+    return _with_no_airport_note(_derived(aviation, basis=tier), sources)
+
+
+def _with_no_airport_note(entry, sources):
+    """An entry left with no source because the city region has no airport says so, rather than reading as a gap."""
+    if not entry.get('sources') and any(re.match(NO_AIRPORT_LINE, line) for line in sources):
+        entry['note'] = NO_AIRPORT_NOTE
+    return entry
 
 
 def build_provenance(body):
@@ -11156,6 +11571,12 @@ def build_provenance(body):
         if key == 'airMeasuredNearby' and section == 'environment':
             out.update(_air_nearby_provenance(ctx[key]))
             continue
+        if key == 'epcDistribution':
+            # Underflight's count of the register, for the council: derived, with the register's window.
+            ids = provenance_line_ids(ctx.get('epcSource', '')) or ()
+            src = PROVENANCE_SOURCES.get('mhclg-epc', {})
+            out[path] = {**_derived(list(ids)), 'resolution': 'local authority', 'period': src.get('period')}
+            continue
         if key.endswith(('Source', 'Resolution', 'Coverage')) or key in _DESCRIBES_ITSELF:
             continue
         own = ctx.get(_OWN_SOURCE_LINE.get(key, ''))
@@ -11176,8 +11597,9 @@ def build_provenance(body):
         elif key == 'growthRankInCity':
             out[path] = _derived(trend + inflation)
         elif key in ('noiseImpactBand', 'aircraftQuiet'):
-            out[path] = _derived((out.get('components.quiet') or {}).get('sources')
-                                 or provenance_line_ids(ctx.get('aircraftNoiseSource', '')) or [])
+            out[path] = _with_no_airport_note(_derived((out.get('components.quiet') or {}).get('sources')
+                                                       or provenance_line_ids(ctx.get('aircraftNoiseSource', '')) or []),
+                                              sources)
         else:
             out[path] = {'sources': [], 'method': None}
 
@@ -11730,9 +12152,10 @@ def resolve_query(query):
     # under a label naming what it measures. Nothing is drawn on the map that
     # a score silently ignores.
     #
-    # UK cities only (code review, 2026-10-22): both entries are UK datasets (MHCLG, ONS), so in a New York or
-    # Bay Area response they credited UK bodies with no NOT, the defect test_non_uk_city_never_credits_uk_bodies
-    # guards against, unseen because that test did not read this block. Neither is planned for a US city.
+    # UK cities only (code review, 2026-10-22): its entries were UK datasets (MHCLG, ONS; ONS alone since
+    # epcDistribution shipped, 2026-12-19), so in a New York or Bay Area response they credited UK bodies with no
+    # NOT, the defect test_non_uk_city_never_credits_uk_bodies guards against, unseen because that test did not read
+    # this block. Nothing in it is planned for a US city.
     # A ZIP scored as a city says so where every caller sees it: `coverage` survives ?include=, `location` may not.
     zip_note = (location_meta.get('zipResidents') or {}).get('note')
     if zip_note and isinstance(body.get('coverage'), dict):
@@ -11740,14 +12163,16 @@ def resolve_query(query):
     # The same place says why a terminated postcode has no road noise or air quality readings (audit I-2).
     if terminated and isinstance(body.get('coverage'), dict):
         body['coverage'] = {**body['coverage'], 'notices': [*body['coverage'].get('notices', []), TERMINATED_NOTE]}
+    # The energy ratings' credit goes in `sources` too, the list every caller keeps (OGL asks for the attribution
+    # wherever the figures go), and only beside the figures it credits: `sources` survives every ?include=, so an
+    # include that drops `context` drops the line with it (code review, 2026-12-19).
+    if 'epcDistribution' in (body.get('context') or {}) and (include is None or 'context' in include):
+        body['sources'] = [*body['sources'], epc_source_line()]
     if not uk_shape(city):
         return with_provenance(body, filter_response(body, include)), 200
+    # `epcDistribution` LEFT this block on 2026-12-19: it ships as `context.epcDistribution`, counted from the
+    # register (scripts/build_epc_distribution.py), as the API reference says a live entry does.
     body['plannedComponents'] = {
-        'epcDistribution': {
-            'status': 'planned',
-            'source': 'MHCLG Get Energy Performance Data (currently in /epc; planned in /v1/score)',
-            'eta': 'roadmap',
-        },
         'crimeBreakdown': {
             'status': 'planned',
             # "planned" FOR THIS RESPONSE. The consumer site already renders a
@@ -11984,9 +12409,11 @@ def handle_changes(event):
             'methodologyVersion': METHODOLOGY_VERSION,
             'methodologyUrl': METHODOLOGY_URL,
             'apiVersion': API_VERSION,
-            # /v1/changes covers the London cohort only - previous_dataset() has
-            # no vintage for any other city - so London's provenance is the
-            # accurate claim here rather than a default that happens to fit.
+            # /v1/changes covers the London cohort only (every sterling city has a
+            # previous vintage since 2026-12-18, so ?compare=previous answers for
+            # each; this listing stays London's), so London's provenance is the
+            # accurate claim here rather than a default that happens to fit. The
+            # previous POOL is every sterling city's September, through pool_slices.
             #
             # THE POSTCODE LINE IS DROPPED (2026-09-07, audit I3). This route
             # resolves no postcode at all, so the line describing which resolver
@@ -12531,7 +12958,9 @@ def handle_batch(event, context=None):
             'generatedAt': datetime.now(UTC).isoformat(),
             # A batch may span cities; credit only those that actually answered.
             'sources': build_batch_sources(
-                r.get('location', {}).get('city') for r in results
+                (r.get('location', {}).get('city') for r in results),
+                epc_cities={r.get('location', {}).get('city') for r in results
+                            if 'epcDistribution' in (r.get('context') or {})},
             ),
             **({'sourceIndex': dict(sorted(source_index.items()))} if source_index else {}),
             'results': results,

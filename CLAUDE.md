@@ -194,10 +194,16 @@ Or just describe what you need, I have full context of this project.
   `CPIH_12M_PCT[current]` and `SNAPSHOT_CPIH_PCT` together (`build_hpi_prices.py --check --all` reds otherwise).
   A month that LEAVES the quarter (October, January, April, July HPI) moves the KEY too: `SNAPSHOT_VINTAGE` to its
   calendar quarter, `PREVIOUS_VINTAGE` to the old one, a `CPIH_12M_PCT` entry for the new key, then `--write-previous`
-  (London's previous table from HPI for the old quarter's LAST month, never a copy of the current table); `check_quarter`
-  reds on any step missed (2026-12-16, first used for 2026-Q4; `tests/test_hpi_quarter.py`). A figure that is not finite
+  (`PREVIOUS_PRICE_TREND`, EVERY sterling city's previous table, from HPI for the old quarter's LAST month, never a copy
+  of the current tables); `check_quarter` reds on any step missed or any city's table left behind (2026-12-16, first used
+  for 2026-Q4; `tests/test_hpi_quarter.py`). A figure that is not finite
   stops the load (`float()` takes "NaN", and every comparison with NaN is false), a check reads `not (diff <= tol)`, and a
   download is capped, its header checked and written whole (audit M-4, 2026-12-17).
+- **Every UK city compares with the previous quarter** (2026-12-18; London alone until then): a set from `previous_dataset()`
+  is a `PreviousVintage`, and a pool built around one takes EVERY city at its own previous figures (`pool_slices`, the one
+  rule the band, growth extremes and yardsticks read), or London's previous score is anchored on other cities' current
+  prices (its September yardstick read Hartlepool's October +5.1%). A sterling city with `hasHistory` and no table RAISES:
+  never NYC's honest zero. `PREVIOUS_PRICE_TREND` sits below the last `*_BOROUGHS` dict (`test_a_boroughs_first_record_is_its_own_citys`).
 - **DEFRA Round 4 maps 2021, a COVID year.** Never apply an estimated correction for it.
 - **DEFRA's air maps come from CMAQ-Urban since the 2025 year, published on GOV.UK as GIS** (2026-12-01; PCM on uk-air
   until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them
@@ -208,6 +214,18 @@ Or just describe what you need, I have full context of this project.
 - **A terminated postcode gets no postcode-level readings** (audit I-2, 2026-12-04): every air reload runs `--live-only`,
   so its rows hold the FIRST load's maps (2022's, which went out labelled 2025). `calc_score(point_readings=False)` leaves
   `build_environment()` out and `TERMINATED_NOTE` joins `coverage.notices`, which survives `?include=`; the score is unchanged.
+- **Energy ratings per council are COUNTS of MHCLG's register, context and never scored** (Bill's picks, 2026-12-19,
+  claude.ai/artifact/FNdKtQm2VNCf4o11yovFVe): `build_epc_distribution.py --write` counts the register's full file
+  (8.34 GB; it LISTS HOMES BY ADDRESS) into `data/epc-distribution.json` and the Lambda's `EPC-DISTRIBUTION` block, the
+  latest certificate per UPRN in ten years by band and tenure, six columns read by position and no other used; the zip
+  is DELETED after counting (privacy s5 `#epc-counts`). `--check` (preflight) holds the two holders equal, and
+  `tests/test_build_epc_distribution.py` holds the RULE on a zip it writes (`--check` alone passed a wrong rule). Served as
+  `context.epcDistribution`, UK councils only, shares from counts at serve time, under `EPC_FEW_HOMES` a count only,
+  `certificatesWithoutUprn` said (to 11% in inner London). Never "compliant" or a 2030 claim (the standard is on new
+  measures). **The UK area pages show them** (Bill's pick A, 2026-12-20, claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY):
+  under Property, the API's C-or-above share beside its city region's POOLED counts (`epc_region()`, never an average of
+  shares), then by tenure, every bar on one 0-100 scale (`share_rows()`, not `pair_bars`), "Not part of the score", no
+  pill or headline, the credit beside it only (`tests/test_area_energy_ratings.py`, red on seven mutants). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /
@@ -250,7 +268,9 @@ Or just describe what you need, I have full context of this project.
   then cut to what `?include=` sends; 2026-10-23). A new context field or credit line needs its rule and its
   registry source (`backend/tests/test_provenance.py` names it); a loader roll moves `PROVENANCE_PERIODS` with it
   (`tests/test_provenance_periods.py`); a credit-line pattern names its city's OWN airports (the Bay Area once
-  matched New York's); only an instrument's reading is `measured`: DEFRA's and the EA's maps are `modelled`.
+  matched New York's), and EVERY line `CITY_PROVENANCE` writes must match one, fixture or not (Birmingham's and
+  Manchester's matched none until 2026-12-20); a figure with no source says why (`NO_AIRPORT_NOTE`, South Yorkshire's
+  aircraft figures, Bill's call 2026-12-20); only an instrument's reading is `measured`: DEFRA's and the EA's maps are `modelled`.
   `aircraftQuietCoverage` follows it (`modelled`/`city`/`outside` since 2026-11-04; every reader tests only `=== 'outside'`).
 
 ### Frontend
@@ -502,7 +522,7 @@ Or just describe what you need, I have full context of this project.
 - **`frame-ancestors` never goes in a meta CSP** (removed 2026-11-06, `tests/test_meta_csp.py`): browsers ignore it there and log an error on every load. Framing is refused by CloudFront's `X-Frame-Options: DENY`, which the drift check holds.
 - **Analytics only through `js/count.mjs`**; never GoatCounter's own script (it sends the query string).
   Campaign tags are an allow-list (`CAMPAIGN_KEYS`). The top bar's clicks are counted there too (`nav-<slug>`, `-menu` from the
-  phone menu): reorder the bar from them, not from a guess (Bill, 2026-10-23; the first read, 4-20 Nov, was too few clicks to reorder from, so the bar is KEPT, his pick 2026-11-20: read again ~20 Dec). A check of the live site counts too: set `localStorage.skipgc = 't'` from `/llms.txt` (it counts nothing) before any counted page. Email buttons
+  phone menu): reorder the bar from them, not from a guess (Bill, 2026-10-23; the first read, 4-20 Nov, was too few clicks to reorder from, so the bar is KEPT, his pick 2026-11-20; read again 19 Dec: 46 clicks in six and a half weeks, still too few, KEPT again, his pick 2026-12-19: next read only once the front page passes ~1,000 views a month). A check of the live site counts too: set `localStorage.skipgc = 't'` from `/llms.txt` (it counts nothing) before any counted page. Email buttons
   too (`email-<page>-<what>`): the what comes from an ALLOW-LIST of our subjects, never the link (the map's
   correction subject holds a postcode), and a link with its own `data-event` is skipped (counted once). The About
   page's film and prototype too (`about-film`, `about-prototype`), from `WATCHED_LINKS`, exact destinations only.
@@ -514,7 +534,9 @@ Or just describe what you need, I have full context of this project.
 - **The company LinkedIn link has ONE holder, `js/count.mjs` `LINKEDIN_URL`** (Bill, 2026-11-03): the front page's footer
   and Organization `sameAs`, both map footers and /about/'s "Get in touch" only, never the generated area/planes pages
   (a footer change re-dates them all in the sitemap); counted `<page>-linkedin`; `tests/test_linkedin_company_link.py`
-  holds every copy, so at the rename change the holder and it names what is left.
+  holds every copy, so at the rename change the holder and it names what is left. **The YouTube channel likewise,
+  `YOUTUBE_URL`** (Bill's pick A, 2026-12-19): the same places, by the channel's ID, never its @handle (a handle changes;
+  it names the company); a link out, never an embed; counted `<page>-youtube`; `tests/test_youtube_channel_link.py`.
 - **`sw.js`**: `SHELL_ASSETS` is atomic (`cache.addAll`), so a precached file missing at the origin stops the
   worker installing everywhere; `/data/` and `/reports/` (the report picture keeps one name, M-26) are network-first; `/badge` and same-origin `/v1/` pass through (`/v1/signup/*` pages carry a token: audit M-2, 2026-11-23); every `no-cache` upload in
   the Makefile must be network-first (`tests/test_sw_no_cache_prefixes.py`).
@@ -566,6 +588,14 @@ Or just describe what you need, I have full context of this project.
   `mailboxKey()`, which `backend/tests/test_mailbox_key_parity.py` holds equal to the Lambda's `mailbox_key()`, so
   "Use a different address" cannot offer an inbox a send the Lambda would skip. The map's alert, once asked for, stays
   asked for through a redraw (`notifyAsked`, M-7); the masked address is said in words to a screen reader (M-20).
+- **An issue can also be a PAGE, `/news/<YYYY-MM>/`** (Bill's pick A, 2026-12-17, claude.ai/artifact/Ab4J1FzVXDFdcLY8595JuH):
+  `scripts/build_news_pages.py` draws it from the issue file the email is sent from, through the Lambda's own `load_issue()`
+  and colours (layout D, no unsubscribe line, no campaign tags); the site bar, head and footer are read out of the Open data
+  template. The file's `"web"`: absent = no page; `"unlisted"` = noindex, no sitemap, linked from NOWHERE (unlisted, never
+  secret: the site has no log-in; `tests/test_build_news_pages.py` refuses a page that links it); `"public"` = indexable, in
+  the sitemap and on `/news/` through `build_area_pages.public_news()`, the rule's ONE holder (the builder refuses to build if
+  it reads the files differently). `--check` reds on a page that differs or one no issue calls for, and never deletes a page
+  (its address may be shared). A reworded issue needs its page rebuilt (`--write`, `news-deploy`) AND the function's changeset.
 - **News by email's issues go out from `NewsFunction`, which BILL runs** (no route; the console's Test tab; OPERATIONS s3.11;
   Bill's picks 2026-11-23: the fixed subject "Underflight news: <Month YYYY>", links tagged for totals only; LAYOUT D since
   2026-12-01, Stitch's layout rebuilt, claude.ai/artifact/1aEuysedu7h6tJ7CNQPyyU: the orange on the dark masthead only, each
@@ -794,6 +824,7 @@ Or just describe what you need, I have full context of this project.
 - **Prefer make targets**: `fonts-deploy`, `data-deploy`, `web-deploy` (index.html -> `map/index.html`,
   privacy, pricing, changes, terms, `api/`, `how-it-works/` (+ its `img/`), `about/`, `js/`), `home-deploy` (front page, `/reports/`), `pwa-deploy`,
   `demo-deploy`, `prototype-deploy`, `meta-deploy`, `area-deploy`, `open-data-deploy`, `bay-area-deploy`,
+  `news-deploy` (the issues' pages, `no-cache`, HTML only; refuses unless `build_news_pages.py --check` passes),
   plus standalone `talks-deploy` and `deeplinks-deploy` (refuses placeholders), and `planes-pages-deploy` (after
   `planes-deploy`, before `meta-deploy`; refuses unless `build_planes_pages.py --check --strict` passes), and
   `planes-layer-deploy` (the full map's planes pictures: after `planes-deploy`, BEFORE the `web-deploy` that ships a
@@ -827,7 +858,7 @@ Or just describe what you need, I have full context of this project.
 - **Frontend**: single `index.html` (the full map, vanilla JS + D3, ~14k lines: measure, don't quote), the
   front page `home/index.html` + `js/home-engine.mjs`, B2B pages `api/`, `pricing.html`, `privacy.html`,
   `terms.html`, `changes.html`, `score-demo/` (Swagger, `openapi.yaml`), 102 generated `area/` pages,
-  `bay-area/`, `open-data/`.
+  `bay-area/`, `open-data/`, and `news/` (the news issues as pages, generated, unlisted unless public).
 - **Backend**: `backend/template.yaml` (SAM), 9 Lambdas in `backend/lambdas/<name>/app.py` (`news`, the monthly sender, has no route: OPERATIONS s3.11): `score`
   (`/v1/score` + batch, key-gated; `/v1/regions`, `/v1/changes`, `/v1/environment`, `/badge` open),
   `chat` (retrieval-only; `verify_answer()` discards unsupported numbers: never "simplify" it), `signup`,

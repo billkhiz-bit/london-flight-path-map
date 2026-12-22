@@ -124,6 +124,8 @@ const PAGES = [
   { name: 'not found page', slug: '404' },
   { name: 'open data', slug: 'open-data/index' },
   { name: 'Bay Area flight paths', slug: 'bay-area/index' },
+  // Underflight news on the website (2026-12-17), built by scripts/build_news_pages.py; unlisted until Bill says.
+  { name: 'news, December 2026', slug: 'news/2026-12/index' },
   // The front page, its reports page and the free street report: home/ in the
   // repo, /, /reports/ and /reports/street/ on the site (2026-10-06).
   // EVERY VIEWPORT for the front page since 2026-10-07. On a wide screen it opens

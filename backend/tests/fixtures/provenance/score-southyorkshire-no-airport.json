@@ -1,0 +1,164 @@
+{
+ "score": 7.8,
+ "weights": {
+  "quiet": 0.32,
+  "afford": 0.27,
+  "growth": 0.0,
+  "live": 0.27,
+  "env": 0.14
+ },
+ "components": {
+  "quiet": 10.0,
+  "afford": 7.8,
+  "growth": 4.7,
+  "live": 5.2,
+  "env": 7.7
+ },
+ "context": {
+  "avgPriceGbp": 222191,
+  "priceTrendPct": 2.3,
+  "priceTrendRealPct": -1.4,
+  "inflationPct": 3.7,
+  "growthBasis": "real",
+  "priceRankInCity": {
+   "rank": 4,
+   "of": 4
+  },
+  "growthRankInCity": {
+   "rank": 2,
+   "of": 4
+  },
+  "noiseImpactBand": "low",
+  "quietResolution": "borough",
+  "liveResolution": "measured",
+  "environmentResolution": "measured",
+  "environmentSingleInput": false,
+  "epcDistribution": {
+   "homesWithCertificate": 130523,
+   "bandsPct": {
+    "A": 0.5,
+    "B": 10.1,
+    "C": 44.2,
+    "D": 36.7,
+    "E": 7.5,
+    "F": 0.8,
+    "G": 0.2
+   },
+   "bandCOrAbovePct": 54.8,
+   "medianScore": 69,
+   "byTenure": {
+    "ownerOccupied": {
+     "homesWithCertificate": 55635,
+     "bandsPct": {
+      "A": 0.2,
+      "B": 4.9,
+      "C": 34.6,
+      "D": 47.8,
+      "E": 10.6,
+      "F": 1.4,
+      "G": 0.4
+     },
+     "bandCOrAbovePct": 39.7
+    },
+    "privateRented": {
+     "homesWithCertificate": 26693,
+     "bandsPct": {
+      "A": 0.0,
+      "B": 6.8,
+      "C": 44.6,
+      "D": 36.9,
+      "E": 11.3,
+      "F": 0.3,
+      "G": 0.2
+     },
+     "bandCOrAbovePct": 51.4
+    },
+    "socialRented": {
+     "homesWithCertificate": 36118,
+     "bandsPct": {
+      "A": 0.0,
+      "B": 3.6,
+      "C": 65.3,
+      "D": 29.5,
+      "E": 1.2,
+      "F": 0.3,
+      "G": 0.1
+     },
+     "bandCOrAbovePct": 68.9
+    }
+   },
+   "tenureNotRecorded": 12077,
+   "certificatesWithoutUprn": 1469,
+   "lodged": {
+    "from": "2016-12-01",
+    "to": "2026-11-30"
+   },
+   "note": "Shares of the homes in this council area with a certificate lodged in these ten years (the latest one each), not of every home: a home must have one when it is built, sold or let. A band is the home as it was assessed, and tenure as the assessor recorded it. A certificate with no property reference (UPRN) cannot be matched to a home and is left out; certificatesWithoutUprn counts them. Context, not scored; and not a test of the 2030 standard for privately rented homes, which is set on new measures."
+  },
+  "epcSource": "Energy ratings: MHCLG Energy Performance of Buildings Register, domestic certificates lodged 1 December 2016 to 30 November 2026, the latest per home counted by Underflight (Open Government Licence v3.0)",
+  "roadNoiseLdenDb": 44.0,
+  "roadNoiseWhoGuidelineDb": 53,
+  "roadNoiseSource": "DEFRA Strategic Noise Mapping Round 4, road Lden. Published 2022, maps 2021 - a COVID-affected year, so readings err quiet.",
+  "no2AnnualMeanUgm3": 14.8,
+  "no2WhoGuidelineUgm3": 10,
+  "pm25AnnualMeanUgm3": 7.0,
+  "pm25WhoGuidelineUgm3": 5,
+  "airQualitySource": "DEFRA background pollution maps (CMAQ-Urban), annual mean 2025, 1 km grid"
+ },
+ "coverage": {
+  "quiet": {
+   "basis": "borough",
+   "measuredAtLocation": false
+  },
+  "live": {
+   "basis": "measured",
+   "measuredAtLocation": true
+  },
+  "env": {
+   "basis": "measured",
+   "measuredAtLocation": true
+  },
+  "notices": [
+   "Aircraft noise here is a borough-wide average, not a figure for this address. Expect real variation of 10-15 dB within a borough."
+  ]
+ },
+ "location": {
+  "city": "southyorkshire",
+  "postcode": "S1 2HE",
+  "borough": "Sheffield",
+  "longitude": -1.469388,
+  "latitude": 53.381711,
+  "region": "Yorkshire and The Humber"
+ },
+ "persona": "balanced",
+ "methodologyVersion": "5.7",
+ "methodologyUrl": "https://github.com/billkhiz-bit/london-flight-path-map/blob/master/METHODOLOGY.md",
+ "apiVersion": "1.0",
+ "generatedAt": "2026-12-20T16:13:16.506988+00:00",
+ "sources": [
+  "Prices: HM Land Registry UK House Price Index, October 2026 vintage, Open Government Licence v3.0",
+  "Aviation noise context: No operating commercial airport in the city region; Doncaster Sheffield closed to commercial flights in 2022",
+  "Crime: ONS Crime in England and Wales, Police Force Area data tables, year ending June 2026, Open Government Licence v3.0",
+  "Liveability (4 of 4 inputs): DfE Key Stage 4 Progress 8, 2023/24 Revised; ONS Crime in England and Wales, Table C4; NaPTAN rail, metro and tram access within 800 m; NHS Organisation Data Service GP practices within 500 m. Any absent input has its weight redistributed, not defaulted",
+  "Air quality: DEFRA background pollution maps (CMAQ-Urban), Open Government Licence v3.0",
+  "Road noise: DEFRA Strategic Noise Mapping Round 4 road Lden, Open Government Licence v3.0",
+  "Flood risk: Environment Agency Risk of Flooding from Rivers and Sea, Open Government Licence v3.0",
+  "Inflation: ONS CPIH 12-month rate, all items (series L55O, dataset MM23), October 2026, Open Government Licence v3.0",
+  "Postcode resolution: ONS National Statistics Postcode Lookup (Open Government Licence v3.0), with postcodes.io (Open Government Licence v3.0) as fallback",
+  "Energy ratings: MHCLG Energy Performance of Buildings Register, domestic certificates lodged 1 December 2016 to 30 November 2026, the latest per home counted by Underflight (Open Government Licence v3.0)"
+ ],
+ "sourceBreakdown": {
+  "quiet": "NO OPERATING COMMERCIAL AIRPORT. Doncaster Sheffield Airport is listed `type=closed` by OurAirports, commercial flights having ceased in 2022, and the nearest large airports are Leeds Bradford and Manchester at roughly 50-60 km. Every borough is therefore banded `low`. That is a MEASURED ABSENCE of a noise source rather than an unmeasured city, and it is stated so that a flat band cannot be read as a survey result. NOT a DEFRA sample.",
+  "afford": "HM Land Registry UK House Price Index, October 2026 vintage, Open Government Licence v3.0. Methodology v5.0 scores this on a LOG scale against the 5th-95th percentile of borough medians across ALL 97 boroughs in the sterling pool (GBP 161,589 to GBP 691,182), not against this city cohort. Affordability is therefore comparable BETWEEN cities: a cheaper borough always scores higher than a dearer one, which within-city min-max did not deliver - it inverted 1,619 of the 4,371 cross-city borough pairs. context.priceRankInCity carries the within-city standing that scaling used to imply.",
+  "live": "4 of 4 inputs measured. DfE Key Stage 4 Progress 8, 2023/24 Revised; ONS Crime in England and Wales, Table C4; NaPTAN rail, metro and tram access within 800 m; NHS Organisation Data Service GP practices within 500 m. Absent inputs have their weight redistributed across the measured ones rather than being defaulted to a mid value, and context.liveResolution reports the count per response.",
+  "env": "Air quality (0.45), Road noise (0.35), Flood risk (0.20). Weights are re-normalised over the inputs a borough actually has; a borough below the two-input floor omits the component entirely.",
+  "growth": "HM Land Registry UK House Price Index, October 2026 vintage, 12-month price trend deflated by ONS CPIH (3.7% for October 2026) - REAL-terms growth since methodology v5.1, so a flat score of 5.0 means prices held their value against inflation. context.priceTrendPct is the cash trend, context.priceTrendRealPct the figure scored. Methodology v5.2 scales each tail against the real-terms fastest riser and steepest faller across ALL 97 boroughs in the sterling pool, not this city cohort - a city-sized cohort put one borough per city on each rail every month by construction. Growth is therefore comparable BETWEEN cities; context.growthRankInCity carries the within-city standing. A previous vintage exists, so ?compare=previous reports real movement."
+ },
+ "plannedComponents": {
+  "crimeBreakdown": {
+   "status": "planned",
+   "source": "ONS Table C4 offence groups per CSP (on the consumer site today; planned for this API, OGL v3.0)",
+   "eta": "roadmap"
+  }
+ }
+}

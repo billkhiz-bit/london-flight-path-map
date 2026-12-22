@@ -1,5 +1,68 @@
 # Changelog
 
+## 2026-12-20 - Energy ratings live, and on the area pages; Birmingham and Manchester credit every source of their aircraft estimate
+
+- **Every UK council's area page now shows its energy ratings**, under Property: the share of its homes with a
+  certificate rated C or above, beside its city region's (every home in the region counted together, never an
+  average of the councils), then for owner-occupied, private rented and social rented homes, each a bar from zero.
+  The note under it names the register and its ten years, says the shares are of homes with a certificate, not of
+  every home, and gives every count left out. Homes with no tenure recorded are mostly rated C or above, so the note
+  gives their share too, and says why where the share for all homes is higher than each tenure's (ten councils). They
+  are not part of the score, so the card at the top of the page never reads them. New York and Bay Area pages are
+  unchanged.
+- **The energy ratings below are live** in `/v1/score` from 20 December, with the privacy policy's section 5 and the
+  API's published description.
+- **Birmingham's and Manchester's aircraft noise estimate now names all its sources.** Where it is estimated from
+  the airport's runways, each figure's provenance names the runway data (OurAirports) and the DEFRA footprint it is
+  scaled to, as every other city's estimate does; until now these two named only the published routes. No score
+  changes.
+- **South Yorkshire's aircraft figures say why they name no source.** With no operating commercial airport in the
+  city region there is no aviation dataset to credit, so their provenance stays empty and now carries a `note` saying
+  so, rather than reading as a gap. The API description lists the new `note`.
+
+## 2026-12-19, later - Energy ratings for every UK council area, in the API
+
+- **`/v1/score` now gives each UK council area's energy ratings**, as `context.epcDistribution`: how its homes with
+  an Energy Performance Certificate split across bands A to G, overall and for owner-occupied, private rented and
+  social rented homes, with the median score. It is context: no score changes, and New York and the Bay Area have
+  none.
+- **Counted from MHCLG's register**: the latest certificate for each home lodged in the last ten years. On ONS's own
+  ten years, the count matches ONS's published median for 70 of 97 council areas and comes within a point for 94.
+- **What it leaves out is said**: certificates with no property reference cannot be matched to a home, so each
+  council area's answer gives how many were left out (about 2% overall, more in parts of inner London).
+- **The privacy policy says how it was made** (section 5): the register's full file lists homes by address, so it is
+  deleted once counted, and only figures for whole council areas are kept.
+- The API's list of planned additions no longer names it.
+
+## 2026-12-19 - The site links to Underflight's YouTube channel
+
+- **A YouTube link beside LinkedIn's**: in the front page's footer, both of the full map's footers and About's "Get in
+  touch". The channel, renamed "Underflight | Your area in maps" the same day, carries the short map explainers; its
+  header already linked back here. A plain link out: nothing from YouTube loads on our pages.
+- **Search engines are told the channel is ours**: the front page's organisation data lists it beside the App Store and
+  LinkedIn.
+
+## 2026-12-18 - Every UK city can compare with the previous quarter
+
+- **The API's `?compare=previous` now answers for all 13 UK city regions**, not London alone: each score comes back
+  beside what it was with September's house prices, and why it moved. Until today the other twelve said "No 2026-Q3
+  figures are held". New York still compares at zero change (its figures had no quarterly update); the Bay Area still
+  says no earlier figures are held.
+- **London's comparison is more accurate too.** Its September scores had been worked out against every other city's
+  October prices, so the fastest-rising area it named for September was Hartlepool's October figure. Each city now
+  takes its own September prices, and the fastest riser for September reads correctly: Sunderland, +4.7% after
+  inflation. Three of London's 76 earlier scores move by 0.1. No current score changes.
+- **The comparison's explanation reads true in every city.** It named London to every borough, said "the rest of
+  London" moved when a price had not (the price range it is measured against is national), and said prices were
+  rising "far more slowly" even where they rose faster. Each now says what happened.
+
+## 2026-12-17 - Underflight news on the website
+
+- **Each issue of Underflight news can now be read as a page**, at `/news/<month>/`, in the email's own look. It is
+  drawn from the same file the email is sent from, so the page and the email cannot say different things. December's
+  is unlisted for now: search engines are asked not to index it and nothing links to it.
+- **December's issue now says house prices run to October 2026**, the roll of 16 December. It had said September.
+
 ## 2026-12-17 - A phone held upright keeps its place, and the keyboard keeps its way
 
 - **Each new answer on an upright phone opens at its top, with the map strip open and its pin in view.** After reading

@@ -1,6 +1,7 @@
 {
   "id": "2026-12",
   "approved": true,
+  "web": "unlisted",
   "subject": "Underflight news: December 2026",
   "heading": "What's new this month",
   "intro": "Five changes to the data since last month.",
@@ -16,10 +17,10 @@
     },
     {
       "topic": "House prices",
-      "title": "House prices updated to September 2026",
-      "fact": "September 2026",
+      "title": "House prices updated to October 2026",
+      "fact": "October 2026",
       "factNote": "UK House Price Index",
-      "body": "Every UK council area's prices and price trend now use the UK House Price Index for September.",
+      "body": "Every UK council area's prices and price trend now use the UK House Price Index for October.",
       "link": "https://underflight.app/area/",
       "label": "Browse council areas"
     },

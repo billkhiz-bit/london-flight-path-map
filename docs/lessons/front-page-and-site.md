@@ -751,6 +751,21 @@ that sets its own cookies, and the pages allow none. Counted as `<page>-linkedin
 it sits beside Bill's own profile, relabelled "Bilal on LinkedIn" so the two are not both called "LinkedIn".
 Four breaks proven red: a stale copy, the phone footer's copy gone, `sameAs` dropped, the count removed.
 
+## The YouTube channel (2026-12-19)
+
+The map-story Shorts went up on the channel @cubitt33 from 13 Dec, whose header links underflight.app; the site did not
+link back. The 19 Dec read (claude.ai/artifact/Qa4kia1eGGhWdJ7onXQpVK) found youtube.com had referred 2 visits against
+~10,600 Short views, so the case is not traffic either way: it is `sameAs`, which tells search engines and assistants the
+channel and the site are one brand. The channel was named "Bilal | Your area in maps"; Claude renamed it "Underflight |
+Your area in maps" in Studio first (Bill's ask; 1 of YouTube's 2 name changes in 14 days), then Bill's pick A: the
+LinkedIn page's places exactly, held the same way (`YOUTUBE_URL`, `tests/test_youtube_channel_link.py`).
+
+Two choices of its own. The link is the channel's ID (`/channel/UC...`), never `/@cubitt33`: a handle can be changed
+(twice in 14 days), the ID cannot, so the holder never moves; and the handle names the company, which only privacy and
+terms name. The test also refuses any YouTube embed on a published page (an iframe sets YouTube's cookies; About's
+hackathon film is a link out for the same reason). Four breaks proven red: the @handle on About, `sameAs` dropped, an
+embed, one map footer's copy gone. About's 16f count now ends `about-linkedin`, `about-youtube`.
+
 ### The sample street report is a READER of every file the report reads (2026-11-03)
 
 `home/reports/sample-street-report-kew.pdf` is a stored render of `js/street_report.mjs`. The 1 Nov CAA roll moved
@@ -1537,3 +1552,35 @@ rebuilt in the site's code with the site's figures: the film IS the walkthrough,
   claude.ai/artifact/FANjj59WNPG6C4SouzpiUj: "One postcode, near Kew Gardens, London" (two lines at 320 px, one at 390 and
   up). `tests/test_one_postcode.py` holds the label, its place (`data-place="Kew"`) and refuses "in Kew Gardens"; proven
   red on the old label and on "in".
+
+## Underflight news on the website (2026-12-17, Bill's pick A)
+
+Bill asked for December's issue "just on the website on a separate section (maybe a private link we can make public
+later)" (who had signed up is in his private state file, never here: this repo is public). Mock-up claude.ai/artifact/Ab4J1FzVXDFdcLY8595JuH:
+A, the email as a page (his pick), or B, a plain page like /open-data/; the address `/news/2026-12/`, unlisted, rather
+than a hard-to-guess one (going public would change a shared link).
+
+- **One file, two surfaces.** `scripts/build_news_pages.py` reads the issue through the news Lambda's own `load_issue()`
+  (imported under its own module name: the score Lambda is already `app`), so a page exists only for an issue the email
+  could send, and its colours are the Lambda's constants. The site bar, head links, policy and footer are cut out of
+  `OPEN_DATA_PAGE` by pattern, loud if the template moves, rather than retyped.
+- **"Unlisted" is not "private".** The site is files behind CloudFront with no log-in, so the page asks not to be
+  indexed, stays out of the sitemap (write_sitemap() would refuse it anyway) and is linked from nowhere; the test walks
+  every tracked page for a link to it. The issue is not secret: it goes to the list.
+- **"Public" has one holder**, `build_area_pages.public_news()`, which the sitemap reads; the builder refuses to build
+  when its own reading of the files differs. /news/ is written only while an issue is public, so nothing lists an
+  unlisted page.
+- **Light only.** The page keeps the email's grounds (tint, white, blue-grey), so it sets `color-scheme: light` rather
+  than the site pages' dark variant, which would put light cards on a dark page.
+- **Never deleted by the builder.** A page no issue calls for reds `--check` and `--write` alike, and stays: its address
+  may already have been handed out.
+- The same day the issue's house prices line went from September to October (the roll of 16 Dec, after the issue was
+  written). The page and the email move together: a reword needs `--write` + `news-deploy` AND the function's changeset.
+- Red proofs: rewording one sentence of the issue file (not the page) failed two tests and `--check`; a page edited by
+  hand, and a stray page, each red `--check`.
+- **`no-cache`, not the area pages' `max-age=3600`.** The first `news-deploy` copied area-deploy's header, and the drift
+  check FAILED it ("1 of 22 pages are served without a revalidating Cache-Control"): every page in its SURFACES must
+  revalidate, or a browser holding the page never sees a reworded issue. The target now syncs HTML only
+  (`--exclude "*" --include "*.html"`), which `tests/test_sw_no_cache_prefixes.py` treats as navigations, so sw.js (in the
+  app's bundle) needed no rule. A header-only change never reaches S3 through `aws s3 sync`, which compares size and
+  time: the page was `touch`ed before the second deploy, or it would have been skipped and the old header left.

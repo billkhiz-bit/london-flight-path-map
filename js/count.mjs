@@ -255,10 +255,18 @@ document.addEventListener('click', (ev) => {
 // the product, so its address changes at the rename: change it HERE and tests/test_linkedin_company_link.py names
 // every copy left behind. Counted as `<page>-linkedin`, like the film.
 export const LINKEDIN_URL = 'https://www.linkedin.com/company/underflight/';
+//
+// THE YOUTUBE CHANNEL (Bill's pick A, 2026-12-19): ONE holder, in the same places as LinkedIn's and for the same
+// reasons (the channel's header already links underflight.app; this is the way back, and sameAs tells search engines
+// the two are one brand). The channel's ID, never its @handle: a handle can be changed, the ID cannot, and the handle
+// names the company, which only the privacy and terms pages name. A link out, never an embed (an embed sets YouTube's
+// cookies). Counted as `<page>-youtube`; tests/test_youtube_channel_link.py holds every copy.
+export const YOUTUBE_URL = 'https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ';
 const WATCHED_LINKS = {
   'https://youtu.be/xbR9cP4Ad4A': 'film',
   '/prototype/': 'prototype',
   [LINKEDIN_URL]: 'linkedin',
+  [YOUTUBE_URL]: 'youtube',
   // The planes district pages' news line (Bill's pick A, 2026-12-01): `planes-overhead-news`, so the read says whether
   // anyone follows it to the front page's strip before a strip on every page is worth building.
   '/#news': 'news',

@@ -86,6 +86,7 @@ def breadcrumb_faults(page: str) -> list[str]:
 def built_pages():
     pages = sorted(ROOT.glob('area/*/*/index.html')) + [ROOT / 'open-data' / 'index.html']
     pages += sorted((ROOT / 'planes-overhead').rglob('index.html')) if (ROOT / 'planes-overhead').is_dir() else []
+    pages += sorted((ROOT / 'news').rglob('index.html'))  # Underflight news, scripts/build_news_pages.py (2026-12-17)
     return pages
 
 

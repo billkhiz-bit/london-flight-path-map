@@ -300,7 +300,7 @@ The score is reproducible by hand from [METHODOLOGY §4](./METHODOLOGY.md) and t
 | Lookup | postcode or borough | ZIP or borough | postcode or borough | **borough only** |
 | Aircraft noise | DEFRA raster where covered, else geometry | curated bands from approach geometry | **runway geometry only, not DEFRA** | **runway geometry only, not DEFRA** |
 | Liveability inputs | 4 of 4 (32 of 33 boroughs) | 4 of 4 | **4 of 4** | **3 of 4**; Cardiff has no Progress 8, Wales having no England measure |
-| Quarterly comparison | yes | yes | **declines** — no previous quarter's figures are held | **declines** — no previous quarter's figures are held |
+| Quarterly comparison | yes | yes (zero change: no quarterly refresh) | yes, since 2026-12-18 | yes, since 2026-12-18 |
 
 ### Exactly what the other UK cities are missing, against London
 
@@ -359,6 +359,15 @@ imply is published as `context.priceRankInCity` and `context.growthRankInCity`.
 (This paragraph said both were scaled within each city's cohort until
 2026-09-16, a year's worth of methodology after it stopped being true of
 affordability.)
+
+**Energy ratings per council (`context.epcDistribution`, 2026-12-19) are
+context, not scored.** For every UK council area: how the homes with an Energy
+Performance Certificate split across bands A to G, overall and by tenure, with
+the median score, counted from MHCLG's register (the latest certificate per home
+in ten years) by `scripts/build_epc_distribution.py`. The register's file lists
+homes by address, so it is deleted once counted; only council-wide figures are kept
+(METHODOLOGY §4.9). Since 2026-12-20 each UK council's area page shows its share at
+band C or above beside its city region's, and by tenure.
 
 ### Environmental measurements (`/v1/environment`), as at 2026-08-08
 

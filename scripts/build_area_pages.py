@@ -263,6 +263,61 @@ def measured_value(key: str, value: float) -> str:
     raise KeyError(key)
 
 
+def counted(n: int, noun: str) -> str:
+    """'258,226 homes', '1 home': a count of 1 takes the singular."""
+    return f"{n:,} {noun}{'' if n == 1 else 's'}"
+
+
+# The energy ratings' tenures, in the API's order and the page's words.
+EPC_TENURE_WORDS = (('ownerOccupied', 'Owner-occupied'), ('privateRented', 'Private rented'), ('socialRented', 'Social rented'))
+
+
+def epc_untenured_share(city: str, borough: str) -> float | None:
+    """The share at C or above of the homes whose tenure was not recorded, from the Lambda's own counts and by its own
+    rounding (the API sends their number only). None with no count, or under the API's few-homes floor."""
+    rec = app.EPC_DISTRIBUTION.get(app._EPC_CODE_OF.get((city, borough)))
+    untenured = rec[4] if rec else ()
+    return app._epc_shares(untenured)[1] if sum(untenured) >= app.EPC_FEW_HOMES else None
+
+
+def epc_note(epc: dict, untenured: float | None = None) -> str:
+    """The finding's source note, from the answer itself: the register, its window, whose homes the shares are of, and
+    every count the shares leave out, each said only where it is not zero. The homes with no tenure recorded are mostly
+    rated C or above, so their share is said too: in ten councils it lifts the share for all homes above every tenure's
+    bar (Barking and Dagenham, 58.0% over 47.1, 50.7 and 48.9), which reads as a mistake until the note says why."""
+    lodged = epc['lodged']
+    words = [f"MHCLG Energy Performance of Buildings Register: certificates lodged {app._epc_day_words(lodged['from'])} to "
+             f"{app._epc_day_words(lodged['to'])}, the latest per home. A share of homes with a certificate, not of every "
+             'home.']
+    missing = epc.get('tenureNotRecorded') or 0
+    said = missing and is_figure(untenured)
+    words.append('Tenure as the assessor recorded it' + (f"; not recorded for {counted(missing, 'home')}" if missing else '')
+                 + (f', {untenured:.1f}% of them rated C or above.' if said else '.'))
+    tenures = [(epc.get('byTenure') or {}).get(key, {}).get('bandCOrAbovePct') for key, _words in EPC_TENURE_WORDS]
+    if said and all(is_figure(t) and t < epc['bandCOrAbovePct'] for t in tenures):
+        words.append("That is why the share for all homes is higher than each tenure's.")
+    without = epc.get('certificatesWithoutUprn') or 0
+    if without:
+        words.append(f"{counted(without, 'certificate')} had no property reference and "
+                     f"{'is' if without == 1 else 'are'} left out.")
+    words.append('Not part of the score.')
+    return ' '.join(words)
+
+
+@functools.cache
+def epc_region(city: str) -> tuple[str, float] | None:
+    """The city region's yardstick: its councils' counts POOLED (every home with a certificate, counted as each council's
+    are), not an average of their shares, and rounded once by the Lambda's own rule. None for a region of one council,
+    which is the council itself."""
+    boroughs = app.CITIES[city]['boroughs']
+    held = [rec for rec in (app.EPC_DISTRIBUTION.get(app._EPC_CODE_OF.get((city, b))) for b in boroughs) if rec]
+    if len(held) < 2:
+        return None
+    pooled = [sum(rec[0][i] for rec in held) for i in range(len(app.EPC_BANDS))]
+    which = f'all {len(held)} council areas' if len(held) == len(boroughs) else f'{len(held)} of its council areas'
+    return f'{CITY_LABEL[city]}, {which}', app._epc_shares(pooled)[1]
+
+
 @functools.cache
 def answer(city: str, borough: str):
     """The API's answer for one area, asked once per build (gather() and price_ranks() read the same one)."""
@@ -440,6 +495,17 @@ def gather(city: str, borough: str) -> dict | None:
     trend = ctx.get('priceTrendPct')
     if isinstance(trend, (int, float)) and not us_scaled:
         add('Price trend', f'{trend:+.1f}% year on year', uk_note('HM Land Registry HPI'))
+    # ENERGY RATINGS (Bill's pick A, 2026-12-20, claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY): the API's own
+    # `epcDistribution`, read as it answers, never recounted here. Context, never scored: no pill and no headline reads
+    # it (card_items() knows no such label), and the note says it is not part of the score. US places carry none.
+    epc = ctx.get('epcDistribution')
+    if epc and is_figure(epc.get('bandCOrAbovePct')):
+        add('Energy ratings', f"{epc['bandCOrAbovePct']:.1f}% rated C or above",
+            epc_note(epc, epc_untenured_share(city, borough)))
+        facts[-1]['detail'] = (f"Of the {counted(epc['homesWithCertificate'], 'home')} with an energy certificate, "
+                               'the latest for each.')
+    else:
+        epc = None
     # THE BAND IS AN ESTIMATE, AND THE CAPTION SAID IT WAS A DEFRA SURVEY
     # (2026-09-13 audit, I24). `noiseImpactBand` is the geometry distance
     # ladder scaled by the airport's DEFRA Round 4 footprint - CLAUDE.md's
@@ -499,7 +565,11 @@ def gather(city: str, borough: str) -> dict | None:
         # Said on a US-scaled city's page, under its score (Bill's rule): its scales are not the UK's.
         'us_scales': bay_records.us_scales(len(app.CITIES[city]['boroughs'])) if us_scaled else '',
         'facts': facts,
-        'sources': body.get('sources') or [],
+        # Every credit the API gives. The energy ratings' line was held back until the page showed them (2026-12-19 to
+        # 2026-12-20): a credit stands only beside what it credits, and the API gives both together.
+        'sources': list(body.get('sources') or []),
+        'epc': epc,
+        'epc_region': epc_region(city) if epc else None,
         'methodology': body.get('methodologyVersion'),
         # What the visuals draw, as held: absent stays absent, and a missing figure simply draws no bar.
         'figures': {key: merged.get(key) for key in VISUAL_FIGURES},
@@ -743,6 +813,7 @@ def topics(facts, compact: bool = False) -> str:
         ('Rail access', 'rail access', 'rail'),
         ('Air quality', 'air quality', 'air'),
         ('Flood risk', 'flood risk', 'flood'),
+        ('Energy ratings', 'energy ratings', 'energy ratings'),
     ):
         if label in have:
             words.append(short if compact else word)
@@ -781,7 +852,7 @@ COLUMNS = (
     # Crime, Rail access, Median home value and County price trend: the Bay Area's inputs, in the records builder's
     # words (2026-11-07), placed where the UK's like-for-like rows sit.
     (('Living here', ('Recorded crime', 'Crime', 'Progress 8', 'Transport access', 'Rail access', 'Healthcare access')),
-     ('Property', ('Average price', 'Median home value', 'Price trend', 'County price trend'))),
+     ('Property', ('Average price', 'Median home value', 'Price trend', 'County price trend', 'Energy ratings'))),
 )
 SAID_AS = {'Aircraft noise band': 'Aircraft noise'}
 
@@ -856,6 +927,32 @@ def pair_bars(rows: list[tuple[str, float, str, bool]], heading: str = '', said:
     return f'<div class="vis"{" aria-hidden=true" if said else ""}>{label}{body}</div>'
 
 
+def share_rows(rows: list[tuple[str, float | None, bool]], heading: str = '') -> str:
+    """Shares, each of its own whole, from a true zero on ONE 0-100 scale, so the lengths compare across rows (pair_bars
+    scales to its tallest row, right for prices, wrong for shares). A row with no share says why in words, with no bar."""
+    body = ''.join(
+        f'<div class="vis-cap"><span>{e(name)}</span><b>{pct:.1f}%</b></div>{bar_html(pct, yard)}' if is_figure(pct)
+        else f'<div class="vis-cap"><span>{e(name)}</span><b>too few for a share</b></div>'
+        for name, pct, yard in rows)
+    label = f'<p class="vis-h">{e(heading)}</p>' if heading else ''
+    return f'<div class="vis">{label}{body}</div>'
+
+
+def epc_bars(data: dict) -> str:
+    """The energy ratings' pictures: the council beside its city region, then each tenure's own share, from the answer's
+    figures; a tenure under the API's few-homes floor shows its count and no share (none does in December 2026)."""
+    epc = data['epc']
+    rows = [(data['borough'], epc['bandCOrAbovePct'], False)]
+    if data.get('epc_region'):
+        rows.append((*data['epc_region'], True))
+    tenure = []
+    for key, words in EPC_TENURE_WORDS:
+        entry = (epc.get('byTenure') or {}).get(key)
+        if entry:
+            tenure.append((f"{words} · {counted(entry['homesWithCertificate'], 'home')}", entry.get('bandCOrAbovePct'), False))
+    return share_rows(rows) + (share_rows(tenure, 'Rated C or above, by tenure') if tenure else '')
+
+
 def step_strip(names: tuple[str, ...], on: str) -> str:
     """Where a rating sits among its own words. Nothing for a rating outside them: it could not be shown truthfully."""
     if on.lower() not in {n.lower() for n in names}:
@@ -883,6 +980,8 @@ def visuals(data: dict, city_label: str, uk: bool) -> dict[str, tuple[str, str]]
     if is_figure(data.get('avg_price')) and is_figure(data.get('price_median')):
         out['Average price'] = ('', pair_bars([(name, data['avg_price'], fmt_price(data['avg_price']), False),
                                                (f'{city_label} median', data['price_median'], fmt_price(data['price_median']), True)]))
+    if data.get('epc'):
+        out['Energy ratings'] = ('', epc_bars(data))
     for f in data['facts']:
         if f['label'] in ('Transport access', 'Healthcare access'):
             out[f['label']] = (step_strip(RATING_STEPS, str(f['value'])), '')
@@ -920,8 +1019,9 @@ def finding(f: dict, uk: bool, strip: str = '', bars: str = '') -> str:
             head, detail = 'Recorded crime', f'{value} recorded offences per 1,000 residents a year.'
     elif label == 'Progress 8':
         head, detail = f'Schools are {school_band(float(value))}', f'Progress 8 is {value}.'
-    elif label in ('Average price', 'Price trend'):
-        return (f'<div class="find"{anchor} data-fact><p class="find-d">{e(label)}</p><p class="find-h find-big">{e(value)}</p>{bars}'
+    elif label in ('Average price', 'Price trend', 'Energy ratings'):
+        said = f'<p class="find-d">{e(f["detail"])}</p>' if f.get('detail') else ''
+        return (f'<div class="find"{anchor} data-fact><p class="find-d">{e(label)}</p><p class="find-h find-big">{e(value)}</p>{said}{bars}'
                 + (f'<span class="note">{e(note)}</span>' if note else '') + '</div>')
     else:
         said = SAID_AS.get(label, label)
@@ -1863,6 +1963,19 @@ STATIC_URLS = [
     # Console emailed "Excluded by 'noindex' tag" for a sitemap page. write_sitemap() now refuses one.
 ]
 
+# UNDERFLIGHT NEWS ON THE WEBSITE (Bill's pick A, 2026-12-17): an issue's page is listed only when its file says
+# "web": "public". This is the rule's one holder: scripts/build_news_pages.py draws the pages (and /news/) and refuses
+# to build if its own reading of the files disagrees. An "unlisted" page asks not to be indexed, so write_sitemap()
+# would refuse it anyway.
+NEWS_ISSUES = REPO / 'backend' / 'lambdas' / 'news' / 'issues'
+
+
+def public_news() -> list[str]:
+    """The ids of the issues whose page is public, oldest first."""
+    return [p.stem for p in sorted(NEWS_ISSUES.glob('*.json'))
+            if json.loads(p.read_text(encoding='utf-8')).get('web') == 'public']
+
+
 # A page that asks search engines not to index it, read from its own <meta name="robots"> (or "googlebot"): the
 # only place our pages say it, as CloudFront sends no X-Robots-Tag. Attributes in either order, any case.
 META_TAG = re.compile(r'<meta\b[^>]*>', re.IGNORECASE)
@@ -1956,6 +2069,10 @@ def write_sitemap(paths: list[str]) -> None:
     urls = [(loc, prio, freq) for loc, prio, freq in STATIC_URLS]
     urls.append(('/area/', '0.8', 'monthly'))
     urls += [(f'/area/{p}/', '0.6', 'monthly') for p in sorted(paths)]
+    news = public_news()
+    if news:
+        urls.append(('/news/', '0.5', 'monthly'))
+        urls += [(f'/news/{i}/', '0.5', 'yearly') for i in news]
     files = [source_file(loc) for loc, _, _ in urls]
     missing = [f for f in files if not (REPO / f).exists()]
     if missing:

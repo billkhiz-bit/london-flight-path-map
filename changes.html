@@ -305,6 +305,10 @@
   <section class="notices" id="policy-notices" aria-labelledby="policy-notices-h">
     <h2 id="policy-notices-h">Policy notices</h2>
     <ul>
+      <li><time datetime="2026-12-19">19 December 2026</time> - Privacy policy s5: <a href="/privacy#epc-counts">the
+        energy ratings for each council area</a> are counts we make from the EPC register&rsquo;s full file, which lists
+        homes by address. We delete the file once the counts are made, and keep and publish only figures for whole council
+        areas, never an address or any one home&rsquo;s certificate.</li>
       <li id="renamed"><time datetime="2026-12-09">9 December 2026</time> - Sky Score is now called Underflight. The privacy
         policy and the terms of use now use the new name and web address, <a href="/">underflight.app</a>, and old
         skyscore.co.uk links take you to the same page. Nothing else has changed: the same company runs the same
@@ -503,12 +507,13 @@
     document.getElementById('market-summary').textContent = m.summary;
     // `=== true`, never truthiness: a response from before 2026-09-25 lacks
     // the field, and there the old row is the best available. Where it is
-    // true the "previous" figure is the CURRENT one standing in (only London
-    // holds an earlier vintage), and printing it as "Was" repeated July's
-    // number as May's - audit I-1.
+    // true the "previous" figure is the CURRENT one standing in (its city
+    // holds no earlier vintage), and printing it as "Was" repeated July's
+    // number as May's - audit I-1. Every UK city holds one since 2026-12-18,
+    // so the API sends false for the sterling pool and "Was" is measured.
     const prevBm = m.previousBenchmarks;
     const was = prevBm.strongestGrowthStandIn === true
-      ? 'Not held: only London has the earlier vintage'
+      ? 'Not held: no earlier figures for that area'
       : prevBm.strongestGrowthArea + ' (' + signed(prevBm.strongestGrowthTrendPct, '%') + ')';
     const stats = [
       ['Average trend', signed(m.previousMeanTrendPct, '%') + ' → ' + signed(m.meanTrendPct, '%')],

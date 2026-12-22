@@ -18,6 +18,15 @@ page.on('console', (m) => {
   if (m.type() !== 'error') return;
   consoleErrors.push(m.text());
 });
+// A failed load logs "Failed to load resource: ... 503" with NO address, so a red
+// could not say whose it was (2026-12-18: one 503 on a preflight run, while the API
+// logged no 5xx at all; four queries to rule our side out). Name the address; excuse
+// nothing: the console check still fails on any error.
+const failedLoads = [];
+page.on('response', (r) => {
+  if (r.status() >= 400) failedLoads.push(`${r.status()} ${new URL(r.url()).host}${new URL(r.url()).pathname}`);
+});
+page.on('requestfailed', (r) => failedLoads.push(`${r.failure()?.errorText || 'failed'} ${new URL(r.url()).host}`));
 
 await page.goto(`${BASE}/changes`, { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('#table-wrap:not([hidden])', { timeout: 30000 });
@@ -134,7 +143,12 @@ await page.keyboard.press('Tab');
 const focusedTag = await page.evaluate(() => document.activeElement?.tagName);
 record('focus lands on interactive elements', !!focusedTag, `first tab -> ${focusedTag}`);
 
-record('no console errors', consoleErrors.length === 0, consoleErrors.slice(0, 3).join(' | '));
+record(
+  'no console errors',
+  consoleErrors.length === 0,
+  [...consoleErrors.slice(0, 3),
+    ...(consoleErrors.length && failedLoads.length ? [`failed loads: ${failedLoads.slice(0, 3).join(', ')}`] : [])].join(' | '),
+);
 
 await browser.close();
 const failed = results.filter((r) => !r.pass);

@@ -72,7 +72,8 @@ help:
 	@echo "    planes-deploy       Sync data/planes/ (planes overhead per district; --check first, gitignored build)"
 	@echo "    planes-layer-deploy Sync data/planes-layer/ (the full map's planes overhead pictures; --check --strict first)"
 	@echo "    bay-area-deploy     Upload bay-area/ (the Bay Area flight-path page + its noise picture)"
-	@echo "    web-deploy-all      fonts + web + data + pwa + demo + prototype + area + meta + open data + bay area"
+	@echo "    news-deploy         Sync news/ (each issue of Underflight news as a page; --check first)"
+	@echo "    web-deploy-all      fonts + web + data + pwa + demo + prototype + area + meta + open data + bay area + news"
 	@echo ""
 	@echo "  iOS (Codemagic-driven)"
 	@echo "    ios-trigger         git push origin master (Codemagic auto-builds)"
@@ -829,6 +830,27 @@ bay-area-deploy:
 		--distribution-id $(CF_DISTRIBUTION) \
 		--paths '/bay-area/*'
 
+.PHONY: news-deploy
+news-deploy:
+	# Underflight news on the website (Bill's pick A, 2026-12-17): /news/<YYYY-MM>/,
+	# written by scripts/build_news_pages.py from the issue file its email is
+	# sent from (backend/lambdas/news/issues/). Uploads only what --check proves
+	# equal to a fresh build. An "unlisted" issue's page asks not to be indexed
+	# and nothing links to it; /news/ exists only while an issue is public, and
+	# then meta-deploy ships the sitemap that lists it. No --delete: a page taken
+	# down is a decision, and its address may already be shared. no-cache, as
+	# bay-area/index.html: the drift check holds every page it tracks to a
+	# revalidating Cache-Control, so a reworded issue reaches a browser that
+	# already has the page (max-age 3600 failed it on the first deploy). HTML
+	# only, so sw.js serves it as a navigation, network-first.
+	python scripts/build_news_pages.py --check
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync news/ \
+		s3://$(S3_BUCKET)/news/ --exclude "*" --include "*.html" \
+		--content-type "text/html" --cache-control "no-cache" \
+		--region $(AWS_REGION)
+	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
+		--distribution-id $(CF_DISTRIBUTION) --paths '/news/*'
+
 .PHONY: home-deploy
 home-deploy: booking-link-check
 	# THE FRONT PAGE (2026-10-06): home/index.html at the ROOT key, the reports
@@ -905,8 +927,8 @@ talks-deploy:
 # that this target covered 4 of the 15 publicly-served surfaces while being
 # named "all", which is the shape of every gate failure in this repo: green
 # because of what it was not looking at.
-web-deploy-all: booking-link-check fonts-deploy data-deploy web-deploy home-deploy pwa-deploy demo-deploy prototype-deploy area-deploy meta-deploy open-data-deploy bay-area-deploy
-	@echo "Web + front page + data + PWA + demo + prototype + area + meta + open data + Bay Area deployed. Skip deeplinks-deploy until placeholders are filled."
+web-deploy-all: booking-link-check fonts-deploy data-deploy web-deploy home-deploy pwa-deploy demo-deploy prototype-deploy area-deploy meta-deploy open-data-deploy bay-area-deploy news-deploy
+	@echo "Web + front page + data + PWA + demo + prototype + area + meta + open data + Bay Area + news deployed. Skip deeplinks-deploy until placeholders are filled."
 
 # ---------------------------------------------------------------------------
 # iOS (Codemagic does the heavy lifting; we just trigger and submit)
