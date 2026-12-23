@@ -796,6 +796,16 @@ right page: `tests/test_home_links.py` asked for a link to `#planes-band` every 
 goes with the consultation. It now asks only while the pill is there (red on a pill that loses its link). The next
 dated surface: rehearse its last day AND the day after with the whole suite, not the builders' `--check` alone.
 
+**And a scan for one phrase proves one phrase.** The close went live at 15:53 saying "which closed on 22 December 2026"
+with "Heathrow's consultation page: how to respond" two lines under it, on all 33 consultation pages, and "for anyone
+responding" in 27 descriptions. The rehearsal, `pack_state()`'s test and the check of 602 live files had each looked for
+"open until"; a screenshot of one live page showed it. Those words were typed into the template beside the one that
+moves. Now `pack_link_says()` and `pack_description()` choose them by the date, and
+`test_nothing_the_builder_writes_invites_a_response_once_the_consultation_has_closed` renders the hub, a council page, a
+district page and the front page's band on the last day and the day after, against a family of words (`ONLY_WHILE_OPEN`):
+each must invite on the first and none on the second. Red on the wording that shipped, on a band that never closes and on
+a line that closes a day early (that mutant passed the first draft, which asked only that each page still invited).
+
 ### The clutter audit and the `declutter` branch (2026-11-03)
 
 Bill: "Can we do an audit of all our web pages to see if there is clutter like this", then "do the proposed fixes".

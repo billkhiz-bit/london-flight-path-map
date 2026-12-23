@@ -449,6 +449,50 @@ def test_the_page_says_open_until_its_closing_day_and_closed_after_it():
     assert bpp.pack_state('2026-12-22', '2026-12-23') == 'which closed on 22 December 2026'
 
 
+# Words that are true only while a consultation is open. The close of 2026-12-23 shipped "which closed on 22 December"
+# beside "how to respond" on 33 pages: the rehearsal and the check after it looked for "open until" alone.
+ONLY_WHILE_OPEN = re.compile(r"\brespond(?:ing)?\b|\bopen (?:until|to)\b|\bcloses\b|\bhave your say\b|\btake part\b"
+                             r"|\bdeadline\b|\bstill time\b", re.I)
+
+
+def _said(html: str) -> str:
+    """What a page says to a reader or a search result: its text, title and descriptions, never its class names."""
+    meta = ' '.join(re.findall(r'<meta[^>]+content="([^"]*)"', html))
+    return meta + ' ' + re.sub(r'<[^>]+>', ' ', re.sub(r'<(script|style)[\s\S]*?</\1>', ' ', html))
+
+
+def test_nothing_the_builder_writes_invites_a_response_once_the_consultation_has_closed():
+    tw3, _ = _model('TW3', {HOUNSLOW: 30})
+    index = {'councils': {HOUNSLOW: ['TW3']}}
+
+    def written(today):
+        pages = bpp.pack_pages([tw3], index, today, OPEN, gather=lambda city, borough: _facts())
+        assert len(pages) == 2  # the hub and Hounslow's page
+        packs = bpp.pack_councils([tw3], index)
+        pages['the TW3 page'] = bpp.render(tw3, *bpp.district_packs('TW3', packs, OPEN, today))
+        pages['the front page band'] = '\n'.join(bpp.home_band(BAND_INDEX, today) + bpp.home_pill(BAND_INDEX, today))
+        return {name: ONLY_WHILE_OPEN.findall(_said(html)) for name, html in pages.items()}
+
+    while_open, closed = written('2026-12-22'), written('2026-12-23')
+    assert all(while_open.values()), while_open  # its last day included: the pattern sees every page's invitation
+    assert not any(closed.values()), closed
+    line = {today: re.search(r'<p class="respond">(.*?)</p>', bpp.render_pack(HOUNSLOW, [tw3], OPEN, today, _facts()))[1]
+            for today in ('2026-12-22', '2026-12-23')}
+    link = f'<a href="{LINK}">Heathrow\'s consultation page</a>'
+    assert line == {'2026-12-22': f"{link}: how to respond, and Heathrow's own documents.",  # its last day: still open
+                    '2026-12-23': f"{link}, with Heathrow's own documents."}
+
+
+def test_a_council_pages_description_fits_open_or_closed_for_every_council():
+    boroughs = [b for city, b in bpp.area.app.LAD_TO_BOROUGH.values() if city == 'london']
+    assert len(boroughs) == 33
+    for borough in boroughs:
+        for today in ('2026-12-22', '2026-12-23'):
+            said = bpp.pack_description(borough, 'January to September 2026', '2026-12-22', today)
+            assert len(said) <= 160 and borough in said, (borough, today, len(said), said)
+            assert today == '2026-12-22' or not ONLY_WHILE_OPEN.search(said), said
+
+
 def test_a_council_gets_a_page_only_where_one_of_its_district_pages_counts_heathrow():
     tw3, c3 = _model('TW3', {HOUNSLOW: 30})
     se1, c1 = _model('SE1', {'E09000028': 30}, lhr=None, lcy=(120, 3, 40))  # London City only

@@ -431,6 +431,8 @@ Or just describe what you need, I have full context of this project.
   `build_planes_pages.py` for every council with a district page counting Heathrow, its link and closing day READ from
   `HAVE_YOUR_SAY` (`until`): neutral wording, today's flights only (never a third runway's routes), the area page's own
   noise/air/flood. After `until` its `--check` reds until `--write` re-says "closed"; then `planes-pages-deploy`.
+  Words true only while it is open ("how to respond", "anyone responding") are chosen by the date, never typed into a
+  template (`pack_link_says()`, `pack_description()`; `ONLY_WHILE_OPEN` in `tests/test_build_planes_pages.py`, 2026-12-23).
   Its ways in (2026-11-02, Bill: "clear and easy to navigate"): a line on each Heathrow district page, on the 32 councils'
   area pages and in the front page's planes answer, all from the `consultation` entry the builder writes into
   `data/planes-districts-by-council.json`, all gone after `until` (each `--check` reds until `--write`; then deploy).

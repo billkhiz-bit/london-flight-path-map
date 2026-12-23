@@ -6,6 +6,8 @@
   same figures: today's flights, and the council's official noise, air and flood figures.
 - **The invitations to respond are gone**: the "New" line on the front page, and the line on 220 postcode district
   pages and 32 council area pages. The front page's planes band leads to every district again, not only Heathrow's.
+- **The council pages no longer say "how to respond"** (later the same day): the link to Heathrow's own page stays, for
+  its documents, and the pages' descriptions no longer address "anyone responding".
 - **The sample street report is made again**, without the consultation's link and with its nearby air sensor and
   monitoring station figures brought up to date.
 

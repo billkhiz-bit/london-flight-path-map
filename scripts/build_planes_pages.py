@@ -995,9 +995,9 @@ def render_sitemap(manifest: dict) -> str:
 #   links, verified live); no entry with an `until`, no pack.
 # - The planes figures are the district pages' own, from the same files (district_cell: day_lines's words);
 #   the borough's noise, air and flood are its area page's own (build_area_pages.gather), with that page's sources.
-# - The page says "open until" while it is and "closed on" after: built on 23 December it differs, so --check (a
-#   blocking preflight stage) reds until --write, and planes-pages-deploy ships the closed wording. Never a 404 for a
-#   link someone shared.
+# - The page says "open until" and "how to respond" while it is and "closed on" after: built on 23 December it differs,
+#   so --check (a blocking preflight stage) reds until --write, and planes-pages-deploy ships the closed wording. Never
+#   a 404 for a link someone shared.
 # - It shows today's flights on today's routes: never a third runway's routes (none is drawn or guessed anywhere).
 
 PACK_DIR = 'heathrow-consultation'
@@ -1054,7 +1054,7 @@ PACK = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underfl
 <h1>Planes over {borough} today</h1>
 <p class="sub">For Heathrow's expansion consultation, {state}.</p>
 <p>{lead}</p>
-<p class="respond"><a href="{href}">Heathrow's consultation page</a>: how to respond, and Heathrow's own documents.</p>
+<p class="respond"><a href="{href}">Heathrow's consultation page</a>{link_says}</p>
 
 <h2>Planes from Heathrow, district by district</h2>
 <p>Planes land and take off into the wind, so the weather decides which way Heathrow flies, and that decides how many pass over each place. Counted over each postcode, {period}.</p>
@@ -1094,7 +1094,7 @@ PACK_HUB = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Und
 <h1>Planes from Heathrow, council by council</h1>
 <p class="sub">For Heathrow's expansion consultation, {state}.</p>
 <p>Each page below sets out the figures for one council now: the planes from Heathrow counted over each of its postcode districts, and the borough's noise, air and flood figures from official data. They are today's flights on today's routes, not those of a third runway. Underflight takes no side in the consultation.</p>
-<p class="respond"><a href="{href}">Heathrow's consultation page</a>: how to respond, and Heathrow's own documents.</p>
+<p class="respond"><a href="{href}">Heathrow's consultation page</a>{link_says}</p>
 <h2>The {count} councils Heathrow's flights cross</h2>
 <p class="note-p">A council is here when one or more of its postcode districts has a planes overhead page counting Heathrow's planes, {period}.</p>
 <ul class="councils">
@@ -1106,6 +1106,35 @@ PACK_HUB = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Und
 
 def pack_state(until: str, today: str) -> str:
     return f'open until {day_words(until)}' if today <= until else f'which closed on {day_words(until)}'
+
+
+def pack_link_says(until: str, today: str) -> str:
+    """What follows the link to Heathrow's own page: how to respond, only while anyone can.
+
+    Fixed words until 2026-12-23, so for the first hours after the close the pages said "closed" and "how to respond"
+    together. Words that are true only while the consultation is open are chosen by the date, here and in
+    pack_description(), never typed into a template (tests/test_build_planes_pages.py, ONLY_WHILE_OPEN)."""
+    return (": how to respond, and Heathrow's own documents." if today <= until
+            else ", with Heathrow's own documents.")
+
+
+def pack_description(borough: str, period: str, until: str, today: str) -> str:
+    """A council page's description: the longest version that fits, for anyone responding only while it is open."""
+    place = area.in_sentence(borough)
+    last = f"Heathrow's planes over each postcode district in {borough}, with its noise, air and flood figures."
+    if today <= until:
+        return area.fit(
+            f'The planes from Heathrow over each postcode district in {place}, with its official noise, '
+            f'air and flood figures: the same for anyone responding to Heathrow\'s expansion '
+            f'consultation. Counted from flight tracking, {period}.',
+            f'The planes from Heathrow over each postcode district in {borough}, with its noise, air and flood '
+            f'figures, for anyone responding to Heathrow\'s consultation.',
+            last)
+    return area.fit(
+        f'The planes from Heathrow over each postcode district in {place}, counted from flight tracking, {period}, '
+        f'with its official noise, air and flood figures.',
+        f'The planes from Heathrow over each postcode district in {place}, with its official noise, air and flood figures.',
+        last)
 
 
 def render_pack(lad: str, ms: list[dict], c: dict, today: str, facts: dict | None) -> str:
@@ -1143,20 +1172,13 @@ def render_pack(lad: str, ms: list[dict], c: dict, today: str, facts: dict | Non
         extra_style=EXTRA_STYLE,
         title=e(area.page_title(f'Planes over {area.in_sentence(borough)} today: Heathrow consultation',
                                 f'Planes over {area.in_sentence(borough)}: Heathrow consultation')),
-        description=e(area.fit(
-            f'The planes from Heathrow over each postcode district in {area.in_sentence(borough)}, with its official noise, '
-            f'air and flood figures: the same for anyone responding to Heathrow\'s expansion '
-            f'consultation. Counted from flight tracking, {tables[0]["period"]}.',
-            f'The planes from Heathrow over each postcode district in {borough}, with its noise, air and flood '
-            f'figures, for anyone responding to Heathrow\'s consultation.',
-            f'Heathrow\'s planes over each postcode district in {borough}, with its noise, air and flood figures.',
-        )),
+        description=e(pack_description(borough, tables[0]['period'], c['until'], today)),
         canonical=f'{area.SITE}{URL_ROOT}{PACK_DIR}/{area.slug(borough)}/',
         crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT),
                                       ('Heathrow consultation', f'{URL_ROOT}{PACK_DIR}/'),
                                       (borough, f'{URL_ROOT}{PACK_DIR}/{area.slug(borough)}/')]),
         borough=e(borough), state=e(pack_state(c['until'], today)), lead=e(PACK_LEAD.format(borough=area.in_sentence(borough))),
-        href=e(c['href']), period=e(tables[0]['period']), cells_said=e(CELLS_SAID), key=band_key(bands_in(cell for t in tables for cell in t['district_cells'])), head=head, rows=rows,
+        href=e(c['href']), link_says=pack_link_says(c['until'], today), period=e(tables[0]['period']), cells_said=e(CELLS_SAID), key=band_key(bands_in(cell for t in tables for cell in t['district_cells'])), head=head, rows=rows,
         notes=notes, facts='\n'.join(items),
         area_link=(f'<p><a href="{e(area_path)}">{e(borough)}: every figure we publish, with its score</a></p>'
                    if has_area else ''),
@@ -1184,6 +1206,7 @@ def render_pack_hub(packs: dict[str, list[dict]], c: dict, today: str) -> str:
             f"with noise, air and flood figures, for Heathrow's consultation.",
         )),
         canonical=f'{area.SITE}{URL_ROOT}{PACK_DIR}/', state=e(pack_state(c['until'], today)), href=e(c['href']),
+        link_says=pack_link_says(c['until'], today),
         crumbs_ld=area.breadcrumb_ld([('Underflight', '/'), ('Planes overhead', URL_ROOT),
                                       ('Heathrow consultation', f'{URL_ROOT}{PACK_DIR}/')]),
         count=len(entries), period=e('; '.join(periods)), items=items)

@@ -32,7 +32,9 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > district lines gone, the 32 council packs and their hub say "which closed on 22 December 2026"), 32 area pages, the front
 > page's pill gone and its band back to every district; the Kew sample report made again (reference SUNX-E5EP) with its
 > picture. One test was wrong on the closed page and is fixed (`tests/test_home_links.py`, the pill's own link; story in
-> `docs/lessons/front-page-and-site.md`). It ships with `planes-pages-`, `area-`, `home-` and `meta-deploy`, then drift.
+> `docs/lessons/front-page-and-site.md`). LIVE 15:53 (`5d30122f`): 602 live files equal to source, drift PASS, 152 area
+> pages equal to the API. **Then its wording, on Bill's second yes**: the 33 consultation pages still said "how to
+> respond" beside "closed"; those words now follow the date, with a gate (same lesson). Ships with `planes-pages-deploy`.
 > **Next, in order**: the front page's short films (branch `film-shelf`, uncommitted in its worktree: rebase, docs,
 > preflight); Thu 24 Dec FAA 2613 (`faa-2613`) and the weekly audit; then, once Bill has sent the December news issue
 > (it says "January to September"), the NSPL November roll and October's planes on its positions.
