@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-23 - Heathrow's consultation closed, and the site says so
+
+- **The consultation pages now say it closed on 22 December.** The page for each of the 32 councils stays, with the
+  same figures: today's flights, and the council's official noise, air and flood figures.
+- **The invitations to respond are gone**: the "New" line on the front page, and the line on 220 postcode district
+  pages and 32 council area pages. The front page's planes band leads to every district again, not only Heathrow's.
+- **The sample street report is made again**, without the consultation's link and with its nearby air sensor and
+  monitoring station figures brought up to date.
+
 ## 2026-12-20 - Energy ratings live, and on the area pages; Birmingham and Manchester credit every source of their aircraft estimate
 
 - **Every UK council's area page now shows its energy ratings**, under Property: the share of its homes with a

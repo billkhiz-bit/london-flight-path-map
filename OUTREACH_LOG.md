@@ -105,6 +105,15 @@ and comparables"; the rule there applies (nothing new starts until one invoice i
 | 2026-10-12 | Neudata (London data scout) | Web form | 🟡 Submitted; free consultation pending | Go for the diagnosis, not the sale; ask first whether any part is paid. Prepare: entity key, coverage (the one sentence), update frequency, history and point-in-time, licensing (LICENSING.md; the UK AIP is the open item), delivery, no personal data |
 | 2026-10-12 | Eagle Alpha | Contact message (180 characters, drafted) | ⚪ Drafted, not sent | Their call is free; the "concrete roadmap" after it is their paid product, so do not buy it |
 
+## Local news and listings (added 2026-12-22)
+
+Names, addresses and the wording are in Bill's tracker, not here: this repo is public. One nudge each at most, then stop.
+
+| Date | Who | Channel | Status | Notes / Next action |
+|---|---|---|---|---|
+| 2026-12-22 | Four local news desks in west and south-west London | Email | 🟡 Awaiting reply | Today's planes overhead by postcode, January to September 2026, for SW6, SW15 and W4, each with a map of its own area; no third-runway routes, no side taken. If one replies after the October planes roll, say which months the email covered and offer the new figures. Nudge w/c 11 January |
+| 2026-12-22 | A university's student accommodation office | Email | 🟡 Awaiting reply | Asks to be added to its list of other service providers for students renting privately. Shut until 4 January; nudge w/c 18 January |
+
 ## Warm-intro requests
 
 LinkedIn 1st/2nd-degree connections at target companies. Higher-leverage than any cold email.

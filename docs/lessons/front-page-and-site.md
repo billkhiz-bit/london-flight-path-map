@@ -790,6 +790,12 @@ folded (NFKC, quotes straightened, U+00AD dropped) before the whitespace goes. P
 an exact-match, a one-space, a whitespace-only (on each typography case) and a last-day-closed mutant, each caught by
 its own test. A dated entry the parser cannot read fails it (`until:` counted).
 
+**The close itself, 2026-12-23: a rehearsal that builds the pages has not run the tests on them.** The builders did
+what the rehearsal said (253 planes pages, 32 area pages and the front page: 286), and one gate still went red on a
+right page: `tests/test_home_links.py` asked for a link to `#planes-band` every day, and the "New" pill that carried it
+goes with the consultation. It now asks only while the pill is there (red on a pill that loses its link). The next
+dated surface: rehearse its last day AND the day after with the whole suite, not the builders' `--check` alone.
+
 ### The clutter audit and the `declutter` branch (2026-11-03)
 
 Bill: "Can we do an audit of all our web pages to see if there is clutter like this", then "do the proposed fixes".

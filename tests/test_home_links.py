@@ -100,7 +100,11 @@ def test_the_front_page_makes_a_good_many_links():
     """A pattern that stopped matching would pass every test below."""
     links = links_on_home()
     assert len(links) >= 25, sorted(links)
-    assert {'/map/', '/pricing', '/how-it-works/', '/about/', '#pc', '#planes-band'} <= links
+    assert {'/map/', '/pricing', '/how-it-works/', '/about/', '#pc'} <= links
+    # The "New" pill goes with the consultation (PLANES-PILL, build_planes_pages.py), and its link with it: asked for
+    # every day, this went red the day after Heathrow's closed (2026-12-23), on a page that was right.
+    if 'class="news"' in HOME.read_text(encoding='utf-8'):
+        assert '#planes-band' in links, sorted(links)
 
 
 def test_every_link_on_the_front_page_lands():

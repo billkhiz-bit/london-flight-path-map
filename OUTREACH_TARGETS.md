@@ -308,7 +308,7 @@ east), checked against the CAA's monthly totals, beside the official noise, air 
 
 | Who | What they get | When |
 |---|---|---|
-| Local papers covering Heathrow's footprint (Reach's MyLondon, Newsquest's Richmond & Twickenham Times, the Evening Standard's property pages) | One borough's list: its districts with the most planes overhead, and its quietest | After the rename (Bill, 2026-11-10: no press before it) |
+| Local papers covering Heathrow's footprint (Reach's MyLondon, Newsquest's Richmond & Twickenham Times, the Evening Standard's property pages) | One borough's list: its districts with the most planes overhead, and its quietest | After the rename (Bill, 2026-11-10: no press before it). **STARTED 2026-12-22**: four local news desks emailed (OUTREACH_LOG, "Local news"), as a follow-on where they had covered Heathrow and a story idea where they had not |
 | Residents' associations and amenity societies in Richmond, Hounslow, Ealing, Hammersmith and Fulham, Wandsworth and Hillingdon | A free consultation pack: that borough's measured planes overhead, noise and air, every figure with its source | After the ICO fee, DMARC and legal batch 2, before the rename (Bill, 2026-11-10); only where the group's legal form allows cold email, and after the planes figures leave out PO boxes |
 | Journalists' requests (#journorequest on X) about property, noise or air | A sourced answer from the data | After the ICO fee, DMARC and legal batch 2, before the rename (Bill, 2026-11-10); only where the group's legal form allows cold email, and after the planes figures leave out PO boxes |
 | Buying agents and relocation firms covering south-west London | The Book a demo link and `/badge` | Warm contacts only until the rename (rows 5-10) |
