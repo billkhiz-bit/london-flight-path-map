@@ -139,6 +139,17 @@ path missed them all (they name `tests/...` relative). After a stopped run, list
 command line and every process under them (PowerShell `Get-CimInstance Win32_Process`, by `ParentProcessId`), end those
 alone, never another session's `node` (the MCP servers), and treat that run's log as void.
 
+**The rule above was broken twice in a day (2026-12-23).** Claude Code stopped two full runs for low memory: the first
+after all 101 blocking checks had passed, nine advisory ones left; the second at 80 of 101. The session had not read this
+section, and finished both in parts: the nine advisory checks by hand, then the other 21 from a copy of `preflight.sh`
+that skipped the stages its log marked PASS (exit 0). No orphan was running either time and no tracked file had changed
+since each run began, so every check did pass on the files committed (`5d30122f`, `682e9ea3`), and CI passed on both.
+Still, no single run says PASS, and a log is what this rule says not to trust. The PC was short, not the gate heavy:
+Chrome held about 11 GB, Blender 4 GB and another session's runaway `grep` up to 6.6 GB of 32. So BEFORE a run, read free
+memory and name what holds it; if a run is stopped, free some and run it again whole. Two stages need the key when run by
+hand (`set -a && . ./.env && set +a`): `tests/site-api-parity.mjs` and `tests/area-page-freshness.mjs`, which exit 2 and 1
+without it and read like failures.
+
 **A Playwright look is a user gesture (2026-11-14).** The midnight preflight of 13-14 Nov went red on one check, "an answer
 by a link ends the guide but does not remember it: ended=true seen=1", while N65's track download loaded the PC; alone it
 passed twice. The map was right. The map remembers the guide only after a user activation

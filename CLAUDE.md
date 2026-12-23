@@ -744,6 +744,9 @@ Or just describe what you need, I have full context of this project.
   Change what blocks in `scripts/preflight.sh`, not in the skill. Every run writes `.preflight/last.log` (and
   `last.exit`, `last.ms`) and points Bill's progress panel at it where `~/.claude/progress` exists (2026-11-08): no
   need to write `job.json` by hand. Never edit `preflight.sh` in a clone while a run is going: sh reads it as it runs.
+  **A run stopped before its verdict is no run** (Claude Code stops background commands when memory is low): its log is
+  void, however many stages passed. Read free memory BEFORE starting; if one is stopped, end its orphans, free some memory
+  and run it again whole, never in parts (broken twice on 2026-12-23; `docs/lessons/quality-gates.md`).
 - **Count `check` / `advise` / `net_check` call sites in `scripts/preflight.sh`**; never trust a count in prose.
 - **A keyed request spends its key's quota on ANY route, open ones too.** `tests/stub-live-api.mjs` answers
   `/v1/score` and sends every other API request on WITHOUT the demo key (2026-10-31: ~13 keyed `/v1/regions` calls per

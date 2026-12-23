@@ -296,11 +296,15 @@ new starts until one invoice is paid.
 The strongest hook for the first two rows is **how often planes pass**: live since 2026-10-27 for the ten airports
 that pass the CAA check (see "Never say"); for any other airport, pitch noise levels and route geometry only.
 
-## Heathrow's consultation window (added 2026-10-30)
+## Heathrow's consultation window (added 2026-10-30; CLOSED 22 December 2026)
 
-Heathrow's third-runway consultation runs **27 October to 22 December 2026** (Heathrow's own consultation page, read
+**It has closed: never write as if anyone can still respond.** A draft written before 23 December needs its closing line
+changed to "closed on 22 December" before it goes. The 32 council pages stay up and say "closed" (live 2026-12-23), so
+they can still be linked as today's baseline: today's flights on today's routes.
+
+Heathrow's third-runway consultation ran **27 October to 22 December 2026** (Heathrow's own consultation page, read
 2026-10-31: "From 27 October to 22 December 2026"; it shows no flight paths). For those eight weeks, people under and
-around Heathrow will ask how many planes pass over them. Underflight is NOT the only source that counts them (corrected
+around Heathrow were asking how many planes pass over them. Underflight is NOT the only source that counts them (corrected
 2026-10-31: a free site already counts flights passing within 2 km of an address from ADS-B tracks, and a paid
 "flight blight" score exists), so never say "only" or "first". Say what is ours: the count by kind of day (west vs
 east), checked against the CAA's monthly totals, beside the official noise, air and flood figures. Bill's call
@@ -314,14 +318,15 @@ east), checked against the CAA's monthly totals, beside the official noise, air 
 | Buying agents and relocation firms covering south-west London | The Book a demo link and `/badge` | Warm contacts only until the rename (rows 5-10) |
 | London property video creators | The figures, and a clip for their own videos | After the rename |
 
-**Rules for this window:**
+**Rules for this window (they still hold for anything about Heathrow):**
 - Show TODAY's measured planes and the routes in force. Third-runway routes are not published: never draw, estimate
   or imply them.
 - The same pack for everyone. Campaign groups stay under "Avoid for now" above: the pack is public, so they may use
   it like anyone, but they are not approached.
-- Link the consultation only through `HAVE_YOUR_SAY`, and only after its page has been checked live.
-- Plane counts only as the planes feature states them (an average day of each kind, January to August 2026, at an
-  airport that passes the CAA check), credited "counted from community flight tracking, checked against the CAA's
+- The consultation's link left `HAVE_YOUR_SAY`'s answers by itself after 22 December. Link our council page, never
+  Heathrow's page as a place to respond.
+- Plane counts only as the planes feature states them (an average day of each kind, January to September 2026 until
+  October's roll, at an airport that passes the CAA check), credited "counted from community flight tracking, checked against the CAA's
   monthly totals".
 
 ## Facts safe to quote
@@ -350,7 +355,7 @@ Each is measured and in the repo. Re-check the source before quoting if the date
 | **DEFRA's Air Quality Grant has had no round since 2023-24**, whose ~GBP 6m was withheld after councils had been told they had won (LocalGov, 16 Apr 2024); the grant's own page says "nearly GBP 92 million" since 1997 | gov.uk Air Quality Grant collection page + LocalGov, read 2026-10-08 (NOT in the repo) | 2026-10-08 |
 | Aircraft noise cannot be a statutory nuisance (Environmental Protection Act 1990 s.79(6)), and boroughs do not write noise action plans (DEFRA and airport operators do): a council's aircraft-noise lever is planning and advocacy, not enforcement | legislation.gov.uk, read 2026-10-08 | 2026-10-08 |
 | **Kew, TW9 3PZ: planes overhead from Heathrow, an average day of each kind, January to September 2026:** flying west on 60% of days, **310 a day**; both ways on 15%, **160**; flying east on 26%, **4**. Quote it with its period and the planes feature's credit line (flight tracks: adsb.lol, ODbL 1.0), never as a typical day. It read 310/168/4 on 56/15/29% for January to August: never quote that. October's roll will move it again | `js/planes.mjs` `planesModel()` from `data/planes/` (the front page's example), re-read 2026-12-16 | 2026-12-16 |
-| Heathrow's third-runway consultation runs 27 October to 22 December 2026 ("All feedback must be received by 22 December 2026") | Heathrow's own consultation page, heathrow.com/expansion/consultation (read 2026-10-31; not in the repo) | 2026-10-31 |
+| **CLOSED: Heathrow's third-runway consultation** ran 27 October to 22 December 2026 ("All feedback must be received by 22 December 2026"): never quote it as open | Heathrow's own consultation page, heathrow.com/expansion/consultation (read 2026-10-31; not in the repo) | 2026-10-31 |
 
 ## Never say
 
