@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-24 - The FAA's December procedures
+
+- **US flight procedures, cycle 2613**: New York's and the Bay Area's flight paths now come from the FAA's cycle 2613
+  (effective 24 December 2026). One route changed at the seven airports: San Francisco's SAHEY4 departure is replaced by
+  SAHEY5, drawn as two lines where there were three. No score moved; the credit line names the new cycle on the API, the
+  full map and the Bay Area page.
+
 ## 2026-12-23 - Heathrow's consultation closed, and the site says so
 
 - **The consultation pages now say it closed on 22 December.** The page for each of the 32 councils stays, with the

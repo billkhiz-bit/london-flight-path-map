@@ -144,9 +144,11 @@ after all 101 blocking checks had passed, nine advisory ones left; the second at
 section, and finished both in parts: the nine advisory checks by hand, then the other 21 from a copy of `preflight.sh`
 that skipped the stages its log marked PASS (exit 0). No orphan was running either time and no tracked file had changed
 since each run began, so every check did pass on the files committed (`5d30122f`, `682e9ea3`), and CI passed on both.
-Still, no single run says PASS, and a log is what this rule says not to trust. The PC was short, not the gate heavy:
-Chrome held about 11 GB, Blender 4 GB and another session's runaway `grep` up to 6.6 GB of 32. So BEFORE a run, read free
-memory and name what holds it; if a run is stopped, free some and run it again whole. Two stages need the key when run by
+Still, no single run said PASS, and a log is what this rule says not to trust. The PC was short, not the gate heavy:
+Chrome held about 11 GB, Blender 4 GB and another session's runaway `grep` up to 6.6 GB of 32. A third run settled it that
+evening: started with 14.2 GB free, Blender closed and no process left from the others, it went through whole in 50
+minutes (exit 0, 101 of 101), Chrome still holding 10.5 GB. So BEFORE a run, read free memory and name what holds it; if a
+run is stopped, free some and run it again whole. Two stages need the key when run by
 hand (`set -a && . ./.env && set +a`): `tests/site-api-parity.mjs` and `tests/area-page-freshness.mjs`, which exit 2 and 1
 without it and read like failures.
 
