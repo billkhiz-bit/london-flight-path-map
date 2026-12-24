@@ -50,7 +50,12 @@ workflows:
       # Codemagic's `n` version manager rejects the `.x` wildcard format
       # ("Unable to install Node version 20.x"). Use bare major number.
       node: 20
-      xcode: latest
+      # Xcode is PINNED, never `latest` (build 22, 2026-12-24: `latest` had moved to 27.2 and the build failed).
+      # An app built with Xcode 27's iOS 27 SDK must use UIKit's scene life cycle or it fails to LAUNCH
+      # (developer.apple.com/documentation/updates/uikit), and Capacitor gained that in 8.5: on 7 the app could
+      # build and then not open. Apple takes Xcode 26 builds until April 2027 (developer.apple.com/ios/submit);
+      # the move to 27 goes with the move to Capacitor 8.5 or later. Held by tests/test_ios_build_settings.py.
+      xcode: "26.6"
       cocoapods: default
     cache:
       cache_paths:
@@ -90,6 +95,20 @@ workflows:
         script: |
           cd mobile/ios/App
           pod install
+      - name: Set the minimum iOS version to 15
+        script: |
+          # Capacitor 7 writes iOS 14.0 into the app's project and every pod's. Apple lists 15 as the lowest for
+          # Xcode 26 and 27 alike, and Xcode 27 refuses less outright (build 22, 2026-12-24: exit 65, "14.0, but the
+          # range of supported deployment target versions is 15.0 to 27.2.x", in all ten targets). No phone is left
+          # out: every iPhone that runs iOS 14 also runs iOS 15. AFTER pod install, which writes the Pods project.
+          # `-i.bak`, not `-i ''`: it works in both macOS's sed and GNU's, so the test runs this very script.
+          set -e
+          cd mobile/ios/App
+          for project in App.xcodeproj/project.pbxproj Pods/Pods.xcodeproj/project.pbxproj; do
+            sed -E -i.bak 's/IPHONEOS_DEPLOYMENT_TARGET = ([0-9]|1[0-4])(\.[0-9]+)*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/' "$project"
+            echo "$project:"
+            grep -oE 'IPHONEOS_DEPLOYMENT_TARGET = [^;]+' "$project" | sort | uniq -c
+          done
       - name: Set bundle id + version
         script: |
           cd mobile/ios/App

@@ -90,7 +90,9 @@ The single most common Play Console rejection is **versionCode not strictly incr
 If iOS fails, look in the Codemagic log:
 - Apple signing: missing or expired provisioning profile → re-run the App Store Connect integration in Codemagic Teams → Integrations
 - Web bundle missing files: `copy-web.mjs` exited with a `MISSING` warning → fix the parent web app, push again
-- Pod install errors: `xcode: latest` may have rolled to a new version that broke a plugin → pin `xcode: 16.x` in `codemagic.yaml`
+- "Build .ipa" exits 65: the step's own log stops short of the reason. Download the build's artefacts zip and search `App.log` for `error:`
+- Xcode is pinned in `codemagic.yaml` and never `latest` (build 22 failed when it moved to 27.2). Xcode 27 needs Capacitor 8.5 or later: without scenes the app builds and then does not open (`tests/test_ios_build_settings.py`). Apple requires the iOS 27 SDK from April 2027
+- A failed build still uses up its number, so the next version skips one
 
 ### Android (local Android Studio, see `ANDROID_BUILD.md`)
 

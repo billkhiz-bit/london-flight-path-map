@@ -149,3 +149,28 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
 - The scripts (notch check, screenshots, status bar, the review notes' path) are kept outside the repo, with a
   README, in Bill's marketing folder beside the screenshots (`app-store-1.0.22-d-scripts`): they read Playwright from
   this clone's `node_modules`.
+
+## Build 22 failed, and the obvious fix would have shipped an app that does not open (2026-12-24)
+
+- Codemagic's first build since May stopped at "Build .ipa" after ten seconds, exit 65. Its page showed no reason; the
+  artefacts zip's `App.log` did, ten times over, once per target: "The iOS deployment target ... is set to 14.0, but the
+  range of supported deployment target versions is 15.0 to 27.2.x". `xcode: latest` had moved to 27.2 since May, and
+  Capacitor 7 writes iOS 14.0 into the app's project and every pod's.
+- **Raising the number to 15 was what another Capacitor project did, and alone it was a trap.** Apple's UIKit notes: apps
+  built with the latest SDK must use the scene-based life cycle "or they fail to launch" (TN3187 says the same). The
+  project Capacitor 7 generates has an AppDelegate with a window, no scene manifest and no scene delegate; Capacitor
+  added scenes in 8.5 (July 2026). So the app would have built, signed, uploaded and then not opened. This is read from
+  Apple's and Capacitor's pages, not seen: nobody has run it. When a tool moves a major version, read what its SDK
+  newly REQUIRES, not only the line it printed.
+- The fix: `xcode: "26.6"` (quoted: YAML reads 26.6 as a number), the newest Xcode before 27, and a step after `pod
+  install` that raises every target under 15 to 15.0. No iPhone is lost: every one that runs iOS 14 also runs iOS 15.
+  `tests/test_ios_build_settings.py` runs the step's own script on projects it writes, and refuses Xcode 27 while the
+  lock file's Capacitor is below 8.5; six faults, each red, build 22's own file among them.
+- **What it leaves**: Apple requires the iOS 27 SDK from April 2027 (developer.apple.com/ios/submit), and Capacitor 7's
+  support ended on 8 December 2026. The move to 8.5 or later must land before then.
+- A failed build uses up its number, so the release named 1.0.22 in these notes takes the next one. The review notes no
+  longer name a version.
+- **App Privacy has no draft for an app on sale**: its form ends in Publish, live at once, and asks for answers true of
+  the version people can download now. It is changed when the new version is released, not while it is prepared.
+- Apple had two agreements waiting, the second shown only after the first was accepted. While the first stood unaccepted
+  the API key was refused everything (403, "A required agreement is missing or has expired").

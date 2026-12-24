@@ -622,6 +622,10 @@ Or just describe what you need, I have full context of this project.
   BELOW the status bar (`overlaysWebView: false`): only the home bar's 34 pt reaches it. Check a layout there with
   Chromium's `Emulation.setSafeAreaInsetsOverride` over CDP and the `window.Capacitor` stand-in (1.0.22 = layout D,
   150/150, 2026-12-14).
+- **The app's Xcode is a named version, never `latest`, and never 27 before Capacitor 8.5** (build 22, 2026-12-24): an app
+  built with the iOS 27 SDK without scenes fails to LAUNCH, which no check on this PC can see. A build step raises every
+  target to iOS 15 (Capacitor 7 writes 14). `tests/test_ios_build_settings.py` holds both and runs that step. Apple wants
+  the iOS 27 SDK from April 2027, so the move to Capacitor 8.5+ comes before then.
 - **No street basemap on the live map** (decided; the OS trial lives on the front page only).
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.
@@ -872,8 +876,9 @@ Or just describe what you need, I have full context of this project.
   the badge "Unavailable" for a minute; only postcodes.io's own 404 is a miss.
 - **Extension** (`extension/`): unlisted MV3 demo on Rightmove, reads `/v1/environment`.
 - **Native**: Capacitor wrap in `mobile/`; iOS built by Codemagic (`codemagic.yaml`), Android locally. iOS
-  v1.0.21 live (App Store ID `6768118116`); 1.0.22 (Underflight, layout D, Capacitor 7.6.9) is ready on master, its
-  Codemagic build and submission Bill's; Android pending.
+  v1.0.21 live (App Store ID `6768118116`); the Underflight release (layout D, Capacitor 7.6.9) is on master, named
+  1.0.22 in the notes until build 22 failed (2026-12-24), so it takes the next build's number; its submission is Bill's;
+  Android pending.
 - **Prototype** "Underflight Radar": `prototype/index.html`, standalone Three.js.
 
 ## Git

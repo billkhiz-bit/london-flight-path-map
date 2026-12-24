@@ -40,7 +40,13 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > on branch `film-shelf`; links to YouTube, never a player) and the UK AIP's 24 December edition (AIRAC 2026-12-24: of 814
 > procedure values 49 differ only by date and one is Cardiff runway 12's chart number, so no route moved;
 > `PROVENANCE_PERIODS['uk-aip']`, `data/area-route-crossings.json` and the sample street report moved with it).
-> **Next, in order**: the weekly audit once Bill's iOS 1.0.22 build has let `audit-2026-12-17`, `badge-preload` and
+> LIVE ~19:45 (`fa456274`): preflight PASS (exit 0), CI green, the changeset the score function's code only, drift PASS, the
+> live API names AIRAC 2026-12-24, and the site and the API agree. Both cycles are next due 21 January 2027.
+> **Then the iPhone app, on Bill's yes to build it**: build 22 FAILED (Codemagic's `latest` Xcode had moved to 27.2, which
+> refuses iOS 14). Fixed by naming Xcode 26.6 and raising the minimum to iOS 15; Xcode 27 waits for Capacitor 8.5 or later,
+> or the app would build and not open (`docs/lessons/submissions-and-store.md`). **That move is due before April 2027**,
+> when Apple requires the iOS 27 SDK; Capacitor 7's support ended on 8 December.
+> **Next, in order**: the weekly audit once Bill's iOS build has let `audit-2026-12-17`, `badge-preload` and
 > `mobile-deps-2026-12` merge; then, once Bill has sent the December news issue (it says "January to September"), the
 > NSPL November roll and October's planes on its positions.
 >
