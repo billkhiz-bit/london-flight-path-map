@@ -32,9 +32,15 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > SAHEY4 departure becomes SAHEY5 (three lines to two), ZIP 94128's list names it, no score moves; the score Lambda's
 > source line, /map/'s routes and /bay-area/ name cycle 2613. The FAA's zip was fetched again that day and is byte for
 > byte the one it was built from.
-> **The radar page trial** is half built on branch `radar-page` (worktree `-radar`): recorded flights only, nothing live.
-> **Next, in order**: the radar page; the front page's short films (branch `film-shelf`, uncommitted in its worktree:
-> rebase, docs, preflight); the weekly audit once Bill's iOS 1.0.22 build has let `audit-2026-12-17`, `badge-preload` and
+> **The radar page trial** is built on branch `radar-page` (worktree `-radar`): recorded flights only, nothing live; going
+> live is Bill's separate yes.
+> LIVE ~18:00 (`106b516b`): preflight PASS (exit 0), CI green, the changeset the score function's code only, the live code
+> equal to the commit, drift PASS, and the live API names cycle 2613.
+> **Then, the same evening, on Bill's second yes to push and deploy**: the front page's three short films (built 22 Dec
+> on branch `film-shelf`; links to YouTube, never a player) and the UK AIP's 24 December edition (AIRAC 2026-12-24: of 814
+> procedure values 49 differ only by date and one is Cardiff runway 12's chart number, so no route moved;
+> `PROVENANCE_PERIODS['uk-aip']`, `data/area-route-crossings.json` and the sample street report moved with it).
+> **Next, in order**: the weekly audit once Bill's iOS 1.0.22 build has let `audit-2026-12-17`, `badge-preload` and
 > `mobile-deps-2026-12` merge; then, once Bill has sent the December news issue (it says "January to September"), the
 > NSPL November roll and October's planes on its positions.
 >

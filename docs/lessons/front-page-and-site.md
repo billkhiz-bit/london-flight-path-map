@@ -766,6 +766,23 @@ terms name. The test also refuses any YouTube embed on a published page (an ifra
 hackathon film is a link out for the same reason). Four breaks proven red: the @handle on About, `sameAs` dropped, an
 embed, one map footer's copy gone. About's 16f count now ends `about-linkedin`, `about-youtube`.
 
+## Three short films on the front page (2026-12-24)
+
+Bill picked a shelf of the channel's Shorts on 19 Dec, then on 22 Dec layout B of Stitch's three: the heading beside three
+pictures, before the dark planes band. Built on branch `film-shelf`, released two days later on master.
+
+- **Links out, never a player**: an embed sets YouTube's cookies. Each card opens its own Short; "All on YouTube" is the
+  channel's second link on the page, so `DECLARED` in `tests/test_youtube_channel_link.py` says 2 for `home/index.html`.
+- **The pictures are ours, not the films' covers**, which read as another website here. `scripts/render_film_posters.mjs`
+  draws them in the site's colours. They are served as immutable, so a changed one, once live, is a new folder (`v2`).
+- **Two films are left out on purpose** (`LEFT_OUT` in `tests/test_film_shelf.py`): the night flights one, because the DfT
+  withdrew the report behind two of its figures on 17 Dec 2026, and the third runway one, whose first line says the
+  consultation closes on 22 December. Read a film's own words before adding it: nothing on the page can correct them.
+- **`FILMS` in that test is what YouTube said on 22 Dec** (title and length). No gate asks YouTube, since a gate must not turn
+  red on someone else's server, so a film renamed there is changed in the page and the test together.
+- The one figure, 508,000, is the CAA's for 2025 (ERCD Report 2601, Table 12), so its line names the source and the year.
+- Counted by name, `front-film-<which>`, once a page view like every other control.
+
 ### The sample street report is a READER of every file the report reads (2026-11-03)
 
 `home/reports/sample-street-report-kew.pdf` is a stored render of `js/street_report.mjs`. The 1 Nov CAA roll moved

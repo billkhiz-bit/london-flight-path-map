@@ -528,6 +528,9 @@ Or just describe what you need, I have full context of this project.
   holds every copy, so at the rename change the holder and it names what is left. **The YouTube channel likewise,
   `YOUTUBE_URL`** (Bill's pick A, 2026-12-19): the same places, by the channel's ID, never its @handle (a handle changes;
   it names the company); a link out, never an embed; counted `<page>-youtube`; `tests/test_youtube_channel_link.py`.
+  **The front page's three short films** (2026-12-24) are links out too, with our own pictures (`render_film_posters.mjs`;
+  a changed one is a new folder, `v2`), counted `front-film-<which>`. `tests/test_film_shelf.py` holds each card to one film
+  and names the two left out, with why; a film's own words must still be true before it goes on.
 - **`sw.js`**: `SHELL_ASSETS` is atomic (`cache.addAll`), so a precached file missing at the origin stops the
   worker installing everywhere; `/data/` and `/reports/` (the report picture keeps one name, M-26) are network-first; `/badge` and same-origin `/v1/` pass through (`/v1/signup/*` pages carry a token: audit M-2, 2026-11-23); every `no-cache` upload in
   the Makefile must be network-first (`tests/test_sw_no_cache_prefixes.py`).

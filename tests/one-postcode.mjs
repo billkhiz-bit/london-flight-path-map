@@ -29,12 +29,12 @@ import { stubLiveApi } from './stub-live-api.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8951;
 const TYPES = { '.html': 'text/html', '.mjs': 'application/javascript', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.mp4': 'video/mp4', '.csv': 'text/csv', '.svg': 'image/svg+xml', '.png': 'image/png' };
-// As home-deploy uploads them: the page at /, its film and still under /one-postcode/. With ranges, as CloudFront answers.
+// As home-deploy uploads them: the page at /, its film and still under /one-postcode/, the short films' posters under /films/. With ranges, as CloudFront answers.
 let line = 'good'; // 'slow': 50 KB a tenth of a second. 'cut': 200 KB, then the line is lost. 'dead': never an answer.
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/home/index.html';
-  else if (p.startsWith('/one-postcode/') || p.startsWith('/reports/')) p = `/home${p}`;
+  else if (p.startsWith('/one-postcode/') || p.startsWith('/reports/') || p.startsWith('/films/')) p = `/home${p}`;
   try {
     const buf = await readFile(join(ROOT, p));
     const head = { 'Content-Type': TYPES[extname(p)] || 'application/octet-stream', 'Accept-Ranges': 'bytes' };
@@ -674,6 +674,61 @@ for (const [width, height] of [[1366, 900], [1024, 768], [932, 430], [844, 390],
   await page.addStyleTag({ content: SPACING });
   const spaced = await all();
   ok(!spaced.some(bad), `${width}x${height}: nothing over anything else under WCAG 1.4.12's text spacing`, JSON.stringify(spaced.filter(bad)));
+  await ctx.close();
+}
+
+console.log('The short films');
+{
+  // The shelf below Beyond one street (Bill's pick, 2026-12-19; layout B of Stitch's three, 2026-12-22). What each card says
+  // is tests/test_film_shelf.py; here, what a browser draws and asks for, and what a press counts as.
+  for (const [width, height, across] of [[1366, 900, 3], [900, 700, 3], [844, 390, 3], [560, 800, 3], [390, 844, 1], [320, 568, 1]]) {
+    const { ctx, page, errors } = await visit({ width, height, motion: 'reduce' });
+    const asked = [];
+    page.on('request', (r) => { if (!r.url().startsWith(`http://127.0.0.1:${PORT}/`)) asked.push(r.url()); });
+    await page.locator('#films').scrollIntoViewIfNeeded();
+    await page.waitForFunction(() => { const all = [...document.querySelectorAll('#films img')]; return all.length === 3 && all.every((i) => i.complete && i.naturalWidth === 480); }, null, { timeout: 10000 }).catch(() => {});
+    const read = () => page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const inside = (a, b) => a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+      const cards = [...document.querySelectorAll('#films .film-list a')];
+      const wrong = [];
+      for (const a of cards) {
+        const [pic, time, tag, title] = ['img', '.film-time', '.film-tag', '.film-title'].map((q) => box(a.querySelector(q)));
+        const name = a.dataset.short;
+        if (a.querySelector('img').naturalWidth !== 480) wrong.push(`${name}: no poster`);
+        if (Math.abs(pic.width / pic.height - 1) > 0.02) wrong.push(`${name}: poster stretched`);
+        if (!inside(time, pic)) wrong.push(`${name}: its length leaves the poster`);
+        if (![pic, tag, title].every((r) => inside(r, box(a)))) wrong.push(`${name}: something leaves its card`);
+        if (a.querySelector('.film-title').scrollWidth > a.querySelector('.film-title').clientWidth + 1 && getComputedStyle(a.querySelector('.film-title')).display !== 'inline') wrong.push(`${name}: a title is cut`);
+        if (tag.bottom > title.top + 0.5) wrong.push(`${name}: its topic lies on its title`);
+      }
+      const tops = new Set(cards.map((a) => Math.round(box(a).top)));
+      const head = box(document.getElementById('films-h'));
+      return { cards: cards.length, across: tops.size === 1 ? cards.length : 1, beside: head.right <= box(cards[0]).left, wrong, page: document.documentElement.scrollWidth - innerWidth };
+    });
+    const seen = await read();
+    ok(seen.cards === 3 && seen.across === across && seen.beside === (width >= 900) && !seen.wrong.length && seen.page <= 0,
+      `${width}x${height}: three pictures, ${across === 3 ? 'side by side' : 'in rows'}, each with its length and words`, JSON.stringify(seen));
+    await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}' });
+    const spaced = await read();
+    ok(!spaced.wrong.length && spaced.page <= 0, `${width}x${height}: the same under WCAG 1.4.12's text spacing`, JSON.stringify(spaced));
+    ok(!asked.some((u) => /youtu|ytimg|googlevideo/.test(u)) && errors.length === 0, `${width}x${height}: nothing is asked of YouTube before a press`, JSON.stringify([asked, errors]));
+    await ctx.close();
+  }
+  const { ctx, page } = await visit({ motion: 'reduce' });
+  await page.evaluate(() => {
+    window.__gc = [];
+    window.goatcounter = Object.assign(window.goatcounter || {}, { count: (v) => window.__gc.push(v.path) });
+    document.addEventListener('click', (e) => e.preventDefault(), true); // counted, and the page stays
+  });
+  for (const press of ['[data-short="runways"]', '[data-short="runways"]', '[data-short="noise-map"]', '[data-short="clay"]', '.pill']) await page.locator(`#films ${press}`).click();
+  await page.waitForFunction(() => window.__gc.length >= 5, null, { timeout: 5000 }).catch(() => {});
+  const counted = await page.evaluate(() => window.__gc);
+  ok(JSON.stringify([...counted].sort()) === JSON.stringify(['event/front-engaged', 'event/front-film-clay', 'event/front-film-noise-map', 'event/front-film-runways', 'event/home-youtube']),
+    'each film counts once, by its name; the channel counts as the footer\'s does', JSON.stringify(counted));
+  await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark', reducedMotion: 'reduce' });
+  const badge = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.film-time')); return [c.color, c.backgroundColor]; });
+  ok(JSON.stringify(badge) === JSON.stringify(['rgb(255, 255, 255)', 'rgb(20, 20, 20)']), 'in a contrast theme a film\'s length keeps its own colours on the picture', JSON.stringify(badge));
   await ctx.close();
 }
 

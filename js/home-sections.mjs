@@ -472,8 +472,15 @@ function whenNear(node, run) {
   io.observe(node);
 }
 
+/** The short films (2026-12-22): which one was opened, by the shelf's own name for it. They open YouTube, so nothing plays
+ *  here; the channel's own link beside them is counted by js/count.mjs, like the footer's. */
+function countFilms() {
+  document.querySelectorAll('.film-list a[data-short]').forEach((a) => a.addEventListener('click', () => countWay(`film-${a.dataset.short}`)));
+}
+
 function init() {
   bindApart();
+  countFilms();
   // A plain visit has asked for the example already (the map's answer opens on it), so this costs nothing new; a deep
   // link has not, so the section asks only when it comes near the screen.
   whenNear(document.getElementById('walkthrough'), fillExample);

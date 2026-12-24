@@ -27,7 +27,9 @@ from .test_public_wording import ROOT, published_modules, published_pages
 
 # Every page that carries the link, and how many times. A new placement goes here WITH its reason.
 DECLARED = {
-    'home/index.html': 1,  # the footer, beside LinkedIn (the Organization's sameAs is held separately below)
+    # The footer, beside LinkedIn (the Organization's sameAs is held separately below), and "All on YouTube" beside the
+    # short films (2026-12-22). Both count as `home-youtube`; the films themselves as `front-film-<which>`.
+    'home/index.html': 2,
     'index.html': 2,  # the full map's desktop footer and its phone sheet's footer: the two link the same places
     'about/index.html': 1,  # "Get in touch", beside the LinkedIn page
 }

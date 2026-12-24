@@ -820,7 +820,7 @@
         .tabs [role="tab"][aria-selected="true"] {
           forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
         form.check button, .news-row button, .apart-foot button { border: 1px solid ButtonText; }
-        .ap-key::before, .apart-labels li::before { forced-color-adjust: none; } /* it lies on the picture, which keeps its own colours */
+        .ap-key::before, .apart-labels li::before, .film-time { forced-color-adjust: none; } /* it lies on the picture, which keeps its own colours */
         /* The opened figure is said by its sign and its card's edge; the map of areas that fit keeps its two colours. */
         .way-fit svg { forced-color-adjust: none; }
         /* The bars against California (audit M-11, 2026-11-27): fill and track were both Canvas, so the bar vanished. The
@@ -835,6 +835,29 @@
         .pc-opt[aria-selected='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
         .pc-opt[aria-selected='true'] small, .pc-opt[aria-selected='true'] mark { color: HighlightText; }
       }
+
+      /* SHORT FILMS (Bill's pick of a shelf, 2026-12-19; layout B of Stitch's three, 2026-12-22): the heading beside three
+         pictures, so the band stays low. Rows on a phone, three across from 560 px, the heading beside them from 900 px.
+         Links out, never a player: an embed sets YouTube's cookies (tests/test_youtube_channel_link.py). */
+      .films { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 48px; align-items: center; }
+      .films .pill { margin-top: 24px; }
+      .film-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
+      .film-list a { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; border-radius: 14px; color: var(--dark); text-decoration: none; }
+      .film-pic { position: relative; grid-row: 1 / 3; align-self: center; } /* never stretched past its poster, or the length drops off it */
+      .film-pic img { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
+      .film-time { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 7px; border-radius: 999px; background: var(--dark); color: #fff; font: 500 12px/1.4 var(--font-body); }
+      .film-time::before { content: ''; border: solid transparent; border-width: 4px 0 4px 7px; border-left-color: #fff; } /* drawn: the play sign is an emoji on some phones */
+      .film-tag { align-self: end; font-size: 14px; line-height: 1.4; color: var(--mid); }
+      .film-title { font: 600 17px/1.3 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+      .film-list a:hover .film-title { text-decoration: underline; text-underline-offset: 3px; }
+      @media (min-width: 560px) {
+        .film-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+        .film-list a { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; }
+        .film-pic { grid-row: auto; margin-bottom: 8px; }
+        .film-time { left: 8px; bottom: 8px; gap: 6px; padding: 3px 10px 3px 9px; font-size: 13px; }
+        .film-tag { align-self: start; }
+      }
+      @media (min-width: 900px) { .films { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 
       /* The dark band, written by scripts/build_planes_pages.py (Heathrow's consultation while it is open, the planes
          pages after). On #141414: headings #fff, words #d9d7d0, the eyebrow #b9b6ae (9:1), the orange pill's ink 6.8:1. */
@@ -1226,6 +1249,40 @@
             <p>Built by Bilal Khizar, so you can make a more informed decision when choosing where to live.</p>
             <a href="/about/#why">Our story &rarr;</a>
           </div>
+        </div>
+      </section>
+
+      <!-- SHORT FILMS (2026-12-22). Three of the channel's Shorts, each title the film's own on YouTube and each length read
+           from it. The one figure here, 508,000, is the CAA's for 2025 (ERCD Report 2601, Table 12: 508.1 thousand people
+           inside 55 dB Lden), so its line names the source and the year. The pictures are drawn for this page, in its own
+           colours (scripts/render_film_posters.mjs): the films' covers read as another website here. A changed one, once
+           live, is a new folder, v2. LEFT OUT: the night flights film (the DfT withdrew the report behind two of its
+           figures on 17 Dec 2026) and the third runway film (its first line says the consultation closes on 22 December).
+           Counted by name, `front-film-<data-short>` (js/home-sections.mjs). tests/test_film_shelf.py. -->
+      <section class="band" id="films" aria-labelledby="films-h">
+        <div class="wrap films">
+          <div>
+            <p class="eyebrow">Short films</p>
+            <h2 id="films-h">Planes, noise and clay, in under a minute each.</h2>
+            <a class="pill dark" href="https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ">All on YouTube <i aria-hidden="true"></i></a>
+          </div>
+          <ul class="film-list">
+            <li><a href="https://www.youtube.com/shorts/9IJ9PDAZ5kM" data-short="noise-map">
+              <span class="film-pic"><img src="/films/v1/9IJ9PDAZ5kM.webp" width="480" height="480" loading="lazy" decoding="async" alt="" /><span class="film-time">32 sec</span></span>
+              <span class="film-tag">Noise map, CAA 2025</span>
+              <span class="film-title">508,000 people live inside Heathrow&rsquo;s newest noise line. Check your street</span>
+            </a></li>
+            <li><a href="https://www.youtube.com/shorts/PEEYjj1kbsk" data-short="runways">
+              <span class="film-pic"><img src="/films/v1/PEEYjj1kbsk.webp" width="480" height="480" loading="lazy" decoding="async" alt="" /><span class="film-time">33 sec</span></span>
+              <span class="film-tag">Heathrow&rsquo;s runways</span>
+              <span class="film-title">Why Heathrow&rsquo;s planes over your street stop at 3pm</span>
+            </a></li>
+            <li><a href="https://www.youtube.com/shorts/YbIACtK644s" data-short="clay">
+              <span class="film-pic"><img src="/films/v1/YbIACtK644s.webp" width="480" height="480" loading="lazy" decoding="async" alt="" /><span class="film-time">50 sec</span></span>
+              <span class="film-tag">London clay</span>
+              <span class="film-title">How to tell if the cracks in your walls are subsidence</span>
+            </a></li>
+          </ul>
         </div>
       </section>
 

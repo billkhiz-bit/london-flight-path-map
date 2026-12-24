@@ -83,6 +83,9 @@ home/reports/sample-street-report-kew-top.webp|reports/sample-street-report-kew-
 home/reports/sample-area-summary-norwich.pdf|reports/sample-area-summary-norwich.pdf
 home/one-postcode/v2/loop.mp4|one-postcode/v2/loop.mp4
 home/one-postcode/v2/still.webp|one-postcode/v2/still.webp
+home/films/v1/9IJ9PDAZ5kM.webp|films/v1/9IJ9PDAZ5kM.webp
+home/films/v1/PEEYjj1kbsk.webp|films/v1/PEEYjj1kbsk.webp
+home/films/v1/YbIACtK644s.webp|films/v1/YbIACtK644s.webp
 '
 # The five before the last two since 2026-11-12 (audit I-11): pwa-deploy's service worker and manifest, and home-deploy's sample
 # reports and the front page's picture of one, were uploaded and never compared, so a deploy that skipped pwa-deploy,

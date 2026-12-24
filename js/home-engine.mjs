@@ -63,7 +63,7 @@ const isMapCity = (k) => Object.hasOwn(CITY_NAME, k);
 // judged without one. So the front page counts `front-engaged` ONCE per page view, at the first
 // action a visitor takes, and each way in once (`front-search`, `front-example`, `front-city`,
 // `front-map`, and since 2026-11-04 `front-place-pick`, `front-fold-<which>`, `front-full-map`, and since 2026-12-10
-// `front-apart-play` and `front-apart-<layer>`: each the NAME of a control, never a postcode or anything typed): engaged views over views of / is the measure. Only a person's
+// `front-apart-play` and `front-apart-<layer>`, and since 2026-12-22 `front-film-<which>`: each the NAME of a control, never a postcode or anything typed): engaged views over views of / is the measure. Only a person's
 // actions count; a deep link runs search() at boot and is never engagement, so the calls sit
 // on the controls, not in search(). Like every page count, no cookie and no identifier
 // (privacy s2c). A way is recorded only once GoatCounter has taken it, and analytics must

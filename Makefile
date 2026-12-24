@@ -869,6 +869,10 @@ home-deploy: booking-link-check
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync home/one-postcode/ s3://$(S3_BUCKET)/one-postcode/  \
 		--exclude "*" --include "*.webp"  \
 		--content-type "image/webp" --cache-control "public,max-age=31536000,immutable" --region $(AWS_REGION)
+	# The short films' posters (2026-12-22), before the page too and cached the same way: a changed one is a new folder, v2.
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync home/films/ s3://$(S3_BUCKET)/films/  \
+		--exclude "*" --include "*.webp"  \
+		--content-type "image/webp" --cache-control "public,max-age=31536000,immutable" --region $(AWS_REGION)
 	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp home/index.html \
 		s3://$(S3_BUCKET)/index.html \
 		--content-type "text/html" --cache-control "no-cache" --region $(AWS_REGION)

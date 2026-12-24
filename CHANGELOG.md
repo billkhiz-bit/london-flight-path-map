@@ -1,7 +1,13 @@
 # Changelog
 
-## 2026-12-24 - The FAA's December procedures
+## 2026-12-24 - Short films on the front page, and the December flight procedures
 
+- **Three short films on the front page**: Heathrow's newest noise line, why its planes swap runways at 3pm, and how to
+  tell whether cracks in a wall are subsidence, each under a minute. They are links to YouTube, so nothing plays on our
+  page and YouTube sets no cookies there.
+- **Flight routes from the UK AIP's 24 December cycle** (AIRAC 2026-12-24): no route or procedure moved. One Cardiff
+  approach chart was reissued under a new number, so its link changed; the glide angle read from it is the same. The
+  sample street report was made again, since its reference names the cycle.
 - **US flight procedures, cycle 2613**: New York's and the Bay Area's flight paths now come from the FAA's cycle 2613
   (effective 24 December 2026). One route changed at the seven airports: San Francisco's SAHEY4 departure is replaced by
   SAHEY5, drawn as two lines where there were three. No score moved; the credit line names the new cycle on the API, the
