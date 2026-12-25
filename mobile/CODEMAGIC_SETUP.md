@@ -146,6 +146,10 @@ The `app-store-connect fetch-signing-files --create` script step will auto-creat
 4. Output: `.ipa` artefact downloadable from the build page, automatically uploaded to TestFlight if publishing succeeds
 5. From TestFlight, install on your iPhone for smoke testing before submitting for App Store review
 
+**No iPhone to hand?** Start a build with the workflow **Underflight in a simulator (never uploads)** instead of
+**Underflight iOS**, on the branch or commit to look at. It opens the app in two iPhone simulators and leaves the pictures
+in the build's artefacts. It holds none of Apple's keys and publishes nothing.
+
 ---
 
 ## 6. Known gotchas (from the 12-iteration debug session)

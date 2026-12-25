@@ -175,3 +175,20 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
   the version people can download now. It is changed when the new version is released, not while it is prepared.
 - Apple had two agreements waiting, the second shown only after the first was accepted. While the first stood unaccepted
   the API key was refused everything (403, "A required agreement is missing or has expired").
+
+## Seeing the app launch without a phone: the simulator check (2026-12-25)
+
+- Build 23 was at Apple and nobody could say it opened: nothing on Windows runs an iPhone app, and the wrong Xcode builds
+  one that does not launch (above). `codemagic.yaml`'s second workflow, `ios-simulator-check`, builds the same app for the
+  simulator on Codemagic's Mac and opens it. Started by hand on a branch; Bill's yes each time, for the free minutes.
+- **It cannot upload**: no `asc` group (so none of Apple's keys), no signing, no publishing. **It is the app we ship**: its
+  steps up to the build ARE the release's, by YAML alias. `tests/test_ios_build_settings.py` holds both, red on five faults
+  (the key group added, publishing added, another Xcode, a step dropped, a step retyped).
+- `mobile/simulator/check.sh` fails if the app is not running after it opened, after it opened again, or left a crash
+  report naming it. `simctl` cannot tap, so `add-press.mjs` puts one press (a search, Rankings, Score where I am) into a
+  COPY of the built app; the first two openings use the app untouched. The rest is READ FROM THE PICTURES, by a person:
+  that the page drew, the answer, iOS's own location box and our words in it. A blank page would pass the script.
+- **What it cannot say**: anything about iOS 27 (Codemagic's Xcode 26.6 machine has iOS 26.5 simulators only, and its
+  Xcode 27 machine would build a different app), or a real phone's camera cut-out, signal, location accuracy or touch.
+- Try such a script on this PC first: a stand-in `xcrun` on the PATH (its "app" a live process, a dead one, a crash report
+  written) ran every line of `check.sh` in seconds, and the three presses ran in Playwright's WebKit on the app's bundle.
