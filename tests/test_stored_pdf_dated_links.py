@@ -12,7 +12,9 @@ HAVE_YOUR_SAY's dated links, on the UTC day, as haveYourSay() reads it. Red mean
 """
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 import sys
 import unicodedata
 from datetime import UTC, datetime
@@ -35,10 +37,20 @@ def registry_block(source: str) -> str:
     return block.group(1)
 
 
-def dated_links(source: str) -> list[tuple[str, str]]:
-    """[(link text, its last open day)] for every HAVE_YOUR_SAY entry that carries an `until`."""
-    found = re.findall(r"""text: (['"])(.+?)\1, href: '[^']+', until: '(\d{4}-\d{2}-\d{2})'""", registry_block(source))
-    return [(text, until) for _, text, until in found]
+def dated_links(module: Path = REGISTRY) -> list[tuple[str, str]]:
+    """[(link text, its last open day)] for every HAVE_YOUR_SAY entry that carries an `until`, as the MODULE holds it.
+
+    node imports the module and prints the registry as JSON (audit M-3, 2026-12-17): read off the source by a pattern,
+    an escaped character (`'Heathrow\\'s ...'`, a `\\u2019`) kept its backslash, which no PDF prints, so the gate
+    would have passed on a PDF still printing the link. Read the holder, never its spelling.
+    """
+    script = ('const { HAVE_YOUR_SAY } = await import(process.argv[1]);'
+              'process.stdout.write(JSON.stringify(HAVE_YOUR_SAY));')
+    out = subprocess.run(  # noqa: S603 - node with our own fixed script
+        ['node', '--input-type=module', '-e', script, module.resolve().as_uri()],  # noqa: S607 - node from PATH, as preflight runs it
+        cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True,
+    ).stdout
+    return [(e['text'], e['until']) for entries in json.loads(out).values() for e in entries if 'until' in e]
 
 
 def stale_lines(links: list[tuple[str, str]], text: str, today: str) -> list[str]:
@@ -68,18 +80,29 @@ def utc_today() -> str:
 def test_every_dated_entry_is_read():
     """A dated entry the pattern misses would make the gate below pass by reading nothing (a check that cannot fail)."""
     block = registry_block(REGISTRY.read_text(encoding='utf-8'))
-    assert len(dated_links(REGISTRY.read_text(encoding='utf-8'))) == block.count('until:'), (
-        'an entry carries `until:` that dated_links() cannot read: widen its pattern, never drop the entry from it')
+    assert len(dated_links()) == block.count('until:'), (
+        'an entry carries `until:` that dated_links() did not return: every dated entry must reach the gate')
 
 
-def test_the_parser_on_both_quote_styles():
-    src = ("export const HAVE_YOUR_SAY = {\n  LHR: [\n"
-           "    { text: \"Heathrow's consultation, open until 22 December\", href: 'https://example.org/a', until: '2026-12-22' },\n"
-           "    { text: 'a plain link', href: 'https://example.org/b' },\n"
-           "    { text: 'Another, open until 3 March', href: 'https://example.org/c', until: '2027-03-03' },\n"
-           "  ],\n};\n")
-    assert dated_links(src) == [("Heathrow's consultation, open until 22 December", '2026-12-22'),
-                                ('Another, open until 3 March', '2027-03-03')]
+def test_the_registry_is_read_as_its_values_however_it_is_spelt(tmp_path):
+    """Both quote styles and both escapes come out as the text a PDF prints (M-3): `\\'` and `\\u2019` were kept with
+    their backslash, so a PDF printing the link passed."""
+    module = tmp_path / 'registry.mjs'
+    module.write_text(
+        "export const HAVE_YOUR_SAY = {\n  LHR: [\n"
+        "    { text: \"Heathrow's consultation, open until 22 December\", href: 'https://example.org/a', until: '2026-12-22' },\n"
+        "    { text: 'a plain link', href: 'https://example.org/b' },\n"
+        "    { text: 'Heathrow\\'s second, open until 5 January', href: 'https://example.org/c', until: '2027-01-05' },\n"
+        "  ],\n  LCY: [\n"
+        "    { text: 'London City\\u2019s, open until 3 March', href: 'https://example.org/d', until: '2027-03-03' },\n"
+        "  ],\n};\n", encoding='utf-8')
+    links = dated_links(module)
+    assert links == [("Heathrow's consultation, open until 22 December", '2026-12-22'),
+                     ("Heathrow's second, open until 5 January", '2027-01-05'),
+                     ('London City\u2019s, open until 3 March', '2027-03-03')]
+    printed = "Have your say Heathrow's second, open until 5 January and London City's, open until 3 March"
+    assert stale_lines(links, printed, '2027-03-04') == ["Heathrow's second, open until 5 January",
+                                                         'London City\u2019s, open until 3 March']
 
 
 # ----------------------------------------------------------------- the rule
@@ -127,7 +150,6 @@ def test_a_pdf_without_the_link_is_fine():
 @pytest.mark.parametrize('path', published_pdfs())
 def test_no_published_pdf_prints_an_expired_link(path):
     pytest.importorskip('pypdf', reason='pypdf reads the PDFs (in ci.yml\'s pip line)')
-    links = dated_links(REGISTRY.read_text(encoding='utf-8'))
-    stale = stale_lines(links, pdf_text(path), utc_today())
+    stale = stale_lines(dated_links(), pdf_text(path), utc_today())
     assert not stale, (f'{path} still prints {stale}, closed since its `until`: regenerate it '
                        '(address_noise_report.mjs --sample), then build_report_still.py --write, then home-deploy')

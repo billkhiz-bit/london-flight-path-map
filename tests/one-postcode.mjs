@@ -532,6 +532,18 @@ for (const [width, height] of [[1366, 900], [390, 844]]) {
 
 console.log('Words that can be read');
 {
+  // The labels are a list to every reader: WebKit drops a list's role under list-style: none and its items' under
+  // display: contents, so the roles are said outright, by the script (html-validate refuses them in the markup).
+  const { ctx, page } = await visit({ motion: 'reduce' });
+  await page.locator('#apart').scrollIntoViewIfNeeded();
+  const roles = await page.evaluate(() => {
+    const list = document.querySelector('#apart .apart-labels');
+    return { list: list?.getAttribute('role'), items: [...(list?.children || [])].map((li) => li.getAttribute('role')) };
+  });
+  ok(roles.list === 'list' && roles.items.length === 5 && roles.items.every((r) => r === 'listitem'), 'the labels say they are a list of five, whatever the browser', JSON.stringify(roles));
+  await ctx.close();
+}
+{
   // The darkest the page's own picture gets behind each label, with the text hidden: the model's shadow falls behind one.
   const lum = (c) => { const [r, g, b] = c.map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   for (const [width, height] of [[1366, 900], [844, 390], [390, 844]]) {

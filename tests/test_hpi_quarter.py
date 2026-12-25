@@ -204,3 +204,91 @@ def test_the_lambdas_previous_table_is_its_quarters_hpi():
         assert sorted(held[city]) == sorted(bhp.CITY_LADS[city]), city
         assert abs(held[city][name]["avgPrice"] - hpi[code]["price"]) <= bhp.PRICE_TOLERANCE, (city, name)
         assert abs(held[city][name]["trend"] - hpi[code]["trend"]) <= bhp.TREND_TOLERANCE, (city, name)
+
+
+# ----------------------------------------------------------------- a non-finite figure (audit M-4, 2026-12-17)
+
+NAN = float("nan")
+
+
+def nan_month(hpi):
+    """The same month with every figure NaN: float() reads "NaN" from a cell without complaint."""
+    return {code: {**row, "price": NAN, "trend": NAN} for code, row in hpi.items()}
+
+
+def test_a_nan_month_is_red_not_agreeing(capsys):
+    """`abs(NaN - x) > tol` is False, so a month of NaNs read as agreeing with the table."""
+    nan_load = lambda v: nan_month(SEPTEMBER) if v == "2026-09-01" else JUNE  # noqa: E731
+    # Every city's boroughs, not London's alone.
+    assert bhp.check_quarter(lambda_text(), "October 2026", load=nan_load, cpih=ons) == BOROUGHS
+    assert "FAIL" in capsys.readouterr().out
+
+
+def test_the_registry_check_is_red_on_a_nan_month(capsys):
+    hpi = nan_month(hpi_for(0))
+    assert bhp.check("london", hpi, "2026-10-01") >= len(LONDON)
+
+
+@pytest.mark.parametrize("city, name", [("london", "Hounslow"), ("teesside", "Hartlepool")])
+@pytest.mark.parametrize("field", ["price", "trend"])
+def test_write_previous_writes_no_nan(tmp_path, city, name, field):
+    path = tmp_path / "app.py"
+    stale = lambda_text(table=table_from(JUNE))
+    path.write_text(stale, encoding="utf-8")
+    code = bhp.CITY_LADS[city][name]
+    one_nan = {**SEPTEMBER, code: {**SEPTEMBER[code], field: NAN}}
+    assert bhp.write_previous(path, load=lambda v: one_nan) == 1
+    assert path.read_text(encoding="utf-8") == stale
+
+
+@pytest.mark.parametrize("cell", ["NaN", "inf", "-Infinity"])
+def test_load_hpi_refuses_a_non_finite_cell(tmp_path, monkeypatch, cell):
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    bhp.cache_path("2026-09-01").write_text(
+        "Date,Region_Name,Area_Code,Average_Price,Annual_Change\n"
+        "2026-09-01,Hounslow,E09000018,512345,1.2\n"
+        f"2026-09-01,Camden,E09000007,{cell},0.4\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit, match="not a figure"):
+        bhp.load_hpi("2026-09-01")
+
+
+class _Reply:
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def read(self, n=-1):
+        return self.body if n < 0 else self.body[:n]
+
+
+def test_fetch_caches_nothing_that_is_not_the_file(tmp_path, monkeypatch):
+    """A 200 with a page in place of the CSV was cached and read as the month from then on."""
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    page = b"<!doctype html><title>Service unavailable</title>"
+    with pytest.raises(SystemExit, match="did not send the HPI"):
+        bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(page))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_fetch_caches_the_file_with_or_without_its_bom(tmp_path, monkeypatch):
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    body = bhp.HPI_HEADER + b",Annual_Change\n2026-09-01,Hounslow,E09000018,512345,1.2\n"
+    for vintage, sent in (("2026-08-01", body), ("2026-09-01", b"\xef\xbb\xbf" + body)):
+        path = bhp.fetch(vintage, opener=lambda url, timeout, sent=sent: _Reply(sent))
+        assert path.read_bytes() == sent
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["hpi-average-prices-2026-08.csv", "hpi-average-prices-2026-09.csv"]
+
+
+def test_fetch_refuses_a_body_past_its_ceiling(tmp_path, monkeypatch):
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(bhp, "MAX_HPI_BYTES", 64)
+    with pytest.raises(SystemExit, match="more than"):
+        bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(bhp.HPI_HEADER + b"," * 100))
+    assert list(tmp_path.iterdir()) == []

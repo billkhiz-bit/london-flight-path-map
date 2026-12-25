@@ -196,7 +196,9 @@ Or just describe what you need, I have full context of this project.
   calendar quarter, `PREVIOUS_VINTAGE` to the old one, a `CPIH_12M_PCT` entry for the new key, then `--write-previous`
   (`PREVIOUS_PRICE_TREND`, EVERY sterling city's previous table, from HPI for the old quarter's LAST month, never a copy
   of the current tables); `check_quarter` reds on any step missed or any city's table left behind (2026-12-16, first used
-  for 2026-Q4; `tests/test_hpi_quarter.py`).
+  for 2026-Q4; `tests/test_hpi_quarter.py`). A figure that is not finite
+  stops the load (`float()` takes "NaN", and every comparison with NaN is false), a check reads `not (diff <= tol)`, and a
+  download is capped, its header checked and written whole (audit M-4, 2026-12-17).
 - **Every UK city compares with the previous quarter** (2026-12-18; London alone until then): a set from `previous_dataset()`
   is a `PreviousVintage`, and a pool built around one takes EVERY city at its own previous figures (`pool_slices`, the one
   rule the band, growth extremes and yardsticks read), or London's previous score is anchored on other cities' current
@@ -337,7 +339,15 @@ Or just describe what you need, I have full context of this project.
   folds the strip (`.strip-folded`); its button opens the whole map (`.map-open`: the answer set aside, `#answer-back`, Escape
   in the CAPTURE phase or the close's own listener takes the key and the answer). Sideways, tablets and desktop matched
   master box for box when built (a one-off measure); the test holds that none of D's controls show there.
+  Only a NEW answer (`answerKey()`: a postcode's search token, a place's city and name, a message's words) ends the whole
+  map, unfolds the strip and opens the card at its top; a redraw (data landing late) does none of it, and the close resets
+  the card's scroll BEFORE hiding it (a hidden box keeps its offset). A close from the keyboard focuses the search box, a
+  tap moves nothing; Escape with Layers open closes Layers alone; turning the phone closes the city menu (audit I-2, M-1,
+  M-2, M-6, M-12, 2026-12-17). The picker's name is WHOLE, never an ellipsis: 13 px on two balanced lines, never clamped
+  (M-10, Bill's pick); a test of a cut name measures the text against the NAME's own box, not the picker's.
   `tests/phone-layout-d.mjs`, story in `docs/lessons/quality-gates.md`.
+- **The map's own movements honour reduced motion through `motionMs()`** (audit M-11, 2026-12-17): F-UX-11's CSS cannot
+  reach a D3 transition; every `svg.transition().duration()` reads it, and a new one must too.
 - **Air measured nearby is ONE pair of functions** (`nearestSensor` / `nearestMonitor` in `js/street_report.mjs`)
   for the front page, the full map's panel (dynamic import) and both reports: 5 km, never "none nearby", a stale sensor file hidden, credits linked.
   **`/v1/environment` carries them as `airMeasuredNearby`** (Bill's pick A, 2026-11-18): the Lambda reads the SITE'S OWN two files (cached 1 h, never a copy) and `build_air_nearby` mirrors the JS, from the point asked; `backend/tests/test_air_nearby.py` runs the JS in node on the same files and holds every rule to it. Its figures go out as the file holds them and `distanceKm` as the site shows it (`shown_km`), so a caller rounds ONCE (review 2026-11-19: 1.0451 km read "1.1 km" in the extension). A monitor that closed during its year is worded by both as the days its mean covers, "1 January to 4 November 2024" (`monitorPeriod()` / `air_period_words()`, audit M-8, 2026-11-20; Canterbury had read "in 2024").
@@ -478,7 +488,8 @@ Or just describe what you need, I have full context of this project.
   regenerate the sample with `address_noise_report.mjs --sample`, then `build_report_still.py --write`, then `home-deploy`.
   **Its DATED lines too** (2026-12-14): `tests/test_stored_pdf_dated_links.py` reds the day after a `HAVE_YOUR_SAY` `until`
   while any published PDF still prints that link, compared with ALL whitespace removed (pypdf reads "22 Decem ber") and
-  typography folded (ligatures, curly quotes, soft hyphens): a match a PDF's printing can defeat passes unseen.
+  typography folded (ligatures, curly quotes, soft hyphens): a match a PDF's printing can defeat passes unseen. It reads
+  `HAVE_YOUR_SAY` by importing it in node, as its VALUES (audit M-3, 2026-12-17: a regex kept `Heathrow\'s` as written).
 - **The street report is THREE FIXED PAGES, the answer first, drawn as the site draws it** (Bill's pick 2026-11-11 v2
   claude.ai/artifact/1GAXwXEyNJBxVJCtG1hx38, v3 claude.ai/artifact/PETRJg3HpWznos2MV8TLuL, built 2026-11-12): page 1 the headline
   (`answerLead()`), four cards, the key figures, the map and a details box (reference, how current, check link); page 2 the routes,
@@ -699,7 +710,8 @@ Or just describe what you need, I have full context of this project.
   box is a `postcodeBox`: real choices or nothing, because at 320 wide a hint would sit in the way of Send (`tests/place-box.mjs`, `tests/api-demo.mjs`).
 - **The front page arrives in place** (2026-11-04: phone layout shift 0.133 to 0.008): `.panel.is-loading` shows `.ans-skeleton`, the
   example's frame, until `endLoading()`; hidden tabs keep their room. Anything that fills in later keeps its place from the first
-  frame. Held in `tests/front-page.mjs`, on a phone with the example held back.
+  frame. Held in `tests/front-page.mjs`, on a phone with the example held back. A DEEP LINK keeps the frame until its
+  answer is drawn (`search(pc, { keepFrame: true })`; audit M-13, 2026-12-17: ending it first shifted a phone by 0.245).
   **Its head names every module it imports (`modulepreload`) and its three fonts, the fonts first; never a data file**
   (2026-11-24, Bill: "still takes a short while"): a throttled phone found the scripts in three rounds and asked for no data until
   0.93 s; with the hints the example filled 0.3 s sooner (1.44 to 1.14 s). Data preloads measured 0.4 s SLOWER (they starved d3);

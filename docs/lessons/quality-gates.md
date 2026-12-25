@@ -319,3 +319,28 @@ What the build taught:
 `tests/phone-layout-d.mjs` reaches each state on purpose at 320, 390 and 440 (and a first visit at 390), and holds D to
 upright phones; red on master and on five mutants. `city-switch.mjs` goes through the picker upright and the chips on its
 side (844x390 joined it, or no phone pressed a chip any more); the city chips stay the registry's one holder.
+
+#### What the weekly audit found in D three days later (2026-12-17)
+
+D had no single moment for "a NEW answer arrived". Its `MutationObserver` on the panel fired on every change of the
+panel's children, redraws included, so the council figures landing late closed the whole map under the visitor and
+dropped the focus to `<body>` (M-1); and the close cleared too little: `#tab-analysis` is hidden with `display: none`,
+which KEEPS a box's scroll offset, so after reading down and closing, the next answer came back 300 px down with its strip
+folded and the pin under the card (I-2, which predates D: D turned it into "no strip, pin hidden"). Both now key on the
+SUBJECT (`answerKey()`, the idea `keepPlace()` and `redrawForViewport()` already used), and the close resets the scroll
+before it hides the card, since a reset on a hidden box does nothing. A keyboard close (Enter on the x, or Escape) now
+focuses the search box, read at the press as the locate button's rule (`:focus-visible`, or the Escape path's own flag),
+and a tap moves nothing (M-6). Escape with Layers open on the whole map closed both, because the whole map's listener runs
+in the capture phase, first (M-2). Turning the phone with the city menu open left it open and hidden (M-12). The map's
+flights ran at 450 ms under reduced motion because F-UX-11's CSS cannot reach a D3 transition (M-11, `motionMs()`).
+"Back to the answer"'s ring stood 2 px outside the pill, in its own shadow over the routes (M-7: inside now, 3.6:1), and
+with WCAG text spacing at 320 a row's name ran into its verdict (M-8) and a score value off the card (M-9). The test
+measures TEXT extents through a Range for those two: the boxes stayed put while the text overflowed them, so a box
+measure passed on the defect. Each step was proven red on master's `index.html` through the test's `SKY_INDEX`.
+
+The picker cut seven of twelve city names at 320 (M-10; Bill picked two lines over short names or a wider picker). Its
+first check compared each name's text with the PICKER's box and failed only two cities on master: the ellipsis clips at
+the name's own box, and the picker's padding and chevron gave a cut name 24 px to spill into. Against the name's own box
+it failed exactly the audit's seven and two, and then every city on the branch, London too: a 13 px text box stands about
+1 px above a 1.15 line by the font's ascent. Up and down it now allows 3 px, where a clamped third line would be ~15 px
+out; left and right stay exact.

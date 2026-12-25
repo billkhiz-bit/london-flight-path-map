@@ -426,7 +426,10 @@ async function bootFromQuery() {
   await show(start);
   if (postcode) {
     const input = byId('pc');
-    if (input) { input.value = postcode; await search(postcode); }
+    // The answer's frame stays until the answer is drawn (load() ends it straight after, in the same frame), as for the
+    // example: dropped at the search's start, a phone drew the map under an empty panel and the answer then pushed it
+    // down the screen, one layout shift of 0.245 (audit M-13, 2026-12-17).
+    if (input) { input.value = postcode; await search(postcode, { keepFrame: true }); }
   } else if (borough) {
     selectBorough(borough);
   }
@@ -1486,7 +1489,8 @@ byId('ans-more')?.addEventListener('click', (ev) => {
 // but it is not the visitor's: it leaves the address alone, says nothing in the live region, counts as no
 // engagement (the counts sit on the controls), keeps the question if a lookup fails, and gives way to
 // anything the visitor has already done.
-async function search(raw, { example = false } = {}) {
+// `keepFrame`: the loading frame stays until the caller ends it, as the example's does (a deep link's postcode, below).
+async function search(raw, { example = false, keepFrame = false } = {}) {
   const text = raw.trim();
   if (!text) return;
   // The example gives way to anything the visitor has done, and must do so BEFORE it takes a number or clears a thing:
@@ -1495,7 +1499,7 @@ async function search(raw, { example = false } = {}) {
   if (example && acted) return;
   const seq = ++searchSeq;
   const stale = () => seq !== searchSeq || (example && acted);
-  if (!example) endLoading();
+  if (!example && !keepFrame) endLoading();
   const label = byId('ans-example');
   if (label) label.hidden = true;
   clearExampleTiles();

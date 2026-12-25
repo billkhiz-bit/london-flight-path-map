@@ -58,6 +58,7 @@ import argparse
 import ast
 import calendar
 import csv
+import math
 import re
 import sys
 import types
@@ -300,18 +301,47 @@ PRICE_TOLERANCE = 500.0
 TREND_TOLERANCE = 0.05
 
 
-def fetch(vintage: str) -> Path:
+# The file's first columns, as HM Land Registry has published them (a BOM before them or not), and a ceiling far above
+# its size (7.6 MB for October 2026, growing ~20 KB a month).
+HPI_HEADER = b"Date,Region_Name,Area_Code,Average_Price"
+MAX_HPI_BYTES = 64 * 1024 * 1024
+
+
+def fetch(vintage: str, opener=urllib.request.urlopen) -> Path:
     """Download the HPI average-prices file for `vintage` unless that vintage
-    is already cached. Returns the cache path."""
+    is already cached. Returns the cache path.
+
+    The body is checked BEFORE it is cached, and written whole or not at all (audit M-4, 2026-12-17): any 200 was kept,
+    so a page in place of the file, or one cut short, would have been read as that month from then on."""
     cache = cache_path(vintage)
     if cache.exists():
         return cache
     url = vintage_url(vintage)
     print(f"fetching {url} ...", file=sys.stderr)
+    with opener(url, timeout=300) as resp:
+        body = resp.read(MAX_HPI_BYTES + 1)
+    if len(body) > MAX_HPI_BYTES:
+        raise SystemExit(f"{url} sent more than {MAX_HPI_BYTES // 2**20} MB: not the HPI file. Nothing cached.")
+    if not body.removeprefix(b"\xef\xbb\xbf").startswith(HPI_HEADER):
+        raise SystemExit(f"{url} did not send the HPI average-prices CSV (it began {body[:40]!r}). Nothing cached.")
     cache.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=300) as resp:
-        cache.write_bytes(resp.read())
+    part = cache.with_name(cache.name + ".part")
+    part.write_bytes(body)
+    part.replace(cache)
     return cache
+
+
+def _figure(cell: str, column: str, area: str, vintage: str) -> float | None:
+    """A cell as a number, None when it is empty. A non-finite one ("NaN", "inf", both of which float() accepts) stops
+    the run (audit M-4, 2026-12-17): every comparison is False against NaN, so an all-NaN month read as agreeing, and
+    --write-previous would have written `nan` into the Lambda."""
+    if not cell:
+        return None
+    value = float(cell)
+    if not math.isfinite(value):
+        raise SystemExit(f"HPI {vintage[:7]}: {column} for {area} is {cell!r}, not a figure. "
+                         "Delete the cached file and re-run.")
+    return value
 
 
 def load_hpi(vintage: str) -> dict[str, dict]:
@@ -324,12 +354,13 @@ def load_hpi(vintage: str) -> dict[str, dict]:
         for row in csv.DictReader(fh):
             if row["Date"] != vintage:
                 continue
-            price = row["Average_Price"]
-            trend = row["Annual_Change"]
-            out[row["Area_Code"].strip()] = {
+            area = row["Area_Code"].strip()
+            price = _figure(row["Average_Price"], "Average_Price", area, vintage)
+            trend = _figure(row["Annual_Change"], "Annual_Change", area, vintage)
+            out[area] = {
                 "name": row["Region_Name"].strip(),
-                "price": float(price) if price else None,
-                "trend": round(float(trend), 1) if trend else None,
+                "price": price,
+                "trend": round(trend, 1) if trend is not None else None,
             }
     if not out:
         # Unreachable while the cache is keyed by vintage - the file named
@@ -570,8 +601,9 @@ def stale_previous(held: dict[str, dict], hpi: dict[str, dict], vintage: str) ->
                 continue
             if not row or row["price"] is None or row["trend"] is None:
                 stale.append(f"{city}/{name}: no HPI {vintage[:7]} row for {code}")
-            elif (abs(have["avgPrice"] - row["price"]) > PRICE_TOLERANCE
-                  or abs(have["trend"] - row["trend"]) > TREND_TOLERANCE):
+            # `not <=`: a NaN on either side fails, where `>` let it pass (audit M-4, 2026-12-17).
+            elif not (abs(have["avgPrice"] - row["price"]) <= PRICE_TOLERANCE
+                      and abs(have["trend"] - row["trend"]) <= TREND_TOLERANCE):
                 stale.append(f"{city}/{name}: table {have['avgPrice']:,} / {have['trend']}%, "
                              f"HPI {row['price']:,.0f} / {row['trend']}%")
     return stale
@@ -665,7 +697,9 @@ def write_previous(path: Path = SCORE_APP, load=None) -> int:
         lines.append(f"    {city!r}: {{")
         for name in sorted(lads):
             row = hpi.get(lads[name])
-            if not row or row["price"] is None or row["trend"] is None:
+            # A non-finite figure is no row: `nan` written into the Lambda would stop it importing (audit M-4, 2026-12-17).
+            if not row or row["price"] is None or row["trend"] is None or not (
+                    math.isfinite(row["price"]) and math.isfinite(row["trend"])):
                 missing.append(f"{city}/{name}")
                 continue
             # `+ 0.0` turns a -0.0 from round() into 0.0.
@@ -709,9 +743,10 @@ def check(city: str, hpi: dict[str, dict], vintage: str) -> int:
         if not row:
             missing.append(f"{name}: no HPI row for {code}")
             continue
-        if row["price"] is None or abs(bd["avgPrice"] - row["price"]) > PRICE_TOLERANCE:
+        # `not <=`: a NaN on either side fails, where `>` let it pass (audit M-4, 2026-12-17).
+        if row["price"] is None or not abs(bd["avgPrice"] - row["price"]) <= PRICE_TOLERANCE:
             price_bad.append(f"{name}: registry {bd['avgPrice']:,} vs HPI {row['price']:,.0f}")
-        if row["trend"] is None or abs(bd["trend"] - row["trend"]) > TREND_TOLERANCE:
+        if row["trend"] is None or not abs(bd["trend"] - row["trend"]) <= TREND_TOLERANCE:
             trend_bad.append(f"{name}: registry {bd['trend']}% vs HPI {row['trend']}%")
 
     total = len(held)
