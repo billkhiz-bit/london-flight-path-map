@@ -9,6 +9,10 @@ uploaded and not opened, and nothing here would have seen it: no test on this PC
 So two rules are held. Xcode is a named version, below 27 while Capacitor is below 8.5. And the step that raises the
 minimum iOS is RUN, the script as codemagic.yaml holds it, on projects written here (a check of its words alone would
 pass a `sed` that changes nothing).
+
+Since 2026-12-25 a second workflow opens the app in an iPhone simulator, the one place a launch can be seen without a
+phone. Two more rules: it holds none of Apple's keys, so it can upload nothing, and it builds the app by the release's
+own steps, or its pictures would be of another app.
 """
 import json
 import re
@@ -22,18 +26,20 @@ ROOT = Path(__file__).resolve().parents[1]
 STEP = 'Set the minimum iOS version to 15'
 SCENES_SINCE = (8, 5)
 SH = shutil.which('sh')
+RELEASE = 'ios-workflow'
+SIMULATOR = 'ios-simulator-check'
 
 
-def workflow() -> dict:
+def workflow(name: str = RELEASE) -> dict:
     try:
         import yaml
     except ImportError as err:  # pragma: no cover - ci.yml installs it
         raise unittest.SkipTest('pyyaml is not installed') from err
     config = yaml.safe_load((ROOT / 'codemagic.yaml').read_text(encoding='utf-8'))
-    flows = list(config['workflows'].values())
-    if len(flows) != 1:
-        raise AssertionError(f'expected one workflow, the iPhone app, found {len(flows)}')
-    return flows[0]
+    flows = config['workflows']
+    if set(flows) != {RELEASE, SIMULATOR}:
+        raise AssertionError(f'expected the release and the simulator check, found {sorted(flows)}')
+    return flows[name]
 
 
 def capacitor_ios() -> tuple[int, int]:
@@ -107,6 +113,36 @@ class MinimumIosTests(unittest.TestCase):
             run = subprocess.run([SH, 'step.sh'], cwd=tmp, capture_output=True, text=True,  # noqa: S603 - sh with our own script
                                  encoding='utf-8', timeout=60)
         self.assertNotEqual(run.returncode, 0)
+
+
+class SimulatorCheckTests(unittest.TestCase):
+    """The simulator's pictures are of the app we ship, and the run that takes them can send Apple nothing."""
+
+    def test_it_holds_no_key_and_publishes_nothing(self):
+        flow = workflow(SIMULATOR)
+        self.assertEqual(set(flow), {'name', 'instance_type', 'max_build_duration', 'environment', 'scripts', 'artifacts'})
+        self.assertEqual(set(flow['environment']), {'vars', 'node', 'xcode', 'cocoapods'}, 'no variable group, no signing')
+        self.assertEqual(set(flow['environment']['vars']), {'XCODE_SCHEME'})
+        for step in flow['scripts']:
+            self.assertNotRegex(step['script'], r'APP_STORE_CONNECT|app-store-connect|CERT_PRIVATE_KEY|altool|build-ipa',
+                                step['name'])
+
+    def test_it_builds_the_app_the_release_builds(self):
+        release, simulator = workflow(), workflow(SIMULATOR)
+        for tool in ('node', 'xcode', 'cocoapods'):
+            self.assertEqual(simulator['environment'][tool], release['environment'][tool], tool)
+        self.assertEqual(simulator['environment']['vars']['XCODE_SCHEME'], release['environment']['vars']['XCODE_SCHEME'])
+        # Every release step but its number, its signing and its build: a new one must be shared too, or named here.
+        own = {'Set bundle id + version', 'Fetch signing files via ASC API (reuses persisted cert)', 'Build .ipa'}
+        shared = [step for step in release['scripts'] if step['name'] not in own]
+        self.assertEqual(len(shared), len(release['scripts']) - len(own))
+        self.assertEqual(simulator['scripts'][:len(shared)], shared)
+        self.assertEqual(len(simulator['scripts']), len(shared) + 2, 'then its own build, and the pictures')
+
+    def test_the_button_presser_never_reaches_the_app_we_ship(self):
+        self.assertNotIn('simulator', (ROOT / 'mobile' / 'scripts' / 'copy-web.mjs').read_text(encoding='utf-8'))
+        for step in workflow()['scripts']:
+            self.assertNotIn('simulator', step['script'].lower(), step['name'])
 
 
 if __name__ == '__main__':

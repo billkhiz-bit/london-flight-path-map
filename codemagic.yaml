@@ -62,20 +62,24 @@ workflows:
         - $HOME/.npm
         - $HOME/Library/Caches/CocoaPods
     scripts:
-      - name: Install npm deps
+      - &npm_deps
+        name: Install npm deps
         script: |
           cd mobile
           npm ci
-      - name: Assemble web bundle
+      - &web_bundle
+        name: Assemble web bundle
         script: |
           cd mobile
           npm run build:web
-      - name: Add iOS platform (regenerated each build)
+      - &add_ios
+        name: Add iOS platform (regenerated each build)
         script: |
           cd mobile
           npx cap add ios || true
           npx cap sync ios
-      - name: Generate icons + splash from SVG sources
+      - &icons
+        name: Generate icons + splash from SVG sources
         # Must run AFTER `cap add ios` — capacitor-assets only writes to
         # platform directories that already exist on disk. Running this
         # step before `cap add ios` (the original ordering, in place
@@ -91,11 +95,13 @@ workflows:
           npm run build:assets
           # Sanity log: confirm iOS icon set was actually written.
           ls -la ios/App/App/Assets.xcassets/AppIcon.appiconset/ | head -20
-      - name: Pod install
+      - &pods
+        name: Pod install
         script: |
           cd mobile/ios/App
           pod install
-      - name: Set the minimum iOS version to 15
+      - &minimum_ios
+        name: Set the minimum iOS version to 15
         script: |
           # Capacitor 7 writes iOS 14.0 into the app's project and every pod's. Apple lists 15 as the lowest for
           # Xcode 26 and 27 alike, and Xcode 27 refuses less outright (build 22, 2026-12-24: exit 65, "14.0, but the
@@ -114,7 +120,8 @@ workflows:
           cd mobile/ios/App
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" App/Info.plist
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.0.$BUILD_NUMBER" App/Info.plist
-      - name: Limit to iPhone-only (avoids iPad screenshot requirement at submission)
+      - &iphone_only
+        name: Limit to iPhone-only (avoids iPad screenshot requirement at submission)
         script: |
           # Capacitor 7 generates a Universal target (TARGETED_DEVICE_FAMILY = "1,2")
           # which makes App Store Connect demand both iPhone AND iPad screenshots at
@@ -125,7 +132,8 @@ workflows:
           sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2"/TARGETED_DEVICE_FAMILY = "1"/g' App.xcodeproj/project.pbxproj
           echo "TARGETED_DEVICE_FAMILY values after edit:"
           grep TARGETED_DEVICE_FAMILY App.xcodeproj/project.pbxproj || true
-      - name: Inject location purpose strings (ITMS-90683)
+      - &location_words
+        name: Inject location purpose strings (ITMS-90683)
         script: |
           # @capacitor/geolocation links CLLocationManager symbols that reference
           # both when-in-use and always-authorisation APIs, so Apple's static
@@ -226,3 +234,45 @@ workflows:
         key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
         issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
+
+  # Opens the app in iPhone simulators and photographs it (2026-12-25), for the one thing no check on this PC can see:
+  # that the app LAUNCHES. Started by hand, on the branch or commit to be looked at. The steps up to the build are the
+  # release's own, by YAML alias, so the two cannot drift. It has no `asc` group, no signing and no publishing: it holds
+  # none of Apple's keys, so it can send Apple nothing. Held by tests/test_ios_build_settings.py.
+  # Its machine carries Xcode 26.6's simulators only (iOS 26.5): it says nothing about iOS 27.
+  ios-simulator-check:
+    name: Underflight in a simulator (never uploads)
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      vars:
+        XCODE_SCHEME: "App"
+      node: 20
+      xcode: "26.6"
+      cocoapods: default
+    scripts:
+      - *npm_deps
+      - *web_bundle
+      - *add_ios
+      - *icons
+      - *pods
+      - *minimum_ios
+      - *iphone_only
+      - *location_words
+      - name: Build for the simulator
+        script: |
+          set -e
+          mkdir -p /tmp/xcodebuild_logs
+          cd mobile/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme "$XCODE_SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO \
+            > /tmp/xcodebuild_logs/simulator.log 2>&1 || { tail -80 /tmp/xcodebuild_logs/simulator.log; exit 1; }
+          tail -3 /tmp/xcodebuild_logs/simulator.log
+      - name: Open it and take the pictures
+        script: |
+          bash mobile/simulator/check.sh \
+            mobile/ios/App/build/Build/Products/Release-iphonesimulator/App.app simulator-pictures
+    artifacts:
+      - simulator-pictures/*
+      - /tmp/xcodebuild_logs/*.log
