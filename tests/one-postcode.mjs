@@ -716,7 +716,12 @@ console.log('The short films');
       }
       const tops = new Set(cards.map((a) => Math.round(box(a).top)));
       const head = box(document.getElementById('films-h'));
-      return { cards: cards.length, across: tops.size === 1 ? cards.length : 1, beside: head.right <= box(cards[0]).left, wrong, page: document.documentElement.scrollWidth - innerWidth };
+      // The button: under the films, or, beside them, under the heading, the pair in the middle of the films' height.
+      const [pill, list, top] = ['.pill', '.film-list', '.eyebrow'].map((q) => box(document.querySelector(`#films ${q}`)));
+      const beside = head.right <= box(cards[0]).left;
+      if (beside ? pill.top < head.bottom || pill.right > list.left : pill.top < list.bottom) wrong.push('the button is out of its place');
+      if (beside && Math.abs((top.top + pill.bottom) - (list.top + list.bottom)) / 2 > 12) wrong.push('the heading and its button sit off centre');
+      return { cards: cards.length, across: tops.size === 1 ? cards.length : 1, beside, wrong, page: document.documentElement.scrollWidth - innerWidth };
     });
     const seen = await read();
     ok(seen.cards === 3 && seen.across === across && seen.beside === (width >= 900) && !seen.wrong.length && seen.page <= 0,

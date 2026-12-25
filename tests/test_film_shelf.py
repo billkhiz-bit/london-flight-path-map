@@ -47,9 +47,15 @@ def test_every_card_is_one_film_whole():
 
 
 def test_the_heading_is_true():
-    """ "in under a minute each"."""
-    assert 'in under a minute each.</h2>' in SHELF
+    """ "Under a minute each", and what a viewing cannot show: a film that joins is judged by those words too."""
+    assert '<p class="eyebrow">Short films, under a minute each</p>' in SHELF
+    assert '<h2 id="films-h">What a viewing won&rsquo;t tell you.</h2>' in SHELF
     assert all(int(c[5]) < 60 for c in CARDS)
+
+
+def test_the_films_come_before_the_button():
+    """In the markup, so a phone, a keyboard and a screen reader all meet the films first."""
+    assert SHELF.index('</ul>') < SHELF.index('class="pill dark"')
 
 
 def test_the_films_left_out_stay_out():

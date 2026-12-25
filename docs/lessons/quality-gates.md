@@ -344,3 +344,20 @@ the name's own box, and the picker's padding and chevron gave a cut name 24 px t
 it failed exactly the audit's seven and two, and then every city on the branch, London too: a 13 px text box stands about
 1 px above a 1.15 line by the font's ascent. Up and down it now allows 3 px, where a clamped third line would be ~15 px
 out; left and right stay exact.
+
+### A default colour that only Apple's system paints (2026-12-25)
+
+The first pictures from Apple's simulator showed the map's profile buttons in bright blue words and SAVE 1 px from its box's
+edge. A `<button>` does not inherit `color`: with none of its own it takes the browser's, black on Windows and `#0088ff` on
+iOS 26, which is 3.37:1 on the buttons' `#fafaf9`. axe, the contrast checks and every screenshot run in Chromium or in
+Playwright's WebKit, a Windows build that paints them black, so all were green for as long as the buttons had existed.
+- `tests/ios-button-colours.mjs` puts iOS's rule into a cascade LAYER, which loses to any unlayered rule as a browser's own
+  default does, and refuses whatever is DRAWN in that blue, through the map's phone and desktop states and with every
+  hand-written page's phone menu open. Red on the page before the fix (18 failures), SAVE's two words among them.
+- The first scan counted buttons that were not drawn, and blamed the Menu button of fourteen pages whose phone rule already
+  says `color: inherit`. Count what is on the screen, or the finding is about a state nobody sees.
+- The fix is one rule, `:where(button) { color: var(--dark) }`: no specificity, so every rule that names a colour wins.
+- SAVE: the phone's touch-target rule sets `padding: 0`, and on 10 December only the sideways layout put it back. It is put
+  back beside that rule now, for both.
+- A default that differs by system is a question for each control: fonts, `select`, date boxes and `-webkit-appearance`
+  too. Nothing else was seen in the ten pictures; nobody has looked for it page by page.

@@ -909,6 +909,9 @@ check "favourites: delete all, every state" node tests/favourites-delete-all.mjs
 # dark), and the map's rings, dark-legend edges and footer landmark, each read in the DOM; axe sees none of them.
 check "forced colours: keys kept, selections marked" node tests/forced-colours.mjs
 check "map: focus rings, legend edges, footer landmark" node tests/map-focus-rings.mjs
+# iOS paints a button's words bright blue unless the page names a colour, which nothing on this PC shows: the default is
+# copied in and whatever takes it is a miss (the map's profile, zoom and location buttons, 2026-12-25). Also SAVE's edge.
+check "buttons: none in the iPhone's blue, SAVE clear" node tests/ios-button-colours.mjs
 # The borough ranking must not claim an order its scores cannot support.
 # Methodology v5.0 took affordability national, which removed spread that
 # within-city min-max had MANUFACTURED: composite spread fell in twelve of

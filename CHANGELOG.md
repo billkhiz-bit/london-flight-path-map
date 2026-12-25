@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-25 - Buttons on iPhones
+
+- **The full map's buttons no longer turn bright blue on an iPhone.** The profile buttons, the zoom buttons and "Score
+  where I am" had no colour of their own, so iOS painted them its blue, too pale to read easily. They are the page's dark
+  now, as they always were on other devices.
+- **SAVE no longer touches the edge of its box** on a phone held upright.
+
+## 2026-12-25 - The short films say why to watch them
+
+- **The heading over the front page's three films is now "What a viewing won't tell you."** It listed their subjects,
+  "Planes, noise and clay", and clay meant nothing before the third film's own title. "Under a minute each" stands above it.
+- **On a phone the films come before the "All on YouTube" button**, which stood above them and pushed them down.
+
 ## 2026-12-24 - Short films on the front page, and the December flight procedures
 
 - **Three short films on the front page**: Heathrow's newest noise line, why its planes swap runways at 3pm, and how to

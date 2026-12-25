@@ -782,6 +782,11 @@ pictures, before the dark planes band. Built on branch `film-shelf`, released tw
   red on someone else's server, so a film renamed there is changed in the page and the test together.
 - The one figure, 508,000, is the CAA's for 2025 (ERCD Report 2601, Table 12), so its line names the source and the year.
 - Counted by name, `front-film-<which>`, once a page view like every other control.
+- **The heading says why to watch, not what is on the shelf** (Bill's pick, 2026-12-25, claude.ai/artifact/BgNtFkEFaCMMNStdKkUpPb):
+  "What a viewing won't tell you." replaced "Planes, noise and clay, in under a minute each.", whose "clay" meant nothing before
+  the third card. It is true of all three (a noise line, runways that swap at 3pm, whether cracks are subsidence), so a film
+  that joins must be something a viewing cannot show. The button follows the films in the markup: a phone had it above them.
+  From 900 px it stands under the heading, the pair centred against the films (`tests/one-postcode.mjs` measures both).
 
 ### The sample street report is a READER of every file the report reads (2026-11-03)
 

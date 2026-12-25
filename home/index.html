@@ -838,9 +838,10 @@
 
       /* SHORT FILMS (Bill's pick of a shelf, 2026-12-19; layout B of Stitch's three, 2026-12-22): the heading beside three
          pictures, so the band stays low. Rows on a phone, three across from 560 px, the heading beside them from 900 px.
-         Links out, never a player: an embed sets YouTube's cookies (tests/test_youtube_channel_link.py). */
+         Links out, never a player: an embed sets YouTube's cookies (tests/test_youtube_channel_link.py). The button comes
+         after the films, in the markup too: on a phone it stood above them and pushed them down (2026-12-25). */
       .films { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 48px; align-items: center; }
-      .films .pill { margin-top: 24px; }
+      .films .pill { justify-self: start; }
       .film-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin: 0; padding: 0; list-style: none; }
       .film-list a { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; border-radius: 14px; color: var(--dark); text-decoration: none; }
       .film-pic { position: relative; grid-row: 1 / 3; align-self: center; } /* never stretched past its poster, or the length drops off it */
@@ -857,7 +858,12 @@
         .film-time { left: 8px; bottom: 8px; gap: 6px; padding: 3px 10px 3px 9px; font-size: 13px; }
         .film-tag { align-self: start; }
       }
-      @media (min-width: 900px) { .films { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
+      @media (min-width: 900px) {
+        .films { grid-template: 1fr auto auto 1fr / minmax(0, 1fr) minmax(0, 2fr); row-gap: 0; }
+        .films > div { grid-area: 2 / 1; }
+        .films .pill { grid-area: 3 / 1; margin-top: 24px; }
+        .film-list { grid-area: 1 / 2 / -1 / 3; }
+      }
 
       /* The dark band, written by scripts/build_planes_pages.py (Heathrow's consultation while it is open, the planes
          pages after). On #141414: headings #fff, words #d9d7d0, the eyebrow #b9b6ae (9:1), the orange pill's ink 6.8:1. */
@@ -1258,13 +1264,14 @@
            colours (scripts/render_film_posters.mjs): the films' covers read as another website here. A changed one, once
            live, is a new folder, v2. LEFT OUT: the night flights film (the DfT withdrew the report behind two of its
            figures on 17 Dec 2026) and the third runway film (its first line says the consultation closes on 22 December).
+           The heading speaks to someone about to view a home (Bill's pick, 2026-12-25; "clay" said nothing before the
+           third card), so a film that joins must be something a viewing cannot show.
            Counted by name, `front-film-<data-short>` (js/home-sections.mjs). tests/test_film_shelf.py. -->
       <section class="band" id="films" aria-labelledby="films-h">
         <div class="wrap films">
           <div>
-            <p class="eyebrow">Short films</p>
-            <h2 id="films-h">Planes, noise and clay, in under a minute each.</h2>
-            <a class="pill dark" href="https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ">All on YouTube <i aria-hidden="true"></i></a>
+            <p class="eyebrow">Short films, under a minute each</p>
+            <h2 id="films-h">What a viewing won&rsquo;t tell you.</h2>
           </div>
           <ul class="film-list">
             <li><a href="https://www.youtube.com/shorts/9IJ9PDAZ5kM" data-short="noise-map">
@@ -1283,6 +1290,7 @@
               <span class="film-title">How to tell if the cracks in your walls are subsidence</span>
             </a></li>
           </ul>
+          <a class="pill dark" href="https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ">All on YouTube <i aria-hidden="true"></i></a>
         </div>
       </section>
 

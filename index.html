@@ -194,6 +194,12 @@
       [hidden] {
         display: none !important;
       }
+      /* A button with no colour of its own takes the browser's: black on Windows, but iOS's bright blue on every iPhone
+         and in our app (the profile buttons' words, 3.37:1; seen in Apple's simulator, 2026-12-25). `:where()` counts
+         for nothing, so any rule that names a colour still wins. tests/ios-button-colours.mjs. */
+      :where(button) {
+        color: var(--dark);
+      }
       /* On iOS Safari, 100vh includes the URL bar so content is clipped at the
      bottom (layer toggles). 100dvh is the dynamic viewport that accounts
      for the URL bar; height fallback chain ensures older browsers still
@@ -3907,6 +3913,9 @@
           justify-content: center;
           padding: 0;
         }
+        .fav-btn {
+          padding: 4px 10px; /* the 0 above set SAVE against its own border, upright and sideways */
+        }
 
         /* Country tabs measured 14x24 ("UK") and 22x24 ("USA") on every phone -
            they meet WCAG 2.5.8's 24px minimum vertically and fail it
@@ -5212,9 +5221,6 @@
       @media (min-width: 540px) and (max-height: 500px) {
         .app[data-mview='search'] > .sidebar > .search-box {
           margin-right: 8px; /* it ran to the right edge of the screen, 8 px in on the left */
-        }
-        .app[data-mview='search'] #tab-analysis .answer-card .fav-btn {
-          padding: 4px 10px; /* the phone rule's 0 set SAVE against its own border */
         }
         .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts, .empty-state:not(.no-result-yet))) > #map-container {
           right: 58%;
