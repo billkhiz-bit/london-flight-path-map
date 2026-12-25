@@ -121,6 +121,12 @@
   price growth, moves on 63.
 - The worked example in the methodology (SW11 1AA) was worked through again: still 5.1.
 
+## 2026-12-15 - One stray request on some loads of the full map, gone
+
+- On about one load in twenty, Chrome read part of the full map's own code as if it were page text and asked the site
+  for an address that does not exist. Nothing on screen changed, but it cost a wasted request. The code no longer reads
+  that way; the badge and its embed code are exactly as before.
+
 ## 2026-12-14 - On a phone held upright, one top bar and the map above the answer
 
 - **On a phone held upright, the full map has one top bar on every tab**: the city on the left, then the search. The

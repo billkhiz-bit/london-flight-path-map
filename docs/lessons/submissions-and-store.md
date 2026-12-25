@@ -136,7 +136,8 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
   home bar, the city menu, the whole map and back, Rankings, Saved, every control pressable at its centre
   (`elementFromPoint`), no page errors. Nothing to fix. The bundle's only 404s were the expected ones: `/map/index.html`
   (sw.js's deliberate `cache.add(MAP_SHELL).catch()`), the planes files (not in the app) and the stray
-  `/${BADGE_BASE}` request (cause not found).
+  `/${BADGE_BASE}` request (found 2026-12-15: Chromium's preload scanner reading the inline script as markup; see
+  `docs/lessons/architecture.md`, "No fetchable tag text in an inline script").
 - **Under D the answer scrolls in `#tab-analysis`, not `#sidebar`** (as `tests/phone-layout-d.mjs` reads it). The
   first run scrolled `#sidebar` and failed 10 "end of answer" checks on every device: a probe's fault, not D's.
 - **App Store screenshots at 6.9 inches are 1320x2868**: the web view's 440x894 at 3x (1320x2682) under a 62 pt

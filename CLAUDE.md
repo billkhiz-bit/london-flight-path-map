@@ -641,6 +641,10 @@ Or just describe what you need, I have full context of this project.
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.
 - **`d3.v7.min.js` sits at the foot of `<body>` with a matching preload**; `defer` is wrong here.
+- **No tag that names a URL as raw text in an inline script** (2026-12-15): Chromium's preload scanner sometimes starts
+  at a network read boundary inside the map's script and reads it as markup (the stray `/${BADGE_BASE}` 404, 2 loads
+  in 40). Write the tag's `<` as `\x3c` in the string, comments included; `tests/test_inline_script_tags.py`
+  (`docs/lessons/architecture.md`).
 - **The top bar folds behind a Menu POPOVER below 680 px** (no script: privacy/terms allow none, area pages carry
   none); every bar is held at 390 and 1366 wide by `tests/front-page.mjs` 16d. A new bar needs the same markup.
 - **The front page's hero is two columns** (front-page-v3 step 2, live 2026-11-04; it ended the ~20 Nov read early, Bill's

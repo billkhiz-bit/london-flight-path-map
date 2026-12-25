@@ -12576,12 +12576,17 @@
       // relative /badge resolves to nothing. One holder, so the copy a site
       // owner takes is what the preview above it showed.
       const BADGE_BASE = 'https://underflight.app/badge';
+      // The image tags here and in the preview below open with \x3c, never a bare
+      // "<" (2026-12-15): Chromium's preload scanner sometimes starts reading this
+      // page inside this script and takes the JavaScript for markup, so a bare tag
+      // fetched "/${BADGE_BASE}" on 2 loads in 40. Same text at runtime.
+      // tests/test_inline_script_tags.py holds every inline script to it.
       function embedSnippet(postcode) {
         const pc = encodeURIComponent(postcode);
         const site = 'https://underflight.app';
         return (
           `<a href="${site}/?postcode=${pc}" target="_blank" rel="noopener">` +
-          `<img src="${BADGE_BASE}?postcode=${pc}" ` +
+          `\x3cimg src="${BADGE_BASE}?postcode=${pc}" ` +
           `width="220" height="64" alt="Underflight score for ${escapeHtml(postcode)}"></a>`
         );
       }
@@ -16094,7 +16099,7 @@
       analysis.postcode && !analysis.isOutcode
         ? detailRow('Put this on your site', `
       <p class="info-note" style="margin-top:0;">A badge for ${escapeHtml(analysis.postcode)}, free to embed. It is an image, so it works anywhere HTML does.</p>
-      <img class="badge-preview" src="${BADGE_BASE}?postcode=${encodeURIComponent(analysis.postcode)}" width="220" height="64" alt="Underflight badge for ${escapeHtml(analysis.postcode)}" loading="lazy" />
+      \x3cimg class="badge-preview" src="${BADGE_BASE}?postcode=${encodeURIComponent(analysis.postcode)}" width="220" height="64" alt="Underflight badge for ${escapeHtml(analysis.postcode)}" loading="lazy" />
       <label class="sr-only" for="badge-embed">Embed code for this badge</label>
       <textarea id="badge-embed" class="badge-embed" rows="3" readonly>${escapeHtml(embedSnippet(analysis.postcode))}</textarea>
       <button id="badge-copy" type="button" class="badge-copy">Copy embed code</button>

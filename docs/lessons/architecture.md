@@ -205,3 +205,25 @@ route does; the badge says "Unavailable" and is cached for one minute, not five;
 fails alone. Before the code review, a reset connection or a cut-short body was an unhandled 500 on BOTH lookups.
 `ScoreLookupFailureTests` uses `ZX9 9XZ` for its miss because `ZZ99 9ZZ` sits in the module's cache from another test.
 
+## No fetchable tag text in an inline script (2026-12-15)
+
+Seen first on 14 Dec in the app's bundle and the notch check: "on some loads" the page asked for the literal
+`/${BADGE_BASE}?postcode=${pc}`, a 404. Nothing in the map builds that URL: the text appears only inside working template
+strings (`embedSnippet`, the badge preview), `copy-web.mjs` copies index.html byte for byte, `sw.js` never reads HTML and
+nothing fetches or re-parses a page. Five probes found nothing, nor did the 14 Dec notch script re-run on a fresh bundle.
+A SOAK of 40 loads (the notch run's path and five iPhone profiles) caught it on 2, both at page load, CDP initiator
+`parser` at lines 4174 and 5029, column 87: the `>` closing `embedSnippet`'s tag (index.html 12564), counted from where
+the reader BEGAN, which puts the starts at lines 7535 and 8390, the two lines holding the 7th and 10th 64 KiB boundary of
+the file. So Chromium's preload scanner sometimes starts at a network read boundary INSIDE the map's ~1 MB inline script,
+reads the JavaScript from there as markup, and fetches the first tag that names a URL. The website's Chrome visitors send
+the same stray 404 on /map/. The iPhone app runs WebKit, whose scanner was not measured.
+Proof without chance (a one-off script, described here): the script's raw text served as HTML from its first
+byte and every 16 KiB after, scripts refused by CSP, every request recorded. Master: the stray URL from 41 of 66 starts,
+and NOTHING else, so the two tags the test lists are the whole set (the preview's never fires: `loading="lazy"` images are
+not preloaded). With the fix: no request from any start. The badge preview's tag and the embed code a site owner copies
+read back from the page after a search are identical on master and the fix, with no page errors.
+The rule: a tag that names a URL (`img`, `link`, `script`, `iframe`, `source`, `video`, `audio`, `embed`, `object`,
+`input`, `use`, `image`, `track` with `src`/`href`/`srcset`/`poster`/`data`) never appears as raw text in an inline
+script, comments included (the scanner reads them too): write its `<` as `\x3c` inside the string, the same text at
+runtime. `tests/test_inline_script_tags.py` reads every inline script of every tracked page (red on master on 12563 and
+16069 only, of 207 pages). A bare `<a href>` is not a fetch and stays as it is.
