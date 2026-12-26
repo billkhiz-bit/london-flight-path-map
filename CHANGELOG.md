@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-25 - Links in the iPhone app
+
+- **In the iPhone app, Privacy, Terms, How it works and the area pages now open**, in the phone's browser. They only started
+  the map again, because those pages are on the site and not inside the app. This comes with the app's next release; the
+  website always opened them.
+
 ## 2026-12-25 - Buttons on iPhones
 
 - **The full map's buttons no longer turn bright blue on an iPhone.** The profile buttons, the zoom buttons and "Score

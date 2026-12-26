@@ -100,8 +100,9 @@ end
 # iOS
 # ============================================================================
 #
-# Note: Codemagic builds the .ipa and uploads to TestFlight automatically
-# (configured in codemagic.yaml's `submit_to_testflight: true`). The
+# Note: Codemagic builds the .ipa and uploads it to App Store Connect
+# (codemagic.yaml's `publishing:`), where TestFlight shows it to our own
+# testers once it is added to their group. It sends nothing to review. The
 # fastlane lanes below operate on the *already-uploaded* TestFlight
 # build — they handle App Store Connect metadata + submission for review.
 #

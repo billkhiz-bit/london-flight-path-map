@@ -225,15 +225,19 @@ workflows:
       - mobile/build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
     publishing:
-      # Auto-upload to TestFlight on every successful build. Disable
+      # Uploads every successful build to App Store Connect. Disable
       # this section if you'd rather upload manually for the first run.
       # Reads credentials from Codemagic env vars set in the App's
       # Environment Variables panel (see comment in `environment:` block).
+      # The upload is all it does. `submit_to_testflight` is Codemagic's name for sending the build to Apple's beta
+      # REVIEW, for testers outside the team, not for the upload: true until 2026-12-25, it tried on every build and
+      # failed only because Apple wants a feedback email we never gave. What goes to Apple's review is Bill's to say,
+      # each time. Our own testers need no review. Held by tests/test_ios_build_settings.py.
       app_store_connect:
         api_key: $APP_STORE_CONNECT_PRIVATE_KEY
         key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
         issuer_id: $APP_STORE_CONNECT_ISSUER_ID
-        submit_to_testflight: true
+        submit_to_testflight: false
 
   # Opens the app in iPhone simulators and photographs it (2026-12-25), for the one thing no check on this PC can see:
   # that the app LAUNCHES. Started by hand, on the branch or commit to be looked at. The steps up to the build are the

@@ -641,8 +641,12 @@ Or just describe what you need, I have full context of this project.
   target to iOS 15 (Capacitor 7 writes 14). `tests/test_ios_build_settings.py` holds both and runs that step. Apple wants
   the iOS 27 SDK from April 2027, so the move to Capacitor 8.5+ comes before then. **A launch is seen without a phone in
   the second Codemagic workflow, `ios-simulator-check`** (2026-12-25, `mobile/simulator/`): the release's own steps by
-  alias, none of Apple's keys, so it can upload nothing; read its pictures (a blank page passes the script); iOS 26.5
-  only (`docs/lessons/submissions-and-store.md`).
+  alias, none of Apple's keys, so it can upload nothing; a page that never draws fails it, the rest is read from its
+  pictures; iOS 26.5 only. **The release workflow uploads and stops**: `submit_to_testflight` is Apple's beta REVIEW, not
+  the upload, and stays `false` (same test; `docs/lessons/submissions-and-store.md`).
+- **In the app a link to another page of the site opens the SITE, in the phone's browser** (2026-12-25): Capacitor answers
+  any address without a file extension with the app's own page, so Privacy only started the map again. One listener in
+  `setupNativeFeatures()`; `tests/native-links.mjs` presses every link.
 - **No street basemap on the live map** (decided; the OS trial lives on the front page only).
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.

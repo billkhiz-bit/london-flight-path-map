@@ -187,8 +187,41 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
 - `mobile/simulator/check.sh` fails if the app is not running after it opened, after it opened again, or left a crash
   report naming it. `simctl` cannot tap, so `add-press.mjs` puts one press (a search, Rankings, Score where I am) into a
   COPY of the built app; the first two openings use the app untouched. The rest is READ FROM THE PICTURES, by a person:
-  that the page drew, the answer, iOS's own location box and our words in it. A blank page would pass the script.
+  the answer, iOS's own location box and our words in it.
+- **What the first run taught it** (25 December, build 23's code: it opened, searched, ranked and located). It PASSED a page
+  still white after 15 seconds, because the app was running; only looking at the pictures showed it. So each opening is now
+  photographed about once a second, `drew.py` says between which two pictures the page drew, and a page that never draws
+  fails the run (a blank screen's PNG is under 90 KB, a drawn one's over 350). It had two phones starting at once, so the
+  large one now opens with the Mac to itself; even so its seconds are a shared Mac's, never a phone's. And the picture of
+  iOS's location box was taken at 12 seconds, when our button had only just been pressed: that step waits 30.
 - **What it cannot say**: anything about iOS 27 (Codemagic's Xcode 26.6 machine has iOS 26.5 simulators only, and its
   Xcode 27 machine would build a different app), or a real phone's camera cut-out, signal, location accuracy or touch.
 - Try such a script on this PC first: a stand-in `xcrun` on the PATH (its "app" a live process, a dead one, a crash report
-  written) ran every line of `check.sh` in seconds, and the three presses ran in Playwright's WebKit on the app's bundle.
+  written, a page that stays blank) ran every line of `check.sh` in about a minute, and the three presses ran in
+  Playwright's WebKit on the app's bundle.
+
+## In the app, a link to the site must say the site's address (2026-12-25)
+
+- Capacitor's `Router` answers any address with no file extension with the app's own `index.html` ("a SPA route"; the same
+  in 7.6.4 and 7.6.9, read in the source). The site's other pages are not in the bundle, so in the app Privacy, Terms, How
+  it works, the area pages and the planes pages each started the map again: no error, no blank page, nothing a test of the
+  WEBSITE could see. Apple's guideline 5.1.1 wants the privacy policy reachable inside the app. Found while checking what
+  the store text claims, by asking where the app's links to `/planes-overhead/` go.
+- `setupNativeFeatures()` gives such a link `https://underflight.app` as it is pressed (one listener on capture, so links a
+  search draws later are covered), and Capacitor hands an address that is not its own to the phone's browser. The name at
+  the top stays the app's way home. The website is untouched. `tests/native-links.mjs` presses every one, red on the page
+  before; the simulator check presses Privacy on iOS itself, where the picture must show the browser.
+- The store text was checked against the app the same day: it left environment out of the score and Commuter and Later life
+  out of the profiles, and credited adsb.lol for plane counts the app does not hold (Bill's yes to the three corrections).
+
+## A build is uploaded, never sent to review (2026-12-25)
+
+- Build 24 was asked for as "TestFlight only". Codemagic finished it "with post-processing failed": `codemagic.yaml` said
+  `submit_to_testflight: true`, which reads like the upload and is not. The upload is what `app_store_connect` does by
+  itself; that line sends the build to Apple's BETA REVIEW, for testers outside the team (Codemagic's docs: "Whether or not
+  to submit the uploaded build to TestFlight beta review", false unless set). It had tried on every build since May and
+  failed only because Apple wants a Feedback Email we never filled in: filling in that one field would have sent the next
+  build to Apple with nobody asking. A note of 14 May had called the failure one to ignore.
+- It is `false` now, and `tests/test_ios_build_settings.py` holds the whole `publishing:` block to the upload and its key,
+  so another way of sending a build on (`beta_groups`, `submit_to_app_store`) is refused too. Our own testers need no
+  review: a build shows in TestFlight once its encryption question is answered and it is added to the internal group.

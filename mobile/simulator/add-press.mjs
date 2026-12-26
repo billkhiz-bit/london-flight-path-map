@@ -1,12 +1,12 @@
 // Puts press.js into a COPY of the built app's web folder, for one step of the simulator check.
-// Usage: node add-press.mjs <the copy's web folder> <search|locate|rankings>
+// Usage: node add-press.mjs <the copy's web folder> <search|locate|rankings|privacy>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const [web, step] = process.argv.slice(2);
-if (!web || !['search', 'locate', 'rankings'].includes(step)) {
-  console.error('usage: node add-press.mjs <web folder> <search|locate|rankings>');
+if (!web || !['search', 'locate', 'rankings', 'privacy'].includes(step)) {
+  console.error('usage: node add-press.mjs <web folder> <search|locate|rankings|privacy>');
   process.exit(2);
 }
 const here = dirname(fileURLToPath(import.meta.url));

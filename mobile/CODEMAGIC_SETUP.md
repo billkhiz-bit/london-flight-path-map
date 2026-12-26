@@ -141,14 +141,17 @@ The `app-store-connect fetch-signing-files --create` script step will auto-creat
    7. Set bundle id + version
    8. Fetch signing files via ASC API (writes `$CERT_PRIVATE_KEY` raw PEM to `/tmp/cert_private_key.pem` → `app-store-connect fetch-signing-files --create --certificate-key=@file:`)
    9. Build .ipa (`xcode-project build-ipa`)
-   10. Publishing to App Store Connect (auto-upload to TestFlight)
+   10. Publishing to App Store Connect (the upload only: `submit_to_testflight: false`, so nothing goes to Apple's review)
 
-4. Output: `.ipa` artefact downloadable from the build page, automatically uploaded to TestFlight if publishing succeeds
-5. From TestFlight, install on your iPhone for smoke testing before submitting for App Store review
+4. Output: `.ipa` artefact downloadable from the build page, uploaded to App Store Connect if publishing succeeds
+5. In App Store Connect, TestFlight: answer the build's encryption question and add it to the internal group; until both are
+   done, TestFlight does not show it
+6. From TestFlight, install on your iPhone for smoke testing before submitting for App Store review
 
 **No iPhone to hand?** Start a build with the workflow **Underflight in a simulator (never uploads)** instead of
-**Underflight iOS**, on the branch or commit to look at. It opens the app in two iPhone simulators and leaves the pictures
-in the build's artefacts. It holds none of Apple's keys and publishes nothing.
+**Underflight iOS**, on the branch or commit to look at. It opens the app in two iPhone simulators, says in its log how
+many seconds the page took to draw (a page that never draws fails the run), and leaves the pictures in the build's
+artefacts. It holds none of Apple's keys and publishes nothing.
 
 ---
 

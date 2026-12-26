@@ -1,9 +1,10 @@
 #!/bin/bash
 # Opens the built app in iPhone simulators and photographs it. Runs on Codemagic's Mac (workflow ios-simulator-check).
 #
-# What it proves by itself: the app opens, is still open afterwards, opens a second time, and left no crash report. What
-# a person must read from the pictures: that the page drew, the answer, iOS's own location box and its words. It cannot
-# see a real phone's camera cut-out, signal or touch, nor an iOS newer than the machine's simulators.
+# What it proves by itself: the app opens, its page draws (and when: drew.py), it is still open afterwards, opens a second
+# time, and left no crash report. What a person must read from the pictures: the answer, iOS's own location box and its
+# words. It cannot see a real phone's camera cut-out, signal or touch, nor an iOS newer than the machine's simulators,
+# and its seconds are a shared Mac's, slower than a phone's.
 #
 # Usage: check.sh <path to App.app built for the simulator> <new folder for the pictures>
 set -euo pipefail
@@ -38,7 +39,12 @@ PY
 cat "$WORK/picked"
 
 PID=
+OPENED=
+seconds() { # since the app was last told to open; padded, so the pictures' names sort
+  perl -MTime::HiRes=time -e 'printf "%04.1f", time - $ARGV[0]' "$OPENED"
+}
 open_app() { # <device>
+  OPENED=$(perl -MTime::HiRes=time -e 'printf "%.3f", time')
   # `launch` prints "<bundle id>: <process id>"; a simulator's apps are processes of this Mac.
   PID=$(xcrun simctl launch --terminate-running-process "$1" "$ID" | awk '{print $NF}')
 }
@@ -46,19 +52,31 @@ still_open() { # <what>
   if kill -0 "$PID" 2>/dev/null; then echo "ok   $1"; else echo "FAIL $1: the app is no longer running"; FAILED=1; fi
 }
 photo() { # <device> <name>
-  xcrun simctl io "$1" screenshot "$OUT/$2.png" 2>/dev/null
+  xcrun simctl io "$1" screenshot "$OUT/$2.png" 2>/dev/null || echo "     no picture taken: $2"
+}
+
+watch() { # <device> <name> <seconds>: about a picture a second, each named with when it was taken
+  local at
+  while :; do
+    at=$(seconds)
+    photo "$1" "$2-${at}s"
+    if [ "${at%.*}" -ge "$3" ]; then break; fi
+    sleep 0.5
+  done
 }
 
 check_opening() { # <device> <label>
   xcrun simctl bootstatus "$1" -b
+  sleep 20 # a phone just made is busy with itself; without this the opening measures that
   xcrun simctl install "$1" "$APP"
   open_app "$1"
-  sleep 2; photo "$1" "$2-1-opening"
-  sleep 13; photo "$1" "$2-2-open"
+  watch "$1" "$2-1-opening" 25
   still_open "$2: opens and stays open"
+  python3 "$HERE/drew.py" "$OUT" "$2-1-opening" || FAILED=1
   open_app "$1"
-  sleep 10; photo "$1" "$2-3-opened-again"
+  watch "$1" "$2-2-opened-again" 12
   still_open "$2: opens a second time"
+  python3 "$HERE/drew.py" "$OUT" "$2-2-opened-again" || FAILED=1
 }
 
 press() { # <device> <label> <step> <seconds> <picture>
@@ -73,21 +91,23 @@ press() { # <device> <label> <step> <seconds> <picture>
 
 { IFS='|' read -r _ _ LARGE; IFS='|' read -r _ _ SMALL; } < "$WORK/picked"
 
-# Both phones at once: the plain one only opens, in a shell of its own, so its app's process id is its own too.
+# The large phone opens with the Mac to itself, or its seconds are two phones' (white for over 15 on the first run). Then
+# the plain one, which only opens, beside the large one's presses, in a shell of its own: its app's process id is its own.
+check_opening "$LARGE" large
 ( check_opening "$SMALL" small; xcrun simctl shutdown "$SMALL"; exit "$FAILED" ) &
 SMALL_RUN=$!
-
-check_opening "$LARGE" large
 press "$LARGE" large search 18 4-search
 press "$LARGE" large rankings 10 5-rankings
 # Beside Kew Gardens station, the site's own example. First as a new user meets it, so iOS's box shows with our words;
-# then with permission given, so the app must find the postcode.
+# then with permission given, so the app must find the postcode. The box needs its 30 seconds: at 12, on the first run,
+# the button had only just been pressed.
 xcrun simctl location "$LARGE" set 51.476982,-0.285639
 xcrun simctl privacy "$LARGE" reset location "$ID"
-press "$LARGE" large locate 12 6-location-box
+press "$LARGE" large locate 30 6-location-box
 xcrun simctl terminate "$LARGE" "$ID" 2>/dev/null || true
 xcrun simctl privacy "$LARGE" grant location "$ID"
-press "$LARGE" large locate 22 7-location-allowed
+press "$LARGE" large locate 30 7-location-allowed
+press "$LARGE" large privacy 30 8-privacy-in-the-browser
 xcrun simctl shutdown "$LARGE"
 wait "$SMALL_RUN" || FAILED=1
 

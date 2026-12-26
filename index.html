@@ -6765,6 +6765,22 @@
           el.hidden = false;
         });
 
+        // The site's other pages are not in the app, and Capacitor answers any address without a file extension with
+        // THIS page (its Router, iOS and Android alike), so Privacy, Terms, How it works and every area page only started
+        // the map again (found 2026-12-25; Apple asks for the privacy policy to be reachable in the app). A link to the
+        // site is given the site's own address as it is pressed, which Capacitor opens in the phone's browser. One
+        // listener, on capture: it reaches the links a search draws later, and a key as well as a tap. The name at the
+        // top stays the app's own way home.
+        document.addEventListener(
+          'click',
+          (e) => {
+            const link = e.target.closest('a[href^="/"]:not(.map-title-home)');
+            const to = link && link.getAttribute('href');
+            if (to && !to.startsWith('//')) link.href = `https://underflight.app${to}`;
+          },
+          true
+        );
+
         // Native share. Exposed as window.shareScore so updateSidebar()
         // can call it from a Share button in the result panel. Falls
         // back to no-op silently if the plugin isn't loaded.

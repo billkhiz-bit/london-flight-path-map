@@ -12,8 +12,13 @@ pass a `sed` that changes nothing).
 
 Since 2026-12-25 a second workflow opens the app in an iPhone simulator, the one place a launch can be seen without a
 phone. Two more rules: it holds none of Apple's keys, so it can upload nothing, and it builds the app by the release's
-own steps, or its pictures would be of another app.
+own steps, or its pictures would be of another app. And a page that never draws fails it: the first run passed one still
+white after 15 seconds.
+
+The release uploads a build and stops there. `submit_to_testflight` reads like the upload and is not: it sends the build to
+Apple's review for outside testers. It was on until build 24, which asked for a review nobody had asked for.
 """
+import importlib.util
 import json
 import re
 import shutil
@@ -60,6 +65,17 @@ class XcodeVersionTests(unittest.TestCase):
         if capacitor_ios() < SCENES_SINCE:
             self.assertLess(xcode, 27, 'an iOS 27 SDK app without scenes fails to launch; Capacitor has them from 8.5')
         self.assertGreaterEqual(xcode, 26, 'App Store Connect takes Xcode 26 or later since 28 April 2026')
+
+
+class PublishingTests(unittest.TestCase):
+    def test_the_release_uploads_and_sends_nothing_to_review(self):
+        publishing = workflow()['publishing']
+        self.assertEqual(set(publishing), {'app_store_connect'})
+        store = publishing['app_store_connect']
+        # A set, not a search for the two known names: `beta_groups`, `submit_to_app_store` and whatever Codemagic adds
+        # next would each send a build further than the upload.
+        self.assertEqual(set(store), {'api_key', 'key_id', 'issuer_id', 'submit_to_testflight'})
+        self.assertIs(store['submit_to_testflight'], False, 'this is Apple\'s beta REVIEW, not the upload')
 
 
 class MinimumIosTests(unittest.TestCase):
@@ -138,6 +154,38 @@ class SimulatorCheckTests(unittest.TestCase):
         self.assertEqual(len(shared), len(release['scripts']) - len(own))
         self.assertEqual(simulator['scripts'][:len(shared)], shared)
         self.assertEqual(len(simulator['scripts']), len(shared) + 2, 'then its own build, and the pictures')
+
+    def test_a_page_that_never_draws_fails_the_run(self):
+        """drew.py's rule, on pictures of the sizes the first run took (blank 65 to 86 KB, drawn 354 KB and up)."""
+        spec = importlib.util.spec_from_file_location('drew', ROOT / 'mobile' / 'simulator' / 'drew.py')
+        drew = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(drew)
+        home, white, small_white, page, small_page = 900_000, 85_725, 67_008, 413_618, 362_813
+        for name, sizes, expected in [
+            ('drew after the white', {0.0: home, 1.2: white, 2.4: white, 3.6: page, 4.8: page}, (True, 'between 2.4 and 3.6 s')),
+            ('the plain phone', {0.0: small_white, 1.0: small_page}, (True, 'between 0.0 and 1.0 s')),
+            ('a splash, then white, then the page', {0.0: home, 1.0: white, 2.0: page}, (True, 'between 1.0 and 2.0 s')),
+            ('never white', {0.0: home, 1.0: page}, (True, 'no picture of it was blank')),
+            ('never drew: the first run', {2.0: white, 15.0: white}, (False, 'still blank after 15.0 s')),
+            ('drew and went white again', {1.0: page, 2.0: white}, (False, 'still blank after 2.0 s')),
+            ('no pictures', {}, (False, 'no pictures')),
+        ]:
+            with self.subTest(name), tempfile.TemporaryDirectory() as tmp:
+                for at, size in sizes.items():
+                    (Path(tmp) / f'large-1-opening-{at:04.1f}s.png').write_bytes(bytes(size))
+                # Another step's picture, and another phone's, are not this opening's.
+                (Path(tmp) / 'large-4-search.png').write_bytes(bytes(white))
+                (Path(tmp) / 'small-1-opening-30.0s.png').write_bytes(bytes(white))
+                passed, words = drew.verdict(drew.read(Path(tmp), 'large-1-opening'))
+                self.assertEqual(passed, expected[0], words)
+                self.assertIn(expected[1], words)
+
+    def test_the_check_asks_whether_each_opening_drew(self):
+        script = (ROOT / 'mobile' / 'simulator' / 'check.sh').read_text(encoding='utf-8')
+        watched = re.findall(r'^  watch "\$1" "(\$2-[a-z0-9-]+)" ', script, re.M)
+        self.assertEqual(watched, ['$2-1-opening', '$2-2-opened-again'])
+        for name in watched:
+            self.assertIn(f'python3 "$HERE/drew.py" "$OUT" "{name}" || FAILED=1', script)
 
     def test_the_button_presser_never_reaches_the_app_we_ship(self):
         self.assertNotIn('simulator', (ROOT / 'mobile' / 'scripts' / 'copy-web.mjs').read_text(encoding='utf-8'))

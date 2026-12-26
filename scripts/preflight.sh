@@ -776,6 +776,10 @@ check "web/native layout split"       node tests/native-sim-render.mjs
 # postcodes.io outage, a postcode found; busy through aria-disabled with focus kept. Under a Capacitor shim over
 # file://, postcodes.io answered in the page, nothing else reached. Proven red on master's page (9 checks).
 check "app: Score where I am says why"  node tests/native-locate-me.mjs
+# In the app, a link to another page of the site opens the SITE's page (2026-12-25): Capacitor answers /privacy with the
+# app's own page, so every such link only started the map again. Every link the page ships, one drawn later, and one
+# really followed; on the web none is touched. Proven red on master's page.
+check "app: links reach the site"      node tests/native-links.mjs
 # Types a real postcode in a NON-LONDON city, which nothing had ever done.
 # "every city switches" clicks the chip and checks the MAP;
 # borough-score-parity compares SCORES. Both passed while nine UK cities

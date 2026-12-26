@@ -26,6 +26,25 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-25)
+>
+> **The held fixes went out together, on Bill's yes to push and deploy.** LIVE 18:58 (`50660d36`): the 17 December audit's
+> fixes, the stray `/${BADGE_BASE}` image request, dark words on iPhone buttons (iOS paints a button with no colour of its
+> own bright blue) and the films' new heading, "What a viewing won't tell you.". One whole preflight PASS (exit 0), CI green,
+> drift PASS.
+> **The iPhone app**: build 24 (1.0.24), made from that commit, is in TestFlight for Bill and is NOT submitted; submitting is
+> a separate yes. Before it came a first look at the app in a simulator, which found the blue buttons.
+> **Then, on Bill's second yes**: a build is uploaded and never sent to Apple's review by itself (`submit_to_testflight` was
+> on, and tried with every build), and the simulator check says when the page drew and fails a page that never does
+> (`docs/lessons/submissions-and-store.md`).
+> **Then, on Bill's third yes: do not submit build 24.** In the app, Privacy, Terms and every other link to the site only
+> started the map again (Capacitor's router). Fixed, with three corrections to the store text; build 25 is to carry it once
+> the simulator shows Privacy opening.
+> **Next, in order**: that check's pictures, then build 25 to TestFlight; Bill's yes to submit (the version on App Store
+> Connect must first be named after the build, with "No" to Apple's four new age rating questions); the weekly audit (last one 17 December); then, once Bill
+> has sent the December news issue, the NSPL November roll and October's planes on its positions. The radar page waits for
+> Bill's yes to go live. Capacitor 8.5 or later comes before April 2027.
+>
 > ## START HERE (2026-12-24)
 >
 > **FAA cycle 2613, on its effective day, on Bill's yes to push and deploy.** Branch `faa-2613` merged onto master: SFO's

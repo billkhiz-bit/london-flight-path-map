@@ -7,7 +7,7 @@ WHAT YOU GET
 • Air quality: DEFRA's modelled figure for the postcode's own 1 km square, beside the nearest monitor and sensor readings.
 • Flood risk from the Environment Agency's maps.
 • Map layers for aircraft noise, road noise, flood risk, air quality and flight routes.
-• A score out of 10 for quiet skies, affordability, price growth and liveability, weighted for the profile you choose: Balanced, Family, Investor, First-Time, Quiet Life or Renter.
+• A score out of 10 for quiet skies, affordability, price growth, liveability and environment, weighted for the profile you choose: Balanced, Family, Investor, First-Time, Quiet Life, Renter, Commuter or Later life.
 • Rankings of council areas, and a Saved list for the places you want to come back to.
 
 COVERAGE
@@ -24,4 +24,4 @@ No ads, and no tracking across apps or websites. If you ask for score updates by
 
 SOURCES
 
-Every figure names its source in the app. Among them: DEFRA, the Environment Agency, the Office for National Statistics, HM Land Registry, the Department for Education, the NHS, the Department for Transport, the UK AIP (NATS), the Civil Aviation Authority, adsb.lol flight tracks (ODbL) and Breathe London; in the US, the FAA (provided "as is", without warranty), FEMA and the US Census Bureau.
+Every figure names its source in the app. Among them: DEFRA, the Environment Agency, the Office for National Statistics, HM Land Registry, the Department for Education, the NHS, the Department for Transport, the UK AIP (NATS), the Civil Aviation Authority and Breathe London; in the US, the FAA (provided "as is", without warranty), FEMA and the US Census Bureau.

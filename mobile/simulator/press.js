@@ -14,6 +14,10 @@
     locate() {
       document.getElementById('locate-me').click();
     },
+    privacy() {
+      // The site's page, in the phone's browser: until 2026-12-25 it started the app's map again.
+      document.querySelector('a[href="/privacy"]').click();
+    },
     rankings() {
       document.querySelector('.mobile-nav-btn[data-mview="ranking"]').click();
     },

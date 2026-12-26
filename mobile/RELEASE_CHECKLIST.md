@@ -12,7 +12,7 @@ Run through this every time you trigger a Codemagic build that's intended for Ap
 
 The first submission for a new App Store app requires a cluster of dashboard fields that fastlane's `deliver` cannot push. Hitting `submit_for_review` before these are set produces a 25+ line error stream. Complete these BEFORE running fastlane:
 
-- [ ] **TestFlight test info** at `<https://appstoreconnect.apple.com/apps/{id}/testflight/test-info>` — Feedback Email + Beta App Review contact (name, phone, email). Otherwise Codemagic's auto-submit-to-TestFlight-external step fails noisily on every build.
+- [ ] **TestFlight test info** at `<https://appstoreconnect.apple.com/apps/{id}/testflight/test-info>` — Feedback Email + Beta App Review contact (name, phone, email). Needed only for testers OUTSIDE the team, whose builds Apple reviews. Codemagic asked for that review on every build until 2026-12-25; it only uploads now.
 - [ ] **App Information**: Primary Category = `Utilities` or `Reference` (Reference is the better fit for Underflight — data lookup tool); Content Rights Information = "Does not contain, show, or access third-party content".
 - [ ] **Age Rating**: click through the 22-question questionnaire → answer **None** / **No** to all (Underflight has no objectionable content). Result: **4+**.
 - [ ] **Pricing and Availability**: pick **GBP 0 (Free)** → tick all territories → Confirm.
