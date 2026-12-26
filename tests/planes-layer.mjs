@@ -56,7 +56,7 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 let failures = 0;
 let passed = 0;
@@ -77,8 +77,8 @@ try {
   // tests/failure-path.mjs).
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })).newPage();
   // Offline: anything not on this server is refused, so the test reads only the repo's own files.
-  await page.route('**/*', (route) => (route.request().url().startsWith(`http://localhost:${PORT}/`) ? route.continue() : route.abort()));
-  await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.route('**/*', (route) => (route.request().url().startsWith(`http://127.0.0.1:${PORT}/`) ? route.continue() : route.abort()));
+  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('.layer-planes') && typeof projection === 'function', null, { timeout: 30000 });
 
   // 1. The legend's steps are the builder's, both directions.
@@ -333,8 +333,8 @@ try {
 
   // 8. Phone, 390 px: the legend group fits and the switch is a real target.
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await phone.route('**/*', (route) => (route.request().url().startsWith(`http://localhost:${PORT}/`) ? route.continue() : route.abort()));
-  await phone.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await phone.route('**/*', (route) => (route.request().url().startsWith(`http://127.0.0.1:${PORT}/`) ? route.continue() : route.abort()));
+  await phone.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await phone.waitForFunction(() => document.querySelector('.layer-planes') && typeof projection === 'function', null, { timeout: 30000 });
   await phone.evaluate(() => {
     const trigger = document.getElementById('layers-trigger');

@@ -68,7 +68,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const browser = await chromium.launch();
 
 /** Where the close button is, and whether a finger at its centre hits it. */
@@ -123,7 +123,7 @@ for (const vp of VIEWPORTS) {
   const page = await ctx.newPage();
   const cdp = await ctx.newCDPSession(page);
   try {
-    await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#search-input', { state: 'visible', timeout: 15000 });
     await page.fill('#search-input', POSTCODE);
     await page.press('#search-input', 'Enter');

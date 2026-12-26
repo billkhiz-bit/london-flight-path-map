@@ -361,3 +361,26 @@ Playwright's WebKit, a Windows build that paints them black, so all were green f
   back beside that rule now, for both.
 - A default that differs by system is a question for each control: fonts, `select`, date boxes and `-webkit-appearance`
   too. Nothing else was seen in the ten pictures; nobody has looked for it page by page.
+
+### What the third weekly audit found in D, and what only the pictures found (2026-12-26)
+
+- **D was built round the answer card, and one place has none.** The panel's heading is hidden because "the card names the
+  place"; a San Francisco neighbourhood is facts with no card, so nothing named it, its words ran under the close button, and
+  `syncMapInert()`, which looks for a score row, left the map's buttons in the Tab order behind it. When a rule hides
+  something because another thing says it, list the states that do not have the other thing.
+- **The 17 December fix made its own fault.** `answerKey()` knew an answer by its place, so the council already on screen,
+  chosen again with the whole map open, was "the same answer": the map stayed while "Results loaded" was read out. An
+  answer is an EVENT: `placeAnswers` counts each one asked for, and a redraw does not raise it.
+- **A tab is not a view.** "Change profile" called `switchTab()`, right on a desktop; on phones and tablets the view stayed
+  Search, whose panel has no ground of its own, and the table lay over the live map. No test had pressed that button there.
+- **The checks passed and the pictures did not.** With every new check green, the first screenshots showed the name 24 px
+  left of the words it heads, a band with round corners under a square bar, and the browser's own amber ring (1.96:1) on the
+  profile that Change profile now focuses. The ring check had been written against white, on a card that is dark: `ring()`
+  now reads the colour behind the element. Look at the picture before calling a layout done, then hold what it showed.
+- **The strip has three states and the first check reached one.** Laid over an open strip, "SEARCHING..." is right; with the
+  strip folded or the whole map open the same band hid Save and the close, or "Back to the answer", and let a tap through
+  to them. A code review found it, not a test. A thing laid over the strip is tried open, folded and with the whole map.
+- **Two tests share a port** (`layer-honesty` and `uk-city-panel`, 8925), harmless in preflight, which runs them in turn.
+  Run beside each other by hand, one dies at once with `EADDRINUSE`: read the output before believing the exit code.
+- **`listen(PORT, cb)` answers the whole network** (I-2). 14 tests did, serving the folder with everything in it. The 17
+  December audit had fixed the one file it was shown. `tests/test_local_servers.py` reads every test and script instead.

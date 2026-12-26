@@ -73,7 +73,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 
@@ -125,7 +125,7 @@ async function open({ w, h }, native) {
       window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} };
     });
   }
-  await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
   return { ctx, page };
 }

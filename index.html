@@ -1179,6 +1179,9 @@
       .place-facts > div { padding: 8px 0; border-bottom: 1px solid rgba(20, 20, 20, 0.12); }
       .place-facts dt { font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mid); margin-bottom: 2px; }
       .place-facts dd { margin: 0; font-size: 13px; line-height: 1.5; color: var(--dark); }
+      /* A place with no answer card of its own (a San Francisco neighbourhood): its name, drawn where the panel's heading
+         is not (an upright phone, below). */
+      .place-name { display: none; }
       .place-facts-head { margin: 14px 0 2px; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dark); }
       .place-nhoods { margin-top: 12px; }
       .place-nhoods summary { cursor: pointer; font-size: 13px; padding: 6px 0; }
@@ -2430,6 +2433,15 @@
         text-transform: none;
         color: var(--card-head);
         text-wrap: balance;
+      }
+      /* Focused by focusAnswer() after a row chosen from the keyboard, and the profile in use by Change profile. */
+      :is(.ac-head, #sidebar-title, .persona-btn):focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 3px;
+      }
+      /* The profiles stand 4px apart: the ring stays off the next one. */
+      .persona-btn:focus-visible {
+        outline-offset: 1px;
       }
       /* What a pill means is said three ways, never by colour alone (audit I-3, WCAG 1.4.1; Bill's pick A, 2026-11-10,
          mock-up claude.ai/artifact/9fizwcmmDp59FWUDtzuCQh): a group label in words, a mark's shape (! or a tick), and the
@@ -5551,6 +5563,35 @@
           white-space: nowrap;
           border: 0;
         }
+        /* ...but for a search on its way, said there and nowhere else, as beside a sideways answer (audit M-16, 2026-12-26).
+           Laid over the strip with no height of its own (40 - 40): a strip that moved would aim the pin into the wrong place. */
+        .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sidebar-header:has(.searching) {
+          position: relative;
+          z-index: 4;
+          width: auto;
+          height: 40px;
+          margin: 0 0 -40px;
+          padding: 11px 12px;
+          border-radius: 0;
+          clip-path: none;
+          border-bottom: 1px solid var(--dark);
+          pointer-events: none;
+        }
+        /* With no strip under it (folded, or the whole map open) the words take their own room: laid over, they hid the
+           card's Save and close, and most of "Back to the answer", and let a tap through to them. */
+        .app:is(.strip-folded, .map-open)[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .sidebar-header:has(.searching) {
+          margin-bottom: 0;
+        }
+        /* A neighbourhood's facts have no answer card to name the place (audit I-4, 2026-12-26: the card never said which
+           neighbourhood it was). Clear of the close, whose net height is nil. */
+        .app[data-mview='search'] #tab-analysis .place-name {
+          display: block;
+          margin: 2px 24px 8px;
+          padding-right: 48px;
+        }
+        .app[data-mview='search'] #tab-analysis .place-name + .sidebar-section > .property-note:first-child {
+          padding-right: 48px;
+        }
         /* THE STRIP: the gap is the map, its button opens the whole of it. */
         .app[data-mview='search']:has(#tab-analysis :is(.answer-card, .place-facts)) > .sidebar > .map-strip {
           display: block;
@@ -6317,7 +6358,7 @@
           aria-expanded="false"
         ></button>
         <div class="sidebar-header">
-          <h2 id="sidebar-title">PROPERTY INTELLIGENCE</h2>
+          <h2 id="sidebar-title" tabindex="-1">PROPERTY INTELLIGENCE</h2>
         </div>
         <div class="search-box">
           <!-- THE CITY PICKER (Bill's pick D, 2026-12-14): on an upright phone the top bar is the city, then the search.
@@ -14667,7 +14708,11 @@
           .attr('stroke-width', 2)
           .attr('opacity', 1);
 
-        function pulseRing() {
+        // Three pulses (4.5 s, under WCAG 2.2.2's five), then a still ring; with reduced motion the still ring at once. It
+        // pulsed for as long as the answer was open, whatever the setting (audit M-15, 2026-12-26). Never a pulse of 0 ms:
+        // its end would start the next on every frame.
+        function pulseRing(left) {
+          if (!left) return ring.attr('r', 14).attr('opacity', 0.7);
           ring
             .attr('r', 6)
             .attr('opacity', 1)
@@ -14676,9 +14721,9 @@
             .ease(d3.easeQuadOut)
             .attr('r', 25)
             .attr('opacity', 0)
-            .on('end', pulseRing);
+            .on('end', () => pulseRing(left - 1));
         }
-        pulseRing();
+        pulseRing(motionMs(1500) ? 3 : 0);
 
         // Center dot
         pg.append('circle')
@@ -14820,6 +14865,9 @@
       // user to that action ("Change buyer profile in Rankings tab"). The
       // handler now asks what is showing and re-renders that.
       let panelSubject = { kind: 'none' };
+      // How many council and Bay Area answers have been asked for: choosing the place already on screen is a new answer, a
+      // redraw of it is not (audit I-6, 2026-12-26). A postcode has its search's token for this.
+      let placeAnswers = 0;
 
       // `reveal: false` redraws without moving a phone to the Search view: a profile change is not a new result
       // (audit I-18, 2026-11-12: tapping "Family" in Rankings threw the phone back to Search over the map).
@@ -14841,6 +14889,7 @@
         // the search a visitor has just sent; no search on its way has drawn yet (else the panel would be its answer), and
         // the card's own tiles land in the same task.
         if (!redraw) cancelSearch();
+        if (!redraw) placeAnswers += 1;
         const req = { token: searchSeq };
         panelSubject = { kind: 'borough' };
         // The council's full name, as its outline and its area page give it (councilFullName): "Barking" is London's key
@@ -14902,7 +14951,7 @@
           <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>${isFavourite(data.name) ? 'SAVED' : 'SAVE'}
         </button>
       </div>
-      <h3 class="ac-head" id="ac-head">${escapeHtml(data.name)}</h3>
+      <h3 class="ac-head" id="ac-head" tabindex="-1">${escapeHtml(data.name)}</h3>
       <div class="ac-pills" id="ac-pills" role="group" aria-label="What stands out here" hidden></div>
       ${scoreHtml}
     </section>
@@ -15109,8 +15158,9 @@
         const map = document.getElementById('map-container');
         const sidebar = document.getElementById('sidebar');
         if (!map || !sidebar || !('inert' in HTMLElement.prototype)) return;
+        // A neighbourhood's facts have no score row and cover the map all the same (audit M-13, 2026-12-26).
         const hasResult = !!document.querySelector(
-          '#sidebar-content .score-breakdown .score-row'
+          '#sidebar-content :is(.score-breakdown .score-row, .place-facts)'
         );
         let covering = false;
         // Beside the answer (a phone on its side, 2026-12-10) the panel's BOX still holds the map's, but its card does not
@@ -15980,7 +16030,7 @@
           <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>${isFavourite(analysis.postcode) ? 'SAVED' : 'SAVE'}
         </button>
       </div>
-      <h3 class="ac-head" id="ac-head">${escapeHtml(analysis.label || analysis.postcode)}</h3>
+      <h3 class="ac-head" id="ac-head" tabindex="-1">${escapeHtml(analysis.label || analysis.postcode)}</h3>
       <div class="ac-pills" id="ac-pills" role="group" aria-label="What stands out here" hidden></div>
       ${scoreHtml}
     </section>
@@ -18025,7 +18075,20 @@
         renderBoroughRanking();
       }
 
+      // THE FOCUS FOLLOWS A ROW TO ITS ANSWER (audit M-14, 2026-12-26; WCAG 2.4.3). Enter on a Rankings row or a saved place
+      // hid the panel the row was in, and the focus fell to <body>. The answer is drawn in the same task as the switch, so
+      // on the next frame its heading is there to take it: the card's, a neighbourhood's name, or the panel's title. Only
+      // while the focus has nowhere else to be. The browser scrolls to it if it is ever out of sight.
+      function focusAnswer() {
+        const at = document.activeElement;
+        if (at && at !== document.body && at.getClientRects().length) return;
+        const head = ['ac-head', 'place-name', 'sidebar-title'].map((id) => document.getElementById(id)).find((el) => el?.getClientRects().length);
+        head?.focus();
+      }
+
       function switchTab(tab, { focus = false } = {}) {
+        // Read before the row's panel is hidden.
+        const leavesRow = tab === 'analysis' && !!document.activeElement?.closest('#tab-ranking, #tab-favourites');
         // Roving tabindex pattern (audit N-Front-5): only the active tab gets
         // tabindex=0 so Tab moves IN and OUT of the tablist in one keystroke;
         // arrow keys move between tabs within the list.
@@ -18040,6 +18103,7 @@
         document.getElementById('tab-ranking').style.display = tab === 'ranking' ? 'block' : 'none';
         document.getElementById('tab-favourites').style.display = tab === 'favourites' ? 'block' : 'none';
         if (tab === 'favourites') loadFavourites();
+        if (leavesRow) requestAnimationFrame(focusAnswer);
       }
 
       // Tab-bar click + keyboard handlers (audit N-Front-5). Inline onclick was
@@ -18282,7 +18346,7 @@
         return `
     <section class="answer-card" aria-labelledby="ac-head">
       <div class="ac-top"><span class="ac-where">${zip ? `ZIP ${escapeHtml(zip.code)} · ${escapeHtml(p.name)}` : `${escapeHtml(p.name)} · ${escapeHtml(p.county)} County, California`}</span></div>
-      <h3 class="ac-head" id="ac-head">${escapeHtml(answer?.lead || p.name)}</h3>
+      <h3 class="ac-head" id="ac-head" tabindex="-1">${escapeHtml(answer?.lead || p.name)}</h3>
       <div class="ac-pills" id="ac-pills" role="group" aria-label="What stands out here" hidden></div>
       <div class="ac-score bay-score">
         <span class="ac-for">Score for ${PERSONA_FOR[currentPersona] || `a ${escapeHtml(persona.label.toLowerCase())} buyer`}</span>
@@ -18404,7 +18468,9 @@
         // What the card shows, kept so a persona change re-renders THIS card (a ZIP, a neighbourhood) with the
         // new persona's score, rather than the bare city card.
         panelSubject = { kind: 'borough', bay: { p, zip, zipArea, tier } };
-        setPanelSubject(zip ? `${p.name} · ZIP ${zip.code}` : p.name);
+        if (!redraw && switchToAnalysis) placeAnswers += 1; // a profile change draws with switchToAnalysis off
+        const subject = zip ? `${p.name} · ZIP ${zip.code}` : p.name;
+        setPanelSubject(subject);
         // A city carries the API's score; a neighbourhood has none of its own.
         const scored = tier === 'city' && typeof p.score === 'number';
         // A REDRAW of the card on screen (the neighbourhood list arriving) is not a new result: it says nothing again and
@@ -18452,7 +18518,7 @@
           tier === 'neighbourhood'
             ? '<p class="property-note" style="margin:10px 0 0;"><button type="button" class="nhood-btn" data-city-facts="San Francisco">San Francisco, the whole city</button></p>'
             : '';
-        document.getElementById('sidebar-content').innerHTML = `${scored ? bayAnswerHtml(p, zip) : ''}
+        document.getElementById('sidebar-content').innerHTML = `${scored ? bayAnswerHtml(p, zip) : `<h3 class="ac-head place-name" id="place-name" tabindex="-1">${escapeHtml(subject)}</h3>`}
     <div class="sidebar-section">
       ${scored ? '' : `<p class="property-note" style="margin:0 0 10px;">${where}</p>`}
       ${zipBlock}
@@ -18469,7 +18535,13 @@
         // A NEW Bay Area result opens at its top, as a UK one does (2026-11-26: on a phone the last card's scroll, from a pill
         // or a reader, carried over to the next ZIP, live since the cards were scored). A redraw keeps its place (keepPlace).
         if (!redraw) for (const id of ['tab-analysis', 'sidebar']) { const el = document.getElementById(id); if (el) el.scrollTop = 0; }
-        document.querySelector('#sidebar-content .bay-change-profile')?.addEventListener('click', () => switchTab('ranking'));
+        document.querySelector('#sidebar-content .bay-change-profile')?.addEventListener('click', () => {
+          // The Rankings VIEW where the layout has views (audit I-5, 2026-12-26): the tab alone drew the table over the live map
+          // on a phone or tablet, the bar still saying Search. The focus goes to the profile in use, not down with the button.
+          if (document.documentElement.classList.contains('is-tabbed') && window.setMobileView) window.setMobileView('ranking');
+          else switchTab('ranking');
+          document.querySelector('#persona-bar .persona-btn.active')?.focus();
+        });
         document.querySelectorAll('#sidebar-content [data-nhood]').forEach((b) =>
           b.addEventListener('click', () => openNeighbourhood(b.dataset.nhood))
         );
@@ -19576,12 +19648,14 @@
           // Only a NEW answer does any of this, never a redraw of the one on screen: the observer sees every change of the
           // panel's children, and data landing late (the council figures, the outlines, San Francisco's neighbourhoods)
           // closed the whole map under the visitor, the focus with it (audit M-1, 2026-12-17). A postcode is its search
-          // (a redraw keeps the token); a council or Bay Area place its city and name; anything else, a message.
+          // (a redraw keeps the token); a council or Bay Area place its city, its name and how many times one was asked
+          // for: by name alone, choosing the council already on screen left the whole map over its answer while "Results
+          // loaded" was announced (audit I-6, 2026-12-26). Anything else, a message.
           const answerKey = () =>
             panelSubject.kind === 'postcode'
               ? `postcode ${panelSubject.token}`
               : panelSubject.kind === 'borough'
-                ? `borough ${currentCity} ${panelSubject.bay ? `${panelSubject.bay.p?.name} ${panelSubject.bay.zip?.code ?? ''} ${panelSubject.bay.tier}` : selectedBorough}`
+                ? `borough ${placeAnswers} ${currentCity} ${panelSubject.bay ? `${panelSubject.bay.p?.name} ${panelSubject.bay.zip?.code ?? ''} ${panelSubject.bay.tier}` : selectedBorough}`
                 : `none ${sidebarContent?.textContent.slice(0, 80) ?? ''}`;
           let stripShown = false;
           let shownKey = answerKey();

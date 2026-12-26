@@ -61,7 +61,7 @@ const server = createServer(async (req, res) => {
     res.end(buf);
   } catch { res.writeHead(404); res.end('nf'); }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 // axe-core/playwright rejects the implicit context browser.newPage() creates.
@@ -92,7 +92,7 @@ await page.route((u) => /\/favourites$/.test(u.pathname), async (route) => {
   });
 });
 
-await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(3000);
 
 let fail = 0;

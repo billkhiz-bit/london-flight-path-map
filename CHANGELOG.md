@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 - The full map on a phone
+
+- **A San Francisco neighbourhood's card says which neighbourhood it is**, and its close button no longer covers its words.
+- **"Change profile" on a Bay Area city opens Rankings.** On phones and tablets it drew the table over the map.
+- **Choosing the council already on screen brings its answer back** when the whole map is open.
+- **"Searching..." shows while an answer is open**, so a new search is seen to be on its way.
+- **The pin on a postcode pulses three times, then rests**, and does not pulse for anyone who asks for less motion.
+- **From the keyboard**, Enter on a Rankings row or a saved place goes to the answer, and map buttons hidden behind a
+  neighbourhood's card are skipped.
+
 ## 2026-12-25 - Links in the iPhone app
 
 - **In the iPhone app, Privacy, Terms, How it works and the area pages now open**, in the phone's browser. They only started

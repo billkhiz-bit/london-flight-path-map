@@ -88,8 +88,8 @@ const server = createServer(async (req, res) => {
 // Only bind the local server when it is the thing being tested. Starting it
 // against a remote target would be a port collision waiting to happen for no
 // benefit.
-if (!TARGET) await new Promise((r) => server.listen(PORT, r));
-const url = TARGET || `http://localhost:${PORT}/index.html`;
+if (!TARGET) await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+const url = TARGET || `http://127.0.0.1:${PORT}/index.html`;
 
 // TWO VIEWPORTS, added 2026-08-23. This file ran at 1440x900 only, so from
 // the day it was written - to catch six cities that threw on selection - it had

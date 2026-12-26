@@ -77,7 +77,7 @@ Or just describe what you need, I have full context of this project.
   cross-project state is `%USERPROFILE%\OneDrive\Desktop\NOW.md`** (imported by the global CLAUDE.md): when
   an Underflight item listed there closes or changes, update its line, then add one dated line to the "Daily
   Progress Log" of `90_DAY_ROADMAP.md` (strategic only; search it, never read all 278 KB).
-- **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-17.md`; suggest `/audit` when it is >7 days old.
+- **Weekly audit**: the current one is `AUDIT_REPORT_2026-12-26.md`; suggest `/audit` when it is >7 days old.
 
 ## The product, in facts safe to repeat
 
@@ -346,6 +346,12 @@ Or just describe what you need, I have full context of this project.
   M-2, M-6, M-12, 2026-12-17). The picker's name is WHOLE, never an ellipsis: 13 px on two balanced lines, never clamped
   (M-10, Bill's pick); a test of a cut name measures the text against the NAME's own box, not the picker's.
   `tests/phone-layout-d.mjs`, story in `docs/lessons/quality-gates.md`.
+  **Since the audit of 2026-12-26**: a place with no answer card is named by `#place-name`; choosing the council already on screen is a
+  NEW answer (`placeAnswers`, raised by every draw that is not a redraw); "SEARCHING..." shows over the strip, which must not move, and takes its own
+  room where no strip is under it (folded, or the whole map open), or it hides the card's close and passes the tap to it.
+- **A control that opens Rankings calls `setMobileView('ranking')` where the page is `.is-tabbed`**, never `switchTab()` alone, which drew
+  the table over the live map (audit I-5, 2026-12-26). A row chosen from the keyboard hands its focus to the answer (`focusAnswer()`),
+  and the postcode's ring pulses three times, then rests (`pulseRing()`, WCAG 2.2.2).
 - **The map's own movements honour reduced motion through `motionMs()`** (audit M-11, 2026-12-17): F-UX-11's CSS cannot
   reach a D3 transition; every `svg.transition().duration()` reads it, and a new one must too.
 - **Air measured nearby is ONE pair of functions** (`nearestSensor` / `nearestMonitor` in `js/street_report.mjs`)
@@ -788,6 +794,8 @@ Or just describe what you need, I have full context of this project.
   the deploy it waits for; a check of an undeployed change goes in a local test (2026-11-11: the map heading's
   name reddened preflight; `docs/lessons/quality-gates.md`).
 - **Prove every new gate red on the defect itself** before trusting it green. Assert SETS, not counts.
+- **A server a test starts names `127.0.0.1`** (audit I-2, 2026-12-26): `listen(PORT, cb)` answers every device on the network with
+  the whole folder. `tests/test_local_servers.py` reads every one. The page's address says `127.0.0.1` too, never `localhost`.
 - **A test server on `listen(0)` skips Chromium's unsafe ports** (2026-11-30): this PC's Windows hands out ephemeral ports
   from 1024 (`netsh int ipv4 show dynamicport tcp`), so preflight went red on 1720 (`net::ERR_UNSAFE_PORT`); both
   `listen(0)` scripts ask again while the port is on the list. A new one copies that loop, or takes a fixed port.

@@ -29,14 +29,14 @@ const server = createServer(async (req, res) => {
     res.end(body);
   } catch { res.writeHead(404).end(); }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 let fail = 0;
 // Widths chosen to straddle every breakpoint boundary in the file.
 for (const w of [1680, 1440, 1367, 1366, 1200, 1024, 901, 900, 768]) {
   const page = await browser.newPage({ viewport: { width: w, height: 800 } });
-  await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
   const r = await page.evaluate(() => {
     const c = document.getElementById('country-selector');

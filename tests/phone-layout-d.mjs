@@ -23,7 +23,8 @@
 //
 //   node tests/phone-layout-d.mjs
 
-/* global d3, projection, panelSubject, currentCity, CITY_DATA, switchCity -- the page's own, read inside page.evaluate */
+/* global d3, projection, panelSubject, currentCity, CITY_DATA, PERSONAS, currentPersona, switchCity, switchTab, setPersona,
+   selectBoroughByName, openNeighbourhood, renderBoroughRanking, rankingView:writable -- the page's own, read inside page.evaluate */
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -139,6 +140,14 @@ function installMeasures() {
       const r = document.createRange();
       r.selectNodeContents(el);
       return r.getBoundingClientRect();
+    },
+    // The focus ring as drawn, against the nearest solid colour behind it.
+    ring: (el) => {
+      const s = getComputedStyle(el);
+      let on = el.parentElement;
+      while (on && /^(transparent|rgba\(.*, 0(\.\d+)?\))$/.test(getComputedStyle(on).backgroundColor)) on = on.parentElement;
+      const behind = on ? getComputedStyle(on).backgroundColor : 'rgb(255, 255, 255)';
+      return { style: s.outlineStyle, behind, ratio: s.outlineStyle === 'none' ? 0 : window.__measure.ratio(s.outlineColor, behind) };
     },
   };
 }
@@ -635,6 +644,244 @@ for (const [w, h, heading] of NOT_D) {
   check(at, 'with an answer: still no strip and no way back', !(await box(page, '#map-strip')) && !(await box(page, '#answer-back')) && !(await box(page, '#city-pick')));
   check(at, heading ? "the panel's heading still drawn" : "the panel's heading hidden, as on its side before", ((await box(page, '.sidebar-header'))?.height || 0) > 1 === heading, await box(page, '.sidebar-header'));
   check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+
+// AUDIT 2026-12-26, each reached on purpose. `london`/`bay` open the page at rest on that city.
+const bay = async (page) => {
+  await page.evaluate(() => switchCity('bayarea'));
+  await page.waitForFunction(() => currentCity === 'bayarea' && document.querySelectorAll('path.borough').length > 40, null, { timeout: 20000 });
+};
+const view = (page) =>
+  page.evaluate(() => {
+    const app = document.querySelector('.app');
+    const f = document.activeElement;
+    return { view: app.dataset.mview, mapOpen: app.classList.contains('map-open'), focus: f?.id || (f?.matches('.persona-btn.active') ? 'the profile in use' : f?.tagName) };
+  });
+{
+  // I-4 and M-13: a San Francisco neighbourhood has no answer card. Its name was nowhere on an upright phone, and the map's
+  // controls under its card kept the keyboard's focus.
+  const at = '390 bay';
+  console.log('\n390x844, a San Francisco neighbourhood and Change profile (I-4, I-5, M-13)');
+  const { ctx, page } = await open(390, 844, false);
+  try {
+    await bay(page);
+    await page.evaluate(() => openNeighbourhood('Mission'));
+    await page.waitForFunction(() => panelSubject.bay?.tier === 'neighbourhood', null, { timeout: 15000 });
+    await page.waitForTimeout(900);
+    const named = await page.evaluate(() => {
+      const el = document.getElementById('place-name');
+      if (!el) return { text: 'no name' };
+      const r = window.__measure.textRect(el);
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      const x = document.getElementById('result-close').getBoundingClientRect();
+      const under = [el, document.querySelector('#sidebar-content .property-note')].some((n) => {
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        return [...range.getClientRects()].some((b) => b.right > x.left && b.left < x.right && b.bottom > x.top && b.top < x.bottom);
+      });
+      const words = window.__measure.textRect(document.querySelector('#sidebar-content .property-note'));
+      return { text: el.textContent, height: r.height, seen: r.height > 12 && el.contains(hit), under, left: r.left, wordsLeft: words.left };
+    });
+    check(at, 'the card says which neighbourhood it is, in sight', named.text === 'Mission' && named.seen, named);
+    check(at, 'and its words stand clear of the close', named.under === false, named);
+    check(at, 'and it starts where the words under it start', Math.abs(named.left - named.wordsLeft) <= 2, named);
+    const covered = await page.evaluate(() => ['layers-trigger', 'locate-me'].map((id) => [id, !!document.getElementById(id)?.closest('[inert]')]));
+    check(at, "the map's controls under the card are out of the keyboard's way", covered.every(([, inert]) => inert), covered);
+
+    // I-5: the tab was switched and the view was not, so the table was drawn over the live map.
+    await page.evaluate(() => selectBoroughByName('Palo Alto'));
+    await page.waitForFunction(() => document.querySelector('#sidebar-content .bay-change-profile'), null, { timeout: 10000 });
+    check(at, 'a scored city is named by its answer card alone', (await page.locator('#place-name').count()) === 0);
+    await page.waitForTimeout(700);
+    await page.focus('#sidebar-content .bay-change-profile');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    const changed = await view(page);
+    check(at, 'Change profile opens the Rankings view, the focus on the profile in use', changed.view === 'ranking' && changed.focus === 'the profile in use', changed);
+    const ring = await page.evaluate(() => window.__measure.ring(document.activeElement));
+    check(at, 'and shows it: a ring 3:1 from what is behind it', ring.style === 'solid' && ring.ratio >= 3, ring);
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+{
+  const at = '768 bay';
+  console.log('\n768x1024, Change profile on a tablet (I-5)');
+  const { ctx, page } = await open(768, 1024, false);
+  try {
+    await bay(page);
+    await page.evaluate(() => selectBoroughByName('Palo Alto'));
+    await page.waitForFunction(() => document.querySelector('#sidebar-content .bay-change-profile'), null, { timeout: 10000 });
+    await page.locator('#sidebar-content .bay-change-profile').click();
+    await page.waitForTimeout(400);
+    const changed = await view(page);
+    check(at, 'Change profile opens the Rankings view', changed.view === 'ranking' && changed.focus === 'the profile in use', changed);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+{
+  // I-6: with the whole map open, the council already on screen, chosen again. By name alone it was "the same answer", so the
+  // map stayed over it while "Results loaded" was announced. A profile change is a redraw and must not close the map (M-1).
+  const at = '390 again';
+  console.log('\n390x844, the same council chosen again, and a search on its way (I-6, M-16)');
+  const { ctx, page } = await open(390, 844, false);
+  try {
+    await page.evaluate(() => selectBoroughByName('Hounslow'));
+    await page.waitForTimeout(1200);
+    await page.locator('#map-strip').click();
+    await page.waitForTimeout(700);
+    const whole = await view(page);
+    const kept = await page.evaluate(() => {
+      setPersona(Object.keys(PERSONAS).find((k) => k !== currentPersona));
+      return new Promise((r) => setTimeout(() => r(document.querySelector('.app').classList.contains('map-open')), 300));
+    });
+    check(at, 'the whole map is open, and a profile change leaves it so', whole.mapOpen && kept, { whole, kept });
+    await page.evaluate(() => selectBoroughByName('Hounslow'));
+    await page.waitForTimeout(700);
+    const again = await view(page);
+    check(at, 'choosing the same council again brings its answer back', !again.mapOpen && (await reach(page, '#sidebar-content .ac-head')) === 'yes', { ...again, reach: await reach(page, '#sidebar-content .ac-head') });
+
+    // M-16: a search on its way is said in the heading an upright phone hides, so nothing said it. The strip must not move:
+    // the pin is aimed into it while the words are up.
+    let release;
+    const held = new Promise((r) => (release = r));
+    await page.route(/api\.postcodes\.io/, async (route) => { await held; await route.fallback(); });
+    const before = await box(page, '#map-strip');
+    await page.fill('#search-input', 'SW11 1AA');
+    await page.press('#search-input', 'Enter');
+    await page.waitForTimeout(400);
+    const during = await page.evaluate(() => {
+      const head = document.querySelector('.sidebar-header');
+      const title = document.getElementById('sidebar-title');
+      head.style.pointerEvents = 'auto'; // it lets a finger through to the strip; asked here only what is drawn on top
+      const r = window.__measure.textRect(title);
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      head.style.pointerEvents = '';
+      return { text: title.textContent, seen: r.height > 10 && head.contains(top), card: !!document.querySelector('#sidebar-content .answer-card') };
+    });
+    const strip = await box(page, '#map-strip');
+    check(at, 'with an answer open, a new search is seen to be on its way', during.card && during.text === 'SEARCHING...' && during.seen, during);
+    check(at, 'and the strip has not moved', !!strip && strip.top === before.top && strip.height === before.height, { before, strip });
+    release();
+    await page.waitForFunction(() => panelSubject.kind === 'postcode', null, { timeout: 15000 });
+    await page.waitForTimeout(1500);
+    const pin = await pinAt(page);
+    const after = await box(page, '#map-strip');
+    check(at, "the answer lands, the words gone, its pin at the strip's middle", !(await box(page, '.sidebar-header')) && !!pin && Math.abs(pin.y - (after.top + after.bottom) / 2) <= after.height * 0.2, { pin, after });
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+// M-16 with no strip under the words: the card risen over it, or the whole map open. Laid over the card, they hid Save, the
+// close and "Back to the answer", and let a tap through to each (code review, 2026-12-26).
+for (const state of ['folded', 'whole map']) {
+  const at = `390 ${state}`;
+  console.log(`\n390x844, a search on its way, the strip ${state === 'folded' ? 'folded' : 'opened to the whole map'} (M-16)`);
+  const { ctx, page } = await open(390, 844, false);
+  try {
+    await page.evaluate(() => selectBoroughByName('Hounslow'));
+    await page.waitForTimeout(1200);
+    if (state === 'folded') await page.evaluate(() => { document.getElementById('tab-analysis').scrollTop = 200; });
+    else await page.locator('#map-strip').click();
+    await page.waitForTimeout(600);
+    const is = await page.evaluate(() => document.querySelector('.app').className);
+    let release;
+    const held = new Promise((r) => (release = r));
+    await page.route(/api\.postcodes\.io/, async (route) => { await held; await route.fallback(); });
+    await page.fill('#search-input', 'SW11 1AA');
+    await page.press('#search-input', 'Enter');
+    await page.waitForTimeout(500);
+    const said = await page.evaluate(() => {
+      const band = document.querySelector('.sidebar-header').getBoundingClientRect();
+      const card = document.getElementById('tab-analysis').getBoundingClientRect();
+      const controls = [...document.querySelectorAll('#answer-back, #tab-analysis button')].filter((b) => b.checkVisibility({ visibilityProperty: true }));
+      const under = controls.filter((b) => {
+        const r = b.getBoundingClientRect();
+        // What is scrolled out of the card is under nothing: only the part inside its window counts.
+        const top = b.id === 'answer-back' ? r.top : Math.max(r.top, card.top);
+        return top < band.bottom - 0.5 && r.bottom > band.top + 0.5 && top < r.bottom;
+      });
+      return { height: band.height, text: document.getElementById('sidebar-title').textContent, under: under.map((b) => b.id || b.textContent.trim().slice(0, 20)), controls: controls.length };
+    });
+    check(at, 'the words are seen and cover no control', new RegExp(state === 'folded' ? 'strip-folded' : 'map-open').test(is) && said.text === 'SEARCHING...' && said.height === 40 && said.controls > 0 && said.under.length === 0, { is, ...said });
+    release();
+    await page.waitForFunction(() => panelSubject.kind === 'postcode', null, { timeout: 15000 });
+    await page.waitForTimeout(1500);
+    const pin = await pinAt(page);
+    const strip = await box(page, '#map-strip');
+    check(at, "the answer lands under an open strip, its pin at the strip's middle", !(await box(page, '.sidebar-header')) && !!pin && !!strip && Math.abs(pin.y - (strip.top + strip.bottom) / 2) <= strip.height * 0.2, { pin, strip });
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+// M-14: Enter on a Rankings row or a saved place hid the row with its panel, and the focus fell to <body>.
+for (const [w, h] of [[390, 844], [1366, 900]]) {
+  const at = `${w} rows`;
+  console.log(`\n${w}x${h}, a row chosen from the keyboard (M-14)`);
+  const { ctx, page } = await open(w, h, false, {
+    before: (p) => p.addInitScript(() => localStorage.setItem('flightmap_device_token', '550e8400-e29b-41d4-a716-446655440000')),
+  });
+  try {
+    const show = (name) => page.evaluate((v) => (document.documentElement.classList.contains('is-tabbed') ? window.setMobileView(v === 'favourites' ? 'saved' : v) : switchTab(v)), name);
+    await page.evaluate(() => { rankingView = 'borough'; renderBoroughRanking(); });
+    await show('ranking');
+    await page.focus('#borough-ranking tr[data-rank-name="Camden"]');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(500);
+    const ranked = await page.evaluate(() => {
+      const f = document.activeElement;
+      const r = f.getBoundingClientRect();
+      return { focus: f.id || f.tagName, card: document.querySelector('.ac-where')?.textContent, seen: r.top >= 0 && r.bottom <= innerHeight && f.contains(document.elementFromPoint(r.left + 8, r.top + 8)) };
+    });
+    check(at, "Enter on a Rankings row puts the focus on that council's headline, in sight", ranked.focus === 'ac-head' && /Camden/.test(ranked.card) && ranked.seen, ranked);
+    await page.route((u) => /\/favourites$/.test(u.pathname), (route) =>
+      route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ favourites: [{ postcode: 'SW11 1AA', city: 'london', borough: 'Wandsworth', noiseLevel: 'Low', buyerScore: 5 }] }) })
+    );
+    await show('favourites');
+    await page.waitForFunction(() => document.querySelector('#favourites-list .fav-open'), null, { timeout: 10000 });
+    await page.focus('#favourites-list .fav-open');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => panelSubject.kind === 'postcode', null, { timeout: 15000 });
+    await page.waitForTimeout(500);
+    const saved = await page.evaluate(() => document.activeElement.id || document.activeElement.tagName);
+    check(at, 'Enter on a saved place puts the focus on its headline', saved === 'ac-head', saved);
+    const ring = await page.evaluate(() => window.__measure.ring(document.activeElement));
+    check(at, 'and shows it: a ring 3:1 from the card', ring.style === 'solid' && ring.ratio >= 3, ring);
+    check(at, 'no page errors', page.errors.length === 0, page.errors);
+  } catch (e) {
+    check(at, 'every step could be taken', false, e.message.split('\n')[0]);
+  }
+  await ctx.close();
+}
+// M-15: the pin pulsed for as long as its answer was open, whatever the motion setting (WCAG 2.2.2, 2.3.3).
+for (const reducedMotion of ['reduce', 'no-preference']) {
+  const at = reducedMotion === 'reduce' ? '390 still' : '390 pulse';
+  console.log(`\n390x844, the pin's ring, motion ${reducedMotion} (M-15)`);
+  const { ctx, page } = await open(390, 844, false, { reducedMotion });
+  try {
+    const radius = () => page.evaluate(() => Number(document.querySelector('.postcode-pin circle')?.getAttribute('r')));
+    await search(page, 'SW11 1AA');
+    const early = await radius();
+    // Three pulses are 4.5 s; a redraw of the map draws the pin, and its pulses, again.
+    if (reducedMotion !== 'reduce') await page.waitForTimeout(6000);
+    const seen = [];
+    for (let i = 0; i < 5; i++) {
+      seen.push(await radius());
+      await page.waitForTimeout(120);
+    }
+    check(at, reducedMotion === 'reduce' ? 'the ring is still from the start' : 'the ring pulses, then rests', seen.every((r) => r === 14) && (reducedMotion === 'reduce' ? early === 14 : early !== 14), { early, seen });
   } catch (e) {
     check(at, 'every step could be taken', false, e.message.split('\n')[0]);
   }

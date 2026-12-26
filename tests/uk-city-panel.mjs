@@ -93,8 +93,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-if (!TARGET) await new Promise((r) => server.listen(PORT, r));
-const url = TARGET || `http://localhost:${PORT}/index.html`;
+if (!TARGET) await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
+const url = TARGET || `http://127.0.0.1:${PORT}/index.html`;
 
 // One real postcode per city under test. Real because the panel resolves them
 // through postcodes.io, and an invented postcode fails for a reason that has

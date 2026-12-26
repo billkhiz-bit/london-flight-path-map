@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -62,10 +62,10 @@ page.on('pageerror', (e) => pageErrors.push(String(e)));
 // Nothing offsite: the ramps need no network, and a stalled third party must
 // not be able to make this gate flaky.
 await page.route(
-  (url) => !url.href.startsWith(`http://localhost:${PORT}/`),
+  (url) => !url.href.startsWith(`http://127.0.0.1:${PORT}/`),
   (route) => route.abort()
 );
-await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => typeof switchCity === 'function' && typeof CITY_DATA === 'object');
 
 const site = await page.evaluate((grid) => {

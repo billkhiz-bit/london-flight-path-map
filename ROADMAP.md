@@ -26,6 +26,17 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-26)
+>
+> **The weekly audit (`AUDIT_REPORT_2026-12-26.md`): nothing critical, 6 important, 20 minor.** Fixed in the commit that
+> carries it, on Bill's yes to push, deploy the map and build the app: the full map's faults on phones and tablets (I-4 to
+> I-6, M-13 to M-16), 14 test servers that answered the whole network (I-2), and the simulator check's own two faults.
+> **Still open: the live API's two (I-1, I-3)**, for one reviewed score Lambda changeset with M-3 to M-6 beside them, and the
+> other minor ones. **DATED: roll the Breathe London file by 14 January** (M-1), or London's street sensors leave the site on the
+> 15th and preflight goes red.
+> **Next, in order**: one simulator run that shows Privacy opening, then build 25 to TestFlight, not submitted; the API
+> changeset; then the NSPL November roll and October's planes, once Bill has sent the December news issue.
+>
 > ## START HERE (2026-12-25)
 >
 > **The held fixes went out together, on Bill's yes to push and deploy.** LIVE 18:58 (`50660d36`): the 17 December audit's

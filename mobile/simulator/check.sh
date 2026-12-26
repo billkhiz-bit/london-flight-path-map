@@ -56,11 +56,14 @@ photo() { # <device> <name>
 }
 
 watch() { # <device> <name> <seconds>: about a picture a second, each named with when it was taken
-  local at
+  # The seconds to watch count from the FIRST picture: on the second run a busy Mac took 20 to open the app at all, and a
+  # page given the 5 that were left was called blank.
+  local at until=
   while :; do
     at=$(seconds)
     photo "$1" "$2-${at}s"
-    if [ "${at%.*}" -ge "$3" ]; then break; fi
+    [ -n "$until" ] || until=$(( 10#${at%.*} + $3 ))
+    if [ "$(( 10#${at%.*} ))" -ge "$until" ]; then break; fi
     sleep 0.5
   done
 }
@@ -91,25 +94,38 @@ press() { # <device> <label> <step> <seconds> <picture>
 
 { IFS='|' read -r _ _ LARGE; IFS='|' read -r _ _ SMALL; } < "$WORK/picked"
 
-# The large phone opens with the Mac to itself, or its seconds are two phones' (white for over 15 on the first run). Then
-# the plain one, which only opens, beside the large one's presses, in a shell of its own: its app's process id is its own.
+# One phone at a time, or the seconds are two phones' (white for over 15 on the first run, 20 to open at all on the second).
 check_opening "$LARGE" large
-( check_opening "$SMALL" small; xcrun simctl shutdown "$SMALL"; exit "$FAILED" ) &
-SMALL_RUN=$!
 press "$LARGE" large search 18 4-search
 press "$LARGE" large rankings 10 5-rankings
-# Beside Kew Gardens station, the site's own example. First as a new user meets it, so iOS's box shows with our words;
-# then with permission given, so the app must find the postcode. The box needs its 30 seconds: at 12, on the first run,
-# the button had only just been pressed.
+# The site's page must open in the phone's browser. A simulator's apps are processes of this Mac, so Safari can be asked for.
+# Shut first, and seen to be shut: a Safari already open would answer for a link that did nothing.
+safari() { pgrep -f 'MobileSafari.app/MobileSafari' > /dev/null; }
+xcrun simctl terminate "$LARGE" com.apple.mobilesafari 2>/dev/null || true
+for _ in 1 2 3 4 5 6 7 8 9 10; do safari || break; sleep 1; done
+OPEN_BEFORE=
+if safari; then OPEN_BEFORE=yes; fi
+press "$LARGE" large privacy 30 6-privacy-in-the-browser
+if [ -n "$OPEN_BEFORE" ]; then
+  echo "FAIL large: Safari was open before Privacy was pressed and would not shut, so only the picture can say"; FAILED=1
+elif safari; then
+  echo "ok   large: Safari opened for Privacy (the picture says on which page)"
+else
+  echo "FAIL large: Privacy opened no browser"; FAILED=1
+fi
+# Beside Kew Gardens station, the site's own example. First with permission given, so the app must find the postcode; then
+# as a new user meets it, so iOS's box shows with our words (30 seconds: at 12, on the first run, the button had only just
+# been pressed). THE BOX COMES LAST: nobody here can answer it, it outlives the app that asked, and an app under it is not
+# active, so Capacitor opens no link. On the second run it covered both pictures after it, Privacy's among them.
 xcrun simctl location "$LARGE" set 51.476982,-0.285639
-xcrun simctl privacy "$LARGE" reset location "$ID"
-press "$LARGE" large locate 30 6-location-box
-xcrun simctl terminate "$LARGE" "$ID" 2>/dev/null || true
 xcrun simctl privacy "$LARGE" grant location "$ID"
 press "$LARGE" large locate 30 7-location-allowed
-press "$LARGE" large privacy 30 8-privacy-in-the-browser
+xcrun simctl terminate "$LARGE" "$ID" 2>/dev/null || true
+xcrun simctl privacy "$LARGE" reset location "$ID"
+press "$LARGE" large locate 30 8-location-box
 xcrun simctl shutdown "$LARGE"
-wait "$SMALL_RUN" || FAILED=1
+check_opening "$SMALL" small
+xcrun simctl shutdown "$SMALL"
 
 sleep 5
 CRASHES=$(find "$REPORTS" -name '*.ips' -newer "$WORK/started" -exec grep -l "$ID" {} + || true)

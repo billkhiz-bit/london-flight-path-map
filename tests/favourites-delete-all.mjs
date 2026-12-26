@@ -48,7 +48,7 @@ const server = createServer(async (req, res) => {
     res.end(buf);
   } catch { res.writeHead(404); res.end('nf'); }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const THREE = [
   { postcode: 'TW9 3PZ', city: 'london', borough: 'Richmond upon Thames', noiseLevel: 'moderate', buyerScore: '6.4' },
@@ -89,7 +89,7 @@ async function open({ saved = THREE, token = TOKEN, answer = () => ({ status: 20
     seen.gets += 1;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ favourites: saved }) });
   });
-  await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof switchTab === 'function', null, { timeout: 20000 });
   await page.evaluate(() => switchTab('favourites'));
   return { context, page, seen };

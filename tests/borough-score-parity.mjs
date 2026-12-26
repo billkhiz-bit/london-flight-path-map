@@ -109,13 +109,13 @@ const server = http.createServer((req, res) => {
   res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const pageErrors = [];
 page.on('pageerror', (e) => pageErrors.push(String(e)));
-await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'networkidle' });
+await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
 
 // Cities the SITE has, intersected with the Lambda's. Derived from the page's
 // own registry so a city added to CITY_DATA is covered with no edit here.

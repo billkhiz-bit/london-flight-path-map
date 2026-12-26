@@ -23,11 +23,11 @@ const server = createServer(async (req, res) => {
     res.end(body);
   } catch { res.writeHead(404).end(); }
 });
-await new Promise((r) => server.listen(PORT, r));
+await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'networkidle' });
+await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 
 const read = () => page.evaluate(() => {

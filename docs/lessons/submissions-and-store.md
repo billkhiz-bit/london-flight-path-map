@@ -194,6 +194,14 @@ Related separate project (not in this repo): **LedgerAgent** is a semi-finalist 
   fails the run (a blank screen's PNG is under 90 KB, a drawn one's over 350). It had two phones starting at once, so the
   large one now opens with the Mac to itself; even so its seconds are a shared Mac's, never a phone's. And the picture of
   iOS's location box was taken at 12 seconds, when our button had only just been pressed: that step waits 30.
+- **What the second run taught it** (26 December, build 24's code and the links fix). It failed on its own clock: the second
+  phone took 20 seconds to open at all beside the first, so its page had 5 left and was called blank. One phone runs at a
+  time now, and the seconds count from the first picture. iOS's location box outlives the app that asked, and an app under
+  it opens no link, so it had covered Privacy's picture: Privacy is pressed first and the box comes last.
+- **"Is Safari open?" is not "did the link open it?"** (audit M-2, 26 December). The Privacy step passed if Safari was
+  running, so one already open would have answered for a dead link. It is shut first and seen to be shut. Tried on
+  stand-ins with a dead link: the script before said ok, this one fails. My first trial of that proved nothing: the
+  stand-in's own runner read its script from the environment, so all five runs were the old one.
 - **What it cannot say**: anything about iOS 27 (Codemagic's Xcode 26.6 machine has iOS 26.5 simulators only, and its
   Xcode 27 machine would build a different app), or a real phone's camera cut-out, signal, location accuracy or touch.
 - Try such a script on this PC first: a stand-in `xcrun` on the PATH (its "app" a live process, a dead one, a crash report
