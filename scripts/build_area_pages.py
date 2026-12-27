@@ -268,6 +268,10 @@ def counted(n: int, noun: str) -> str:
     return f"{n:,} {noun}{'' if n == 1 else 's'}"
 
 
+# What the letters mean, and that no score reads them: under the figure, never at the foot of the small print, where it
+# was the last of up to 76 words (audit M-18; Bill's pick, 2026-12-27, claude.ai/artifact/9t1EUWPF4cmoUXmC7qsfTR).
+EPC_SCALE_SAID = 'Rated from A, the best, to G. Not part of the score.'
+
 # The energy ratings' tenures, in the API's order and the page's words.
 EPC_TENURE_WORDS = (('ownerOccupied', 'Owner-occupied'), ('privateRented', 'Private rented'), ('socialRented', 'Social rented'))
 
@@ -300,7 +304,6 @@ def epc_note(epc: dict, untenured: float | None = None) -> str:
     if without:
         words.append(f"{counted(without, 'certificate')} had no property reference and "
                      f"{'is' if without == 1 else 'are'} left out.")
-    words.append('Not part of the score.')
     return ' '.join(words)
 
 
@@ -502,6 +505,7 @@ def gather(city: str, borough: str) -> dict | None:
     if epc and is_figure(epc.get('bandCOrAbovePct')):
         add('Energy ratings', f"{epc['bandCOrAbovePct']:.1f}% rated C or above",
             epc_note(epc, epc_untenured_share(city, borough)))
+        facts[-1]['scale'] = EPC_SCALE_SAID
         facts[-1]['detail'] = (f"Of the {counted(epc['homesWithCertificate'], 'home')} with an energy certificate, "
                                'the latest for each.')
     else:
@@ -1020,7 +1024,7 @@ def finding(f: dict, uk: bool, strip: str = '', bars: str = '') -> str:
     elif label == 'Progress 8':
         head, detail = f'Schools are {school_band(float(value))}', f'Progress 8 is {value}.'
     elif label in ('Average price', 'Price trend', 'Energy ratings'):
-        said = f'<p class="find-d">{e(f["detail"])}</p>' if f.get('detail') else ''
+        said = ''.join(f'<p class="find-d">{e(f[part])}</p>' for part in ('scale', 'detail') if f.get(part))
         return (f'<div class="find"{anchor} data-fact><p class="find-d">{e(label)}</p><p class="find-h find-big">{e(value)}</p>{said}{bars}'
                 + (f'<span class="note">{e(note)}</span>' if note else '') + '</div>')
     else:

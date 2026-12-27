@@ -220,10 +220,21 @@ class ProvenanceTests(unittest.TestCase):
                 else:
                     self.assertIn('NOMINAL', line)
                     self.assertNotIn('CPIH', line)
-                self.assertIn(
-                    'previous vintage' if not cfg.get('hasHistory') else 'A previous vintage exists',
-                    line,
-                )
+                # What the line says of ?compare=previous, against what asking for it answers. Until 2026-12-26 this
+                # required "reports real movement" of New York, whose comparison is always zero (audit M-6).
+                name = next(iter(cfg['boroughs']))
+                body, status = app.resolve_query({'borough': name, 'city': city, 'compare': 'previous'})
+                self.assertEqual(status, 200)
+                if 'comparison' not in body:
+                    due = '?compare=previous declines'
+                elif app.previous_dataset(city) == cfg['boroughs']:
+                    due = '?compare=previous always reports no change'
+                    self.assertEqual(body['comparison']['scoreChange'], 0)
+                else:
+                    due = '?compare=previous reports real movement'
+                said = {s for s in ('?compare=previous declines', '?compare=previous always reports no change',
+                                    '?compare=previous reports real movement') if s in line}
+                self.assertEqual(said, {due})
 
     def test_no_literal_growth_line_survives_in_city_provenance(self):
         # Thirteen hand-written strings, twelve with a literal 'June 2026' that

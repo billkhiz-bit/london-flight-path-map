@@ -54,6 +54,10 @@ const BLUE = 'rgb(0, 136, 255)';
 const IOS = `@layer ios { button, input:is([type=button], [type=submit], [type=reset]) { color: ${BLUE} } }`;
 const browser = await chromium.launch();
 
+/** One saved place, so the Saved tab draws its own buttons and not an empty list's words. */
+const SAVED = { postcode: 'TW9 3PZ', borough: 'Richmond', noiseLevel: 'moderate', buyerScore: '6.1', city: 'london' };
+const TOKEN = '3f2504e0-4f89-41d3-9a0c-0305e82c3301';
+
 async function open(path, width, height) {
   const context = await browser.newContext({ viewport: { width, height }, bypassCSP: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.route((u) => u.host !== `127.0.0.1:${PORT}`, (r) => r.abort());
@@ -61,6 +65,8 @@ async function open(path, width, height) {
   // Answers the example and the status page's probes here, so both draw their results and no demo key is spent; anything
   // it passes on falls through to the block above.
   page.stubHits = await stubLiveApi(page);
+  await page.addInitScript((t) => localStorage.setItem('flightmap_device_token', t), TOKEN);
+  await page.route((u) => /\/favourites$/.test(u.pathname), (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ favourites: [SAVED] }) }));
   await page.goto(`${BASE}${path}`, { waitUntil: 'domcontentloaded' });
   await page.addStyleTag({ content: IOS });
   return page;
@@ -120,10 +126,14 @@ async function map(width, height) {
     check(at, `${word} stands 8 px clear of its box`, !!gap && gap.right >= 8 && gap.left >= 8 && gap.inCard, gap);
   }
   if (phone) {
-    for (const tab of ['ranking', 'favourites']) {
+    for (const tab of ['ranking', 'saved']) {
+      // Never skipped: the Saved tab was looked for under another name, found missing and passed over (audit M-20, 2026-12-26).
       const button = page.locator(`.mobile-nav-btn[data-mview="${tab}"]`);
-      if (!(await button.isVisible())) continue;
+      const there = await button.isVisible();
+      check(at, `a phone has its ${tab} tab`, there);
+      if (!there) continue;
       await button.click();
+      if (tab === 'saved') await page.locator('#favourites-list .fav-item').waitFor({ state: 'visible' });
       await state(`the ${tab} tab`);
     }
   }

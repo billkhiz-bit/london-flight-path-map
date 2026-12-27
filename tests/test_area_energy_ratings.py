@@ -2,7 +2,7 @@
 
 Each UK council's page says its share of homes rated C or above as the API answers it (`context.epcDistribution`), beside
 its city region's homes pooled, then by tenure, every bar a share on one 0-100 scale. Context, never scored: no pill and no
-headline reads it, and its note says so. The register's credit stands beside it and nowhere else (it was held back from
+headline reads it, and the line under its figure says so. The register's credit stands beside it and nowhere else (it was held back from
 the credits while no page showed the figures, 2026-12-19). Pages are RENDERED here, not read from disk, so a change to the
 builder's rule is caught before a build; `build_area_pages.py --check` holds the built pages to the render.
 """
@@ -46,7 +46,10 @@ def test_every_uk_council_shows_its_energy_ratings_as_the_api_answers():
         shown.add((city, borough))
         epc = app.resolve_query({'borough': borough, 'city': city})[0]['context']['epcDistribution']
         block = found.group(1)
-        assert f'<p class="find-h find-big">{epc["bandCOrAbovePct"]:.1f}% rated C or above</p>' in block
+        # What the letters mean and that no score reads them stand straight under the figure, once (audit M-18).
+        assert (f'<p class="find-h find-big">{epc["bandCOrAbovePct"]:.1f}% rated C or above</p>'
+                '<p class="find-d">Rated from A, the best, to G. Not part of the score.</p>') in block, f'{city}/{borough}'
+        assert html.count('Not part of the score') == 1, f'{city}/{borough}'
         assert f'Of the {epc["homesWithCertificate"]:,} homes with an energy certificate, the latest for each.' in block
         # One 0-100 scale: a bar's length IS its share (pair_bars would scale to the tallest row).
         assert f'<span>{borough}</span><b>{epc["bandCOrAbovePct"]:.1f}%</b></div><div class="bar" aria-hidden="true">' \
@@ -95,7 +98,7 @@ def test_the_note_says_every_count_left_out_only_where_there_is_one():
     plain = pages.epc_note(stub())
     assert plain == ('MHCLG Energy Performance of Buildings Register: certificates lodged 1 December 2016 to 30 November '
                      '2026, the latest per home. A share of homes with a certificate, not of every home. Tenure as the '
-                     'assessor recorded it. Not part of the score.')
+                     'assessor recorded it.')
     one = pages.epc_note(stub(tenureNotRecorded=1, certificatesWithoutUprn=1))
     assert 'not recorded for 1 home.' in one
     assert '1 certificate had no property reference and is left out.' in one
@@ -145,7 +148,7 @@ def test_the_untenured_share_is_said_only_where_it_can_be():
     few = {**full, 'socialRented': {'homesWithCertificate': 42, 'fewHomes': True}}
     assert why not in pages.epc_note(stub(byTenure=few, tenureNotRecorded=400), 97.5)
     small = pages.epc_note(stub(byTenure=full, tenureNotRecorded=42), None)
-    assert why not in small and 'not recorded for 42 homes. ' in small
+    assert why not in small and small.endswith('not recorded for 42 homes.')
 
 
 def test_a_tenure_with_too_few_homes_shows_its_count_and_no_share():

@@ -1266,14 +1266,17 @@
            figures on 17 Dec 2026) and the third runway film (its first line says the consultation closes on 22 December).
            The heading speaks to someone about to view a home (Bill's pick, 2026-12-25; "clay" said nothing before the
            third card), so a film that joins must be something a viewing cannot show.
+           The line above it says where a press goes (Bill's pick, 2026-12-27), and `role="list"` is there because WebKit
+           stops reading a list out as one once its bullets are off.
            Counted by name, `front-film-<data-short>` (js/home-sections.mjs). tests/test_film_shelf.py. -->
       <section class="band" id="films" aria-labelledby="films-h">
         <div class="wrap films">
           <div>
-            <p class="eyebrow">Short films, under a minute each</p>
+            <p class="eyebrow">Under a minute each, on YouTube</p>
             <h2 id="films-h">What a viewing won&rsquo;t tell you.</h2>
           </div>
-          <ul class="film-list">
+          <!-- [html-validate-disable-next no-redundant-role: WebKit stops reading a list out as one once its bullets are off; the role keeps it] -->
+          <ul class="film-list" role="list">
             <li><a href="https://www.youtube.com/shorts/9IJ9PDAZ5kM" data-short="noise-map">
               <span class="film-pic"><img src="/films/v1/9IJ9PDAZ5kM.webp" width="480" height="480" loading="lazy" decoding="async" alt="" /><span class="film-time">32 sec</span></span>
               <span class="film-tag">Noise map, CAA 2025</span>
@@ -1318,7 +1321,7 @@
                  coverage strip by scripts/build_coverage_strip.py --check. -->
             <details id="faq-cover"><summary>Which places does it cover?</summary><p id="cover-figure">97 council areas in 13 UK city regions, plus New York's 5 boroughs and 50 Bay Area cities.</p></details>
             <details><summary>Is it free?</summary><p>Searching is free. Reports and the API have free and paid options: see <a href="/pricing">Pricing</a>.</p></details>
-            <details><summary>Can I use it for my business?</summary><p>Yes: through the API, in your own system, or as one open file of every UK council area (the file is free for non-commercial use). <a href="https://calendly.com/bilalkhizar-skyscore/30min" data-book-place="faq">Book a demo</a> to go through your own postcodes.</p></details>
+            <details><summary>Can I use it for my business?</summary><p>Yes: through the API, in your own system, or as one open file of every UK council area we cover (the file is free for non-commercial use). <a href="https://calendly.com/bilalkhizar-skyscore/30min" data-book-place="faq">Book a demo</a> to go through your own postcodes.</p></details>
           </div>
         </div>
       </section>

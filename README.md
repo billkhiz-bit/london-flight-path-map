@@ -92,7 +92,7 @@ curl 'https://2gjfdzg20c.execute-api.eu-west-2.amazonaws.com/prod/v1/score?postc
 | Pricing (every price since 2026-10-06: councils, platforms, firms' reports) | <https://underflight.app/pricing> |
 | Privacy policy | <https://underflight.app/privacy> |
 | Area pages (152: 102 UK and New York, 50 Bay Area cities; static, opening on an answer card (a headline and pills, since 2026-11-13; the Bay Area's since 2026-11-26), then findings with bars and rating strips) | <https://underflight.app/area/> |
-| Open data (every council area's figures in one CSV) | <https://underflight.app/open-data/> |
+| Open data (the figures for every council area we cover, in one CSV) | <https://underflight.app/open-data/> |
 | Bay Area: 50 cities scored on US scales (since 2026-11-08), each opening on its answer against California's own figures on the front page, the full map and its area page (since 2026-11-26), and the flight paths of San Francisco, Oakland and San Jose | <https://underflight.app/bay-area/> |
 | Underflight Radar (3D prototype) | <https://underflight.app/prototype/> |
 | API landing page (send a real request from the page) | <https://underflight.app/api/> |
@@ -361,7 +361,7 @@ imply is published as `context.priceRankInCity` and `context.growthRankInCity`.
 affordability.)
 
 **Energy ratings per council (`context.epcDistribution`, 2026-12-19) are
-context, not scored.** For every UK council area: how the homes with an Energy
+context, not scored.** For every UK council area we cover: how the homes with an Energy
 Performance Certificate split across bands A to G, overall and by tenure, with
 the median score, counted from MHCLG's register (the latest certificate per home
 in ten years) by `scripts/build_epc_distribution.py`. The register's file lists

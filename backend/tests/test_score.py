@@ -806,8 +806,11 @@ class TrendsFeatureTests(unittest.TestCase):
         # in the sterling pool.
         # Previously: subject is the fastest riser in the pool.
         prev_set = cohort({subject: 9.0, 'Havering': 2.0})
-        # Now: subject is still rising, but Havering rises faster.
-        cur_set = cohort({subject: 1.5, 'Havering': 12.0})
+        # Now: subject rises exactly as fast, but Havering rises faster. The
+        # stub had the subject's OWN trend fall to 1.5 until 2026-12-26, so this
+        # test required the API to blame other boroughs for a slowdown of the
+        # subject's own (audit I-1: Kirklees, Sunderland and three more, live).
+        cur_set = cohort({subject: 9.0, 'Havering': 12.0})
 
         inv = app.PERSONAS['investor']
         cur = app.calc_score(subject, 'london', inv, boroughs_override=cur_set)
@@ -829,6 +832,144 @@ class TrendsFeatureTests(unittest.TestCase):
             any('did not get worse in absolute terms' in cv for cv in why['caveats']),
             'a relative fall must not read as an absolute one',
         )
+
+    def _stub_caveats(self, before, after, subject='Newham'):
+        """The investor view's caveats for London with these real-terms trends standing in, before and after."""
+        base = app.CITIES['london']['boroughs']
+
+        def cohort(trends):
+            out = {n: dict(bd) for n, bd in base.items()}
+            for name, trend in trends.items():
+                out[name].update(trend=trend, trendReal=trend)
+            return out
+
+        prev_set, cur_set, inv = cohort(before), cohort(after), app.PERSONAS['investor']
+        cur = app.calc_score(subject, 'london', inv, boroughs_override=cur_set)
+        prev = app.calc_score(subject, 'london', inv, boroughs_override=prev_set)
+        why = app.build_why(
+            cur, prev, 'london', inv, subject, app.benchmarks(cur_set, 'london'),
+            app.benchmarks(prev_set, 'london'), app.growth_ranks(cur_set), app.growth_ranks(prev_set),
+        )
+        self.assertIn('growth', [d['factor'] for d in why['drivers']], 'the stub moved no growth score')
+        return ' '.join(why['caveats'])
+
+    def test_a_growth_fall_names_the_cause_that_moved(self):
+        """Audit I-1, 2026-12-26: six councils were told others sped up when they had slowed themselves (or not
+        fallen at all). Each cause alone, both together, and neither. 9.0 and 12.0 outrun the live pool."""
+        # Its own growth slowed; the fastest riser did not move.
+        own = self._stub_caveats({'Newham': 6.0, 'Havering': 12.0}, {'Newham': 3.0, 'Havering': 12.0})
+        self.assertIn('growth here slowed', own)
+        self.assertNotIn('fastest riser', own)
+        self.assertNotIn('did not get worse', own)
+        # The fastest riser sped up; its own growth did not slow.
+        pool = self._stub_caveats({'Newham': 6.0, 'Havering': 9.0}, {'Newham': 6.0, 'Havering': 12.0})
+        self.assertIn('did not get worse in absolute terms', pool)
+        self.assertIn('fastest riser it is measured against is now faster (+12.0% a year, after +9.0%)', pool)
+        self.assertNotIn('slowed', pool)
+        # Both.
+        both = self._stub_caveats({'Newham': 6.0, 'Havering': 9.0}, {'Newham': 3.0, 'Havering': 12.0})
+        self.assertIn('for two reasons: growth here slowed in real terms, and the fastest riser', both)
+        self.assertNotIn('did not get worse', both)
+        # Wirral: DOWN the city's table while its growth score ROSE. Nothing fell, so nothing is explained.
+        rose = self._stub_caveats({'Newham': 4.0, 'Havering': 2.0, 'Brent': 12.0},
+                                  {'Newham': 5.0, 'Havering': 6.0, 'Brent': 12.0})
+        self.assertNotIn('fell', rose)
+
+    def test_moving_up_the_table_never_says_others_fell(self):
+        # Manchester passed Oldham, whose prices were still rising (+2.7% to +0.6%), and read "other boroughs fell further".
+        up = self._stub_caveats({'Newham': 6.0, 'Havering': 8.0, 'Brent': 12.0},
+                                {'Newham': 5.0, 'Havering': 4.0, 'Brent': 12.0})
+        self.assertIn('moved UP the growth table', up)
+        self.assertNotIn('fell further', up)
+        self.assertIn('did worse still', up)
+
+    def test_every_councils_growth_reason_matches_its_own_figures(self):
+        """Over every sterling council and every profile, as the API answers it: a sentence about a growth fall is there
+        exactly when the growth score fell while prices still rise, and names exactly the causes the records show."""
+        asked = 0
+        for city, cfg in app.CITIES.items():
+            if app.pool_of(city) != app.pool_of('london'):
+                continue
+            before_set = app.previous_dataset(city)
+            top_before = app.benchmarks(before_set, city, previous=True)['strongestGrowthTrendPct']
+            top_now = app.benchmarks(cfg['boroughs'], city)['strongestGrowthTrendPct']
+            for name, bd in cfg['boroughs'].items():
+                now, was = bd['trendReal'], before_set[name]['trendReal']
+                for persona in app.PERSONAS:
+                    body, status = app.resolve_query(
+                        {'borough': name, 'city': city, 'persona': persona, 'compare': 'previous'})
+                    self.assertEqual(status, 200, (city, name))
+                    why = body['comparison']['why']
+                    growth = next((d for d in why['drivers'] if d['factor'] == 'growth'), None)
+                    said = [cv for cv in why['caveats'] if 'growth score fell' in cv]
+                    due = bool(growth) and growth['after'] < growth['before'] and now > 0
+                    self.assertEqual(len(said), int(due), (city, name, persona))
+                    self.assertNotIn('It fell because', why['summary'], (city, name, persona))
+                    if due:
+                        # "in real terms" with it: Trafford's cash pace held while inflation rose, and a step above
+                        # the sentence says "Rising at the same pace".
+                        self.assertEqual('growth here slowed in real terms' in said[0], now < was, (city, name, said[0]))
+                        self.assertEqual('fastest riser' in said[0], top_now > top_before, (city, name, said[0]))
+                    asked += 1
+        self.assertGreater(asked, 700, 'the loop asked about too few councils to hold anything')
+
+    BAND_MOVED = 'because the national band it is measured against moved too'
+
+    def test_an_affordability_score_that_moves_against_the_price_says_why(self):
+        """Audit M-5, 2026-12-26: Merton's average price fell and its affordability score fell with it, and the only
+        reason on show was the price. The score rises as a price falls, so the band is the only thing left to move it.
+        Constructed, both ways round, so that a quarter with no such council still reaches the sentence."""
+        london = app.CITIES['london']['boroughs']
+        bal = app.PERSONAS['balanced']
+        now = app.calc_score('Merton', 'london', bal, boroughs_override=london)
+        price, afford = now['context']['avgPriceGbp'], now['components']['afford']
+
+        def steps(price_before, afford_before):
+            before = {**now, 'score': round(now['score'] + 0.1, 1),
+                      'context': {**now['context'], 'avgPriceGbp': price_before},
+                      'components': {**now['components'], 'afford': afford_before}}
+            why = app.build_why(now, before, 'london', bal, 'Merton')
+            return ' '.join(next(d for d in why['drivers'] if d['factor'] == 'afford')['steps'])
+
+        up, down = round(afford + 0.3, 1), round(afford - 0.3, 1)
+        self.assertIn(f'The affordability score fell even so, {self.BAND_MOVED}', steps(price + 9000, up))
+        self.assertIn(f'The affordability score rose even so, {self.BAND_MOVED}', steps(price - 9000, down))
+        # The price alone explains these two, so nothing is added.
+        self.assertNotIn(self.BAND_MOVED, steps(price + 9000, down))
+        self.assertNotIn(self.BAND_MOVED, steps(price - 9000, up))
+        # A move too small to show keeps its own direction: £100 up read "fell 0.0%", then "rose even so" (code review).
+        for before, afford_before, word in ((price - 100, down, 'rose'), (price + 100, up, 'fell')):
+            said = steps(before, afford_before)
+            self.assertIn(f'The average price here {word} by less than 0.1%', said)
+            self.assertNotIn(' 0.0%', said)
+            self.assertIn(f'The affordability score {word} even so, {self.BAND_MOVED}', said)
+
+    def test_every_council_whose_affordability_moved_against_its_price_is_told_why(self):
+        """Over every sterling council, as the API answers it, with the two bands worked out here from the tables."""
+        def band(sets):
+            prices = [bd['avgPrice'] for table in sets for bd in table.values()]
+            return app._percentile(prices, 0.05), app._percentile(prices, 0.95)
+
+        cities = [c for c in app.CITIES if app.pool_of(c) == app.pool_of('london')]
+        now = band(app.CITIES[c]['boroughs'] for c in cities)
+        was = band(app.previous_dataset(c) for c in cities)
+        pounds = [f'£{round(v / 1000):,}k' for v in (*now, *was)]
+        moved = 0
+        for city in cities:
+            before_set = app.previous_dataset(city)
+            for name, bd in app.CITIES[city]['boroughs'].items():
+                body, _ = app.resolve_query({'borough': name, 'city': city, 'compare': 'previous'})
+                afford = next((d for d in body['comparison']['why']['drivers'] if d['factor'] == 'afford'), None)
+                if afford is None:
+                    continue
+                moved += 1
+                price_change = bd['avgPrice'] - before_set[name]['avgPrice']
+                against = price_change * (afford['after'] - afford['before']) > 0
+                said = [s for s in afford['steps'] if self.BAND_MOVED in s]
+                self.assertEqual(len(said), int(against), (city, name, afford['steps']))
+                if said:
+                    self.assertIn('it now runs from {} to {}, and ran from {} to {}'.format(*pounds), said[0])
+        self.assertGreater(moved, 20, 'too few affordability scores moved for this to hold anything')
 
     def test_why_names_the_borough_not_a_placeholder(self):
         # A previous version patched only the flattened summary, leaving the

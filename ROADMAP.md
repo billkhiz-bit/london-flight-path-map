@@ -31,11 +31,15 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > **The weekly audit (`AUDIT_REPORT_2026-12-26.md`): nothing critical, 6 important, 20 minor.** Fixed in the commit that
 > carries it, on Bill's yes to push, deploy the map and build the app: the full map's faults on phones and tablets (I-4 to
 > I-6, M-13 to M-16), 14 test servers that answered the whole network (I-2), and the simulator check's own two faults.
-> **Still open: the live API's two (I-1, I-3)**, for one reviewed score Lambda changeset with M-3 to M-6 beside them, and the
-> other minor ones. **DATED: roll the Breathe London file by 14 January** (M-1), or London's street sensors leave the site on the
-> 15th and preflight goes red.
-> **Next, in order**: one simulator run that shows Privacy opening, then build 25 to TestFlight, not submitted; the API
-> changeset; then the NSPL November roll and October's planes, once Bill has sent the December news issue.
+> LIVE 19:22 (`83228cbd`). **The app: build 25 is in TestFlight, not submitted**; a simulator run showed Privacy opening the site.
+> **The API's six (I-1, I-3, M-3 to M-6) went out with the commit that carries this**, by one reviewed score Lambda
+> changeset, on Bill's yes: words, credits and blanks only, no score. Six more (27 Dec) mend checks and build scripts, with
+> nothing on the site changed. **DATED: roll the Breathe London file by 14 January** (M-1), or London's street sensors leave
+> the site on the 15th; the tests no longer go red by themselves that day. **The four that change what a
+> visitor reads (M-10, M-17 to M-19) go out with the same commit**, on Bill's yes to all four (27 Dec): the December news
+> issue says "every UK council area we cover", so it is ready for him to preview and send. Open: M-12, with Capacitor 8.5.
+> **Next, in order**: Bill sends the December news by 31 December and tries build 25 on his phone; then the NSPL November roll
+> and October's planes, which wait for that send.
 >
 > ## START HERE (2026-12-25)
 >
@@ -153,8 +157,8 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > changeset (ScoreFunction code only; live app.py == HEAD), `changes.html` and the API spec deployed, drift PASS.
 > **FAA cycle 2613 is BUILT on branch `faa-2613`** (worktree `london-flight-path-map-faa`, from `--from-zip`; SFO's SAHEY4
 > becomes SAHEY5, no score moves; `bay-area/share.png` re-rendered): on Thu 24 Dec merge it onto master, preflight, the
-> score Lambda's source line through a reviewed changeset, then data, web and bay-area deploys. Sofia's starter kit's
-> dead gridfinder link fixed (Desktop). Next: Bill's iOS build (then the audit branch, the badge fix, `mobile-deps`); the
+> score Lambda's source line through a reviewed changeset, then data, web and bay-area deploys.
+> Next: Bill's iOS build (then the audit branch, the badge fix, `mobile-deps`); the
 > consultation close on 23 Dec; FAA 2613 on 24 Dec; the CAA's October table (still 404 on 18 Dec).
 
 > ## START HERE (2026-12-17)

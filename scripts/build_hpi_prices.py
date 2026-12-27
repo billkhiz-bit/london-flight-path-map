@@ -312,7 +312,9 @@ def fetch(vintage: str, opener=urllib.request.urlopen) -> Path:
     is already cached. Returns the cache path.
 
     The body is checked BEFORE it is cached, and written whole or not at all (audit M-4, 2026-12-17): any 200 was kept,
-    so a page in place of the file, or one cut short, would have been read as that month from then on."""
+    so a page in place of the file, or one cut short, would have been read as that month from then on. Cut short is asked
+    of the length HM Land Registry sends, since a read with a limit returns what arrived and raises nothing (audit M-7,
+    2026-12-26: 4,000 of a promised 5,000 bytes were kept), and of the last line's end, for a reply with no length."""
     cache = cache_path(vintage)
     if cache.exists():
         return cache
@@ -320,10 +322,14 @@ def fetch(vintage: str, opener=urllib.request.urlopen) -> Path:
     print(f"fetching {url} ...", file=sys.stderr)
     with opener(url, timeout=300) as resp:
         body = resp.read(MAX_HPI_BYTES + 1)
+        promised = resp.headers.get("Content-Length")
     if len(body) > MAX_HPI_BYTES:
         raise SystemExit(f"{url} sent more than {MAX_HPI_BYTES // 2**20} MB: not the HPI file. Nothing cached.")
     if not body.removeprefix(b"\xef\xbb\xbf").startswith(HPI_HEADER):
         raise SystemExit(f"{url} did not send the HPI average-prices CSV (it began {body[:40]!r}). Nothing cached.")
+    if (promised is not None and len(body) != int(promised)) or not body.endswith(b"\n"):
+        raise SystemExit(f"{url} was cut short: {len(body):,} bytes arrived of {promised or 'an unstated number'}. "
+                         "Nothing cached; run it again.")
     cache.parent.mkdir(parents=True, exist_ok=True)
     part = cache.with_name(cache.name + ".part")
     part.write_bytes(body)

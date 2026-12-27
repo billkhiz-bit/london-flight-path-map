@@ -121,6 +121,7 @@ Or just describe what you need, I have full context of this project.
   are over **postcodes, not addresses**; a DEFRA map figure is **modelled, never "measured"** (only a monitor's reading is
   measured; the front page said "DEFRA, measured" until 2026-11-03, and `tests/test_public_wording.py` now refuses it, and "measured DEFRA" too
   since the English audit of 2026-11-22, which also refuses "order of magnitude" for the COVID caveat's x1.9: say "a sense of scale");
+  "every UK council area" takes "we cover" (97, not the UK's; audit M-19, 2026-12-27, the same test);
   a registry label is never slotted into a sentence (the map printed "official not applicable noise contours"), a count of 1 takes the
   singular, and a "City of" council takes "the" (`in_sentence()`, scripts/build_area_pages.py); never say **how often planes pass** except for airports that pass
   `coverage_verdict()`, and only through `js/planes.mjs` from `data/planes/` (`build_planes_overhead.py`, 2026-10-26)
@@ -204,6 +205,8 @@ Or just describe what you need, I have full context of this project.
   rule the band, growth extremes and yardsticks read), or London's previous score is anchored on other cities' current
   prices (its September yardstick read Hartlepool's October +5.1%). A sterling city with `hasHistory` and no table RAISES:
   never NYC's honest zero. `PREVIOUS_PRICE_TREND` sits below the last `*_BOROUGHS` dict (`test_a_boroughs_first_record_is_its_own_citys`).
+  A sentence that gives a CAUSE is asked of the figure it explains, over every council, never of a city rank
+  (`_growth_fall_reason()`, audit I-1, 2026-12-26: Wirral's score rose and read "It fell").
 - **DEFRA Round 4 maps 2021, a COVID year.** Never apply an estimated correction for it.
 - **DEFRA's air maps come from CMAQ-Urban since the 2025 year, published on GOV.UK as GIS** (2026-12-01; PCM on uk-air
   until 2024, whose 2025 CSV never came, so a 404 there meant nothing for seven weeks): `convert_defra_air_gis.py` turns them
@@ -224,8 +227,8 @@ Or just describe what you need, I have full context of this project.
   `certificatesWithoutUprn` said (to 11% in inner London). Never "compliant" or a 2030 claim (the standard is on new
   measures). **The UK area pages show them** (Bill's pick A, 2026-12-20, claude.ai/artifact/Q8sxuNip1CSf5gQNguMsXY):
   under Property, the API's C-or-above share beside its city region's POOLED counts (`epc_region()`, never an average of
-  shares), then by tenure, every bar on one 0-100 scale (`share_rows()`, not `pair_bars`), "Not part of the score", no
-  pill or headline, the credit beside it only (`tests/test_area_energy_ratings.py`, red on seven mutants). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
+  shares), then by tenure, every bar on one 0-100 scale (`share_rows()`, not `pair_bars`), no pill or
+  headline, "Rated from A, the best, to G. Not part of the score." straight under the figure (`EPC_SCALE_SAID`; Bill's pick, 2026-12-27), the credit beside it only (`tests/test_area_energy_ratings.py`, red on seven mutants). Compare a recount with ONS on ONS's OWN window (`--measure`), never ours (`docs/lessons/cities-and-inputs.md`).
 - **National anchors are per POOL** (`pool_of(city)` / site `poolOf`: a city's `pool`, else its currency;
   one per US metro: decision 2 of 2026-10-16, built 2026-10-18): never pool USD with GBP, nor the Bay Area
   with New York. The site needs `BACKEND_ONLY_PRICES` /
@@ -271,6 +274,9 @@ Or just describe what you need, I have full context of this project.
   matched New York's), and EVERY line `CITY_PROVENANCE` writes must match one, fixture or not (Birmingham's and
   Manchester's matched none until 2026-12-20); a figure with no source says why (`NO_AIRPORT_NOTE`, South Yorkshire's
   aircraft figures, Bill's call 2026-12-20); only an instrument's reading is `measured`: DEFRA's and the EA's maps are `modelled`.
+  Our own words about a figure go in `_DESCRIBES_ITSELF`, never a figure; the tests ask EVERY council, not the fixtures, and
+  read each credit line as SENT, not as written (audit I-3 and M-4, 2026-12-26: 16 Bay Area cities sent `method: null`, which
+  `openapi.yaml` refuses, and the City of London's crime estimate, a line built per council, was credited to nobody).
   `aircraftQuietCoverage` follows it (`modelled`/`city`/`outside` since 2026-11-04; every reader tests only `=== 'outside'`).
 
 ### Frontend
@@ -537,6 +543,9 @@ Or just describe what you need, I have full context of this project.
   too (`email-<page>-<what>`): the what comes from an ALLOW-LIST of our subjects, never the link (the map's
   correction subject holds a postcode), and a link with its own `data-event` is skipped (counted once). The About
   page's film and prototype too (`about-film`, `about-prototype`), from `WATCHED_LINKS`, exact destinations only.
+  **Privacy s2c (`#what-we-count`) names every kind of total kept** (Bill, 2026-12-27), those GoatCounter works out by itself
+  included (countries, browsers, types of device): a new kind of count needs its words there and a /changes notice in the
+  same deploy (`tests/test_analytics_first_party.py`).
 - **The Book a demo link has ONE holder, `js/count.mjs` `DEMO_BOOKING_URL`** (2026-10-29): only `/pricing`, `/api/`
   (bar + page), `/score-demo/` and TWO front-page spots, the "Can I use it for my business?" answer (`faq`, since
   front-page-v3; the business card's button until then) and the closing band (never its bar; Bill, 2026-11-02) carry it
@@ -549,7 +558,7 @@ Or just describe what you need, I have full context of this project.
   `YOUTUBE_URL`** (Bill's pick A, 2026-12-19): the same places, by the channel's ID, never its @handle (a handle changes;
   it names the company); a link out, never an embed; counted `<page>-youtube`; `tests/test_youtube_channel_link.py`.
   **The front page's three short films** (2026-12-24) are links out too, with our own pictures (`render_film_posters.mjs`;
-  a changed one is a new folder, `v2`), counted `front-film-<which>`. `tests/test_film_shelf.py` holds each card to one film
+  a changed one is a new folder, `v2`), counted `front-film-<which>`, the line above them saying "on YouTube". `tests/test_film_shelf.py` holds each card to one film
   and names the two left out, with why; a film's own words must still be true before it goes on.
 - **`sw.js`**: `SHELL_ASSETS` is atomic (`cache.addAll`), so a precached file missing at the origin stops the
   worker installing everywhere; `/data/` and `/reports/` (the report picture keeps one name, M-26) are network-first; `/badge` and same-origin `/v1/` pass through (`/v1/signup/*` pages carry a token: audit M-2, 2026-11-23); every `no-cache` upload in
@@ -796,6 +805,8 @@ Or just describe what you need, I have full context of this project.
 - **Prove every new gate red on the defect itself** before trusting it green. Assert SETS, not counts.
 - **A server a test starts names `127.0.0.1`** (audit I-2, 2026-12-26): `listen(PORT, cb)` answers every device on the network with
   the whole folder. `tests/test_local_servers.py` reads every one. The page's address says `127.0.0.1` too, never `localhost`.
+- **What a dated file shows is tested from inside its window** (`tests/sensor-file.mjs`, audit M-1, 2026-12-26): never "expect
+  nothing once it is old", which is green and tests nothing. A control a test cannot find is a FAIL, never skipped (M-20).
 - **A test server on `listen(0)` skips Chromium's unsafe ports** (2026-11-30): this PC's Windows hands out ephemeral ports
   from 1024 (`netsh int ipv4 show dynamicport tcp`), so preflight went red on 1720 (`net::ERR_UNSAFE_PORT`); both
   `listen(0)` scripts ask again while the port is on the list. A new one copies that loop, or takes a fixed port.

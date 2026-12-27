@@ -5,6 +5,7 @@ and that --check reds on a page that differs or one no issue calls for."""
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -20,6 +21,23 @@ WEB_ISSUES = [i for i in news.issues() if news.web_of(i)]
 
 def page_of(issue_id: str) -> str:
     return (ROOT / 'news' / issue_id / 'index.html').read_text(encoding='utf-8')
+
+
+# What can carry a link to a visitor or a crawler. Not our own notes (.md, docs/), the tests, or the function the email is
+# sent from: none of them is served.
+SERVED = ('.html', '.js', '.mjs', '.css', '.json', '.txt', '.xml', '.yaml', '.webmanifest', '.svg')
+NOT_SERVED = ('node_modules/', 'tests/', 'docs/', 'backend/', 'archive/')
+
+
+def linking_to(issue_id: str, root: Path) -> list[str]:
+    """Every file the site serves that names the issue's page, the page itself aside. Every KIND of file (audit M-9,
+    2026-12-26): only .html and sitemap.xml were read, so a link from llms.txt or a js/ module would have passed. What git
+    tracks, plus the built pages and sitemaps it does not (the planes pages)."""
+    tracked = subprocess.run(['git', 'ls-files', '-z'], cwd=root, capture_output=True, check=True).stdout.decode('utf-8').split('\0')  # noqa: S603, S607 - git with fixed arguments
+    built = [p.relative_to(root).as_posix() for found in (root.glob('*.xml'), root.glob('*.txt'), root.rglob('*.html')) for p in found]
+    files = {f for f in [*tracked, *built] if f.endswith(SERVED) and not f.startswith(NOT_SERVED)}
+    return sorted(f for f in files - {f'news/{issue_id}/index.html'} if (root / f).is_file()
+                  and f'news/{issue_id}' in (root / f).read_text(encoding='utf-8', errors='replace'))
 
 
 def test_an_issue_with_a_page_is_here():
@@ -54,11 +72,18 @@ def test_an_unlisted_page_asks_not_to_be_indexed_and_nothing_links_to_it(issue):
     assert area.asks_noindex(rel)
     url = f'/news/{issue["id"]}/'
     assert url not in (ROOT / 'sitemap.xml').read_text(encoding='utf-8')
-    linking = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob('*.html')
-               if p.relative_to(ROOT).as_posix() != rel and not p.relative_to(ROOT).as_posix().startswith(('node_modules/', 'tests/'))
-               and f'news/{issue["id"]}' in p.read_text(encoding='utf-8', errors='replace')]
-    assert linking == [], 'an unlisted issue is a link Bill hands out, never one a page carries'
+    assert linking_to(issue['id'], ROOT) == [], 'an unlisted issue is a link Bill hands out, never one the site carries'
     assert not (ROOT / 'news' / 'index.html').exists() or issue['id'] not in (ROOT / 'news' / 'index.html').read_text(encoding='utf-8')
+
+
+@pytest.mark.parametrize('carrier', ['llms.txt', 'js/count.mjs', 'sitemap-planes.xml', 'about/index.html', 'data/notes.json'])
+def test_a_link_from_any_kind_of_file_is_found(tmp_path, carrier):
+    subprocess.run(['git', 'init', '-q'], cwd=tmp_path, check=True)  # noqa: S603, S607 - git with fixed arguments
+    for name in (carrier, 'news/2026-12/index.html', 'docs/notes.md', 'backend/issue.json'):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text('https://underflight.app/news/2026-12/', encoding='utf-8')
+    subprocess.run(['git', 'add', '.'], cwd=tmp_path, check=True)  # noqa: S603, S607 - git with fixed arguments
+    assert linking_to('2026-12', tmp_path) == [carrier]
 
 
 def test_a_public_issue_is_indexable_and_listed_on_news():

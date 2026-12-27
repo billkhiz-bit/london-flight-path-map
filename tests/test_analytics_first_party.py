@@ -106,6 +106,29 @@ def test_the_bay_area_generator_writes_the_tag():
     assert TAG in (REPO / 'scripts' / 'build_bay_area_page.py').read_text(encoding='utf-8')
 
 
+def test_the_privacy_policy_names_the_kinds_of_count_we_send():
+    """The policy listed page views, referrers and screen sizes while the module also counted presses and campaign tags
+    (audit M-10, 2026-12-26). Each kind the module can send is named in s2c for as long as the module sends it."""
+    source = (REPO / 'js' / 'count.mjs').read_text(encoding='utf-8')
+    policy = (REPO / 'privacy.html').read_text(encoding='utf-8')
+    s2c = re.search(r'<p id="what-we-count">(.*?)</p>', policy, re.S)
+    assert s2c, 'privacy.html s2c is not where /changes links to it'
+    said = ' '.join(re.sub(r'<[^>]+>', '', s2c.group(1)).split())
+    sent = {
+        "r: vars.event ? '' : ctx.referrer": 'referrers',
+        "s: ctx.screen.join(',')": 'screen sizes',
+        "e: vars.event ? 'true' : ''": 'presses of some buttons and links',
+        "q: vars.event ? '' : ctx.campaign || ''": 'the campaign tags in a link we shared',
+    }
+    for field, words in sent.items():
+        assert field in source, f'count.mjs no longer sends `{field}`: say so in the policy, then here'
+        assert words in said, f'the policy does not name {words}'
+    # GoatCounter works these out from the request itself, so no line of ours sends them: read from its own statistics
+    # (/api/v0/stats/locations, browsers and systems, 27 Dec 2026), and named on Bill's yes the same day.
+    assert 'countries, browsers and types of device' in said
+    assert 'never receives the postcode you search for' in said
+
+
 def test_the_module_reads_the_query_string_only_through_the_campaign_allow_list():
     source = (REPO / 'js' / 'count.mjs').read_text(encoding='utf-8')
     code = '\n'.join(line for line in source.splitlines() if not line.lstrip().startswith(('*', '//', '/*')))

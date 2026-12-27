@@ -105,6 +105,65 @@ class EveryValueHasItsSource(unittest.TestCase):
         self.assertGreaterEqual(nearby_seen, 2, 'no fixture carried airMeasuredNearby: the loop checked none of it')
         self.assertGreaterEqual(epc_seen, 1, 'no fixture carried epcDistribution: the loop checked none of it')
 
+    def test_every_council_we_serve_keeps_the_published_format(self):
+        # Every council in the registry, asked as a caller asks, not the 14 captured: from 22 October to December 2026
+        # `inputsWithheld` (15 Bay Area cities) and `crimeNote` (2) went out as {'sources': [], 'method': null}, which
+        # openapi.yaml does not allow, and no fixture carried either (audit I-3, 2026-12-26).
+        broken, exempt_figures, seen = set(), set(), set()
+        asked = 0
+        for city, cfg in app.CITIES.items():
+            for name in cfg['boroughs']:
+                body, status = app.resolve_query({'borough': name, 'city': city})
+                self.assertEqual(status, 200, (city, name))
+                asked += 1
+                prov = app.build_provenance(body)[0]
+                broken |= {(city, name, k) for k, e in prov.items()
+                           if (not e.get('sources') and e.get('note') != app.NO_AIRPORT_NOTE)
+                           or e.get('method') not in app.PROVENANCE_METHODS}
+                # The way out of an entry is only for words about the response: a FIGURE put on that list would go
+                # out with no source and no test to say so.
+                for key in app._DESCRIBES_ITSELF:
+                    value = body['context'].get(key)
+                    if value is None:
+                        continue
+                    seen.add(key)
+                    said = value.values() if isinstance(value, dict) else [value]
+                    exempt_figures |= {(city, name, key) for v in said if not isinstance(v, (str, bool))}
+        self.assertEqual(broken, set())
+        self.assertEqual(exempt_figures, set())
+        self.assertEqual(seen, set(app._DESCRIBES_ITSELF), 'an exempt field no council carries: the loop checked none of it')
+        self.assertGreater(asked, 145)
+
+    def test_every_credit_line_sent_for_every_council_is_known(self):
+        # The lines as SENT, the ones built per council included: the City of London's crime line matched nothing, so its
+        # liveability score named NaPTAN and the NHS and never our own estimate (audit M-4, 2026-12-26). One kind of line
+        # names no source on purpose: a component not scored, which must then not be in the answer.
+        unknown = set()
+        for city, cfg in app.CITIES.items():
+            for name in cfg['boroughs']:
+                body, _ = app.resolve_query({'borough': name, 'city': city})
+                for line in body['sources']:
+                    if app.provenance_line_ids(line) is None:
+                        not_scored = line.startswith('Liveability: NOT scored here') and 'live' not in body['components']
+                        if not not_scored:
+                            unknown.add((city, name, line[:70]))
+        self.assertEqual(unknown, set())
+
+    def test_an_estimated_crime_rate_is_credited_to_us_and_never_to_ons(self):
+        estimated = [(c, n) for c, cfg in app.CITIES.items() for n, bd in cfg['boroughs'].items()
+                     if bd.get('crimeEstimated')]
+        self.assertEqual(estimated, [('london', 'City of London')])
+        for city, cfg in app.CITIES.items():
+            for name in cfg['boroughs']:
+                body, _ = app.resolve_query({'borough': name, 'city': city})
+                sources = body['provenance'].get('components.live', {}).get('sources', [])
+                ours = (city, name) in estimated
+                self.assertEqual('underflight-crime-estimate' in sources, ours, (city, name))
+                self.assertFalse(ours and 'ons-crime-c4' in sources, (city, name))
+                if ours:
+                    record = body['sourceIndex']['underflight-crime-estimate']
+                    self.assertEqual((record['publisher'], record['method']), ('Underflight', 'estimated'))
+
     def test_the_index_holds_exactly_the_sources_used(self):
         for name, body in fixtures().items():
             prov, index = app.build_provenance(body)

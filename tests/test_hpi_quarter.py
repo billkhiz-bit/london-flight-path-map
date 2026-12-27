@@ -255,8 +255,9 @@ def test_load_hpi_refuses_a_non_finite_cell(tmp_path, monkeypatch, cell):
 
 
 class _Reply:
-    def __init__(self, body):
+    def __init__(self, body, length=None):
         self.body = body
+        self.headers = {} if length is None else {"Content-Length": str(length)}
 
     def __enter__(self):
         return self
@@ -291,4 +292,24 @@ def test_fetch_refuses_a_body_past_its_ceiling(tmp_path, monkeypatch):
     monkeypatch.setattr(bhp, "MAX_HPI_BYTES", 64)
     with pytest.raises(SystemExit, match="more than"):
         bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(bhp.HPI_HEADER + b"," * 100))
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_fetch_refuses_a_file_cut_short(tmp_path, monkeypatch):
+    """Audit M-7, 2026-12-26: a read with a limit returns what arrived and raises nothing, so 4,000 bytes of a promised
+    5,000 were kept as that month for good. HM Land Registry sends the length, and it is held to it."""
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    whole = bhp.HPI_HEADER + b",Annual_Change\n" + b"2026-09-01,Hounslow,E09000018,512345,1.2\n" * 100
+    with pytest.raises(SystemExit, match="cut short"):
+        bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(whole[:4000], length=len(whole)))
+    assert list(tmp_path.iterdir()) == []
+    path = bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(whole, length=len(whole)))
+    assert path.read_bytes() == whole
+
+
+def test_fetch_refuses_a_last_line_cut_off_when_no_length_was_sent(tmp_path, monkeypatch):
+    monkeypatch.setattr(bhp, "CACHE_DIR", tmp_path)
+    cut = bhp.HPI_HEADER + b",Annual_Change\n2026-09-01,Hounslow,E0900"
+    with pytest.raises(SystemExit, match="cut short"):
+        bhp.fetch("2026-09-01", opener=lambda url, timeout: _Reply(cut))
     assert list(tmp_path.iterdir()) == []

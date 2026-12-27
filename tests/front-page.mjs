@@ -28,6 +28,7 @@ import { readFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { shownSensors } from './sensor-file.mjs';
 import { stubLiveApi } from './stub-live-api.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -76,7 +77,8 @@ const server = createServer(async (req, res) => {
     src = keyOf(p);
   }
   try {
-    const buf = await readFile(join(ROOT, src));
+    const file = await readFile(join(ROOT, src));
+    const buf = p === '/data/breathe-london-sensors.json' ? shownSensors(file) : file;
     res.writeHead(200, { 'Content-Type': TYPES[extname(src)] || 'application/octet-stream' });
     res.end(buf);
   } catch {

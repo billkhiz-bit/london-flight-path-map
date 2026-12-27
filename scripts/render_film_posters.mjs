@@ -1,17 +1,25 @@
 // The front page's short films, one picture each, drawn in the site's own colours (Bill's pick, 2026-12-22: the films'
 // YouTube covers read as another website on this page). Each shows its film's point; the title beside it says the words.
 //
-//   node scripts/render_film_posters.mjs [out folder]     writes home/films/v1/<film>.webp, 480 x 480
+//   node scripts/render_film_posters.mjs home/films/v2     writes <film>.webp there, 480 x 480
 //
-// Once a picture has gone live a changed one needs a new folder, v2: they are served as immutable (Makefile, home-deploy).
-import { readFile, writeFile } from 'node:fs/promises';
+// Once a picture has gone live a changed one needs a new folder: they are served as immutable (Makefile, home-deploy). So
+// a folder that already holds one is refused, home/films/v1, the live one, with it (audit M-8, 2026-12-26).
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = process.argv[2] || join(ROOT, 'home', 'films', 'v1');
 const FILMS = { '9IJ9PDAZ5kM': 'noise', PEEYjj1kbsk: 'runways', YbIACtK644s: 'clay' };
+const held = Object.keys(FILMS).filter((film) => existsSync(join(OUT, `${film}.webp`)));
+if (held.length) {
+  console.error(`${OUT} already holds ${held.join(', ')}. A picture that has gone live is never written over: name a new folder, e.g. home/films/v2.`);
+  process.exit(1);
+}
+// Asked for only now, so the refusal needs no browser installed.
+const { chromium } = await import('@playwright/test');
 
 /** Runs in the page: draws one picture and gives it back as an SVG string. */
 function draw(which, boroughs) {
@@ -137,6 +145,7 @@ function pictureOnly(webp) {
 
 const font = (await readFile(join(ROOT, 'fonts', 'geist.woff2'))).toString('base64');
 const boroughs = JSON.parse(await readFile(join(ROOT, 'data', 'london-boroughs.json'), 'utf8'));
+await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 480, height: 480 } });

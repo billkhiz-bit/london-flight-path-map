@@ -9,8 +9,13 @@ What a click counts as, and what a browser draws, is tests/one-postcode.mjs; the
 """
 import html
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
+import pytest
+
+NODE = shutil.which('node')
 ROOT = Path(__file__).resolve().parent.parent
 HOME = (ROOT / 'home' / 'index.html').read_text(encoding='utf-8')
 SHELF = re.search(r'<section class="band" id="films".*?</section>', HOME, re.S).group(0)
@@ -47,10 +52,15 @@ def test_every_card_is_one_film_whole():
 
 
 def test_the_heading_is_true():
-    """ "Under a minute each", and what a viewing cannot show: a film that joins is judged by those words too."""
-    assert '<p class="eyebrow">Short films, under a minute each</p>' in SHELF
+    """ "Under a minute each, on YouTube", and what a viewing cannot show: a film that joins is judged by those words too."""
+    assert '<p class="eyebrow">Under a minute each, on YouTube</p>' in SHELF
     assert '<h2 id="films-h">What a viewing won&rsquo;t tell you.</h2>' in SHELF
     assert all(int(c[5]) < 60 for c in CARDS)
+
+
+def test_the_cards_are_a_list_to_an_iphone_too():
+    """`list-style: none` takes the list away from VoiceOver in WebKit; the role gives it back (audit M-17, 2026-12-26)."""
+    assert SHELF.count('<ul') == 1 and '<ul class="film-list" role="list">' in SHELF
 
 
 def test_the_films_come_before_the_button():
@@ -91,3 +101,17 @@ def test_the_posters_exist_stay_small_and_are_uploaded():
         assert webp_size(data) == (int(width), int(height)), film
         assert film in maker, f'{film} has no drawing in scripts/render_film_posters.mjs'
         assert f'home/films/v1/{film}.webp|films/v1/{film}.webp' in drift, f'{film} is uploaded and never compared'
+
+
+@pytest.mark.skipif(not NODE, reason='node is not installed')
+def test_the_picture_script_never_writes_over_a_picture(tmp_path):
+    """Audit M-8, 2026-12-26: with no folder named it wrote straight over home/films/v1, which browsers hold as immutable, so
+    a changed picture would have reached new visitors only. Asked on a folder of this test's own, never on the live one."""
+    held = tmp_path / f'{next(iter(FILMS))}.webp'
+    held.write_bytes(b'a picture already live')
+    run = subprocess.run([NODE, str(ROOT / 'scripts' / 'render_film_posters.mjs'), str(tmp_path)],  # noqa: S603 - node with our own script
+                         cwd=ROOT, capture_output=True, text=True, timeout=120)
+    assert run.returncode == 1, run.stdout + run.stderr
+    assert 'already holds' in run.stderr and 'a new folder' in run.stderr
+    assert held.read_bytes() == b'a picture already live'
+    assert [p.name for p in tmp_path.iterdir()] == [held.name], 'nothing may be written beside it either'

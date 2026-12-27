@@ -425,6 +425,8 @@ FREQUENCY = [
     r'\b(?:planes?|flights?|aircraft|jets?)\b[^.<]{0,30}?\bevery\s+\d+\s*(?:seconds?|secs?|minutes?|mins?|hours?)\b',
 ]
 
+EVERY_COUNCIL = r"\b(?:every|all)\s+(?:of\s+)?(?:the\s+)?UK(?:['\u2019]s)?\s+council(?:s\b|\s+areas?\b|\b(?!\s+areas?\b))(?!\s+we\s+cover)"
+
 OLD_BRAND = r'Flight Path Map'
 
 # Where the name means the score, it says "Underflight score" (CLAUDE.md, Branding; audit M-2, 2026-12-11): the rename's
@@ -559,6 +561,12 @@ class WordingTests(unittest.TestCase):
         # the map, /api/ and the open data's JSON until the English audit (2026-11-22): "a sense of scale" now.
         found = hits(r'\border(?:s)? of magnitude\b', everything(), re.I)
         self.assertEqual(found, {}, '"order of magnitude" means a factor of ten:\n' + fmt(found))
+
+    def test_every_uk_council_area_is_every_one_we_cover(self):
+        # We cover 97 council areas, not the UK's (audit M-19, 2026-12-26): the approved December news issue, its page and
+        # a front-page answer said "every UK council area".
+        found = hits(EVERY_COUNCIL, everything(), re.I)
+        self.assertEqual(found, {}, 'say "every UK council area we cover":\n' + fmt(found))
 
     def test_the_caa_comparison_names_the_current_edition_everywhere(self):
         # The CAA-vs-DEFRA caveat names the CAA's year and report. The 2025 roll (2026-11-01) checked a hand-kept list of
@@ -715,6 +723,10 @@ class RulesCatchTheirDefectsTests(unittest.TestCase):
          '<script>const t = "scaled by its measured DEFRA 55&nbsp;dB L<sub>den</sub> footprint";</script>'),
         (WordingTests, 'test_a_factor_of_two_is_never_an_order_of_magnitude', 'api/index.html',
          '<p>Both are the CAA\'s model, so that is an order of magnitude, not a correction.</p>'),
+        (WordingTests, 'test_every_uk_council_area_is_every_one_we_cover', 'home/index.html',
+         '<p>In your own system, or as one open file of every UK council area (the file is free).</p>'),
+        (WordingTests, 'test_every_uk_council_area_is_every_one_we_cover', 'home/index.html', '<p>All UK councils, scored.</p>'),
+        (WordingTests, 'test_every_uk_council_area_is_every_one_we_cover', 'home/index.html', "<p>Every UK council's prices.</p>"),
         (WordingTests, 'test_no_page_says_how_often_planes_pass', 'data/aircraft-quiet-regions.json',
          '{"airports":[{"code":"LHR","rules":["About 120 planes a day pass over."]}]}'),
         # The App Store text is read too (2026-11-26), as plain text: May's listing, word for word.

@@ -277,3 +277,17 @@ computation wrong for everyone who does not know to switch.
   as its own next step says) and "Still rising, just far more slowly" for EVERY pair of rises (Sandwell, +1.8% to
   +2.7%). Opening a code path to new callers opens its WORDS to them too: read every sentence it can print for a
   caller it never had. `test_every_citys_explanation_names_its_own_city` holds all three, each branch reached.
+- **That review read the words and not whether they were TRUE** (audit I-1, 2026-12-26): "It fell because other boroughs
+  are now rising faster" went out whenever a council dropped in its CITY's table, though the growth score is measured
+  against the POOL's fastest riser. Five of the six councils told so had slowed themselves; Wirral's score had RISEN. Its one
+  test stubbed a council whose own trend fell, so it held the wrong cause in place. `_growth_fall_reason()` asks the score
+  whether it fell, then names each cause the figures show: growth here slowed, the fastest riser is faster, or both (all
+  ten councils it speaks to in 2026-Q4 are both: Sunderland's +4.7% gave way to Hartlepool's +5.1%). The audit's own fix,
+  "otherwise say its own growth slowed", would have been half the reason: South Tyneside lost 0.3 and 0.1 of it was its own.
+  "Slowed" says "in real terms": Trafford's cash pace held while inflation rose. Hold a sentence that gives a CAUSE against
+  the records of every council, as `test_every_councils_growth_reason_matches_its_own_figures` does, never one stub.
+- **Affordability had the same gap the other way round: no reason at all** (audit M-5, the same evening). Merton's price
+  fell 0.4% and its score fell 0.9 to 0.8, with only the price on show; the band was named only when a price had not moved.
+  The score falls as a price rises, so one that moves WITH its price was moved by the band and nothing else, and
+  `_afford_band_reason()` says it with both bands (£160k to £700k, now £162k to £691k). One council in 97 this quarter, so
+  the test builds the case as well: a branch only live data reaches is untested in the next quarter that has none.

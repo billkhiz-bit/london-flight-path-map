@@ -807,6 +807,52 @@ def _fraction_words(share):
     return best[1]
 
 
+def _growth_fall_reason(subject, cur_scored, prev_scored, cur_bm, prev_bm, rt):
+    """Why a growth score fell while prices there still rise, naming only what moved.
+
+    The score is 5 + 5 x (this trend / the pool's fastest), so it can fall for two reasons and no third: growth here
+    slowed, or the fastest riser got faster. Until 2026-12-26 a drop in the CITY's table was taken to mean the second
+    ("It fell because other boroughs are now rising faster"), and six councils were told so wrongly: five had slowed
+    themselves, and Wirral's score had risen (audit I-1).
+    """
+    slowed = cur_scored < prev_scored
+    top_now = cur_bm['strongestGrowthTrendPct']
+    # A yardstick standing in from the current vintage says nothing about whether the yardstick moved.
+    top_before = prev_bm['strongestGrowthTrendPct'] if prev_bm and not prev_bm['strongestGrowthStandIn'] else None
+    faster = (
+        f'the fastest riser it is measured against is now faster ({top_now:+}% a year, after {top_before:+}%)'
+        if top_before is not None and top_now > top_before else ''
+    )
+    pace = f'({cur_scored:+}% a year, after {prev_scored:+}%)'
+    if not slowed:
+        because = faster or 'it is measured against the fastest riser, not against its own past'
+        return (
+            f'{subject} did not get worse in absolute terms: prices are rising{rt} at least as fast as before {pace}. '
+            f'The growth score fell because {because}.'
+        )
+    # `rt` again on "slowed": Trafford's cash pace held at +4.7% while inflation rose, and step 1 has just said "Rising at
+    # the same pace".
+    still = f'{subject} still has rising prices{rt} {pace}. The growth score fell '
+    if faster:
+        return f'{still}for two reasons: growth here slowed{rt}, and {faster}.'
+    return f'{still}because growth here slowed{rt}.'
+
+
+def _afford_band_reason(city, change):
+    """Why an affordability score moved the way its own price did: the national band, with both bands' figures.
+
+    Reached only from a comparison, so the city holds a previous set.
+    """
+    pool = pool_of(city)
+    now, was = (tuple(_money(v, city) for v in national_price_bounds(city, held, pool))
+                for held in (CITIES[city]['boroughs'], previous_dataset(city)))
+    said = (f'The affordability score {"rose" if change > 0 else "fell"} even so, because the national band it is '
+            'measured against moved too')
+    if now == was:  # it moved by less than the £1k these are shown to
+        return f'{said}.'
+    return f'{said}: it now runs from {now[0]} to {now[1]}, and ran from {was[0]} to {was[1]}.'
+
+
 def growth_ranks(boroughs):
     """Rank every area by the trend growth is SCORED on (real terms where held,
     v5.1), 1 = fastest rising. Ties share a rank."""
@@ -1245,27 +1291,33 @@ def build_why(
                     f'5.0 + {cur_scored:+}% ÷ {cur_bm["strongestGrowthTrendPct"]:+}% '
                     f'({cur_bm["strongestGrowthArea"]}, fastest) × 5 = {f["after"]}'
                 )
-                if rank_now and rank_before and rank_now > rank_before and cur_scored > 0:
-                    caveats.append(
-                        f'{subject} did not get worse in absolute terms — prices are still rising in real terms. It fell '
-                        'because other boroughs are now rising faster.'
-                    )
+                # Asked of the growth SCORE, never of the rank: the table is the city's, the yardstick the pool's.
+                if f['change'] < 0 and cur_scored > 0:
+                    caveats.append(_growth_fall_reason(subject, cur_scored, prev_scored, cur_bm, prev_bm, rt))
             # Rank can improve while the underlying number gets worse, if others
-            # fall further. Silence there would look like an error.
+            # lose more. Silence there would look like an error. Never "others
+            # fell further": the one Manchester passed was still rising.
             if rank_now and rank_before and rank_now < rank_before and cur_trend < prev_trend:
                 caveats.append(
                     f'Oddly, {subject_lower} moved UP the growth table ({_ordinal(rank_before)} to '
-                    f'{_ordinal(rank_now)}) even though its own prices did worse — other boroughs fell further.'
+                    f'{_ordinal(rank_now)}) even though its own prices did worse — at least one borough that had been '
+                    'ahead of it did worse still.'
                 )
 
         elif f['factor'] == 'afford':
             if price_moved:
                 pct = round((cur_price - prev_price) / prev_price * 100, 1)
-                moved = 'rose' if pct > 0 else 'fell'
+                # From the prices, never from `pct`: a rise under 0.05% rounds to 0.0 and read "fell 0.0%".
+                moved = 'rose' if cur_price > prev_price else 'fell'
                 driver['steps'].append(
                     f'The average price here {moved} {abs(pct)}%, from {_money(prev_price, city)} to '
-                    f'{_money(cur_price, city)}.'
+                    f'{_money(cur_price, city)}.' if pct else
+                    f'The average price here {moved} by less than 0.1%, to {_money(cur_price, city)}.'
                 )
+                # The score falls as a price rises, so one that moved the SAME way as the price was moved by the band
+                # and by nothing else (Merton, audit M-5: price down 0.4%, score 0.9 to 0.8, no reason given).
+                if (cur_price > prev_price) == (f['change'] > 0):
+                    driver['steps'].append(_afford_band_reason(city, f['change']))
             else:
                 driver['steps'].append(
                     # The band is national (v5.0), as the next step says: "the
@@ -7780,8 +7832,15 @@ def _growth_breakdown_line(city):
             f"Cohort-relative among the {own['poolMembers'].format(n=_pool_size(pool_of(city)))} - "
             f"the {own['poolLabel']} pool is exactly them"
         )
-    if cfg.get('hasHistory'):
+    if cfg.get('hasHistory') and city in PREVIOUS_PRICE_TREND:
         history = 'A previous vintage exists, so ?compare=previous reports real movement.'
+    elif cfg.get('hasHistory'):
+        # New York: previous_dataset() returns the current figures. It read "reports real movement" until 2026-12-26
+        # (audit M-6), beside a comparison that is always zero.
+        history = (
+            'These figures have not been refreshed since the previous vintage, so ?compare=previous always reports '
+            'no change: a sign that they were not updated, not that the market stood still.'
+        )
     else:
         history = (
             'No previous vintage is held for this city, so ?compare=previous declines rather '
@@ -11292,6 +11351,11 @@ PROVENANCE_SOURCES = {
                      'dataset': 'Crime in England and Wales, Police Force Area tables, Table C4', 'licence': OGL,
                      'method': 'statistic', 'resolution': 'community safety partnership',
                      'period': PROVENANCE_PERIODS['ons-crime-c4']},
+    'underflight-crime-estimate': {'publisher': 'Underflight', 'dataset': 'Recorded crime rate estimated where ONS '
+                                   'publishes none (the City of London)', 'method': 'estimated',
+                                   'resolution': 'local authority', 'period': None,
+                                   'note': 'not tied to a year; ONS publishes no rate here because so few people live '
+                                           'in the area'},
     'dfe-ks4': {'publisher': 'Department for Education', 'dataset': 'Key Stage 4 Progress 8', 'licence': OGL,
                 'method': 'statistic', 'resolution': 'local authority', 'period': PROVENANCE_PERIODS['dfe-ks4']},
     'dft-naptan': {'publisher': 'Department for Transport', 'dataset': 'NaPTAN', 'licence': OGL, 'method': 'register',
@@ -11395,6 +11459,11 @@ PROVENANCE_LINE_IDS = (
     (r'Postcode resolution: ONS National Statistics Postcode Lookup', ('ons-nspl',)),
     (r'Borough metadata: ONS .*Department for Education', ('ons-crime-c4', 'dfe-ks4')),
     (r'Borough metadata: ONS', ('ons-crime-c4',)),
+    # Built per council by _live_sources_line(), so no line written in CITY_PROVENANCE shows it: until 2026-12-26 the City
+    # of London's liveability named NaPTAN and the NHS and never this estimate, which it is scored on (audit M-4).
+    (r'Borough metadata: the crime rate is an Underflight estimate.*Department for Education',
+     ('underflight-crime-estimate', 'dfe-ks4')),
+    (r'Borough metadata: the crime rate is an Underflight estimate', ('underflight-crime-estimate',)),
     (r'Borough metadata: curated from public New York', ('nyc-curated',)),
     (r'Crime: NYPD CompStat', ('nypd-compstat',)),
     (r'Crime: ONS Crime in England and Wales', ('ons-crime-c4',)),
@@ -11437,8 +11506,10 @@ _OWN_SOURCE_LINE = {
     'no2AnnualMeanUgm3': 'airQualitySource', 'pm25AnnualMeanUgm3': 'airQualitySource',
     'aircraftNoiseLdenDb': 'aircraftNoiseSource',
 }
-# Fields that describe the response rather than the place.
-_DESCRIBES_ITSELF = ('growthBasis', 'environmentSingleInput', 'priceTopCoded')
+# Fields that describe the response rather than the place. The last two are our own sentences about a figure (why an input
+# is withheld, why a crime rate reads high): with no rule they went out as `method: null`, which openapi.yaml does not
+# allow, for 16 Bay Area cities until 2026-12-26 (audit I-3). Words and flags only, never a figure (test_provenance.py).
+_DESCRIBES_ITSELF = ('growthBasis', 'environmentSingleInput', 'priceTopCoded', 'inputsWithheld', 'crimeNote')
 
 # Which credit lines feed each component, by the line's own prefix.
 _COMPONENT_LINES = {
@@ -12166,7 +12237,9 @@ def resolve_query(query):
     # The energy ratings' credit goes in `sources` too, the list every caller keeps (OGL asks for the attribution
     # wherever the figures go), and only beside the figures it credits: `sources` survives every ?include=, so an
     # include that drops `context` drops the line with it (code review, 2026-12-19).
-    if 'epcDistribution' in (body.get('context') or {}) and (include is None or 'context' in include):
+    # `not include`, the test filter_response() makes: an include naming only fields we do not know is an empty set, which
+    # sends everything, and until 2026-12-26 sent the figures without their credit (audit M-3).
+    if 'epcDistribution' in (body.get('context') or {}) and (not include or 'context' in include):
         body['sources'] = [*body['sources'], epc_source_line()]
     if not uk_shape(city):
         return with_provenance(body, filter_response(body, include)), 200

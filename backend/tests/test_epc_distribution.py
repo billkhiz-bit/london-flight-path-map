@@ -113,7 +113,10 @@ class TheSpecSaysWhatTheLambdaDoes(unittest.TestCase):
         self.assertEqual(emitted, set(schemas['EpcDistribution']['properties']))
 
     def test_an_include_that_drops_the_figures_drops_their_credit(self):
-        for include, credited in (('score', False), ('score,context', True), (None, True)):
+        # A field we do not know asks for nothing, so the whole answer goes out, and its credit with it (audit M-3,
+        # 2026-12-26: the figures went, the credit did not).
+        for include, credited in (('score', False), ('score,context', True), (None, True), ('energy', True),
+                                  ('energy,score', False)):
             body = score('london', 'Hounslow', **({'include': include} if include else {}))
             self.assertEqual(app.epc_source_line() in body['sources'], credited, include)
             self.assertEqual('epcDistribution' in body.get('context', {}), credited, include)

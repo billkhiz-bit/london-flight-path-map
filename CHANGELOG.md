@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-27 - Four pieces of wording, put right
+
+- **The privacy policy names everything our visit counter keeps.** It listed page views, referrers and screen sizes. The
+  counter also keeps totals of countries, browsers and types of device, of presses of some buttons and links, and of the
+  campaign tags in links we share. Nothing new is counted, and it never receives the postcode you search for.
+- **The front page says its three short films are on YouTube**, before you press one, and an iPhone's screen reader now reads
+  them out as a list.
+- **Each UK council's energy ratings say, straight under the figure, that A is the best and that no score uses them.** It was
+  the last sentence of the small print.
+- **"Every UK council area" now says "we cover"**, in the December news and in the front page's answer about business use:
+  we cover 97 of them.
+
+## 2026-12-26 - The score API gives the right reasons, and credits every figure
+
+No score or figure changes. Released to the API with the commit that carries this entry.
+
+- **A comparison with last quarter gives the real cause of a price growth fall.** Six councils were told that others had
+  sped up; five of them had slowed themselves, and Wirral's score had risen. The reason now comes from the council's own
+  figures, and names both causes where there were two.
+- **An affordability score that moves against its own price says why.** Merton's average price fell and so did its score,
+  because the national price band it is measured against had moved.
+- **The provenance of 16 Bay Area cities is complete.** Two notes went out with a blank where the published format promises
+  a value.
+- **The City of London's crime rate is credited to Underflight**, whose estimate it is: ONS publishes none for it.
+- **The energy ratings keep their credit** when a request asks only for fields the API does not know.
+- **New York says that its comparison with last quarter shows no change** because its figures have not been refreshed.
+
 ## 2026-12-26 - The full map on a phone
 
 - **A San Francisco neighbourhood's card says which neighbourhood it is**, and its close button no longer covers its words.

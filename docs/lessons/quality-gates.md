@@ -384,3 +384,20 @@ Playwright's WebKit, a Windows build that paints them black, so all were green f
   Run beside each other by hand, one dies at once with `EADDRINUSE`: read the output before believing the exit code.
 - **`listen(PORT, cb)` answers the whole network** (I-2). 14 tests did, serving the folder with everything in it. The 17
   December audit had fixed the one file it was shown. `tests/test_local_servers.py` reads every test and script instead.
+
+**Five checks that could not say no (2026-12-27, the 26 December audit's M-1, M-7, M-8, M-9 and M-20).** Each was green for a
+reason other than the one it gave.
+- **A date in someone else's file is a date in the test** (M-1). Two tests expected Kew's and Battersea's sensors; the site
+  hides a sensor file 45 days after its window ends, so both would have gone red on 15 January with nothing changed. The
+  audit's own fix, expecting nothing once the file is old, is green and tests nothing until the next file. The tests' servers
+  hand out the same rows with the window moved to yesterday instead (`tests/sensor-file.mjs`); the rule is held on made-up
+  rows, and `check_data_freshness.py` says when a newer file is due. Aged by hand, the old tests failed and these passed.
+- **A control that is not found was "skipped"** (M-20). `tests/ios-button-colours.mjs` pressed the tab `favourites`; the tab is
+  `saved`, so `if (!visible) continue` passed over it for two days. A control a test means to press is asked for first, and
+  its list holds something: an empty list has no buttons to be wrong. Red with the "Delete all" link's own colour taken out.
+- **`read(n)` never says a download was short** (M-7). `http.client` raises `IncompleteRead` for `read()` and not for a read with
+  a limit, so the cap added to be safe is what let 4,000 of 5,000 bytes through. Compare the length the server sent.
+- **"Nothing links to it" read one kind of file** (M-9), and a script's own first lines forbade what its default did (M-8).
+- **What stopped the preflight of 26 December** (23:27, 40 minutes in): six Blender renders another session had started two
+  minutes before (17.6 GB) beside a game (5.8 GB). There was room when it began. Free memory at the start is not a promise for
+  an hour: ask for renders and games to wait until the run has said its verdict.

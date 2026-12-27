@@ -88,4 +88,34 @@ None.
     "Back to the answer", when no strip is under it: it takes its own room there now. The pictures found what the checks had not: the name stood 24 px left of its words, the
     "SEARCHING..." band had round corners, and the profile Change profile now focuses had the browser's own ring (1.96:1). All
     three are put right. The 14 tests of I-2 and 16 more that read the map pass.
-- Open: I-1 and I-3 (an API release), and the other 15 minor ones.
+- I-1, I-3 and M-3 to M-6, written the same evening, released to the API with the commit that carries these lines:
+  - I-1: the reason is asked of the growth score, not the city rank, and names each cause the figures show. The fix proposed
+    above was half of it: for all ten councils it speaks to, growth slowed AND the pool's fastest riser got faster (+4.7% to
+    +5.1%). Beside it, "other boroughs fell further" (Manchester had passed a borough still rising) now says only what is true.
+  - I-3: both fields are declared as words about the response, and the test asks all 152 councils.
+  - 2,440 answers (every council and profile, with and without `compare=previous`, and `/v1/changes`) compared with the live
+    code's: no score or figure differs, only the sentences, credits and empty entries named here.
+  - M-3: `not include`, as `filter_response()` asks it, so an include of unknown fields sends the credit with the figures.
+  - M-4: the City of London's crime line names `underflight-crime-estimate` (ours, "estimated", no period), and a test reads
+    every credit line SENT for every council, not only the written ones.
+  - M-5: a score that moved the same way as its price can only have been moved by the national band, so it says so, with both
+    bands (£160k to £700k, now £162k to £691k). Merton is the one council today; a constructed case reaches it in any quarter.
+  - M-6: New York's line says its comparison always reports no change because its figures were not refreshed; the test asks
+    each city for its comparison instead of requiring the sentence.
+- Six more, written on 27 Dec: checks, build scripts and one planning document. Nothing on the site or the API changes.
+  - M-1, its test half: both tests' own servers hand out an old sensor file with its window moved to yesterday
+    (`tests/sensor-file.mjs`), so what is drawn stays tested and no date turns them red. The proposed fix, expecting nothing
+    once the file is old, would have been green and have tested nothing. STILL DATED: the site itself hides London's sensors
+    from 15 January until the file is rolled.
+  - M-7: the download is held to the length HM Land Registry sends, and to its last line's end where none is sent.
+  - M-8: the poster script refuses a folder that already holds one of its pictures, the live folder included.
+  - M-9: every kind of file the site serves is searched for a link to an unlisted issue. The old rule saw one carrier in five.
+  - M-11: the sentence is out of the ROADMAP (it stays in the repo's history).
+  - M-20: the Saved tab is read under its own name with a place in it, and a missing tab fails. Its buttons were sound.
+- The four that change what a visitor reads, on Bill's yes to all four (27 Dec), in the same commit:
+  - M-10: privacy s2c names presses and campaign tags, with a /changes notice. Reading the counter's own statistics showed the
+    finding was short: it also keeps totals of countries, browsers and types of device. Those are named too, on Bill's yes.
+  - M-17: "Under a minute each, on YouTube", and the film list has its role back.
+  - M-18: "Rated from A, the best, to G. Not part of the score." stands under the figure on the 97 pages, out of the note.
+  - M-19: "we cover" in the news issue, its page and the front page's answer; the wording gate refuses it without.
+- Open: the sensor file itself (M-1, by 14 January), and the build tools' alerts (M-12), with the move to Capacitor 8.5.

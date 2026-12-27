@@ -57,6 +57,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { keepPanelOpen } from './panel-fold.mjs';
+import { isPastItsWindow, shownSensors } from './sensor-file.mjs';
 
 const ROOT = process.cwd();
 // 8123, 8921, 8922, 8923 and 8924 are taken by the other harnesses and preflight
@@ -86,7 +87,8 @@ const server = createServer(async (req, res) => {
   const p = join(ROOT, normalize(raw === '/' ? '/index.html' : raw));
   if (!p.startsWith(ROOT)) return res.writeHead(403).end();
   try {
-    const body = await readFile(p);
+    const file = await readFile(p);
+    const body = raw === '/data/breathe-london-sensors.json' ? shownSensors(file) : file;
     res.writeHead(200, { 'content-type': TYPES[extname(p)] || 'application/octet-stream' });
     res.end(body);
   } catch {
@@ -155,7 +157,8 @@ console.log('\nNon-London area-search panel\n============================\n');
 // nearest official monitor within 5 km, from the front page's functions. The expected names are
 // worked out HERE, from postcodes.io's position and the two data files with this test's own
 // distance maths, so the shared functions cannot pass by agreeing with themselves. SW11 1AA has
-// both (London shows both: Bill, 2026-10-19); M1 1AE, B15 2TT and LS1 4DY a monitor and no sensor.
+// both (London shows both: Bill, 2026-10-19); M1 1AE, B15 2TT and LS1 4DY a monitor and no sensor. This file's own server
+// keeps an old sensor file on show (tests/sensor-file.mjs); a site named on the command line hides it, and is held to that.
 const AIR_SENSORS = JSON.parse(await readFile(join(ROOT, 'data', 'breathe-london-sensors.json'), 'utf8'));
 const AIR_MONITORS = JSON.parse(await readFile(join(ROOT, 'data', 'aurn-sites.json'), 'utf8'));
 const kmBetween = (lat1, lon1, lat2, lon2) => {
@@ -182,7 +185,7 @@ async function expectedAir(postcode) {
     square = null;
   }
   return {
-    sensor: nearestWithin5(AIR_SENSORS.sites, result.latitude, result.longitude),
+    sensor: TARGET && isPastItsWindow(AIR_SENSORS) ? null : nearestWithin5(AIR_SENSORS.sites, result.latitude, result.longitude),
     monitor: nearestWithin5(AIR_MONITORS.sites, result.latitude, result.longitude),
     square,
   };

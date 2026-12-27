@@ -1136,7 +1136,7 @@ carry `context.crimeNote` beside an unchanged rate and score.
 
 ### 4.9 Energy ratings per council, context and not scored (added 2026-12-19)
 
-`/v1/score` returns `context.epcDistribution` for every UK council area: how its homes' Energy Performance
+`/v1/score` returns `context.epcDistribution` for every UK council area we cover: how its homes' Energy Performance
 Certificates fall across bands A to G, overall and by tenure (owner-occupied, private rented, social rented), with
 the median energy efficiency score. **No component reads it**, so no score moves.
 
