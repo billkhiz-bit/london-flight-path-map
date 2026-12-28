@@ -1475,7 +1475,7 @@ crimeRate:            76.6        # ONS Table C4, offences per 1,000 (year endin
 transport:            'good'      # NaPTAN, share of postcodes within 800 m
 healthcare:           'excellent' # NHS ODS, GP practices within 500 m
 airQualityWhoRatio:   1.76        # DEFRA CMAQ-Urban 2025, worse of NO2/PM2.5 vs WHO 2021
-roadNoiseAboveWhoPct: 58.3        # DEFRA Round 4 road Lden, share over 53 dB
+roadNoiseAboveWhoPct: 61.2        # DEFRA Round 4 road Lden, share over 53 dB
 floodMediumOrHighPct: 2.08        # EA RoFRS, share at Medium-or-High
 impact:               'moderate'  # borough aircraft band, reported not scored here
 ```
@@ -1579,19 +1579,24 @@ live = 7.45 x 0.35 + 8.23 x 0.30 + 7 x 0.25 + 10 x 0.10
      -> 7.8
 ```
 
-**Environment = 6.4.** Air quality 0.45 / road noise 0.35 / flood 0.20 (§4.7),
+**Environment = 6.3.** Air quality 0.45 / road noise 0.35 / flood 0.20 (§4.7),
 each anchored on a published threshold:
 
 ```
 air quality  ratio 1.76 vs WHO 2021    -> 7.467
-road noise   58.3% over WHO 53 dB Lden -> 4.170
+road noise   61.2% over WHO 53 dB Lden -> 3.880
 flood        2.08% at Medium-or-High   -> 7.920
 
-env = 7.467 x 0.45 + 4.170 x 0.35 + 7.920 x 0.20
-    = 3.360 + 1.460 + 1.584
-    = 6.404
-    -> 6.4
+env = 7.467 x 0.45 + 3.880 x 0.35 + 7.920 x 0.20
+    = 3.360 + 1.358 + 1.584
+    = 6.302
+    -> 6.3
 ```
+
+> The road share moved on the **November 2026 NSPL roll** (2026-12-28): 58.3 -> 61.2, so `env` fell 6.404 -> 6.302 and
+> the score held at 5.1. Homes did not move: ONS re-placed one point shared by 178 Nine Elms PO boxes by 187 m, from
+> 52.5 to 60.1 dB. Without large users the share is 60.3 on August's edition and 60.4 on November's. Road, flood, air and
+> transport shares still count large users (only the planes figures leave them out).
 
 > Air quality moved again on the **roll to DEFRA's CMAQ-Urban 2025** (2026-12-01): DEFRA replaced its PCM model with
 > CMAQ-Urban for the 2025 year (§20). Wandsworth's ratio fell 1.89 -> 1.76 (NO2 18.9 -> 15.8 ug/m3, PM2.5 8.9 -> 8.8),
@@ -1618,9 +1623,9 @@ Balanced weights are `quiet 0.32 / afford 0.27 / growth 0.00 / live 0.27 /
 env 0.14`:
 
 ```
-score = 6.4 x 0.32 + 0.1 x 0.27 + 3.0 x 0.00 + 7.8 x 0.27 + 6.4 x 0.14
-      = 2.048 + 0.027 + 0.000 + 2.106 + 0.896
-      = 5.077
+score = 6.4 x 0.32 + 0.1 x 0.27 + 3.0 x 0.00 + 7.8 x 0.27 + 6.3 x 0.14
+      = 2.048 + 0.027 + 0.000 + 2.106 + 0.882
+      = 5.063
       -> 5.1
 ```
 
@@ -1634,7 +1639,8 @@ year ending June 2026, moved Wandsworth's rate 76.4 -> 76.6 and its crime sub-sc
 liveability stayed 7.8. The September 2026 roll moved affordability 0.3 -> 0.1 and the total
 5.1 -> 5.0: the engine weights the unrounded 0.079, so the total is 5.043. The December 2026 air roll, to DEFRA's
 CMAQ-Urban 2025, moved `env` 6.209 -> 6.404, and the engine's unrounded total 5.043 -> 5.070: 5.1 again.
-The October 2026 HPI roll moved affordability 0.079 -> 0.073 and left the unrounded total at 5.0696: 5.1 still.)
+The October 2026 HPI roll moved affordability 0.079 -> 0.073 and left the unrounded total at 5.0696: 5.1 still.
+The November 2026 NSPL roll moved `env` 6.404 -> 6.302 and the unrounded total to 5.0554: 5.1 still.)
 
 ### Step 5, Verification against the live API
 
@@ -1643,7 +1649,7 @@ GET /v1/score?postcode=SW11+1AA
 -> {
      "score": 5.1,
      "components": { "quiet": 6.4, "afford": 0.1, "growth": 3.0,
-                     "live": 7.8, "env": 6.4 },
+                     "live": 7.8, "env": 6.3 },
      "weights":    { "quiet": 0.32, "afford": 0.27, "growth": 0.00,
                      "live": 0.27, "env": 0.14 },
      "context": {
@@ -1697,7 +1703,8 @@ after, so the honest contrast is three unrounded inputs against five.)
 
 All eight re-derived from the engine at the October 2026 roll (2026-12-16),
 with the live raster reading for `quiet`, and each reproduces from the
-components above under its own weights:
+components above under its own weights (recomputed at the November 2026 NSPL
+roll, 2026-12-28, with `env` at 6.302: no row changes):
 
 | Persona | q / a / g / l / e | Score | Why it differs |
 |---|---|---|---|
@@ -2069,12 +2076,15 @@ boroughs cannot return "all of them are loud", which is the answer that would
 matter most.
 
 **Every band is cut on the UNROUNDED share, and the figure beside it is
-published rounded** - shares to one decimal, the air-quality ratio to two. So a
-figure printed exactly on a boundary can carry either band: Dudley publishes
-`50.0%` over 53 dB with the band `low`, because the share is 49.9x% and the
-`moderate` cut is `>= 50`; Bury, Leeds and South Gloucestershire each print
-`1.50x WHO` with `moderate`, because the ratio is 1.50x and the `good` cut is
-`<= 1.5`. Measured 2026-09-10: **4 of 258** band/figure pairs. This is the same
+published rounded** - shares to one decimal (flood to two), the air-quality
+ratio to two. **A share never prints on a cut it has not reached** (since
+2026-12-28): where one decimal would, it is given to two, rounded down. Dudley's
+is the only one, `49.95%` over 53 dB with the band `low`: at `50.0%` the map
+called it low while the front page's Find areas, which filters on the published
+figure, left it out as busy. The air-quality ratio can still print on its cut:
+Bury prints `1.50x WHO` with `moderate`, because the ratio is 1.50x and the
+`good` cut is `<= 1.5`. Measured 2026-12-28: **1 of 430** band/figure pairs. Banding
+from the unrounded share is the same
 choice §6 makes for the score - compute at full precision and round ONCE at
 publication - and banding from the rounded figure would be the "round twice"
 that §6 rejects, moving the effective cut to 49.95%. Reproduce a band from the

@@ -184,7 +184,10 @@ Or just describe what you need, I have full context of this project.
 - **An NSPL roll goes in WITH the next planes roll** (Bill's pick A, 2026-12-05, claude.ai/artifact/Uzbx3KvYj1oEg2YK5mTKyJ):
   `build_planes_pages.py` refuses an NSPL the planes counts were not made on (November 2026: 26 districts, "not the
   averages' edition"), so a new edition is downloaded and its delta measured BESIDE `data/nspl.csv`, never over it, then
-  swapped in at the planes roll: table, bands, area pages, postcode tiers, then `adsb_postcode_averages.py`, one preflight.
+  swapped in at the planes roll: table, bands, area pages, postcode tiers, then `adsb_postcode_averages.py`, one preflight
+  (first done 2026-12-28, `docs/lessons/in-progress-measurements.md`). Never open a loader's checkpoint while it runs: read its log.
+- **A share never prints on a band's cut it has not reached** (`printed_share()`, build_borough_bands.py, 2026-12-28): the map bands the
+  unrounded share, Find areas filters the printed one (Dudley's 49.95 had printed 50.0). Never band from the rounded figure instead.
   Never loosen the refusal (HANDOVER s0, `docs/lessons/aws-and-loaders.md`).
 - **Quarterly crime roll** (first done 2026-10-23): set `EDITION` + `XLSX_FILE` in `refresh_crime_from_ons.py`
   (copied from the ONS page, never its `current` folder), then `--write-lambda --all`, `--write --all`,
@@ -894,7 +897,7 @@ Or just describe what you need, I have full context of this project.
 - **CloudFront**: `https://d1oe4ftwutjpf.cloudfront.net`, distribution `EGSSPJKLFL33M`; site `underflight.app`
 - **S3 bucket**: `london-flight-map-frontend` (eu-west-2)
 - **DynamoDB** (PAY_PER_REQUEST, eu-west-2): `london-flight-map-favourites`, `-signups`, `-signup-pending`,
-  `-noise-raster`, `-postcodes` (NSPL Aug 2026 edition). Verify a load with `get-item`, never `ItemCount`.
+  `-noise-raster`, `-postcodes` (NSPL Nov 2026 edition). Verify a load with `get-item`, never `ItemCount`.
 - **IAM**: `flightmap-dev`, `FlightMapDeployPolicy`; probe with `scripts/check_aws_permissions.py` (a
   permission is a timestamp, not a property). **SAM stack**: `london-flight-map`. **Region**: eu-west-2.
 

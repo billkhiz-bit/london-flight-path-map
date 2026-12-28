@@ -306,7 +306,7 @@ BWI_MAX_ITEMS = 25  # BatchWriteItem's hard per-request cap; not tunable
 BWI_MAX_ATTEMPTS = 10  # UnprocessedItems retries before a chunk is declared failed
 CHECKPOINT_PATH = Path('.nspl_load_checkpoint')
 CHECKPOINT_EVERY = 1000
-NSPL_VINTAGE = '2026-08'
+NSPL_VINTAGE = '2026-11'
 META_KEY = '__META__'
 EXCLUDED_COUNTRIES = {'L93000001', 'M83000003'}  # Channel Islands, Isle of Man
 LAT_SENTINEL = 99.0  # unpositioned rows carry lat 99.999999
@@ -893,6 +893,19 @@ _ZERO_STATE = {
 _COUNTER_KEYS = ('row', 'written', 'skipped', 'terminated', 'london', 'mismatches')
 
 
+def _replace_checkpoint(tmp):
+    """os.replace(), waiting out a reader. Windows refuses to replace a file another process has open, and on
+    2026-12-28 that stopped the November load at row 137,000: something, probably a progress check, had the checkpoint
+    open at that moment. A reader lets go in milliseconds, so try for about ten seconds, then fail loudly.
+    """
+    for wait in (0.05, 0.1, 0.2, 0.5, 1, 2, 3, 3):
+        try:
+            return os.replace(tmp, CHECKPOINT_PATH)
+        except PermissionError:
+            time.sleep(wait)
+    return os.replace(tmp, CHECKPOINT_PATH)
+
+
 def _write_checkpoint(state):
     """Persist resume state atomically.
 
@@ -910,7 +923,7 @@ def _write_checkpoint(state):
     payload['vintage'] = NSPL_VINTAGE
     tmp = CHECKPOINT_PATH.parent / (CHECKPOINT_PATH.name + '.tmp')
     tmp.write_text(json.dumps(payload, separators=(',', ':')), encoding='utf-8')
-    os.replace(tmp, CHECKPOINT_PATH)
+    _replace_checkpoint(tmp)
 
 
 def _read_checkpoint():

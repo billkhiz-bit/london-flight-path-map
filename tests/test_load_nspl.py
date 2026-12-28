@@ -712,3 +712,31 @@ class TestMetaGuards:
         dirty = _FakeDdb()
         load_nspl._write_meta(dirty, 100, 0, 3, True)
         assert dirty.table[load_nspl.META_KEY]['pcdsMismatches'] == {'N': '3'}
+
+
+class TestACheckpointAnotherProcessHasOpen:
+    """Windows refuses to replace a file that is open elsewhere; it stopped the November 2026 load (2026-12-28)."""
+
+    def _busy(self, monkeypatch, tmp_path, refusals):
+        path, real, calls = tmp_path / 'checkpoint', load_nspl.os.replace, []
+
+        def replace(src, dst):
+            calls.append(1)
+            if len(calls) <= refusals:
+                raise PermissionError(5, 'Access is denied')
+            return real(src, dst)
+
+        monkeypatch.setattr(load_nspl, 'CHECKPOINT_PATH', path)
+        monkeypatch.setattr(load_nspl.os, 'replace', replace)
+        monkeypatch.setattr(load_nspl.time, 'sleep', lambda _s: None)
+        return path
+
+    def test_a_reader_that_lets_go_does_not_stop_the_load(self, monkeypatch, tmp_path):
+        path = self._busy(monkeypatch, tmp_path, 3)
+        load_nspl._write_checkpoint({**load_nspl._ZERO_STATE, 'row': 137000})
+        assert json.loads(path.read_text(encoding='utf-8'))['row'] == 137000
+
+    def test_a_file_that_stays_locked_still_fails(self, monkeypatch, tmp_path):
+        self._busy(monkeypatch, tmp_path, 10**6)
+        with pytest.raises(PermissionError):
+            load_nspl._write_checkpoint(load_nspl._ZERO_STATE)

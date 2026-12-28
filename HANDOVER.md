@@ -486,8 +486,9 @@ rounding first.
 > publishes, download the edition and measure its delta, keeping the file BESIDE
 > `data/nspl.csv`; swap it in at the planes roll and run steps 1-7, then the
 > planes steps (`docs/lessons/in-progress-measurements.md`, the September roll)
-> on the new positions, with one preflight at the end. November 2026 is waiting
-> in `data/nspl-nov2026/` for the October planes roll (~14 Dec).
+> on the new positions, with one preflight at the end. **November 2026 was the
+> first done this way, 2026-12-28** (`docs/lessons/in-progress-measurements.md`,
+> `aws-and-loaders.md`); February 2027's edition is the next.
 > Two things the steps below predate: `PROVENANCE_PERIODS['ons-nspl']` in the
 > score Lambda moves with `NSPL_VINTAGE` (`tests/test_provenance_periods.py`),
 > and step 7's readers are now SIXTEEN files (2026-12-05). Re-run:
@@ -536,7 +537,8 @@ rounding first.
    `build_city_neighbourhoods.py --write-index`: 421 of 481 centroids moved,
    median 3 m, largest 55 m, nothing added, dropped or re-priced - kept so
    every NSPL-derived artefact is on one edition. `data/district-msoa-names.json`
-   regenerates with it. **Every consumer of `nspl.csv` is now on August 2026.**
+   regenerates with it. **Every consumer of `nspl.csv` was then on August 2026**
+   (on November 2026 since 2026-12-28).
 
 ### THE SCHEMA TRAP THIS ROLL EXPOSED - read before the next roll
 

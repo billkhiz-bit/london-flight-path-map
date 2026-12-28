@@ -476,6 +476,26 @@ says "(330 PO boxes and other large-user postcodes left out)". Seven pages went 
 W1J, W1T, W1W, WC1A): nothing linked them. NOT done: the other postcode shares (road, flood, air, transport within 800 m)
 still count large users, and they feed the scores; measure per borough before proposing a methodology change.
 
+## The October 2026 roll, with November's NSPL: the first joint roll (2026-12-28)
+
+The September roll's steps below, on November's NSPL positions, with every other reader of `nspl.csv` in the same change
+(`aws-and-loaders.md`, "AN NSPL ROLL GOES IN WITH THE NEXT PLANES ROLL"). Order that worked, all of it local: swap the file
+(`cmp` it, keep August's as `data/nspl-aug2026.csv`), `build_aircraft_quiet_dataset.py`, `build_city_neighbourhoods.py
+--write-index`, `build_borough_bands.py --write --write-lambda`, the averages (616 s, 283 days), overhead, layer, pages, area
+twice, `llms.txt`, the sample report and its still. The builder that refused November's file on August's counts (26 districts)
+passed `--strict` once both had moved. Same nine airports, same 410 district pages.
+
+**What moved.** Median change 0 a day in every airport and kind of day (Heathrow's mixed days 1). 165 postcodes moved by 10
+or more: 62 because ONS re-placed them, 103 only because the surface switched between a range and a single number at its 2x
+threshold; no unmoved cell's mean moved more than 6.7. Compare MEANS at unmoved cells before calling a jump a change of flying.
+
+**Two things the council shares showed.** (1) Wandsworth's road share rose 58.3 -> 61.2 on one point: 178 Nine Elms PO boxes
+share it, ONS moved it 187 m, and it went from 52.5 to 60.1 dB, across the WHO line. Without large users: 60.33 -> 60.44. The
+planes figures leave large users out; the road, flood, air and transport shares still count them (Bill's call to make, a
+methodology question). (2) Dudley's share, just under 50, printed `50.0`: the map called it low and Find areas, reading the
+printed figure, left it out. `tests/test_fit_conditions_mirror.py` had been written for exactly this on 15 Oct and caught it.
+`printed_share()` now gives a second decimal, rounded down, where one would print on a cut not reached.
+
 ## The September 2026 roll: nine airports, Leeds Bradford out (2026-11-16)
 
 The first MONTH ROLL of planes overhead. The CAA published September 2026 on 12 Nov (its "UK airport data 2026" page, Table

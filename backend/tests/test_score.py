@@ -1452,10 +1452,12 @@ class CalcScoreTests(unittest.TestCase):
         # env 6.2 -> 6.4 on the air roll to DEFRA's CMAQ-Urban 2025 (2026-12-01): airQualityWhoRatio 1.89 -> 1.76 (NO2
         # 18.9 -> 15.8, PM2.5 8.9 -> 8.8; the new model corrects PCM's London over-reading). The total stays 4.6 and the
         # other components do not move: the invariant above holds.
+        # env 6.4 -> 6.3 on the November 2026 NSPL roll (2026-12-28): roadNoiseAboveWhoPct 58.3 -> 61.2, because ONS
+        # re-placed one point shared by 178 Nine Elms PO boxes. The total stays 4.6 and nothing else moves.
         weights = app.PERSONAS['balanced']
         result = app.calc_score('Wandsworth', 'london', weights)
         self.assertEqual(result['score'], 4.6)
-        self.assertEqual(result['components']['env'], 6.4)
+        self.assertEqual(result['components']['env'], 6.3)
         self.assertEqual(result['components']['quiet'], 5.0)
         # 6.7 under the May vintage, 6.5 under June's, 0.4 under the v5.0
         # national log anchor, 0.3 at the July roll (686,076 against a p95 of

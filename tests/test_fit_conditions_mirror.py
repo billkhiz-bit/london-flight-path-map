@@ -73,11 +73,11 @@ def test_schools_cut_is_the_england_average():
 
 # The front page filters the open-data CSV, which prints each figure ROUNDED, while the map's bands
 # are cut on the UNROUNDED share (METHODOLOGY s7.1, by design). So an area printed on a cut can be
-# filtered one way and coloured the other: Bradford's road share prints 50.0, exactly on the cut,
-# and agrees today only because its unrounded share is on the moderate side (review 2026-10-15).
-# So this asks the real question for every area: does the Find condition, on the printed figure,
-# make the same call as the band the map paints? A data roll that splits them fails here, and the
-# choice (publish another decimal, or say so on the page) is made then. Progress 8 has no map band,
+# filtered one way and coloured the other (review 2026-10-15). The November 2026 NSPL roll did it:
+# Dudley's road share, just under 50, printed 50.0. The choice made then: a share never prints on a
+# cut it has not reached, but takes a second decimal (build_borough_bands.printed_share()).
+# This asks the real question for every area: does the Find condition, on the printed figure,
+# make the same call as the band the map paints? Progress 8 has no map band,
 # and DfE itself publishes it to 2 dp, so its printed figure IS the figure: nothing to compare.
 AGREE = {
     # Find cut key: (CSV column, the borough-extra band field, the band(s) the Find condition means)
@@ -92,6 +92,24 @@ FIND_TEST = {
     'airRatio': lambda v, c: v <= c,
     'railShare': lambda v, c: v >= c,
 }
+
+
+def test_a_share_just_under_a_cut_never_prints_as_the_cut():
+    """Dudley's road share on the November 2026 NSPL roll: just under 50, printed 50.0, so the map called it low and
+    Find left it out. The printed figure takes a second decimal there, and only there."""
+    printed = bands.printed_share
+    assert printed(49.96, bands.road_band) == 49.96
+    assert printed(49.998, bands.road_band) == 49.99
+    assert printed(49.94, bands.road_band) == 49.9
+    assert printed(50.0, bands.road_band) == 50.0
+    assert printed(61.23, bands.road_band) == 61.2
+    assert printed(1.998, bands.flood_band, places=2) == 1.99
+    for band, places in ((bands.road_band, 1), (bands.transport_band, 1), (bands.health_band, 1), (bands.flood_band, 2)):
+        for i in range(100001):
+            share = i / 1000
+            shown = printed(share, band, places)
+            assert band(shown) == band(share), f'{band.__name__}: {share} prints as {shown}'
+            assert abs(shown - share) <= 0.0501, f'{share} prints as {shown}'
 
 
 def test_find_and_the_map_make_the_same_call_for_every_area():

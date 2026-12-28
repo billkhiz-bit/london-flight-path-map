@@ -1417,7 +1417,7 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.76,
-        'floodMediumOrHighPct': 0.33,
+        'floodMediumOrHighPct': 0.35,
         'roadNoiseAboveWhoPct': 62.7,
     },
     'Hillingdon': {
@@ -1431,7 +1431,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'moderate',
         'airQualityWhoRatio': 1.76,
         'floodMediumOrHighPct': 0.91,
-        'roadNoiseAboveWhoPct': 51.4,
+        'roadNoiseAboveWhoPct': 51.3,
     },
     'Richmond upon Thames': {
         'impact': 'high',
@@ -1443,7 +1443,7 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.73,
-        'floodMediumOrHighPct': 1.72,
+        'floodMediumOrHighPct': 1.69,
         'roadNoiseAboveWhoPct': 56.3,
     },
     'Ealing': {
@@ -1470,7 +1470,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 1.76,
         'floodMediumOrHighPct': 2.08,
-        'roadNoiseAboveWhoPct': 58.3,
+        'roadNoiseAboveWhoPct': 61.2,
     },
     'Lambeth': {
         'impact': 'moderate',
@@ -1482,7 +1482,7 @@ LONDON_BOROUGHS = {
         'transport': 'excellent',
         'healthcare': 'excellent',
         'airQualityWhoRatio': 1.78,
-        'floodMediumOrHighPct': 0.28,
+        'floodMediumOrHighPct': 0.3,
         'roadNoiseAboveWhoPct': 55.9,
     },
     'Lewisham': {
@@ -1495,7 +1495,7 @@ LONDON_BOROUGHS = {
         'transport': 'excellent',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.73,
-        'floodMediumOrHighPct': 2.31,
+        'floodMediumOrHighPct': 2.32,
         'roadNoiseAboveWhoPct': 50.6,
     },
     'Greenwich': {
@@ -1509,7 +1509,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'good',
         'airQualityWhoRatio': 1.74,
         'floodMediumOrHighPct': 1.17,
-        'roadNoiseAboveWhoPct': 54.7,
+        'roadNoiseAboveWhoPct': 54.8,
     },
     'Tower Hamlets': {
         'impact': 'low-moderate',
@@ -1522,7 +1522,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 1.9,
         'floodMediumOrHighPct': 0.71,
-        'roadNoiseAboveWhoPct': 74.5,
+        'roadNoiseAboveWhoPct': 74.4,
     },
     'Camden': {
         'impact': 'low',
@@ -1548,7 +1548,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 2.18,
         'floodMediumOrHighPct': 0.0,
-        'roadNoiseAboveWhoPct': 65.4,
+        'roadNoiseAboveWhoPct': 65.5,
     },
     'Hackney': {
         'impact': 'low',
@@ -1561,7 +1561,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 1.89,
         'floodMediumOrHighPct': 1.19,
-        'roadNoiseAboveWhoPct': 65.6,
+        'roadNoiseAboveWhoPct': 65.7,
     },
     'Barnet': {
         'impact': 'low-moderate',
@@ -1586,8 +1586,8 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.69,
-        'floodMediumOrHighPct': 1.51,
-        'roadNoiseAboveWhoPct': 47.6,
+        'floodMediumOrHighPct': 1.54,
+        'roadNoiseAboveWhoPct': 47.5,
     },
     'Bromley': {
         'impact': 'low',
@@ -1652,7 +1652,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 2.05,
         'floodMediumOrHighPct': 0.02,
-        'roadNoiseAboveWhoPct': 75.0,
+        'roadNoiseAboveWhoPct': 74.9,
     },
     'Brent': {
         'impact': 'low-moderate',
@@ -1665,7 +1665,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'good',
         'airQualityWhoRatio': 1.75,
         'floodMediumOrHighPct': 1.31,
-        'roadNoiseAboveWhoPct': 60.2,
+        'roadNoiseAboveWhoPct': 60.3,
     },
     'Haringey': {
         'impact': 'low',
@@ -1690,8 +1690,8 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.81,
-        'floodMediumOrHighPct': 1.3,
-        'roadNoiseAboveWhoPct': 58.3,
+        'floodMediumOrHighPct': 1.27,
+        'roadNoiseAboveWhoPct': 58.1,
     },
     'Merton': {
         'impact': 'low-moderate',
@@ -1703,8 +1703,8 @@ LONDON_BOROUGHS = {
         'transport': 'excellent',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.74,
-        'floodMediumOrHighPct': 1.33,
-        'roadNoiseAboveWhoPct': 54.7,
+        'floodMediumOrHighPct': 1.34,
+        'roadNoiseAboveWhoPct': 54.8,
     },
     'Redbridge': {
         'impact': 'low',
@@ -1717,7 +1717,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'good',
         'airQualityWhoRatio': 1.81,
         'floodMediumOrHighPct': 1.06,
-        'roadNoiseAboveWhoPct': 62.0,
+        'roadNoiseAboveWhoPct': 61.8,
     },
     'Enfield': {
         'impact': 'low',
@@ -1730,7 +1730,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'moderate',
         'airQualityWhoRatio': 1.79,
         'floodMediumOrHighPct': 0.81,
-        'roadNoiseAboveWhoPct': 61.3,
+        'roadNoiseAboveWhoPct': 61.4,
     },
     'Kingston upon Thames': {
         'impact': 'low-moderate',
@@ -1742,8 +1742,8 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'good',
         'airQualityWhoRatio': 1.74,
-        'floodMediumOrHighPct': 5.66,
-        'roadNoiseAboveWhoPct': 53.6,
+        'floodMediumOrHighPct': 5.63,
+        'roadNoiseAboveWhoPct': 53.8,
     },
     'Sutton': {
         'impact': 'low',
@@ -1755,8 +1755,8 @@ LONDON_BOROUGHS = {
         'transport': 'good',
         'healthcare': 'moderate',
         'airQualityWhoRatio': 1.7,
-        'floodMediumOrHighPct': 0.29,
-        'roadNoiseAboveWhoPct': 48.5,
+        'floodMediumOrHighPct': 0.26,
+        'roadNoiseAboveWhoPct': 48.7,
     },
     'Westminster': {
         'impact': 'moderate',
@@ -1787,7 +1787,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'moderate',
         'airQualityWhoRatio': 2.52,
         'floodMediumOrHighPct': 0.0,
-        'roadNoiseAboveWhoPct': 95.0,
+        'roadNoiseAboveWhoPct': 95.1,
     },
     'Barking and Dagenham': {
         'impact': 'low',
@@ -1800,7 +1800,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'excellent',
         'airQualityWhoRatio': 1.83,
         'floodMediumOrHighPct': 0.97,
-        'roadNoiseAboveWhoPct': 61.0,
+        'roadNoiseAboveWhoPct': 61.1,
     },
     'Havering': {
         'impact': 'low',
@@ -1813,7 +1813,7 @@ LONDON_BOROUGHS = {
         'healthcare': 'moderate',
         'airQualityWhoRatio': 1.77,
         'floodMediumOrHighPct': 0.18,
-        'roadNoiseAboveWhoPct': 49.1,
+        'roadNoiseAboveWhoPct': 49.0,
     },
     'Bexley': {
         'impact': 'low',
@@ -1951,16 +1951,16 @@ NYC_BOROUGHS = {
 #                     Before that change a partial city scored WORSE than an
 #                     empty one, which is why this data sat unported for a week.
 MANCHESTER_BOROUGHS = {
-    'Manchester': {'impact': 'moderate', 'avgPrice': 251900, 'trend': 0.8, 'p8': 0.07, 'crimeRate': 143.0, 'transport': 'good', 'healthcare': 'good', 'airQualityWhoRatio': 1.71, 'floodMediumOrHighPct': 1.2, 'roadNoiseAboveWhoPct': 57.2},
-    'Salford': {'impact': 'low', 'avgPrice': 228684, 'trend': -1.4, 'p8': -0.35, 'crimeRate': 105.6, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.77, 'floodMediumOrHighPct': 0.73, 'roadNoiseAboveWhoPct': 64.2},
-    'Stockport': {'impact': 'moderate-high', 'avgPrice': 318164, 'trend': 4.2, 'p8': 0.09, 'crimeRate': 74.4, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.45, 'floodMediumOrHighPct': 0.45, 'roadNoiseAboveWhoPct': 44.9},
-    'Trafford': {'impact': 'moderate', 'avgPrice': 395067, 'trend': 4.7, 'p8': 0.35, 'crimeRate': 74.1, 'transport': 'good', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.53, 'floodMediumOrHighPct': 0.33, 'roadNoiseAboveWhoPct': 52.2},
+    'Manchester': {'impact': 'moderate', 'avgPrice': 251900, 'trend': 0.8, 'p8': 0.07, 'crimeRate': 143.0, 'transport': 'good', 'healthcare': 'good', 'airQualityWhoRatio': 1.71, 'floodMediumOrHighPct': 1.21, 'roadNoiseAboveWhoPct': 57.2},
+    'Salford': {'impact': 'low', 'avgPrice': 228684, 'trend': -1.4, 'p8': -0.35, 'crimeRate': 105.6, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.77, 'floodMediumOrHighPct': 0.71, 'roadNoiseAboveWhoPct': 64.2},
+    'Stockport': {'impact': 'moderate-high', 'avgPrice': 318164, 'trend': 4.2, 'p8': 0.09, 'crimeRate': 74.4, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.45, 'floodMediumOrHighPct': 0.45, 'roadNoiseAboveWhoPct': 45.0},
+    'Trafford': {'impact': 'moderate', 'avgPrice': 395067, 'trend': 4.7, 'p8': 0.35, 'crimeRate': 74.1, 'transport': 'good', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.53, 'floodMediumOrHighPct': 0.33, 'roadNoiseAboveWhoPct': 52.1},
     'Tameside': {'impact': 'low', 'avgPrice': 218016, 'trend': 2.6, 'p8': -0.21, 'crimeRate': 96.2, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.41, 'floodMediumOrHighPct': 0.38, 'roadNoiseAboveWhoPct': 55.1},
-    'Oldham': {'impact': 'low', 'avgPrice': 215387, 'trend': 0.6, 'p8': -0.2, 'crimeRate': 105.5, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.38, 'floodMediumOrHighPct': 0.53, 'roadNoiseAboveWhoPct': 53.5},
-    'Rochdale': {'impact': 'low', 'avgPrice': 212685, 'trend': 2.6, 'p8': -0.3, 'crimeRate': 103.3, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.47, 'floodMediumOrHighPct': 1.16, 'roadNoiseAboveWhoPct': 54.0},
-    'Bury': {'impact': 'low', 'avgPrice': 246266, 'trend': 3.7, 'p8': -0.09, 'crimeRate': 93.8, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 0.98, 'roadNoiseAboveWhoPct': 55.8},
-    'Bolton': {'impact': 'low', 'avgPrice': 204686, 'trend': 2.3, 'p8': 0.05, 'crimeRate': 97.4, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 0.66, 'roadNoiseAboveWhoPct': 54.4},
-    'Wigan': {'impact': 'low', 'avgPrice': 198228, 'trend': 4.0, 'p8': -0.32, 'crimeRate': 90.1, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.53, 'floodMediumOrHighPct': 1.32, 'roadNoiseAboveWhoPct': 47.0},
+    'Oldham': {'impact': 'low', 'avgPrice': 215387, 'trend': 0.6, 'p8': -0.2, 'crimeRate': 105.5, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.38, 'floodMediumOrHighPct': 0.53, 'roadNoiseAboveWhoPct': 53.6},
+    'Rochdale': {'impact': 'low', 'avgPrice': 212685, 'trend': 2.6, 'p8': -0.3, 'crimeRate': 103.3, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.47, 'floodMediumOrHighPct': 1.12, 'roadNoiseAboveWhoPct': 54.1},
+    'Bury': {'impact': 'low', 'avgPrice': 246266, 'trend': 3.7, 'p8': -0.09, 'crimeRate': 93.8, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 0.99, 'roadNoiseAboveWhoPct': 55.8},
+    'Bolton': {'impact': 'low', 'avgPrice': 204686, 'trend': 2.3, 'p8': 0.05, 'crimeRate': 97.4, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 0.66, 'roadNoiseAboveWhoPct': 54.3},
+    'Wigan': {'impact': 'low', 'avgPrice': 198228, 'trend': 4.0, 'p8': -0.32, 'crimeRate': 90.1, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.53, 'floodMediumOrHighPct': 1.31, 'roadNoiseAboveWhoPct': 47.0},
 }
 
 # West Midlands, the fourth city, 2026-08-10. Every field is generated, not
@@ -1996,51 +1996,51 @@ MANCHESTER_BOROUGHS = {
 #                     response. This city is thinner than Greater Manchester and
 #                     says so.
 WESTMIDLANDS_BOROUGHS = {
-    'Birmingham': {'impact': 'moderate-high', 'avgPrice': 234867, 'trend': -0.7, 'crimeRate': 115.7, 'p8': 0.06, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 1.18, 'roadNoiseAboveWhoPct': 46.9},
-    'Coventry': {'impact': 'low', 'avgPrice': 228072, 'trend': 3.9, 'crimeRate': 88.7, 'p8': 0.01, 'transport': 'poor', 'healthcare': 'good', 'airQualityWhoRatio': 1.65, 'floodMediumOrHighPct': 0.17, 'roadNoiseAboveWhoPct': 52.2},
-    'Dudley': {'impact': 'low', 'avgPrice': 233819, 'trend': 2.8, 'crimeRate': 74.7, 'p8': -0.12, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.51, 'floodMediumOrHighPct': 0.15, 'roadNoiseAboveWhoPct': 49.9},
-    'Sandwell': {'impact': 'low', 'avgPrice': 213766, 'trend': 2.7, 'crimeRate': 95.9, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.54, 'floodMediumOrHighPct': 0.41, 'roadNoiseAboveWhoPct': 59.2},
-    'Solihull': {'impact': 'moderate-high', 'avgPrice': 336440, 'trend': 0.2, 'crimeRate': 80.7, 'p8': -0.06, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.62, 'floodMediumOrHighPct': 0.26, 'roadNoiseAboveWhoPct': 40.4},
-    'Walsall': {'impact': 'low', 'avgPrice': 220855, 'trend': 4.9, 'crimeRate': 95.6, 'p8': -0.22, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 1.06, 'roadNoiseAboveWhoPct': 54.7},
-    'Wolverhampton': {'impact': 'low', 'avgPrice': 217763, 'trend': 2.8, 'crimeRate': 92.4, 'p8': -0.05, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.52, 'floodMediumOrHighPct': 0.16, 'roadNoiseAboveWhoPct': 44.9},
+    'Birmingham': {'impact': 'moderate-high', 'avgPrice': 234867, 'trend': -0.7, 'crimeRate': 115.7, 'p8': 0.06, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 1.17, 'roadNoiseAboveWhoPct': 47.0},
+    'Coventry': {'impact': 'low', 'avgPrice': 228072, 'trend': 3.9, 'crimeRate': 88.7, 'p8': 0.01, 'transport': 'poor', 'healthcare': 'good', 'airQualityWhoRatio': 1.65, 'floodMediumOrHighPct': 0.17, 'roadNoiseAboveWhoPct': 51.9},
+    'Dudley': {'impact': 'low', 'avgPrice': 233819, 'trend': 2.8, 'crimeRate': 74.7, 'p8': -0.12, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.51, 'floodMediumOrHighPct': 0.15, 'roadNoiseAboveWhoPct': 49.95},
+    'Sandwell': {'impact': 'low', 'avgPrice': 213766, 'trend': 2.7, 'crimeRate': 95.9, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.54, 'floodMediumOrHighPct': 0.41, 'roadNoiseAboveWhoPct': 59.3},
+    'Solihull': {'impact': 'moderate-high', 'avgPrice': 336440, 'trend': 0.2, 'crimeRate': 80.7, 'p8': -0.06, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.62, 'floodMediumOrHighPct': 0.26, 'roadNoiseAboveWhoPct': 40.5},
+    'Walsall': {'impact': 'low', 'avgPrice': 220855, 'trend': 4.9, 'crimeRate': 95.6, 'p8': -0.22, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 1.07, 'roadNoiseAboveWhoPct': 54.6},
+    'Wolverhampton': {'impact': 'low', 'avgPrice': 217763, 'trend': 2.8, 'crimeRate': 92.4, 'p8': -0.05, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.52, 'floodMediumOrHighPct': 0.16, 'roadNoiseAboveWhoPct': 44.8},
 }
 
 WESTYORKSHIRE_BOROUGHS = {
-    'Bradford': {'impact': 'low', 'avgPrice': 189613, 'trend': 3.2, 'crimeRate': 116.0, 'p8': -0.28, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.33, 'floodMediumOrHighPct': 1.54, 'roadNoiseAboveWhoPct': 50.0},
-    'Calderdale': {'impact': 'low', 'avgPrice': 194844, 'trend': 5.4, 'crimeRate': 102.1, 'p8': 0.02, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.34, 'floodMediumOrHighPct': 4.16, 'roadNoiseAboveWhoPct': 58.7},
-    'Kirklees': {'impact': 'low', 'avgPrice': 213434, 'trend': 4.7, 'crimeRate': 86.1, 'p8': 0.07, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.39, 'floodMediumOrHighPct': 1.48, 'roadNoiseAboveWhoPct': 51.6},
+    'Bradford': {'impact': 'low', 'avgPrice': 189613, 'trend': 3.2, 'crimeRate': 116.0, 'p8': -0.28, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.33, 'floodMediumOrHighPct': 1.52, 'roadNoiseAboveWhoPct': 50.0},
+    'Calderdale': {'impact': 'low', 'avgPrice': 194844, 'trend': 5.4, 'crimeRate': 102.1, 'p8': 0.02, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.34, 'floodMediumOrHighPct': 4.09, 'roadNoiseAboveWhoPct': 58.5},
+    'Kirklees': {'impact': 'low', 'avgPrice': 213434, 'trend': 4.7, 'crimeRate': 86.1, 'p8': 0.07, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.38, 'floodMediumOrHighPct': 1.45, 'roadNoiseAboveWhoPct': 51.6},
     'Leeds': {'impact': 'moderate', 'avgPrice': 247978, 'trend': 2.7, 'crimeRate': 113.1, 'p8': 0.1, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.43, 'floodMediumOrHighPct': 0.87, 'roadNoiseAboveWhoPct': 50.9},
-    'Wakefield': {'impact': 'low', 'avgPrice': 200326, 'trend': 1.9, 'crimeRate': 103.1, 'p8': 0.04, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.44, 'floodMediumOrHighPct': 1.07, 'roadNoiseAboveWhoPct': 48.8},
+    'Wakefield': {'impact': 'low', 'avgPrice': 200326, 'trend': 1.9, 'crimeRate': 103.1, 'p8': 0.04, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.44, 'floodMediumOrHighPct': 1.06, 'roadNoiseAboveWhoPct': 48.6},
 }
 
 SOUTHYORKSHIRE_BOROUGHS = {
-    'Barnsley': {'impact': 'low', 'avgPrice': 176136, 'trend': 1.0, 'crimeRate': 94.2, 'p8': -0.32, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.35, 'floodMediumOrHighPct': 0.93, 'roadNoiseAboveWhoPct': 44.0},
-    'Doncaster': {'impact': 'low', 'avgPrice': 174374, 'trend': 2.5, 'crimeRate': 116.7, 'p8': 0.0, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.45, 'floodMediumOrHighPct': 7.46, 'roadNoiseAboveWhoPct': 38.9},
-    'Rotherham': {'impact': 'low', 'avgPrice': 192034, 'trend': 1.2, 'crimeRate': 96.4, 'p8': -0.18, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.39, 'floodMediumOrHighPct': 1.12, 'roadNoiseAboveWhoPct': 40.9},
-    'Sheffield': {'impact': 'low', 'avgPrice': 222191, 'trend': 2.3, 'crimeRate': 97.3, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.34, 'floodMediumOrHighPct': 0.9, 'roadNoiseAboveWhoPct': 46.7},
+    'Barnsley': {'impact': 'low', 'avgPrice': 176136, 'trend': 1.0, 'crimeRate': 94.2, 'p8': -0.32, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.35, 'floodMediumOrHighPct': 0.9, 'roadNoiseAboveWhoPct': 44.2},
+    'Doncaster': {'impact': 'low', 'avgPrice': 174374, 'trend': 2.5, 'crimeRate': 116.7, 'p8': 0.0, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.45, 'floodMediumOrHighPct': 7.44, 'roadNoiseAboveWhoPct': 38.9},
+    'Rotherham': {'impact': 'low', 'avgPrice': 192034, 'trend': 1.2, 'crimeRate': 96.4, 'p8': -0.18, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.39, 'floodMediumOrHighPct': 1.1, 'roadNoiseAboveWhoPct': 40.9},
+    'Sheffield': {'impact': 'low', 'avgPrice': 222191, 'trend': 2.3, 'crimeRate': 97.3, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.34, 'floodMediumOrHighPct': 0.88, 'roadNoiseAboveWhoPct': 46.7},
 }
 
 MERSEYSIDE_BOROUGHS = {
     'Knowsley': {'impact': 'low', 'avgPrice': 197619, 'trend': 4.3, 'crimeRate': 81.5, 'p8': -0.9, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.48, 'floodMediumOrHighPct': 0.18, 'roadNoiseAboveWhoPct': 46.1},
-    'Liverpool': {'impact': 'moderate', 'avgPrice': 188655, 'trend': 4.5, 'crimeRate': 123.0, 'p8': -0.48, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.55, 'floodMediumOrHighPct': 0.27, 'roadNoiseAboveWhoPct': 51.1},
-    'St Helens': {'impact': 'low', 'avgPrice': 184661, 'trend': 4.2, 'crimeRate': 85.7, 'p8': -0.32, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.48, 'floodMediumOrHighPct': 0.29, 'roadNoiseAboveWhoPct': 46.2},
-    'Sefton': {'impact': 'low', 'avgPrice': 226752, 'trend': 5.8, 'crimeRate': 75.3, 'p8': -0.41, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.4, 'floodMediumOrHighPct': 0.26, 'roadNoiseAboveWhoPct': 40.8},
-    'Wirral': {'impact': 'low', 'avgPrice': 221165, 'trend': 4.2, 'crimeRate': 70.2, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.39, 'floodMediumOrHighPct': 0.54, 'roadNoiseAboveWhoPct': 50.4},
+    'Liverpool': {'impact': 'moderate', 'avgPrice': 188655, 'trend': 4.5, 'crimeRate': 123.0, 'p8': -0.48, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.55, 'floodMediumOrHighPct': 0.27, 'roadNoiseAboveWhoPct': 51.2},
+    'St Helens': {'impact': 'low', 'avgPrice': 184661, 'trend': 4.2, 'crimeRate': 85.7, 'p8': -0.32, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.48, 'floodMediumOrHighPct': 0.29, 'roadNoiseAboveWhoPct': 46.0},
+    'Sefton': {'impact': 'low', 'avgPrice': 226752, 'trend': 5.8, 'crimeRate': 75.3, 'p8': -0.41, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.4, 'floodMediumOrHighPct': 0.25, 'roadNoiseAboveWhoPct': 40.8},
+    'Wirral': {'impact': 'low', 'avgPrice': 221165, 'trend': 4.2, 'crimeRate': 70.2, 'p8': -0.16, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.39, 'floodMediumOrHighPct': 0.53, 'roadNoiseAboveWhoPct': 50.3},
 }
 
 TYNEANDWEAR_BOROUGHS = {
-    'Gateshead': {'impact': 'low', 'avgPrice': 160311, 'trend': 5.7, 'crimeRate': 88.7, 'p8': -0.14, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.15, 'floodMediumOrHighPct': 1.0, 'roadNoiseAboveWhoPct': 59.6},
-    'Newcastle upon Tyne': {'impact': 'moderate-high', 'avgPrice': 213968, 'trend': 7.9, 'crimeRate': 108.8, 'p8': -0.28, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.16, 'floodMediumOrHighPct': 0.13, 'roadNoiseAboveWhoPct': 59.8},
-    'North Tyneside': {'impact': 'moderate', 'avgPrice': 201740, 'trend': 1.1, 'crimeRate': 82.0, 'p8': -0.15, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.17, 'floodMediumOrHighPct': 0.16, 'roadNoiseAboveWhoPct': 58.7},
+    'Gateshead': {'impact': 'low', 'avgPrice': 160311, 'trend': 5.7, 'crimeRate': 88.7, 'p8': -0.14, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.15, 'floodMediumOrHighPct': 0.99, 'roadNoiseAboveWhoPct': 59.8},
+    'Newcastle upon Tyne': {'impact': 'moderate-high', 'avgPrice': 213968, 'trend': 7.9, 'crimeRate': 108.8, 'p8': -0.28, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.16, 'floodMediumOrHighPct': 0.13, 'roadNoiseAboveWhoPct': 59.9},
+    'North Tyneside': {'impact': 'moderate', 'avgPrice': 201740, 'trend': 1.1, 'crimeRate': 82.0, 'p8': -0.15, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.17, 'floodMediumOrHighPct': 0.16, 'roadNoiseAboveWhoPct': 58.6},
     'South Tyneside': {'impact': 'low', 'avgPrice': 167917, 'trend': 6.3, 'crimeRate': 95.5, 'p8': -0.39, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.2, 'floodMediumOrHighPct': 0.0, 'roadNoiseAboveWhoPct': 56.0},
     'Sunderland': {'impact': 'low', 'avgPrice': 148990, 'trend': 6.1, 'crimeRate': 93.6, 'p8': -0.31, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.17, 'floodMediumOrHighPct': 0.15, 'roadNoiseAboveWhoPct': 55.6},
 }
 
 BRISTOL_BOROUGHS = {
     'City of Bristol': {'impact': 'low', 'avgPrice': 351436, 'trend': 0.2, 'crimeRate': 127.6, 'p8': -0.01, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.58, 'floodMediumOrHighPct': 0.95, 'roadNoiseAboveWhoPct': 34.8},
-    'Bath and North East Somerset': {'impact': 'moderate', 'avgPrice': 412480, 'trend': -1.9, 'crimeRate': 78.2, 'p8': 0.16, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.51, 'floodMediumOrHighPct': 2.39, 'roadNoiseAboveWhoPct': 33.7},
-    'North Somerset': {'impact': 'moderate-high', 'avgPrice': 313405, 'trend': 4.9, 'crimeRate': 79.5, 'p8': -0.05, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 1.29, 'roadNoiseAboveWhoPct': 26.6},
-    'South Gloucestershire': {'impact': 'low', 'avgPrice': 334184, 'trend': 0.3, 'crimeRate': 71.8, 'p8': -0.16, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.62, 'floodMediumOrHighPct': 0.32, 'roadNoiseAboveWhoPct': 31.2},
+    'Bath and North East Somerset': {'impact': 'moderate', 'avgPrice': 412480, 'trend': -1.9, 'crimeRate': 78.2, 'p8': 0.16, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.51, 'floodMediumOrHighPct': 2.41, 'roadNoiseAboveWhoPct': 33.3},
+    'North Somerset': {'impact': 'moderate-high', 'avgPrice': 313405, 'trend': 4.9, 'crimeRate': 79.5, 'p8': -0.05, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 1.39, 'roadNoiseAboveWhoPct': 26.7},
+    'South Gloucestershire': {'impact': 'low', 'avgPrice': 334184, 'trend': 0.3, 'crimeRate': 71.8, 'p8': -0.16, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.62, 'floodMediumOrHighPct': 0.31, 'roadNoiseAboveWhoPct': 31.2},
 }
 
 CARDIFF_BOROUGHS = {
@@ -2064,13 +2064,13 @@ CARDIFF_BOROUGHS = {
 # two-input floor regardless.
 LEICESTER_BOROUGHS = {
     'Leicester': {'impact': 'low', 'avgPrice': 230916, 'trend': 0.2, 'crimeRate': 106.8, 'p8': 0.1, 'transport': 'poor', 'healthcare': 'good', 'airQualityWhoRatio': 1.67, 'floodMediumOrHighPct': 1.4, 'roadNoiseAboveWhoPct': 35.1},
-    'Blaby': {'impact': 'low', 'avgPrice': 296428, 'trend': 3.8, 'crimeRate': 58.6, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.71, 'floodMediumOrHighPct': 0.56, 'roadNoiseAboveWhoPct': 40.6},
-    'Charnwood': {'impact': 'low-moderate', 'avgPrice': 272166, 'trend': 0.0, 'crimeRate': 67.7, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.63, 'floodMediumOrHighPct': 2.04, 'roadNoiseAboveWhoPct': 31.5},
-    'Harborough': {'impact': 'low', 'avgPrice': 339482, 'trend': 1.7, 'crimeRate': 44.3, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 0.08, 'roadNoiseAboveWhoPct': 33.9},
-    'Hinckley and Bosworth': {'impact': 'low', 'avgPrice': 255340, 'trend': -0.7, 'crimeRate': 57.7, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.63, 'floodMediumOrHighPct': 0.04, 'roadNoiseAboveWhoPct': 36.0},
+    'Blaby': {'impact': 'low', 'avgPrice': 296428, 'trend': 3.8, 'crimeRate': 58.6, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.71, 'floodMediumOrHighPct': 0.51, 'roadNoiseAboveWhoPct': 40.6},
+    'Charnwood': {'impact': 'low-moderate', 'avgPrice': 272166, 'trend': 0.0, 'crimeRate': 67.7, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.63, 'floodMediumOrHighPct': 2.01, 'roadNoiseAboveWhoPct': 31.4},
+    'Harborough': {'impact': 'low', 'avgPrice': 339482, 'trend': 1.7, 'crimeRate': 44.3, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 0.08, 'roadNoiseAboveWhoPct': 34.0},
+    'Hinckley and Bosworth': {'impact': 'low', 'avgPrice': 255340, 'trend': -0.7, 'crimeRate': 57.7, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.63, 'floodMediumOrHighPct': 0.04, 'roadNoiseAboveWhoPct': 35.8},
     'Melton': {'impact': 'low', 'avgPrice': 297761, 'trend': 2.6, 'crimeRate': 56.6, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.5, 'floodMediumOrHighPct': 0.58, 'roadNoiseAboveWhoPct': 39.9},
-    'North West Leicestershire': {'impact': 'moderate', 'avgPrice': 289002, 'trend': 3.4, 'crimeRate': 58.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.6, 'floodMediumOrHighPct': 0.75, 'roadNoiseAboveWhoPct': 33.3},
-    'Oadby and Wigston': {'impact': 'low', 'avgPrice': 267670, 'trend': 2.5, 'crimeRate': 52.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.64, 'floodMediumOrHighPct': 0.25, 'roadNoiseAboveWhoPct': 27.7},
+    'North West Leicestershire': {'impact': 'moderate', 'avgPrice': 289002, 'trend': 3.4, 'crimeRate': 58.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.6, 'floodMediumOrHighPct': 0.76, 'roadNoiseAboveWhoPct': 32.9},
+    'Oadby and Wigston': {'impact': 'low', 'avgPrice': 267670, 'trend': 2.5, 'crimeRate': 52.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.64, 'floodMediumOrHighPct': 0.33, 'roadNoiseAboveWhoPct': 27.7},
 }
 
 # Teesside: the five Tees Valley unitaries. Darlington is included because it
@@ -2078,11 +2078,11 @@ LEICESTER_BOROUGHS = {
 # an include-list in the crime loader - Darlington is Durham Constabulary while
 # the other four are Cleveland.
 TEESSIDE_BOROUGHS = {
-    'Hartlepool': {'impact': 'low', 'avgPrice': 140517, 'trend': 9.0, 'crimeRate': 136.7, 'p8': -0.47, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.28, 'roadNoiseAboveWhoPct': 48.0, 'floodMediumOrHighPct': 0.45},
+    'Hartlepool': {'impact': 'low', 'avgPrice': 140517, 'trend': 9.0, 'crimeRate': 136.7, 'p8': -0.47, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.28, 'roadNoiseAboveWhoPct': 48.3, 'floodMediumOrHighPct': 0.45},
     'Middlesbrough': {'impact': 'low', 'avgPrice': 138071, 'trend': 1.0, 'crimeRate': 153.7, 'p8': -0.45, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.24, 'roadNoiseAboveWhoPct': 53.8, 'floodMediumOrHighPct': 0.53},
-    'Redcar and Cleveland': {'impact': 'low', 'avgPrice': 155153, 'trend': 2.9, 'crimeRate': 109.8, 'p8': -0.36, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.07, 'roadNoiseAboveWhoPct': 48.1, 'floodMediumOrHighPct': 0.67},
-    'Stockton-on-Tees': {'impact': 'moderate', 'avgPrice': 173346, 'trend': 2.2, 'crimeRate': 117.1, 'p8': -0.19, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.29, 'roadNoiseAboveWhoPct': 45.9, 'floodMediumOrHighPct': 1.86},
-    'Darlington': {'impact': 'moderate', 'avgPrice': 161909, 'trend': 4.4, 'crimeRate': 91.5, 'p8': -0.32, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.28, 'roadNoiseAboveWhoPct': 53.1, 'floodMediumOrHighPct': 6.09},
+    'Redcar and Cleveland': {'impact': 'low', 'avgPrice': 155153, 'trend': 2.9, 'crimeRate': 109.8, 'p8': -0.36, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.07, 'roadNoiseAboveWhoPct': 48.3, 'floodMediumOrHighPct': 0.67},
+    'Stockton-on-Tees': {'impact': 'moderate', 'avgPrice': 173346, 'trend': 2.2, 'crimeRate': 117.1, 'p8': -0.19, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.29, 'roadNoiseAboveWhoPct': 45.7, 'floodMediumOrHighPct': 1.86},
+    'Darlington': {'impact': 'moderate', 'avgPrice': 161909, 'trend': 4.4, 'crimeRate': 91.5, 'p8': -0.32, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.28, 'roadNoiseAboveWhoPct': 53.2, 'floodMediumOrHighPct': 6.15},
 }
 
 # Nottingham (Greater Nottingham: the city plus the three boroughs of its
@@ -2102,10 +2102,10 @@ TEESSIDE_BOROUGHS = {
 # here - the omission is what forces that rather than letting a shared rate
 # become three measurements by default.
 NOTTINGHAM_BOROUGHS = {
-    'City of Nottingham': {'impact': 'low', 'avgPrice': 192732, 'trend': -0.9, 'crimeRate': 128.2, 'p8': -0.25, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.65, 'floodMediumOrHighPct': 3.51, 'roadNoiseAboveWhoPct': 42.8},
+    'City of Nottingham': {'impact': 'low', 'avgPrice': 192732, 'trend': -0.9, 'crimeRate': 128.2, 'p8': -0.25, 'transport': 'moderate', 'healthcare': 'good', 'airQualityWhoRatio': 1.65, 'floodMediumOrHighPct': 3.52, 'roadNoiseAboveWhoPct': 42.9},
     'Broxtowe': {'impact': 'low-moderate', 'avgPrice': 253102, 'trend': -4.1, 'transport': 'moderate', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.64, 'floodMediumOrHighPct': 0.82, 'roadNoiseAboveWhoPct': 36.1},
-    'Gedling': {'impact': 'low', 'avgPrice': 249999, 'trend': 3.1, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 2.52, 'roadNoiseAboveWhoPct': 27.2},
-    'Rushcliffe': {'impact': 'moderate', 'avgPrice': 339155, 'trend': 0.6, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.58, 'floodMediumOrHighPct': 0.79, 'roadNoiseAboveWhoPct': 29.5},
+    'Gedling': {'impact': 'low', 'avgPrice': 249999, 'trend': 3.1, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.56, 'floodMediumOrHighPct': 2.55, 'roadNoiseAboveWhoPct': 27.2},
+    'Rushcliffe': {'impact': 'moderate', 'avgPrice': 339155, 'trend': 0.6, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.58, 'floodMediumOrHighPct': 0.82, 'roadNoiseAboveWhoPct': 29.5},
 }
 
 # Greater Norwich (added 2026-09-27, API-only): the three authorities of the
@@ -2125,7 +2125,7 @@ NOTTINGHAM_BOROUGHS = {
 NORWICH_BOROUGHS = {
     'Norwich': {'impact': 'moderate', 'avgPrice': 230073, 'trend': 2.6, 'crimeRate': 108.3, 'transport': 'poor', 'healthcare': 'good', 'airQualityWhoRatio': 1.69, 'floodMediumOrHighPct': 0.43, 'roadNoiseAboveWhoPct': 48.1},
     'Broadland': {'impact': 'moderate-high', 'avgPrice': 318382, 'trend': 4.2, 'crimeRate': 34.4, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.63, 'floodMediumOrHighPct': 0.57, 'roadNoiseAboveWhoPct': 30.0},
-    'South Norfolk': {'impact': 'low', 'avgPrice': 313227, 'trend': 0.1, 'crimeRate': 41.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.67, 'floodMediumOrHighPct': 0.56, 'roadNoiseAboveWhoPct': 33.8},
+    'South Norfolk': {'impact': 'low', 'avgPrice': 313227, 'trend': 0.1, 'crimeRate': 41.8, 'transport': 'poor', 'healthcare': 'moderate', 'airQualityWhoRatio': 1.67, 'floodMediumOrHighPct': 0.56, 'roadNoiseAboveWhoPct': 33.7},
 }
 
 # The San Francisco Bay Area's 50 cities (release 2, 2026-10-22), scored by CITIES['bayarea'], and on the site's
@@ -11321,7 +11321,7 @@ PROVENANCE_PERIODS = {
     'defra-pcm': '2025',                # load_defra_air_quality.PCM_YEAR (the id keeps "pcm": API callers key on it)
     'ons-crime-c4': CRIME_EDITION_LABEL,        # refresh_crime_from_ons.edition_label()
     'dfe-ks4': '2023/24',               # build_progress8.VINTAGE
-    'ons-nspl': 'August 2026',          # load_nspl.NSPL_VINTAGE ('2026-08'), written as a month like the rest
+    'ons-nspl': 'November 2026',        # load_nspl.NSPL_VINTAGE ('2026-11'), written as a month like the rest
     'uk-aip': 'AIRAC 2026-12-24',       # build_flight_paths.AIRAC
     'faa-cifp': 'cycle 2613, effective 2026-12-24',  # build_us_flight_paths.RECORD 'cycle' / 'effective'
 }

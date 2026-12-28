@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-28 - October's flights, and November's postcodes
+
+- **The planes overhead figures now cover January to October 2026**, at the same nine airports. Most postcodes barely move:
+  at Kew's TW9 3PZ, about 307 a day when Heathrow lands towards the west (it read 310) and 157 when it does both (160).
+- **Postcodes follow the November 2026 edition of the ONS postcode directory** (it was August's).
+- **No council area's overall score changes.** The environment score moves by 0.1 in five: up in Charnwood and Bradford,
+  down in North Somerset, Oldham and Wandsworth.
+- **Wandsworth's road-noise share rises from 58.3% to 61.2%** because ONS re-placed one point shared by 178 PO boxes in Nine
+  Elms, not because its homes got louder.
+- **A share of postcodes never prints on a band's edge it has not reached.** Dudley's road-noise share, just under half, reads
+  49.95%, so the map and Find areas treat it the same way.
+
 ## 2026-12-27 - Four pieces of wording, put right
 
 - **The privacy policy names everything our visit counter keeps.** It listed page views, referrers and screen sizes. The

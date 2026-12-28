@@ -1,9 +1,9 @@
 {
  "about": "Written by scripts/build_report_still.py --write: the top of the sample street report's first page, shown in the front page's \"A report for your street\". Never edit by hand.",
  "pdf": "home/reports/sample-street-report-kew.pdf",
- "pdf_sha256": "8deb6e76a8265770216f6d3e14fb7e35f619f0e5ea329a2a50d2fd74a95ad5fe",
+ "pdf_sha256": "ec5cc5b4fc0b956473c3f67a939e26bd0cbecfd4ad677843fbe5709d47007684",
  "still": "home/reports/sample-street-report-kew-top.webp",
- "still_sha256": "d837d12e06c7b9f4aa47015e5bfc538f0c0b474e90ceaeb4ca064a10b2e537c9",
+ "still_sha256": "0e13efd993b4fabeb5a642dfcfdf35806bbc26ae2da5b6dd90af46f0ee7f7374",
  "width": 960,
  "height": 639,
  "top_share": 0.47,

@@ -147,6 +147,7 @@ import argparse
 import csv
 import importlib.util
 import json
+import math
 import re
 import sys
 from collections import Counter, defaultdict
@@ -719,6 +720,18 @@ def aq_band(no2, pm25):
     return 'poor', worst
 
 
+def printed_share(share, band, places=1):
+    """The share as published: rounded, but never across a band cut it has not reached.
+
+    The map's band comes from the unrounded share, while the front page's Find areas filters on the published figure.
+    On the November 2026 NSPL roll Dudley's road share, just under 50, printed as 50.0: the map called it low and Find
+    left it out as busy (tests/test_fit_conditions_mirror.py). The band is right, so the figure gives a second decimal
+    instead. Only rounding UP can cross a cut (25, 50, two-thirds, 75; flood 2 and 10), so the second decimal rounds down.
+    """
+    shown = round(share, places)
+    return shown if band(shown) == band(share) else math.floor(share * 100) / 100
+
+
 def derive(limit=None):
     """Compute {city: {borough: {...}}} from the published sources."""
     print('loading the borough mapping from the score Lambda...')
@@ -763,7 +776,7 @@ def derive(limit=None):
                     # the WHO guideline, and it belongs in the share exactly as
                     # much as a loud one. See sample_raster's docstring.
                     exposed = 100.0 * float((vals >= WHO_ROAD_LDEN_DB).sum()) / surveyed
-                    rec['roadNoiseAboveWhoPct'] = round(exposed, 1)
+                    rec['roadNoiseAboveWhoPct'] = printed_share(exposed, road_band)
                     rec['roadNoise'] = road_band(exposed)
                     rec['roadNoiseCoverage'] = round(100 * surveyed / len(points), 1)
                     rec['roadNoiseVintage'] = ROAD_VINTAGE
@@ -780,20 +793,20 @@ def derive(limit=None):
                 if known.size:
                     at_risk = int(np.isin(known, FLOOD_MEDIUM_OR_HIGH).sum())
                     pct = 100.0 * at_risk / known.size
-                    rec['floodMediumOrHighPct'] = round(pct, 2)
+                    rec['floodMediumOrHighPct'] = printed_share(pct, flood_band, places=2)
                     rec['flood'] = flood_band(pct)
                     rec['floodCoverage'] = round(100 * known.size / len(points), 1)
                     rec['floodVintage'] = FLOOD_VINTAGE
 
             gp_share = points_within(gp_grid, points, GP_RADIUS_M)
             if gp_share is not None:
-                rec['healthcareWithin500mPct'] = round(gp_share, 1)
+                rec['healthcareWithin500mPct'] = printed_share(gp_share, health_band)
                 rec['healthcare'] = health_band(gp_share)
                 rec['healthcareVintage'] = HEALTH_VINTAGE
 
             share = transport_share(naptan, points)
             if share is not None:
-                rec['transportWithin800mPct'] = round(share, 1)
+                rec['transportWithin800mPct'] = printed_share(share, transport_band)
                 rec['transport'] = transport_band(share)
                 rec['transportVintage'] = TRANSPORT_VINTAGE
 

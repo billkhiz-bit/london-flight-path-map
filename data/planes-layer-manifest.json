@@ -1,126 +1,126 @@
 {
  "bristol-district-ids.json": {
-  "bytes": 162700,
-  "md5": "f0de9e0c82b4fa1f0cbd7eda221848d9"
+  "bytes": 162922,
+  "md5": "791a9774d5105e04a9249bef07775066"
  },
  "bristol-districts.png": {
-  "bytes": 11579,
-  "md5": "ba7775b8c162b4b2354a67b24739ad9f"
+  "bytes": 11590,
+  "md5": "bf45cafc4b7748c678e60cf7bf7b1ed6"
  },
  "bristol-easterly.png": {
-  "bytes": 16256,
-  "md5": "855eef6312afadd0a32b3e767865dbaa"
+  "bytes": 16432,
+  "md5": "71edd44b4e95d3cb975ec27390906a4a"
  },
  "bristol-mixed.png": {
-  "bytes": 24131,
-  "md5": "e88ebed221f717a61a9b55045d7a2867"
+  "bytes": 24036,
+  "md5": "d5ecef633ec250517e8ce54ea674b87d"
  },
  "bristol-westerly.png": {
-  "bytes": 24930,
-  "md5": "3555b2cea55000d8e71190270718b130"
+  "bytes": 24941,
+  "md5": "258f2d475c8d92a27147d21b9088dda4"
  },
  "index.json": {
-  "bytes": 3648,
-  "md5": "9f6a3b12910318b2ea648ff527a47b49"
+  "bytes": 3651,
+  "md5": "3d2b87eba8f2f7281ca09565dc5b1c7b"
  },
  "leicester-district-ids.json": {
-  "bytes": 180136,
-  "md5": "9070aac671df1596e6a64f7112e6b5b4"
+  "bytes": 179369,
+  "md5": "7c10c2f3a4a64a30751b6a15e2112a1f"
  },
  "leicester-districts.png": {
-  "bytes": 10428,
-  "md5": "a212c5d7ceb778bfe0c1865f656cf3e4"
+  "bytes": 10319,
+  "md5": "13c510d638d379d926b4e035fd6cda43"
  },
  "leicester-easterly.png": {
-  "bytes": 16790,
-  "md5": "fd1d91da03c9bea36af53f65c834e1fa"
+  "bytes": 16704,
+  "md5": "4763d21bca9cb3426d632a3078370975"
  },
  "leicester-mixed.png": {
-  "bytes": 15928,
-  "md5": "a41c4e9d5d1eef46d30d1d553c02ab10"
+  "bytes": 16037,
+  "md5": "909494946de7b64a3ffacc4af75b323f"
  },
  "leicester-westerly.png": {
-  "bytes": 14893,
-  "md5": "7563c3d49863e25fbe946b51639765ec"
+  "bytes": 14799,
+  "md5": "a252e50f1498c921d5818cdccde4c8a3"
  },
  "london-district-ids.json": {
-  "bytes": 197601,
-  "md5": "0316faa8d7545c4b8421ed6161343530"
+  "bytes": 197498,
+  "md5": "bcec1281bec16ab7dbf16db75c7c0049"
  },
  "london-districts.png": {
-  "bytes": 59091,
-  "md5": "86ab73d0e7fe75941cf256f5215feb6b"
+  "bytes": 59045,
+  "md5": "acd6bd273718f935af205ae98f79e2da"
  },
  "london-easterly.png": {
-  "bytes": 54891,
-  "md5": "aa3edfa1da7f68d67f0647dc29722196"
+  "bytes": 54763,
+  "md5": "978aca2e94f46068f38286f90f6b0181"
  },
  "london-mixed.png": {
-  "bytes": 70268,
-  "md5": "3072bdff51515d1460ef08f9643507b1"
+  "bytes": 69838,
+  "md5": "de3192d422cc472bebdd85fffcad7f4c"
  },
  "london-westerly.png": {
-  "bytes": 57371,
-  "md5": "d5e38b8d052234110e38b87171c8784b"
+  "bytes": 57172,
+  "md5": "d08f3d2c2d3bc02d92d3d5444a2b7d5c"
  },
  "manchester-district-ids.json": {
-  "bytes": 141362,
-  "md5": "24061d3ebbc34fc7180f3b707daafd03"
+  "bytes": 140777,
+  "md5": "9744ae7b172ac80b79e9b636403b1f3c"
  },
  "manchester-districts.png": {
-  "bytes": 24483,
-  "md5": "5477e976687f93794a8fa3dfdd9c7e18"
+  "bytes": 24437,
+  "md5": "f246d75efa897f4d8bece2ccda78c194"
  },
  "manchester-easterly.png": {
-  "bytes": 28204,
-  "md5": "d68c928cd8c83dec640da2f7ef3e6f1d"
+  "bytes": 28370,
+  "md5": "47fc2b6bf8f8f29ed4689452e6f0f615"
  },
  "manchester-mixed.png": {
-  "bytes": 37938,
-  "md5": "e95d7b6527f4c9ec69a46b78032ddff2"
+  "bytes": 38563,
+  "md5": "38125e252cae28830265e96ab83c4a0e"
  },
  "manchester-westerly.png": {
-  "bytes": 39357,
-  "md5": "1cf45b87e31294b22fbcc57546f198e3"
+  "bytes": 39486,
+  "md5": "b422e4706467533485099dade702f18b"
  },
  "merseyside-district-ids.json": {
-  "bytes": 80357,
-  "md5": "7b3117e0bbfe373e7c17c4f45bf49bf5"
+  "bytes": 80392,
+  "md5": "02e518e5819ef6ca99dbb2532084dd04"
  },
  "merseyside-districts.png": {
-  "bytes": 14482,
-  "md5": "757ea16bcbf4d106a69a3c0862bedcd3"
+  "bytes": 14480,
+  "md5": "f5676aa4509ecc36aa3272c75ef7d791"
  },
  "merseyside-easterly.png": {
-  "bytes": 9561,
-  "md5": "d6e7afa8391028580eafc3839cf15c29"
+  "bytes": 9830,
+  "md5": "f9dac1fa1cdc290b83455195f4a8b827"
  },
  "merseyside-mixed.png": {
-  "bytes": 5687,
-  "md5": "7156733f9efc35b8b7e26230248be4d5"
+  "bytes": 6140,
+  "md5": "0abbcf51c113ea812f40262211190faa"
  },
  "merseyside-westerly.png": {
-  "bytes": 3541,
-  "md5": "75b7ec47b410d4267993a827636206a0"
+  "bytes": 3600,
+  "md5": "485afc7522b4bc14cf129452c417ddf5"
  },
  "westmidlands-district-ids.json": {
-  "bytes": 103616,
-  "md5": "714d71806af8821fa9aae21d9d9a8ab5"
+  "bytes": 103708,
+  "md5": "06a7027d84df38ca74830e191e990c78"
  },
  "westmidlands-districts.png": {
-  "bytes": 28541,
-  "md5": "c4d1f848769668ef9d04b44c2f6854b0"
+  "bytes": 28592,
+  "md5": "7ce882e5d4572a9d04a595a0c734b900"
  },
  "westmidlands-easterly.png": {
-  "bytes": 23146,
-  "md5": "39def63006b9a7e424391d8ace15f30a"
+  "bytes": 23251,
+  "md5": "7691e537731b39c6d88f162f7f44570f"
  },
  "westmidlands-mixed.png": {
-  "bytes": 24847,
-  "md5": "63cac33dadf9c377a0b85daa7c629c74"
+  "bytes": 24874,
+  "md5": "3ab35ccb8c890adaf112354807366a02"
  },
  "westmidlands-westerly.png": {
-  "bytes": 12839,
-  "md5": "4f5c7f28a31fae77fa519228cfcbf7a9"
+  "bytes": 12788,
+  "md5": "52ff56a040c925ea3b0deb02c6a497bc"
  }
 }
