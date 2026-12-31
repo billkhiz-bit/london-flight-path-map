@@ -197,6 +197,18 @@ list; the tests take fixed ports. An earlier preflight that day had hung for 74 
 the session that started it was closed: a run outlives its window, so look for a stuck `node` child before trusting
 an old log, and start a fresh run rather than waiting on it.
 
+**A RED GATE FROM A LOST REPLY, NOT A RELOAD (2026-12-31).** `tests/map-fit.mjs` stopped twice in a day, once alone and
+once in a full preflight, with "Execution context was destroyed, most likely because of a navigation". Nothing had
+navigated: Playwright uses that sentence for any protocol error it does not recognise, and the browser's own words,
+read with `DEBUG=pw:protocol`, were "Promise was collected". The test ran `page.evaluate((id) => switchCity(id), id)`,
+which returns the switch's promise, so the reply waits on a promise nothing on the page holds. Asked at the moment of
+the failure, the page had the new city's outlines and labels drawn and no reload. Measured on the test's own calls: 3
+replies lost in 576 switches on the branch with the map's streets, none in 576 on master, too few to say the streets
+matter (a loop written to reproduce it made the same call 1,008 times and lost none). `tests/to-city.mjs` now has the page keep the outcome and reads it
+from there; it is red on a switch that throws before the drawing or after it, on outlines that never came, and on
+another city winning. Used by the four tests that switch city most (map-fit, layer-honesty, panel-caveat, and
+phone-layout-d's loop of names); 36 single switches in six tests, uk-city-panel's 17 the most, still use the old call, so an "Execution context was destroyed" from one of them is probably this.
+
 **FOUR DEFECTS ON A PHONE ON ITS SIDE THAT EVERY GATE PASSED (2026-12-07).** Bill saw, at 568x320 on the live map, an
 empty box where the legend should be. `tests/responsive.mjs` passed all 142 combinations because each of its checks asks
 about a control's CENTRE: a tap at the centre of a button 38% shown still reaches it, and nothing was off the screen.

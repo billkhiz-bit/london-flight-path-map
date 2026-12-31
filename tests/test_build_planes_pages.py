@@ -163,6 +163,47 @@ def test_a_quiet_airport_gets_one_line_not_a_table():
     assert "London City, at most 3 a day over any postcode in " + m['district'] in html
 
 
+def _lead(html: str) -> str:
+    return html[html.index('<div class="lead">'):html.index('</div>', html.index('<div class="lead">'))]
+
+
+def test_the_answer_comes_first_the_busiest_kind_of_day_large():
+    # Bill's yes, 2026-12-31: a phone's first figure was 726 px down, past the postcode box and the news line.
+    _, html = _page(_district(n=30, lhr=(317, 2, 190)))
+    lead = _lead(html)
+    assert html.index('</h1>') < html.index('<div class="lead">') < html.index('<p class="sub">') < html.index('<form')
+    assert '<p class="lead-fig"><b>Up to 317</b> planes a day from Heathrow when it flies west, ' in lead
+    kinds = [label for _, label in ORDER]
+    said = re.findall(r'<li><b>(.*?)</b> (.*?), (\d+)% of days</li>', lead)
+    assert len(said) == len(kinds) - 1 and {'Up to 2', 'Up to 190'} == {figure for figure, _, _ in said}
+    shares = [int(x) for x in re.findall(r'(\d+)% of days', lead)]
+    assert sorted(shares) == sorted(META['airports']['LHR']['share_pct'][kind] for kind, _ in ORDER)
+    # Each figure is one the section below splits by postcode: the lead can say nothing the page does not show.
+    big = re.findall(r'<p class="big">(.*?)</p>', html)
+    assert sorted(re.findall(r'<b>(.*?)</b>', lead)) == sorted(big)
+
+
+def test_the_lead_is_the_busiest_day_even_when_that_is_the_easterly_one():
+    _, html = _page(_district(n=30, lhr=(2, 166, 75)))
+    # The figures are held in the order of meta['classes']; the second is the 166.
+    way = dict(ORDER)[META['classes'][1]].lower().removeprefix('flying ')
+    assert f'<b>Up to 166</b> planes a day from Heathrow when it flies {way}, ' in _lead(html)
+
+
+def test_a_day_nobody_measured_is_never_the_lead_and_never_a_zero():
+    lead = _lead(_page(_district(n=30, lhr=(None, 2, 190)))[1])
+    assert '<p class="lead-fig"><b>Up to 190</b>' in lead and '<li><b>Not measured</b>' in lead
+
+
+def test_a_second_airport_is_named_with_its_own_figure_and_never_added():
+    m, html = _page(_district(n=30, lhr=(317, 2, 190), lcy=(3, 85, 40)))
+    lead = _lead(html)
+    assert [t['code'] for t in m['tables']] == ['LHR', 'LCY']
+    assert '<p class="lead-more">Also over here: <a href="#lcy">London City</a>, up to 85 a day when it flies ' in lead
+    assert '<h2 id="lcy">' in html and '402' not in lead and '507' not in lead
+    assert 'lead-more">' not in _lead(_page(_district(n=30, lhr=(317, 2, 190)))[1])
+
+
 def test_a_page_reads_its_sectors_and_says_how_much_was_measured():
     f = _district(n=30, lhr=([2, 317], 2, 190))
     m, html = _page(f, live=40)
@@ -802,9 +843,8 @@ def test_a_district_beside_an_uncounted_airport_says_so_first():
     assert m['uncounted'] == [f"Liverpool is the nearest airport to all 30 of L35's measured postcodes, {lo} to {hi} km "
                               'away, and it is not one of the two airports we count.']
     page = bpp.render(m)
-    sub = page.index('<p class="sub">')
-    assert page.index('<p class="warn"><strong>Liverpool is the nearest') > sub, 'under the heading line'
-    assert page.index('class="warn"') < page.index('<form class="check"'), 'before anything else on the page'
+    warn = page.index('<p class="warn"><strong>Liverpool is the nearest')
+    assert page.index('</h1>') < warn < page.index('<div class="lead">'), 'under the heading, before the answer (pick C)'
     assert '.warn {' in page and 'var(--orange)' in page and '#' not in page[page.index('.warn {'):].split('}')[0]
 
 

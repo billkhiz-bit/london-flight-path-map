@@ -245,6 +245,130 @@
         cursor: pointer;
         transition: fill 0.15s ease;
       }
+      /* THE STREETS (2026-12-31, js/streets.mjs): solid pictures under everything the map draws, on the council fill's own
+         colour. Once the first is up the council shapes above them go clear, still there for a press and a pointer, and
+         their outlines step back; with no pictures (New York, the Bay Area, offline, the app) nothing here applies. */
+      #map-container.has-streets {
+        background: #e4e3e0;
+      }
+      .has-streets .borough {
+        fill: transparent;
+        stroke-opacity: 0.45;
+      }
+      /* The words that stood on plain ground: the title, the small map's caption and the links get their own. */
+      .has-streets :is(.map-title, .country-selector, .locator, .site-footer)::before {
+        content: '';
+        position: absolute;
+        inset: -4px -8px;
+        z-index: -1;
+        background: rgba(244, 243, 240, 0.9);
+      }
+      .has-streets .country-selector::before {
+        inset: 0 -8px -4px; /* its top edge lies on the title's second line */
+      }
+      @media (hover: hover) {
+        .has-streets .borough:hover {
+          fill: rgba(20, 20, 20, 0.08);
+        }
+      }
+      .layer-streets,
+      .layer-street-names,
+      .layer-uncovered,
+      .layer-coverage {
+        pointer-events: none;
+      }
+      /* WHAT WE COVER (Bill's pick C, 2026-12-31): the streets we don't score step back under a pale sheet, and one line
+         runs round what we do. The sheet lies under the noise colours, never over them: a paler colour is a quieter one. */
+      .layer-uncovered path {
+        fill: #e9e8e5;
+        fill-opacity: 0.72;
+        fill-rule: evenodd;
+      }
+      .layer-coverage path {
+        fill: none;
+        stroke: #fafaf9;
+        stroke-width: calc(4.2px * var(--hold, 1));
+        stroke-linejoin: round;
+      }
+      .layer-coverage .is-line {
+        stroke: #141414;
+        stroke-width: calc(1.8px * var(--hold, 1));
+      }
+      .legend-swatch.is-covered,
+      .legend-swatch.is-uncovered {
+        flex: none;
+        width: 16px;
+        height: 11px;
+        background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat #d3d1cc;
+        box-shadow: inset 0 0 0 2px #141414; /* the line itself, inside the edge every key has on the phone's dark legend */
+      }
+      .legend-swatch.is-uncovered {
+        margin-left: 8px;
+        background-color: #ecebe8;
+        box-shadow: none;
+      }
+      @media (max-width: 480px), (max-height: 500px) {
+        #legend-covered {
+          display: grid;
+          grid-template-columns: auto 1fr;
+          row-gap: 4px;
+        }
+        .legend-swatch.is-uncovered {
+          margin-left: 0;
+        }
+      }
+      .layer-street-names text {
+        font-family: var(--font-sans);
+        font-weight: 500;
+        text-anchor: middle;
+        fill: #3d3b37;
+        stroke: #f1efea;
+        stroke-width: 3px;
+        stroke-linejoin: round;
+        paint-order: stroke;
+      }
+      .layer-street-names text:is([data-size='0'], [data-size='1']) {
+        font-weight: 600;
+      }
+      .layer-street-names text[data-size='4'] {
+        fill: #5d5a54;
+      }
+      .layer-street-names text.is-outside {
+        fill: #6f6c65;
+        font-weight: 400;
+      }
+      /* The chosen council's glow marks it on the whole map. Close up it covers the screen: an orange no legend names, over
+         the noise colours one does. */
+      .is-close .noise-overlay {
+        display: none;
+      }
+      /* A tablet's legend is always open: inside it this line covered Kingston, so it stands under the box instead. */
+      .map-legend #legend-os {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        margin: 0;
+        padding: 2px 6px;
+        white-space: nowrap;
+        font-size: 9px;
+        color: var(--dark);
+        background: rgba(244, 243, 240, 0.9);
+      }
+      @media (max-width: 480px), (max-height: 500px) {
+        .map-legend #legend-os {
+          position: static;
+          margin: 8px 0 0;
+          padding: 0;
+          white-space: normal;
+          color: inherit;
+          background: none;
+        }
+      }
+      @media (min-width: 901px) and (min-height: 501px) {
+        .map-legend #legend-os {
+          display: none; /* the line of links under the map carries it */
+        }
+      }
 
       .map-title {
         position: absolute;
@@ -5825,6 +5949,13 @@
           <p><strong class="pc-name"></strong> postcode district</p>
           <a href="/planes-overhead/" data-event="map-planes-district">Planes overhead</a>
         </div>
+        <!-- A press outside the line (Bill's pick C, 2026-12-31): it did nothing until then. -->
+        <div id="outside-card" class="planes-card" role="status" aria-live="polite" hidden>
+          <button type="button" class="pc-close" aria-label="Close this card">&times;</button>
+          <p><strong>Not covered yet</strong></p>
+          <p>We score the places inside the black line.</p>
+          <a href="/area/">All the places we cover</a>
+        </div>
         <div class="map-title">
           <!-- The brand goes home, as on every other page (Bill, 2026-10-19). The link WRAPS the heading:
                applyCityChrome() sets the heading's textContent, which would erase a link inside it. -->
@@ -6011,6 +6142,13 @@
           >
             <span>Legend</span>
           </button>
+          <!-- What the line and the pale ground mean; shown while they are on the map (js/streets.mjs, edged). -->
+          <div class="legend-row" id="legend-covered" hidden>
+            <div class="legend-swatch is-covered"></div>
+            <span>COVERED</span>
+            <div class="legend-swatch is-uncovered"></div>
+            <span>NOT COVERED YET</span>
+          </div>
           <div class="legend-row">
             <div class="legend-line" style="border-color: var(--orange)"></div>
             <span id="legend-path1">HEATHROW FLIGHT PATHS</span>
@@ -6100,6 +6238,10 @@
               Used by councils for planning decisions. The overlay shows DEFRA's modelled contours; a postcode search
                 gives a 0-10 quiet score for that location, not a decibel reading. All levels are outdoor, at the building's facade: indoors, with the windows shut, it is quieter, though gardens, balconies and open windows are not.
               </div>
+              <p class="legend-note" id="legend-streets" style="font-size: 8px; margin: 6px 0 0; line-height: 1.4" hidden>
+                <strong>The streets</strong> help you find a place. They don't make the noise colours any more exact: those are
+                modelled, not measured at each door.
+              </p>
             </details>
           </div>
           <!-- PLANES OVERHEAD (2026-11-02, Bill's pick B2 of the mock-ups at claude.ai/artifact/EUGSYeSRLKHymJXLAt8kYW):
@@ -6262,6 +6404,8 @@
               <span>EXCELLENT</span>
             </div>
           </div>
+          <!-- The streets' credit where a phone has no line of links along the bottom (js/streets.mjs, 2026-12-31). -->
+          <p class="legend-note" id="legend-os" hidden>Streets: contains OS data &copy; Crown copyright and database right 2026</p>
         </div>
         <!--
           role="img", not "application" (audit M31, 2026-09-14). An application
@@ -6342,6 +6486,8 @@
           <a href="/terms">Terms</a>
           <span class="sep">·</span>
           <span title="UK figures: mostly the Open Government Licence v3.0; UK flight routes: the UK Aeronautical Information Publication (NATS); US routes and noise: the FAA and the US DOT">Sources: OGL v3.0, UK AIP (NATS), FAA</span>
+          <span class="sep">·</span>
+          <span>Contains OS data &copy; Crown copyright and database right 2026</span>
         </nav>
       </main>
 
@@ -13869,7 +14015,7 @@
               if (feature) renderNoiseOverlay(feature);
             }
             renderPostcodePin(analysis.lat, analysis.lon);
-            flyToSearchResult(analysis.lat, analysis.lon);
+            flyToSearchResult(analysis);
             await Promise.all([ensureAircraftQuiet(6000), ensureStations(6000), ensureFlightGeometry(6000)]);
             if (!isCurrentSearch(search)) return;
             Object.assign(analysis, planeAltitude(currentCity, analysis.lat, analysis.lon), shownDistances(currentCity, analysis));
@@ -13981,7 +14127,7 @@
 
         renderPostcodePin(analysis.lat, analysis.lon);
 
-        flyToSearchResult(analysis.lat, analysis.lon);
+        flyToSearchResult(analysis);
 
         await Promise.all([ensureAircraftQuiet(6000), ensureStations(6000), ensureFlightGeometry(6000)]);
         if (!isCurrentSearch(search)) return;
@@ -14023,7 +14169,7 @@
             .attr('d', this.getAttribute('d'))
             .attr('fill', 'none')
             .attr('stroke', '#141414')
-            .attr('stroke-width', 2.5)
+            .style('stroke-width', heldWidth(2.5))
             .attr('stroke-linejoin', 'round');
         });
       }
@@ -14047,7 +14193,7 @@
           // the sibling handler does it.
           .attr('fill', BOROUGH_FILL)
           .attr('stroke', '#141414')
-          .attr('stroke-width', 0.5)
+          .style('stroke-width', heldWidth(0.5))
           .on('mouseover', function (e, d) {
             if (!isSelectedFeature(d)) d3.select(this).attr('fill', '#C8C7C4');
           })
@@ -14072,6 +14218,7 @@
                 note: 'No data.',
                 score: 0,
               });
+            rememberPress(e, d);
           });
       }
 
@@ -14126,7 +14273,7 @@
               .attr('d', pathGenerator(f))
               .attr('fill', colours[value])
               .attr('stroke', stroke)
-              .attr('stroke-width', 0.5)
+              .style('stroke-width', heldWidth(0.5))
               .style('pointer-events', 'none');
             bands[value] = (bands[value] || 0) + 1;
             painted += 1;
@@ -14363,12 +14510,22 @@
         }
         return null;
       }
-      function hidePlanesCard() {
-        const card = document.getElementById('planes-card');
-        if (card) card.hidden = true;
+      function hideMapCards() {
+        document.querySelectorAll('.planes-card').forEach((card) => (card.hidden = true));
       }
+      // One press, one card: the planes layer's district where it has a page, else that we don't cover the place.
+      async function showMapCard(event) {
+        const city = currentCity;
+        const at = projection.invert(d3.pointer(event, g.node())); // read before anything is awaited: the map can move
+        if (await showPlanesCard(event)) return;
+        // A press on a council is a press on a place we cover, wherever the pointer says it was: a script's press has no
+        // position at all (0, 0), and the card then denied the council just opened (2026-12-31).
+        if (event.target.closest?.('path.borough')) return;
+        if (city === currentCity && streetsUp?.covers(...at) === false) placeCard(document.getElementById('outside-card'), event);
+      }
+      /** True once a district's card is up. */
       async function showPlanesCard(event) {
-        hidePlanesCard();
+        hideMapCards();
         const img = document.getElementById('planes-img');
         if (!layers.planes || !img || !img.isConnected || !img.getAttribute('width')) return;
         const city = currentCity;
@@ -14396,23 +14553,48 @@
         a.href = `/planes-overhead/${d.toLowerCase()}/`;
         a.textContent = `Planes overhead in ${d}, sector by sector`;
         card.dataset.district = d;
+        placeCard(card, event);
+        return true;
+      }
+      function placeCard(card, event) {
         card.hidden = false;
-        // BESIDE THE TAP, as a map's popup: a fixed corner collided with the title and city buttons (desktop) or sat under
-        // the floating search box (phone). Flipped to stay inside the map, and never under anything floating over the
-        // map's top (the phone's search box: measured, as its height varies; on a desktop it is beside the map, not over it).
+        // BESIDE THE TAP, as a map's popup, and never over anything standing on the map: the title, the city buttons, the
+        // legend, the layers, the footer's links. Until 2026-12-31 it kept clear of the phone's search box alone, enough for a
+        // district's card over the middle of a city; "Not covered yet" opens at the edges, where the controls are, and 337 of
+        // 598 presses outside London at 1280x800 put it over one. Everything is measured, so a new control counts itself in.
+        const gap = 8;
         const host = card.parentElement.getBoundingClientRect();
         const { width: cw, height: ch } = card.getBoundingClientRect();
-        let left = event.clientX - host.left + 12;
-        let top = event.clientY - host.top + 12;
-        if (left + cw > host.width - 8) left = event.clientX - host.left - cw - 12;
-        if (top + ch > host.height - 8) top = event.clientY - host.top - ch - 12;
+        const x = event.clientX - host.left;
+        const y = event.clientY - host.top;
         const search = document.querySelector('.search-box')?.getBoundingClientRect();
         const overMap = search && search.left < host.right && search.right > host.left && search.top < host.bottom;
-        const floor = overMap ? search.bottom - host.top + 8 : 8;
-        card.style.left = `${Math.round(Math.max(8, left))}px`;
-        card.style.top = `${Math.round(Math.max(floor, top))}px`;
+        const floor = overMap ? search.bottom - host.top + gap : gap;
+        const standing = [...card.parentElement.children]
+          .filter((e) => e.id !== 'map-svg' && !e.matches('.planes-card') && getComputedStyle(e).visibility !== 'hidden')
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 1 && r.height > 1)
+          .map((r) => ({ left: r.left - host.left, right: r.right - host.left, top: r.top - host.top, bottom: r.bottom - host.top }));
+        const isClear = ([l, t]) =>
+          l >= gap && t >= floor && l + cw <= host.width - gap && t + ch <= host.height - gap &&
+          !standing.some((b) => l < b.right && l + cw > b.left && t < b.bottom && t + ch > b.top);
+        const away = ([l, t]) => Math.hypot(Math.max(l - x, 0, x - l - cw), Math.max(t - y, 0, y - t - ch));
+        const beside = [y + 12, y - ch - 12].flatMap((t) => [x + 12, x - cw - 12].map((l) => [l, t]));
+        // No room beside the tap: the nearest clear place against the map's edge or against whatever is in the way.
+        const lefts = [x + 12, x - cw - 12, gap, host.width - cw - gap, ...standing.flatMap((b) => [b.right + gap, b.left - cw - gap])];
+        const tops = [y + 12, y - ch - 12, floor, host.height - ch - gap, ...standing.flatMap((b) => [b.bottom + gap, b.top - ch - gap])];
+        const nearest = () =>
+          lefts.flatMap((l) => tops.map((t) => [l, t]))
+            .filter((at) => away(at) >= gap && isClear(at)) // never over the place tapped
+            .sort((a, b) => away(a) - away(b))[0];
+        const [left, top] = beside.find(isClear) ?? nearest() ?? [
+          Math.max(gap, x + 12 + cw > host.width - gap ? x - cw - 12 : x + 12),
+          Math.max(floor, y + 12 + ch > host.height - gap ? y - ch - 12 : y + 12),
+        ];
+        card.style.left = `${Math.round(left)}px`;
+        card.style.top = `${Math.round(top)}px`;
       }
-      document.getElementById('planes-card')?.querySelector('.pc-close')?.addEventListener('click', hidePlanesCard);
+      document.querySelectorAll('.planes-card .pc-close').forEach((x) => x.addEventListener('click', hideMapCards));
       function setPlanesRendering(k) {
         for (const id of ['planes-img', 'planes-districts-img']) {
           const el = document.getElementById(id);
@@ -14547,6 +14729,7 @@
           // read on ANY background colour without needing per-click updates.
           // Bumped opacity 0.6 → 0.9 since the halo gives us the contrast.
           lg.append('text')
+            .attr('data-hold', `${c[0]},${c[1]}`)
             .attr('x', c[0])
             .attr('y', c[1])
             .text(data.name.toUpperCase())
@@ -14563,6 +14746,101 @@
         });
         // The last layer every render path draws, so the stack is complete.
         paintBoroughSelection();
+        holdSizes(d3.zoomTransform(svg.node()).k);
+        paintStreets();
+      }
+
+      // ------------------------------------------------------------
+      // STREETS, AND SIZES THAT HOLD (Bill's yes, 2026-12-31: "just outlines", his pick C). js/streets.mjs places the
+      // pictures and names scripts/build_streets.py makes from Ordnance Survey's open data; a city without them, or a file
+      // that does not load, leaves the map as it was, closest zoom included.
+      const CLOSEST_WITHOUT_STREETS = 8;
+      const HOLD_FROM = 2; // past this zoom a line, marker or label keeps the size it has here: at 8 an outline was 20 px
+      const streets = import('/js/streets.mjs')
+        .then((m) => ({ ...m.createStreets({ now: streetsNow, shown: streetsShown, edged: coverageShown }), closest: m.CLOSEST }))
+        .catch(() => null);
+      let streetsUp = null; // the module's answer while its pictures are on the map
+      let streetsTimer = null;
+
+      function heldWidth(px) {
+        return `calc(${px}px * var(--hold, 1))`;
+      }
+      function holdSizes(k) {
+        const f = Math.min(1, HOLD_FROM / k);
+        g.style('--hold', f).classed('is-close', k > 4);
+        g.selectAll('[data-hold]').attr('transform', function () {
+          const [x, y] = this.dataset.hold.split(',');
+          return f === 1 ? null : `translate(${x * (1 - f)},${y * (1 - f)}) scale(${f})`;
+        });
+        g.selectAll('.layer-paths circle').attr('r', function () {
+          return this.dataset.r * f;
+        });
+      }
+
+      function streetsNow() {
+        if (!g || !projection) return null;
+        const box = svg.node().getBoundingClientRect();
+        const t = d3.zoomTransform(svg.node());
+        return {
+          city: currentCity,
+          g: g.node(),
+          project: projection,
+          scale: projection.scale(),
+          k: t.k,
+          x: t.x,
+          y: t.y,
+          w: box.width,
+          h: box.height,
+          // What is already written or pressed there, which a place name must not run under. The heliport diamonds are
+          // left out: a name may pass beneath one, and on a phone two of them hid the word London.
+          taken: () =>
+            [
+              ...g.node().querySelectorAll('.layer-airports :is(circle, text), .layer-labels text, .postcode-pin'),
+              ...svg.node().parentElement.querySelectorAll(
+                ':scope > :is(.map-title, .country-selector, .city-selector, .locator, .map-controls, .layer-toggles, .layers-trigger, .map-legend, .site-footer)'
+              ),
+            ]
+              .map((el) => {
+                const b = el.getBoundingClientRect();
+                // Labels on: the council's own label says "LEICESTER", so the town's name just under it is not said again.
+                const room = el.closest('.layer-labels') ? b.height * 1.5 : 0;
+                return { left: b.left - box.left, right: b.right - box.left, top: b.top - box.top - room, bottom: b.bottom - box.top + room };
+              })
+              .filter((b) => b.right > b.left),
+        };
+      }
+      async function streetsShown(on) {
+        document.getElementById('map-container').classList.toggle('has-streets', on);
+        for (const id of ['legend-streets', 'legend-os']) document.getElementById(id).hidden = !on;
+        streetsUp = on ? await streets : null;
+        fitClosestZoom();
+        if (!on && flyingTo) flyToSearchResult(flyingTo); // aimed at streets that did not come: it lands further out
+        // An answer opened by a link can come before the first picture: brought close now, if its pin is still the one shown.
+        const a = beforeStreets;
+        const pin = g.select('.postcode-pin');
+        if (streetsUp && a && !pin.empty() && pin.attr('data-hold') === projection([a.lon, a.lat]).join()) flyToSearchResult(a);
+      }
+      function coverageShown(on) {
+        document.getElementById('legend-covered').hidden = !on;
+        if (!on) document.getElementById('outside-card').hidden = true; // it speaks of a line no longer there
+      }
+      // The closest zoom is a distance on the ground, about 3 m a pixel, so a phone's smaller map reaches it too.
+      function fitClosestZoom() {
+        // Streets that stop coming close up (the network lost) leave the visitor at the zoom they have, and no closer.
+        const reach = streetsUp ? streetsUp.closest / projection.scale() : d3.zoomTransform(svg.node()).k;
+        const closest = Math.max(CLOSEST_WITHOUT_STREETS, reach);
+        zoom.scaleExtent([0.5, closest]);
+      }
+      async function paintStreets() {
+        (await streets)?.paint();
+        fitClosestZoom();
+      }
+      // Asked for once the map has come to rest, never on every frame of a flight.
+      function streetsMoved(k) {
+        holdSizes(k);
+        streetsUp?.hold(k);
+        clearTimeout(streetsTimer);
+        streetsTimer = setTimeout(paintStreets, 120);
       }
 
       function renderNoiseOverlay(feature) {
@@ -14593,14 +14871,14 @@
             .attr('d', line(ld))
             .attr('fill', 'none')
             .attr('stroke', col)
-            .attr('stroke-width', 60)
+            .style('stroke-width', heldWidth(60))
             .attr('opacity', 0.12)
             .attr('filter', 'url(#noise-glow)');
           og.append('path')
             .attr('d', line(ld))
             .attr('fill', 'none')
             .attr('stroke', col)
-            .attr('stroke-width', 20)
+            .style('stroke-width', heldWidth(20))
             .attr('opacity', 0.18);
         });
       }
@@ -14632,8 +14910,37 @@
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms;
       }
 
-      function flyToSearchResult(lat, lon) {
-        const [px, py] = projection([lon, lat]);
+      // The search on its way to its place: a redraw in mid-flight can change the projection it was aimed with, or the room the
+      // map has, so it is flown again.
+      let flyingTo = null;
+      // How close a search brings the map where there are streets (Bill, 2026-12-31: "focus on the map when someone types in a
+      // postcode"), as the projection's scale times the zoom: about 6 m a pixel in England, the streets round the postcode
+      // with a flight path beside them still in view. A district or a place by name is wider, so it gets twice the ground.
+      const SEARCH_CLOSE = 6.6e5;
+      const SEARCH_WITHOUT_STREETS = 2;
+      let beforeStreets = null; // a search shown before the first picture came, to be brought close when it does
+      function searchZoom(a) {
+        if (!streetsUp || !isUkCity(currentCity)) return SEARCH_WITHOUT_STREETS;
+        const wide = a.isOutcode || a.label !== a.postcode;
+        return Math.max(SEARCH_WITHOUT_STREETS, SEARCH_CLOSE / (wide ? 2 : 1) / projection.scale());
+      }
+
+      /** Is the map as close as a search brings it? Then a search did that: a hand on the wheel seldom stops on the figure. */
+      const zoomedBySearch = (k) => [1, 2].some((wide) => Math.abs((k * projection.scale() * wide) / SEARCH_CLOSE - 1) < 0.01);
+      // A council's answer ends the search before it: its flight, and the closer look it was owed. Where that search had
+      // brought the map street by street, the council is shown whole. Settled here, once: a phone draws the map again while it
+      // is on its way out, when its zoom is nobody's (review, 2026-12-31: Camden stopped at 24 times, its outline out of sight).
+      let wholeFor = null;
+      function endSearchView() {
+        const { k } = d3.zoomTransform(svg.node());
+        if (zoomedBySearch(k) || (flyingTo && searchZoom(flyingTo) > SEARCH_WITHOUT_STREETS)) wholeFor = placeAnswers;
+        beforeStreets = null;
+        if (flyingTo) svg.interrupt();
+      }
+      function flyToSearchResult(a, onItsWay = Boolean(flyingTo)) {
+        const [px, py] = projection([a.lon, a.lat]);
+        const k = searchZoom(a);
+        beforeStreets = streetsUp ? null : a;
         const container = document.getElementById('map-container');
         const w = container.clientWidth;
         const h = container.clientHeight;
@@ -14652,11 +14959,25 @@
         const mx = w * 0.2;
         const my = (bottom - top) * 0.2;
         const comfortablyVisible = sx > mx && sx < w - mx && sy > top + my && sy < bottom - my;
-        if (comfortablyVisible && t.k >= 1.5) return;
+        if (comfortablyVisible && t.k >= k * 0.75 && !onItsWay) return; // half way there is no place to stop
+        const target = (flyingTo = { ...a }); // its own object: flown again, the first flight's ending must not clear the second
         svg
           .transition()
-          .duration(motionMs(450))
-          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * 2, (top + bottom) / 2 - py * 2).scale(2));
+          .duration(motionMs(k > SEARCH_WITHOUT_STREETS ? 700 : 450))
+          .on('end.aim interrupt.aim cancel.aim', () => {
+            if (flyingTo === target) flyingTo = null;
+          })
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * k, (top + bottom) / 2 - py * k).scale(k));
+      }
+
+      // Where a council was pressed, [lon, lat], for as long as that answer is the one open. Street by street a council's
+      // middle is almost always out of sight, so bringing the middle into view threw the street just pressed off the screen
+      // (streets review, 2026-12-31: a press on Kew showed Petersham).
+      let pressed = null;
+      function rememberPress(e, feature) {
+        const at = projection.invert(d3.pointer(e, g.node()));
+        // A press made by the keyboard or a script carries no place of its own.
+        pressed = d3.geoContains(feature, at) ? { answer: placeAnswers, at } : null;
       }
 
       // What the answer is about, in view on the map beside it: a postcode just searched as a search shows it; anything else
@@ -14664,13 +14985,18 @@
       function showSubjectOnMap(isNew) {
         if (d3.active(svg.node())) return;
         let at = null;
+        let council = null;
         if (panelSubject.kind === 'postcode') {
           const { lat, lon } = panelSubject.analysis;
-          if (isNew) return flyToSearchResult(lat, lon);
+          if (isNew) return flyToSearchResult(panelSubject.analysis);
           at = projection([lon, lat]);
         } else if (panelSubject.kind === 'borough') {
-          const feature = (cityOf(currentCity).features() || []).find(isSelectedFeature);
-          if (feature) at = pathGenerator.centroid(feature);
+          council = (cityOf(currentCity).features() || []).find(isSelectedFeature);
+          if (council) at = pathGenerator.centroid(council);
+          if (pressed?.answer === placeAnswers) {
+            council = null;
+            at = projection(pressed.at);
+          }
         }
         if (!at) return;
         const container = document.getElementById('map-container');
@@ -14681,13 +15007,24 @@
         const top = strip ? strip[0] : overlayBand(container, h)?.[0] || 0;
         const bottom = strip ? strip[1] : h;
         const t = d3.zoomTransform(svg.node());
-        const [px, py] = at;
         const [sx, sy] = t.apply(at);
-        if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < bottom - 8) return;
+        let { k } = t;
+        if (council && isNew && wholeFor === placeAnswers) {
+          // Just chosen by name after a search: the council, whole. A zoom the visitor chose is kept.
+          const [[x0, y0], [x1, y1]] = pathGenerator.bounds(council);
+          const whole = 0.85 * Math.min(w / (x1 - x0), (bottom - top) / (y1 - y0));
+          k = Math.max(HOLD_FROM, Math.min(whole, SEARCH_CLOSE / projection.scale()));
+          at = [(x0 + x1) / 2, (y0 + y1) / 2];
+        }
+        if (k === t.k) {
+          if (sx > 8 && sx < w - 8 && sy > top + 8 && sy < bottom - 8) return;
+          // Close up, a council chosen by name is in sight already if the middle of the view lies in it.
+          if (council && d3.geoContains(council, projection.invert(t.invert([w / 2, (top + bottom) / 2])))) return;
+        }
         svg
           .transition()
           .duration(motionMs(450))
-          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - px * t.k, (top + bottom) / 2 - py * t.k).scale(t.k));
+          .call(zoom.transform, d3.zoomIdentity.translate(w / 2 - at[0] * k, (top + bottom) / 2 - at[1] * k).scale(k));
       }
 
       function renderPostcodePin(lat, lon) {
@@ -14695,7 +15032,9 @@
         g.selectAll('.postcode-pin').remove();
 
         const [x, y] = projection([lon, lat]);
-        const pg = g.append('g').attr('class', 'postcode-pin');
+        const pg = g.append('g').attr('class', 'postcode-pin').attr('data-hold', `${x},${y}`);
+        holdSizes(d3.zoomTransform(svg.node()).k);
+        paintStreets(); // a name under the pin makes way for it
 
         // Pulse ring
         const ring = pg
@@ -14890,6 +15229,7 @@
         // the card's own tiles land in the same task.
         if (!redraw) cancelSearch();
         if (!redraw) placeAnswers += 1;
+        if (!redraw) endSearchView();
         const req = { token: searchSeq };
         panelSubject = { kind: 'borough' };
         // The council's full name, as its outline and its area page give it (councilFullName): "Barking" is London's key
@@ -17431,7 +17771,7 @@
       // show (code review 2026-12-10: the answer beside the map closed, or the phone turned, while a city loaded).
       let outlinesComing = 0;
       async function switchCity(city) {
-        hidePlanesCard();
+        hideMapCards();
         if (city === currentCity) return;
         if (!projection || !g) await mapBuilt;
         // The `city === currentCity` guard only stops a repeat click on the
@@ -17474,6 +17814,9 @@
         const container = document.getElementById('map-container');
         const w = container.clientWidth,
           h = container.clientHeight;
+        // A view belongs to the city it was opened on, so the next one starts whole. Until 2026-12-31 the zoom and the offset
+        // stayed: with a London postcode open on a phone, Leicester opened under the top bar.
+        svg.interrupt().call(zoom.transform, d3.zoomIdentity);
         const cityData = cityOf(city);
         projection
           .center(cityData.center)
@@ -17542,7 +17885,7 @@
           .attr('d', pathGenerator)
           .attr('fill', BOROUGH_FILL)
           .attr('stroke', '#141414')
-          .attr('stroke-width', 0.5)
+          .style('stroke-width', heldWidth(0.5))
           .on('mouseover', function (e, d) {
             if (!isSelectedFeature(d)) d3.select(this).attr('fill', '#C8C7C4');
           })
@@ -17556,6 +17899,7 @@
             selectedBorough = n;
             paintBoroughSelection();
             updateSidebar({ name: n, ...data });
+            rememberPress(e, d);
           });
       }
 
@@ -17611,13 +17955,13 @@
             .attr('data-flight', fp.type)
             .attr('fill', 'none')
             .attr('stroke', color)
-            .attr('stroke-width', fp.freq === 'high' ? 2.25 : 1.5)
+            .style('stroke-width', heldWidth(fp.freq === 'high' ? 2.25 : 1.5))
             .attr('opacity', 0.7)
             .style('pointer-events', 'none');
           // Audit visual fix-7: halo behind animated dot survives over
           // bright DEFRA raster swatches that match path colour family.
-          const halo = pg.append('circle').attr('r', 5).attr('fill', color).attr('opacity', 0.25);
-          const dot = pg.append('circle').attr('r', 2.5).attr('fill', color).attr('opacity', 0.9);
+          const halo = pg.append('circle').attr('data-r', 5).attr('r', 5).attr('fill', color).attr('opacity', 0.25);
+          const dot = pg.append('circle').attr('data-r', 2.5).attr('r', 2.5).attr('fill', color).attr('opacity', 0.9);
           function animateDot() {
             // Sole exit from the loop. Reached both on the first call after a
             // teardown and via the .on('end') below, so a superseded set of
@@ -17671,7 +18015,8 @@
         const ag = g.append('g').attr('class', 'layer-airports');
         airports.forEach((ap) => {
           const [x, y] = projection(ap.coords);
-          ag.append('circle')
+          const mark = ag.append('g').attr('data-hold', `${x},${y}`);
+          mark.append('circle')
             .attr('cx', x)
             .attr('cy', y)
             .attr('r', 3.5)
@@ -17681,7 +18026,7 @@
           // Visual fix-9: paint-order stroke + white halo so the code stays
           // readable when the labels layer is on top of dark borough fills or
           // overlapping noise tints.
-          ag.append('text')
+          mark.append('text')
             .attr('x', x + 7)
             .attr('y', y + 3.5)
             .text(ap.code)
@@ -17704,7 +18049,8 @@
           const [x, y] = projection(hp.coords);
           const busy = hp.bands[0] >= 2;
           const r = busy ? 3 : 2.2;
-          const mk = ag
+          const mark = ag.append('g').attr('data-hold', `${x},${y}`);
+          const mk = mark
             .append('rect')
             .attr('x', x - r)
             .attr('y', y - r)
@@ -17716,7 +18062,7 @@
             .attr('transform', 'rotate(45,' + x + ',' + y + ')');
           const moves = hp.movementsPerYear ? ', about ' + hp.movementsPerYear.toLocaleString('en-GB') + ' movements a year' : '';
           mk.append('title').text(hp.name + moves);
-          ag.append('text')
+          mark.append('text')
             .attr('class', 'heliport-label')
             .attr('x', x + 6)
             .attr('y', y + 3)
@@ -18157,6 +18503,7 @@
         });
         if (feature && !data.facts) renderNoiseOverlay(feature);
         updateSidebar({ name, ...data });
+        if (wholeFor === placeAnswers || d3.zoomTransform(svg.node()).k > HOLD_FROM) showSubjectOnMap(true);
       }
 
       // ============================================================
@@ -18232,8 +18579,8 @@
           .attr('d', pathGenerator(feature))
           .attr('fill', 'none')
           .attr('stroke', '#141414')
-          .attr('stroke-width', 1.6)
-          .attr('stroke-dasharray', '4 3')
+          .style('stroke-width', heldWidth(1.6))
+          .style('stroke-dasharray', `${heldWidth(4)} ${heldWidth(3)}`)
           .style('pointer-events', 'none');
       }
 
@@ -18913,9 +19260,11 @@
         let zoomTileTimer = null;
         zoom = d3
           .zoom()
-          .scaleExtent([0.5, 8])
+          .scaleExtent([0.5, CLOSEST_WITHOUT_STREETS])
           .on('zoom', (event) => {
             g.attr('transform', event.transform);
+            if (event.sourceEvent) beforeStreets = null; // moved by hand: the view is the visitor's now
+            streetsMoved(event.transform.k);
             // Zoom-aware aircraft-noise opacity: less translucent as the
             // user zooms in so contour edges read more clearly at street
             // level (the data itself is bucketed in 5-dB bands so visual
@@ -18943,7 +19292,7 @@
         // The district card listens on the WHOLE map (2026-11-03): a tap on a label, the planes picture or open ground names
         // the district under it as well as a tap on a borough (on a phone the labels cover much of west London). d3-zoom
         // swallows the click that ends a drag, so panning never opens it.
-        svg.on('click.planesCard', (e) => showPlanesCard(e));
+        svg.on('click.mapCard', (e) => showMapCard(e));
 
         g = svg.append('g');
         markMapBuilt();
@@ -18972,6 +19321,7 @@
         initPersonaSelector();
 
         // Controls
+        document.querySelector('.map-controls').addEventListener('click', () => (beforeStreets = null));
         document
           .getElementById('zoom-in')
           .addEventListener('click', () => svg.transition().duration(motionMs(300)).call(zoom.scaleBy, 1.5));
@@ -19277,7 +19627,7 @@
             // Refresh aircraft noise tiles when toggling on (only overlay using WMS/tiles)
             if (layer === 'defra-aircraft' && layers[layer]) updateDefraTiles();
             if (layer === 'planes' && layers[layer]) paintPlanesLayer();
-            if (layer === 'planes' && !layers[layer]) hidePlanesCard();
+            if (layer === 'planes' && !layers[layer]) hideMapCards();
             // Planes overhead and DEFRA aircraft noise are both orange ramps: on together they multiply into a
             // colour neither legend names, so switching one on switches the other off (through its own button,
             // so its pressed state and legend follow).
@@ -19286,6 +19636,7 @@
               document.querySelector(`.layer-toggle[data-layer="${rival}"]`)?.click();
             }
             if (typeof updateLegendFade === 'function') updateLegendFade();
+            if (layer === 'labels') paintStreets(); // a place name makes way for a council's label, and comes back after it
           }
           el.addEventListener('click', toggleLayer);
           el.addEventListener('keydown', (e) => {
@@ -19375,21 +19726,27 @@
           const nw = container.clientWidth;
           const nh = container.clientHeight;
           const baseScale = cityOf(currentCity).scale;
-          // The box changed shape because the answer opened beside the map, or closed: what was in the middle of the map
-          // stays in the middle, at the same zoom. (At no zoom that is the whole city again, fitted to its new box.)
+          // What was in the middle of the map stays in the middle, whatever changed the box: the answer opening beside the
+          // map or closing, the phone turned, a browser bar, a window dragged. The transform is in pixels times the zoom, so
+          // left alone a fit 7% smaller moved a street-level view by kilometres (streets review, 2026-12-31). (At no zoom
+          // it is the whole city again, fitted to its new box.)
           const turned = answerBesideMap(container) !== drawnBeside;
-          let view = null;
-          if (turned) {
-            svg.interrupt();
-            view = d3.zoomTransform(svg.node());
-            view = { k: view.k, middle: projection.invert(view.invert(projection.translate())) };
-          }
+          const aim = flyingTo; // read before the interrupt, which clears it
+          if (turned) svg.interrupt();
+          const view = d3.zoomTransform(svg.node());
+          const fit = projection.scale();
+          const [wasX, wasY] = projection.translate();
+          const middle = projection.invert(view.invert([wasX, wasY]));
           drawnBeside = answerBesideMap(container);
           projection.scale(fittedScale(baseScale, nw, fitHeight(container, nh))).translate(mapCentre(container, nw, nh));
-          if (view) {
-            const [cx, cy] = projection.translate();
-            const [mx, my] = projection(view.middle);
-            svg.call(zoom.transform, d3.zoomIdentity.translate(cx - mx * view.k, cy - my * view.k).scale(view.k));
+          const [cx, cy] = projection.translate();
+          const refitted = projection.scale() !== fit || cx !== wasX || cy !== wasY;
+          if ((refitted || turned) && !(view.k === 1 && !view.x && !view.y)) {
+            // Close up the zoom is a distance on the ground, which is what stays; further out it is so many times the city.
+            const far = CLOSEST_WITHOUT_STREETS;
+            const k = view.k > far ? Math.max(far, (view.k * fit) / projection.scale()) : view.k;
+            const [mx, my] = projection(middle);
+            svg.call(zoom.transform, d3.zoomIdentity.translate(cx - mx * k, cy - my * k).scale(k));
           }
           // A city on its way is fitted to the box here and drawn once, by switchCity().
           if (outlinesComing && outlinesComing === citySeq) return;
@@ -19424,14 +19781,16 @@
           // the visitor's own zoom whenever a browser bar came or went (code review 2026-12-10).
           const subject =
             panelSubject.kind === 'postcode'
-              ? `${panelSubject.analysis.lat},${panelSubject.analysis.lon}`
+              ? `postcode ${panelSubject.token}` // the search, not the place: the same one again, from Saved, is a new answer
               : `${panelSubject.kind} ${currentCity} ${selectedBorough}`;
           // Under an upright phone's strip too (2026-12-14): the answer hides the search hint, the top bar shortens, the city
           // is fitted to a taller band, and the search's flight, aimed with the projection this redraw has just replaced,
           // landed the pin 54 px above the strip's middle, under the bar (measured: projection y 454 to 427 at zoom 2). So
           // under the strip a new subject's flight on its way is stopped and flown again on the new projection.
           const strip = answerStripBand(container);
-          if ((drawnBeside || strip) && (turned || subject !== shownSubject)) {
+          if (aim) {
+            flyToSearchResult(aim, true);
+          } else if ((drawnBeside || strip) && (turned || subject !== shownSubject)) {
             if (strip && subject !== shownSubject) svg.interrupt();
             showSubjectOnMap(subject !== shownSubject);
           }
@@ -19473,7 +19832,7 @@
         if (typeof ResizeObserver === 'function') {
           new ResizeObserver(() => {
             if (answerBesideMap(container) === drawnBeside) return;
-            hidePlanesCard(); // it stands beside a tap, and the place tapped has just moved
+            hideMapCards(); // it stands beside a tap, and the place tapped has just moved
             redrawForViewport();
             scrollToActiveCity();
             updateCityStripFade();

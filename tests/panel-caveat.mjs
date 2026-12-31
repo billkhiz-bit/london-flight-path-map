@@ -32,6 +32,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 import { keepPanelOpen } from './panel-fold.mjs';
+import { toCity } from './to-city.mjs';
 
 // Serve the repo root regardless of where this is invoked from.
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
@@ -65,7 +66,7 @@ let fail = 0;
 async function check(city, country, borough, expectCaveat, drop = null, mustName = null) {
   await page.evaluate((c) => switchCountry(c), country);
   await page.waitForTimeout(300);
-  await page.evaluate((c) => switchCity(c), city);
+  await toCity(page, city);
   await page.waitForTimeout(1500);
   const out = await page.evaluate(([b, cityKey, dropField]) => {
     const d = matchBorough(b);

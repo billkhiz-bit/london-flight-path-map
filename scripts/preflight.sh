@@ -867,6 +867,9 @@ check "planes pages == their builder" python scripts/build_planes_pages.py --che
 # the planes files would, and the tracked manifest describes the files on disk (the drift check compares the live
 # ones with it). Offline, ~20 s.
 check "planes map layer == its builder" python scripts/build_planes_layer.py --check
+# The full map's streets (2026-12-31): every picture on disk is the one the tracked manifest names, and a few blocks drawn
+# again from Ordnance Survey's files look the same. Offline; prints SKIP in a clone without the gitignored pictures.
+check "map streets == their builder" python scripts/build_streets.py --check
 # The area pages BAKE their scores at build time - that is what makes them
 # indexable without JS, and what lets them go stale when a data vintage
 # lands. No other gate can see it: `area pages carry real data` checks
@@ -888,6 +891,10 @@ check "layers paint only real data"   node tests/layer-honesty.mjs
 # are never on together, a city with no picture paints nothing and says so, the credits ride along, and it fits
 # 390 px. INCONCLUSIVE without the gitignored pictures. Port 8971.
 check "planes layer placed and named"  node tests/planes-layer.mjs
+# The streets under it (2026-12-31, Bill's yes): each picture sits on its own ground, a press still reaches the council
+# above it, lines, names and the pin keep their size close up, names never overlap, the credit is in sight, and a city
+# without streets, a missing file or no network leaves the outlines. It answers /streets/ itself, so it needs no pictures.
+check "map streets placed and quiet"  node tests/streets.mjs
 # The aircraft-noise legend against what the overlay paints (2026-09-25). The
 # legend was five static rows in a palette neither overlay uses, and read the
 # London map 10-15 dB louder than DEFRA published; layer-honesty checks WHETHER

@@ -1,7 +1,7 @@
-# Product rules: scale direction, branding, no basemap
+# Product rules: scale direction, branding, the map's streets
 
 > Moved verbatim from `CLAUDE.md` on 2026-10-17 to keep the session-start file small.
-> Scores rise and measurements rise; branding; why there is no street basemap.
+> Scores rise and measurements rise; branding; why there was no street basemap, and why there is one now.
 > Statements are dated as written; re-measure a number before relying on it, and when a
 > rule here changes, update the one-line rule in `CLAUDE.md` too.
 
@@ -86,7 +86,113 @@ The strip met two earlier rules on its first preflight, both red:
 
 ## Do NOT add Co-Authored-By lines to git commits
 
-## There is NO basemap, and that is a decision (evaluated 2026-08-30)
+## The map has streets (Bill's yes, 2026-12-31), and what had to be true first
+
+Bill, on the full map: "we don't use an official map, just outlines"; then "Yes, build both on a separate branch". His
+pick was C of claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh: main roads, rail, parks, water and names zoomed out, every
+street zoomed in. It reverses the decision below, whose reasons were answered one by one, never waved away:
+
+| The reason not to (2026-08-30) | What the build does |
+|---|---|
+| A third party at the centre of the product, a wider CSP | Ordnance Survey's open data, drawn once by `scripts/build_streets.py` and served from our own site: no key, no new host, `img-src` unchanged, and nobody else learns where a visitor looks |
+| Losing offline | The outlines are still the map. With no pictures (offline, the app, New York, a missing file) nothing changes, closest zoom included: `tests/failure-path.mjs` and `tests/streets.mjs` |
+| A fee per load | None: the files are ours |
+| Permanent attribution | One line, "Contains OS data (c) Crown copyright and database right 2026": the links under the map, a phone's legend, How it works |
+| "Street detail implies a precision we do not have" | Noise, air and planes are now given for one postcode, which was not so in August. The noise legend says the streets do not make its colours more exact |
+
+How it is made, and what was learned:
+- **One set of squares, solid, under everything.** Clear pictures over the council fill were measured first and weighed
+  two to three times as much (40 KB a street square against 17). Solid ones need the council shapes above them to go
+  clear, which they do only once a picture has loaded (`.has-streets`).
+- **A folder is both editions and a style** (`streets/2026-11_2026-10-1/`: roads, parks, drawing), so a browser may keep a
+  square for a year. Any change to the drawing raises `STYLE`. `index.json` names the folder and is never kept. The first
+  name held the roads' edition alone: new parks would have gone out under addresses browsers already held.
+- **The noise colours multiply over the ground.** The first parks were greener, and DEFRA's 50 to 55 dB over a wood read as
+  55 to 60. `tests/test_build_streets.py` holds each band from 55 to 74 dB to its own colour over parks, woods, shores and
+  buildings, with the page's own filter and blend. Over water the lowest bands still drift: nobody lives there.
+- **The sea is an absence in the files**, which stop at the 10 km squares that hold anything. Those squares are drawn as
+  water by asking each SHAPE whether it is there: asking the box round it left a pale strip across the Thames estuary (the
+  sixth "a bounding box is not containment"). Man, Ireland and France are left blank by name, never drawn as sea.
+- **Names are live text**, thinned at build time from the closest level outwards, so a name on show never meets another. The
+  page drops one that would lie under a button, a council label or the pin.
+- **Closer than 8 times, sizes hold** (`heldWidth()`, `data-hold`, `holdSizes()`): an outline drawn in map units was 20 px
+  wide at 8. A new line, mark or label on the map takes one of the two, or it grows with the zoom.
+- **Going closer made old, small faults large** (the independent review before the first commit, 2026-12-31; seven found,
+  each now held by `tests/streets.mjs` and proven red without its fix). The zoom's transform is in pixels times the zoom, so
+  whatever moved the projection by a few pixels moved a street-level view by kilometres: a browser bar, a turned phone, a
+  look at Rankings, a window dragged. A redraw now puts back the ground that was in the middle; above 8 times it keeps the
+  distance on the ground, not the multiple. Opening a council brought its CENTRE into view, so a press on Kew showed
+  Petersham: the place pressed is what is kept in sight. Two of the new checks were green on the faulty page at first:
+  closing an answer leaves the fit it had, by chance the very fit the shorter screen takes, so the order they ran in hid it.
+- **A picture that stops coming is not a picture that never came.** With no index the outlines had always stayed; with
+  streets up and the network then lost, the councils stayed clear over nothing. The last failure now gives the outlines
+  back, the next movement asks again, and a lost `index.json` is asked for again too.
+
+## The map says what we cover (Bill's yes to C, 2026-12-31)
+
+Bill, trying the streets: "I feel we need to outline better where the map covers and where it doesn't". With streets
+everywhere, Epsom looked as covered as Ewell, and a press there did nothing. His pick was C of
+claude.ai/artifact/9YPsWzFmLYu8r7kxcw3oXY: the streets outside our councils fade, one black line runs round what we cover, the
+legend explains both, and a press outside says "Not covered yet" with a link to `/area/`.
+
+- **It is all 13 UK city regions we score, on every city's map**, Cardiff, Nottingham and Norwich too: from Manchester,
+  Liverpool and Huddersfield are not faded. `build_streets.py covered_shape()` makes it from `data/*-boroughs.json` into
+  `covered.json`, in the streets folder. **A changed council outline, or a new city, needs `STYLE` raised and `--write`**
+  (`--check` reds until then): a browser keeps the old file for a year.
+- **An edge two councils share is inside; so is a river with ours on both banks.** The first drawing ran the line up both
+  sides of the Thames. Only water is closed (OS's own water and foreshore), never a strip of land, and every point is a
+  council outline's own. An uncovered hole over 1 km2 inside a city stops the build. Measured against 519,597 live postcodes we
+  cover: 4 fall outside (4, 4, 9 and 213 m), and 14 we do not cover fall inside, none by more than 9 m.
+- **The fade lies UNDER the noise colours**, unlike the mock-up's. DEFRA maps noise past our councils too, and a paler colour
+  there would read as a quieter place.
+- **No file, no claim.** `covers()` answers null until the line is drawn, and only a plain false opens the card. New York,
+  the app and a lost `covered.json` show no line, no key and no card.
+- **One path a ring.** As one long path of 17,000 points a slowed phone took 33 to 50 ms a frame at street level, against 17
+  without it; a browser leaves out whole shapes that are off the screen, never part of one.
+- **It was nearly never sent.** `streets-deploy` names the kinds of file it uploads, and `covered.json` was a new kind: the map
+  would have shown no line and, by the rule above, said nothing. `tests/test_build_streets.py` now reads the kinds out of the
+  builder and asks the Makefile for each, and the drift check compares the live file.
+- **A city chosen while the last one's files are on their way** (found by `borough-score-parity.mjs`, which changes city
+  faster than a hand does): the map is emptied before the new city draws, so names and the line landing then had nothing to
+  stand on, and the page threw. `paint()` now asks whether its own city is still the one on the map. The test makes the wait
+  between the two long enough to see; on the real clock it passed with the fault in.
+- **The card stands over nothing, and never denies a council** (found by `responsive.mjs` in the full preflight). It opened
+  beside the press as the planes card does, keeping clear of the phone's search box alone. That was enough for a card about
+  central London; "Not covered yet" opens at the map's edges, where the controls are, and at 1280x800, 337 of 598 presses put
+  it over a button. `placeCard()` now measures everything standing on the map and takes the nearest clear place, never the
+  place pressed. At 901 px wide one spot is free, so the card is always there, up to 494 px from the press. The test's own
+  press was a script's, with no position (0, 0), and the card called the City of London uncovered while opening it: a press ON
+  a council is now inside, whatever its position says. `tests/streets.mjs` `cardKeepsClear()` presses the whole map.
+
+## A search comes in to the streets (Bill, 2026-12-31)
+
+Bill, trying C: "it looks good - can we focus on the map when someone types in a postcode". A search had stopped at 2 times
+the city, 42 m a pixel in London: right when there was nothing to see closer, and half of west London once there was.
+
+- **The target is a distance on the ground, `SEARCH_CLOSE`, not a multiple.** The same 6 m a pixel is 14 times on a desktop,
+  37 on an upright phone and 74 on a small phone on its side. Chosen from pictures of TW9 3PZ at 12, 6 and 4: at 12 the streets
+  are faint; at 4 the flight path beside the postcode leaves the picture. A whole district, or a place by name, gets twice
+  the ground: it is wider, and its pin is only its centre.
+- **Without streets it stays at 2 times** (New York, the Bay Area, the app, offline): closer there is an empty outline.
+- **What comes next must not be lost off the edge.** A council chosen by name after a search is shown whole. That happens only
+  from the distance a search stops at: the first version did it from any close view and so undid the visitor's own zoom, which
+  `tests/sideways-answer.mjs` has held since 2026-12-10. The next city always starts whole, which also mends an older fault:
+  a London postcode open on a phone, then Leicester, and Leicester opened under the top bar.
+- **An answer opened by a link can land before the streets.** They bring it close when they come, unless the visitor has moved
+  the map by then.
+- **A flight that takes time is a state of its own** (the independent review, 2026-12-31: seven faults, with every check
+  green). `tests/streets.mjs` ran with reduced motion, where a flight lasts one frame, so nothing could happen during one. On
+  a phone the card lands and the map is drawn again while it is still moving: Camden, typed after a postcode, stopped at 24
+  times with its outline out of sight; a phone turned in mid-flight stayed at 1.2 times; on its side, the next city's
+  postcode was off the map. The rule now: **a flight on its way is flown again on any redraw** (`flyingTo`, read before the
+  interrupt that clears it) and never stops half way because the pin happens to be in view; and **a council's answer ends the
+  search before it once** (`endSearchView()`), rather than each redraw judging from a zoom that is nobody's. The tests have
+  motion on (`onItsWay()`), with flights three times as long where the moment matters: three of them were green on the faulty
+  page until then.
+- **The chosen council's orange glow goes when the map is close.** It marked one council among many; at street level it covers
+  the screen, over the noise colours, in a colour the legend does not name.
+
+## There was NO basemap until then, and that was a decision (evaluated 2026-08-30)
 
 The map is `d3.geoMercator` + `geoPath` over our own GeoJSON. **No tiles, no map
 API, no key, no per-load cost.** The handful of "basemap" mentions in

@@ -245,6 +245,10 @@ data/*
 # The front page's picture of the sample street report (2026-11-03): its manifest records the PDF it was made from
 # (scripts/build_report_still.py --check holds the picture to it).
 !data/report-still-manifest.json
+# The full map's streets (2026-12-31): ~13,000 pictures scripts/build_streets.py draws from Ordnance Survey's open data in
+# data/os/ (ignored with the rest of data/); the manifest is tracked for the deploy checks.
+!data/streets-manifest.json
+/streets/
 /planes-overhead/
 /sitemap-planes.xml
 .defra_load_checkpoint

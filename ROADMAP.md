@@ -26,6 +26,26 @@ in `data/breathe-london-sensors.json`, nothing shown yet); earlier, 2026-10-18 (
 four of the Lambda's five by-name New York branches retired, FAA cycle 2611 built on branch `faa-2611`, FEMA's
 flood fetch blocked; earlier the same day - Bay Area release 2's crime and road readers built over a 2020 Census resident frame, the flood reader waiting on FEMA's US-runner fetch; previously 2026-10-17 - batch 2 (`e71ec13`: the phone layout below 500 px of height, seven of the 9 Oct Minors, the Bay Area trend and station readers) is LIVE and verified; New York's January-July runway sample is downloading again after the laptop shut down mid-run; `CLAUDE.md` was cut from 272 KB to a 18 KB core, its stories moved verbatim to `docs/lessons/`. Earlier reviews, newest first, are in `archive/ROADMAP_last_reviewed_history.md`.
 
+> ## START HERE (2026-12-31)
+>
+> **On branch `streets-and-answer-first`, for Bill to try before anything goes live** (his "Yes, build both on a separate
+> branch"; mock-ups claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh). 1) Planes district pages open on the answer: the busiest day's
+> figure straight under the heading. 2) The full map has streets: our own pictures of Ordnance Survey's open data (OGL, no key,
+> no fee), UK cities only (`docs/lessons/product-rules.md` "The map has streets"). Measured on a phone slowed to 1.6 Mbps and a
+> quarter of its speed: the outlines arrive when they did (3.6 s), the streets 0.6 s after, 0.2 MB more on a first visit.
+> 3) The map says where we cover and where we don't (his "Yes" to C of claude.ai/artifact/9YPsWzFmLYu8r7kxcw3oXY): a line round
+> our councils, a fade outside it, a key, and "Not covered yet" on a press outside (`product-rules.md` "The map says what we
+> cover"). He asked about zooming further: fine for now. The closest view is about 1:12,000 and
+> this map data is drawn for 1:10,000 at the most; closer needs OS OpenMap - Local and ~34,000 more pictures.
+> 4) A postcode search brings the map in to its streets, about 6 m a pixel, where it stopped at 2 times until now (Bill: "can we
+> focus on the map when someone types in a postcode"; `product-rules.md` "A search comes in to the streets").
+> **After his yes**, in this order: merge; `streets-deploy` (~13,000 files, 110 MB, once); `planes-pages-deploy`; `web-deploy`;
+> `pwa-deploy` (sw.js v1.0.39); `meta-deploy`; the drift check. The app keeps its outlines: its bundle holds no pictures.
+> **Seen on the way, not done:** our council outlines are simplified, and beside real streets it shows (they cut across bends of
+> the Thames). Sharper ones are free from ONS, and every reader of them would need checking; no search needs them, as 149 of
+> 592,067 live postcodes lie over their own council's line, three by more than 50 m. **Mended on the branch, still live today:**
+> with a London postcode open on a phone, choosing Leicester kept the zoom and the offset, so Leicester opened under the top bar.
+>
 > ## START HERE (2026-12-29)
 >
 > **The home-buying reform, read for noise** (research only; no code, data or page changed). The government's roadmap never

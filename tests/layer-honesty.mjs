@@ -69,6 +69,7 @@ import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { toCity } from './to-city.mjs';
 
 const ROOT = process.cwd();
 // 8123 / 8921 / 8922 / 8923 / 8924 are taken by the other harnesses, and
@@ -276,7 +277,7 @@ let totalBandRows = 0;
 for (const city of cities) {
   await page.evaluate((c) => switchCountry(c), city.country);
   await page.waitForTimeout(250);
-  await page.evaluate((id) => switchCity(id), city.id);
+  await toCity(page, city.id);
   await page.waitForTimeout(250);
   await page.evaluate((keys) => {
     for (const k of keys) layers[k] = true;

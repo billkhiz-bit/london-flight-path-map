@@ -71,6 +71,7 @@ help:
 	@echo "    open-data-deploy    Upload open-data/ (borough CSV + its page; rebuild with the area pages)"
 	@echo "    planes-deploy       Sync data/planes/ (planes overhead per district; --check first, gitignored build)"
 	@echo "    planes-layer-deploy Sync data/planes-layer/ (the full map's planes overhead pictures; --check --strict first)"
+	@echo "    streets-deploy      Sync streets/ (the full map's street pictures from OS open data; --check --strict first)"
 	@echo "    bay-area-deploy     Upload bay-area/ (the Bay Area flight-path page + its noise picture)"
 	@echo "    news-deploy         Sync news/ (each issue of Underflight news as a page; --check first)"
 	@echo "    web-deploy-all      fonts + web + data + pwa + demo + prototype + area + meta + open data + bay area + news"
@@ -744,6 +745,29 @@ planes-deploy:
 	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
 		--distribution-id $(CF_DISTRIBUTION) \
 		--paths '/data/planes/*'
+
+# The full map's streets (2026-12-31): ~13,000 small pictures, the place names and the line round what we cover, which
+# scripts/build_streets.py draws from Ordnance Survey's open data (OGL v3.0) and our councils' outlines. GITIGNORED, with a
+# tracked manifest (data/streets-manifest.json); every kind of file it writes needs its line here (a test holds it). Run it BEFORE
+# the web-deploy that ships a map asking for them. The pictures go first, in a folder named for their edition and style,
+# so a browser may keep one for a year; index.json, which names the folder, goes last and is never kept. No --delete:
+# an open page still asks for the folder it started with, and an old folder costs pennies until it is taken down by hand.
+.PHONY: streets-deploy
+streets-deploy:
+	python scripts/build_streets.py --check --strict
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync streets/ s3://$(S3_BUCKET)/streets/ \
+		--exclude "*" --include "*.webp" --size-only \
+		--content-type "image/webp" --cache-control "public, max-age=31536000, immutable" \
+		--only-show-errors --region $(AWS_REGION)
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync streets/ s3://$(S3_BUCKET)/streets/ \
+		--exclude "*" --include "*/names/*.json" --include "*/covered.json" \
+		--content-type "application/json; charset=utf-8" --cache-control "public, max-age=31536000, immutable" \
+		--only-show-errors --region $(AWS_REGION)
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 cp streets/index.json s3://$(S3_BUCKET)/streets/index.json \
+		--content-type "application/json; charset=utf-8" --cache-control "no-cache" --region $(AWS_REGION)
+	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
+		--distribution-id $(CF_DISTRIBUTION) --paths "/streets/index.json" \
+		--query 'Invalidation.Id' --output text
 
 .PHONY: planes-layer-deploy
 planes-layer-deploy:

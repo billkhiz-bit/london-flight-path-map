@@ -34,6 +34,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toCity } from './to-city.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = 8931;
@@ -112,7 +113,9 @@ function measure() {
     const z = p.getPointAtLength(len);
     return { type: p.getAttribute('data-flight'), start: [a.x, a.y], end: [z.x, z.y], len };
   });
-  const drawn = [...svg.querySelectorAll('path:not([data-flight])')].filter(visible);
+  // Nor is what we cover (2026-12-31): a line round all 13 of our UK city regions on every city's map, and a fade over
+  // everything outside it, drawn past every edge on purpose. By name, so any other new path still counts.
+  const drawn = [...svg.querySelectorAll('path:not([data-flight])')].filter((p) => !p.closest('.layer-uncovered, .layer-coverage') && visible(p));
   if (!drawn.length) return { error: 'no geography drawn' };
   let x0 = Infinity;
   let y0 = Infinity;
@@ -238,7 +241,7 @@ for (const [w, h, label] of VIEWPORTS) {
   for (const city of cities) {
     await page.evaluate((c) => switchCountry(c), city.country);
     await page.waitForTimeout(300);
-    await page.evaluate((id) => switchCity(id), city.id);
+    await toCity(page, city.id);
     await page.waitForTimeout(1300);
 
     // CONFIRM THE SWITCH LANDED. The old loop did

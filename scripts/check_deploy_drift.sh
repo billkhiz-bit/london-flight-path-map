@@ -451,6 +451,53 @@ fi
 printf '  planes layer: %d of %d files match data/planes-layer-manifest.json at the live origin\n' \
   "$((LAYER_LISTED - LAYER_DRIFTED))" "$LAYER_LISTED"
 
+# THE FULL MAP'S STREETS (2026-12-31). streets/ is a gitignored build of ~13,000 pictures, shipped by its own
+# `streets-deploy`. The live index.json must be the one the TRACKED manifest names, and one picture a level from the
+# folder it names must be there as a picture: its magic bytes, never the 200 alone.
+STREETS_DRIFTED=0
+STREETS_BODY=$(mktemp)
+STREETS_WANT=$(python -c "import json; print(json.load(open('data/streets-manifest.json', encoding='utf-8'))['index'][1])" | tr -d '\r')
+if ! curl -fsS "$BASE/streets/index.json" -o "$STREETS_BODY" 2>/dev/null; then
+  printf '  UNREACHABLE      streets/index.json\n'
+  STREETS_DRIFTED=1
+elif [ "$(md5sum < "$STREETS_BODY" | cut -d' ' -f1)" != "$STREETS_WANT" ]; then
+  printf '  DRIFT            streets/index.json\n'
+  STREETS_DRIFTED=1
+else
+  STREETS_SEEN=0
+  for square in $(python -c "
+import json, sys
+i = json.load(sys.stdin)
+for z, rows in i['levels'].items():
+    y, x = rows[len(rows) // 2][:2]
+    print(f\"{i['folder']}/{z}/{x}/{y}.webp\")
+" < "$STREETS_BODY" | tr -d '\r'); do
+    STREETS_SEEN=$((STREETS_SEEN + 1))
+    if [ "$(curl -fsS "$BASE/streets/$square" 2>/dev/null | head -c 4 | tr -d '\0')" != "RIFF" ]; then
+      printf '  NOT A PICTURE    streets/%s\n' "$square"
+      STREETS_DRIFTED=$((STREETS_DRIFTED + 1))
+    fi
+  done
+  if [ "$STREETS_SEEN" -lt 6 ]; then
+    printf 'FAIL: asked for only %s street pictures, expected one for each of 6 levels.\n' "$STREETS_SEEN"
+    exit 1
+  fi
+  printf '  map streets: index.json matches data/streets-manifest.json, and %d of %d pictures asked for are live\n' \
+    "$((STREETS_SEEN - STREETS_DRIFTED))" "$STREETS_SEEN"
+  # What we cover, in full, and one list of names: without the first the map draws no line and, on purpose, says nothing.
+  STREETS_FOLDER=$(python -c "import json, sys; print(json.load(sys.stdin)['folder'])" < "$STREETS_BODY" | tr -d '\r')
+  STREETS_WANT=$(python -c "import json; print(json.load(open('data/streets-manifest.json', encoding='utf-8'))['covered'][1])" | tr -d '\r')
+  if [ "$(curl -fsS "$BASE/streets/$STREETS_FOLDER/covered.json" 2>/dev/null | md5sum | cut -d' ' -f1)" != "$STREETS_WANT" ]; then
+    printf '  DRIFT            streets/%s/covered.json\n' "$STREETS_FOLDER"
+    STREETS_DRIFTED=$((STREETS_DRIFTED + 1))
+  fi
+  if [ "$(curl -fsS "$BASE/streets/$STREETS_FOLDER/names/london.json" 2>/dev/null | head -c 1)" != "[" ]; then
+    printf '  NOT A LIST       streets/%s/names/london.json\n' "$STREETS_FOLDER"
+    STREETS_DRIFTED=$((STREETS_DRIFTED + 1))
+  fi
+fi
+rm -f "$STREETS_BODY"
+
 DATA_FAILED=0
 if [ "$DATA_DRIFTED" -gt 0 ] || [ "$AREA_DRIFTED" -gt 0 ]; then
   printf '  %d data file(s) and %d area page(s) differ from the live origin.\n' \
@@ -471,6 +518,11 @@ fi
 if [ "$LAYER_DRIFTED" -gt 0 ]; then
   printf '  %d planes layer file(s) differ from data/planes-layer-manifest.json. Run\n' "$LAYER_DRIFTED"
   printf '  `python scripts/make.py planes-layer-deploy` (it refuses unless --check --strict passes).\n'
+  DATA_FAILED=1
+fi
+if [ "$STREETS_DRIFTED" -gt 0 ]; then
+  printf '  The map streets differ from data/streets-manifest.json. Run\n'
+  printf '  `python scripts/make.py streets-deploy` (it refuses unless --check --strict passes).\n'
   DATA_FAILED=1
 fi
 

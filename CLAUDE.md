@@ -23,7 +23,7 @@ When something new is learned: add the one-line rule here and the story to the l
 | `in-progress-measurements.md` | AURN monitors, Breathe London sensors, how often planes pass (adsb.lol vs CAA) |
 | `public-surfaces.md` | `/badge`, area pages, free tier, route throttles, signup verification (I17), per-field provenance |
 | `us-cities.md` | `/bay-area/`, Bay Area releases 1-2, the US noise yardstick, New York v5.6-v5.7 |
-| `product-rules.md` | scale direction, branding, why there is no basemap |
+| `product-rules.md` | scale direction, branding, the map's streets (OS open data) |
 | `quality-gates.md` | preflight stages, responsive / a11y gates, `/aws-debug` history |
 | `front-page-and-site.md` | `/` vs `/map/`, street report, pricing, top bar, count.mjs, Find areas, grid refs |
 | `deploy.md` | make targets, manual commands, SAM, env, token rotation |
@@ -665,7 +665,30 @@ Or just describe what you need, I have full context of this project.
 - **In the app a link to another page of the site opens the SITE, in the phone's browser** (2026-12-25): Capacitor answers
   any address without a file extension with the app's own page, so Privacy only started the map again. One listener in
   `setupNativeFeatures()`; `tests/native-links.mjs` presses every link.
-- **No street basemap on the live map** (decided; the OS trial lives on the front page only).
+- **The full map's streets are our own pictures of Ordnance Survey's open data** (Bill's pick C, 2026-12-31,
+  claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh; it reverses "no street basemap" of 2026-08-30, `docs/lessons/product-rules.md`):
+  `fetch_os_streets.py`, then `build_streets.py --write`, into gitignored `/streets/<both OS editions>-<STYLE>/`, kept a year by a
+  browser, so ANY change to the drawing raises `STYLE`; tracked `data/streets-manifest.json`; `streets-deploy` BEFORE the
+  `web-deploy` that reads them. Never a tile host, never a key. UK cities only: with no pictures (New York, the Bay Area,
+  offline, the app) the outlines and the closest zoom of 8 stay as they were. The noise colours MULTIPLY over them, so a
+  park or a wood stays pale (`tests/test_build_streets.py`). Whatever is drawn on the map closer than 2 times holds its
+  size: `heldWidth()` for a line, `data-hold` for a mark or label. `tests/streets.mjs` answers `/streets/` itself.
+  **The transform is pixels times the zoom**, so a redraw that refits the projection puts the ground that was in the middle
+  back there (`redrawForViewport()`), a pressed council is kept by the place pressed, never its centroid (`rememberPress()`),
+  and a flight cut short is flown again (`flyingTo`): at street zoom a 27 px change of fit is a kilometre.
+  **What we cover is one line, a fade outside it, a key and a "Not covered yet" card** (Bill's pick C, 2026-12-31,
+  claude.ai/artifact/9YPsWzFmLYu8r7kxcw3oXY), from `covered.json`, the outside of all 13 UK city regions' councils
+  (`covered_shape()`): a changed outline or a new city needs `STYLE` raised and `--write`. The fade stays UNDER the noise colours (a
+  paler colour reads as quieter), and with no file nothing is called uncovered (`covers()` is null, never false).
+  A card on the map goes through `placeCard()`: the nearest place clear of every control, never over the place pressed.
+  **A search comes in to the streets** (Bill, 2026-12-31: "focus on the map when someone types in a postcode"): `searchZoom()`
+  aims at a distance on the ground (`SEARCH_CLOSE`, about 6 m a pixel; a district or a named place twice that), never a
+  multiple; without streets it stays at 2 times. A map already that close with the pin in view stays put; streets that come
+  after the answer bring it close unless the visitor has moved it (`beforeStreets`); a council chosen by name next is shown
+  whole only from a view a search made, never from the visitor's own zoom; the next city always starts whole. A phone draws
+  the map again while it is still moving, so a flight on its way is flown again on every redraw, a council's answer ends the
+  search once (`endSearchView()`), and a test of any of this runs with motion ON (`onItsWay()`): with reduced motion a
+  flight lasts one frame, and seven faults passed.
 - **The approach strip on `/how-it-works/` comes from the Blender repo** (`strip_page.py`): picture paths ABSOLUTE,
   a new render is a new folder (`strip_v8`), and `js/approach.mjs`'s two "EMBED FIXES" must reach `strip_page.py`.
 - **`d3.v7.min.js` sits at the foot of `<body>` with a matching preload**; `defer` is wrong here.
@@ -813,6 +836,9 @@ Or just describe what you need, I have full context of this project.
 - **A test server on `listen(0)` skips Chromium's unsafe ports** (2026-11-30): this PC's Windows hands out ephemeral ports
   from 1024 (`netsh int ipv4 show dynamicport tcp`), so preflight went red on 1720 (`net::ERR_UNSAFE_PORT`); both
   `listen(0)` scripts ask again while the port is on the list. A new one copies that loop, or takes a fixed port.
+- **A test switches city with `toCity()`** (`tests/to-city.mjs`, 2026-12-31), never by returning `switchCity()`'s promise from
+  `page.evaluate`: the browser now and then loses that reply, and Playwright calls it "Execution context was destroyed, most
+  likely because of a navigation". Before believing that sentence, read `DEBUG=pw:protocol` (`docs/lessons/quality-gates.md`).
 - **A test needing a package CI lacks imports it INSIDE the test, behind a skip that names it, and the package goes pinned
   into ci.yml's pip line** (fonttools + brotli for `test_fonts_licence.py`, 2026-11-28).
 - **A test reads gitignored data (`data/planes/`, `data/adsb/`, `data/caa/` ...) only behind a skip that names it, never at
@@ -852,6 +878,12 @@ Or just describe what you need, I have full context of this project.
   `~/tools/python-3.13.15/python.exe -I` (untrusted input); `adsb_fetch.py --workers 3` while the PC is
   in use. Stopping it is always safe (an extract is written whole or not at all). Readers of our OWN extracts
   (`adsb_movements.py`, `adsb_overflights.py`) run under the system Python: they need tzdata, numpy and pyproj.
+- **The big data folders are backed up, encrypted, to Amazon S3** (Bill, 2026-12-31): `data/adsb`, `data/fema` and
+  `data/census`, by `%USERPROFILE%\s3-backup\` (its README says how), on Sundays at 21:30 once its first restore test has
+  passed. After a big data download, or when Bill says "back up", run it by hand in the background: `powershell -NoProfile
+  -ExecutionPolicy Bypass -File "$env:USERPROFILE\s3-backup\backup.ps1"`; never two at once, so look for the last run's
+  "backup OK" in `backup.log` first. A new data folder is not in it until it is added to `sources` in `config.json`.
+  Never open its `*.secret` files, and never write the bucket's name in this public repo.
 - **The plane counter's field level follows the day's METAR QNH** (`adsb_movements.FieldLevel`, 2026-10-24): cache
   every month you count with `python scripts/fetch_metar.py <first> <last>` FIRST; an uncached month silently falls
   back to the aircraft alone and reads stormy mornings low. **IEM's end date is EXCLUSIVE**: `request_end()` asks through
@@ -876,7 +908,8 @@ Or just describe what you need, I have full context of this project.
   plus standalone `talks-deploy` and `deeplinks-deploy` (refuses placeholders), and `planes-pages-deploy` (after
   `planes-deploy`, before `meta-deploy`; refuses unless `build_planes_pages.py --check --strict` passes), and
   `planes-layer-deploy` (the full map's planes pictures: after `planes-deploy`, BEFORE the `web-deploy` that ships a
-  map reading them; refuses unless `build_planes_layer.py --check --strict` passes).
+  map reading them; refuses unless `build_planes_layer.py --check --strict` passes), and `streets-deploy` (the full
+  map's street pictures, ~13,000 files; BEFORE the `web-deploy` too; refuses unless `build_streets.py --check --strict` passes).
 - **`web-deploy-all` order is load-bearing**: fonts, then data, then web, then home, then pwa. Data before the
   page; web before home; fonts before `sw.js`.
 - Pages go to `<name>/index.html` keys (the CloudFront function rewrites extensionless paths).

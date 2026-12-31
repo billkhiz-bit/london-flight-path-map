@@ -233,7 +233,9 @@
 // front page on the web, which is harmless to hold.
 // v1.0.38 (2026-11-23): /v1/ on this origin is no longer intercepted (audit M-2): the bump also deletes the old shell
 // cache, which may hold a confirm or unsubscribe page stored with its token.
-const VERSION = 'v1.0.38';
+// v1.0.39 (2026-12-31): the map draws streets (js/streets.mjs), from pictures under /streets/ that this worker leaves to
+// the browser: index.html changed, and a kept shell would ask for none.
+const VERSION = 'v1.0.39';
 const SHELL_CACHE = `sky-score-shell-${VERSION}`;
 const MAP_SHELL = '/map/';
 const RUNTIME_CACHE = `sky-score-runtime-${VERSION}`;
@@ -432,6 +434,11 @@ self.addEventListener('fetch', (event) => {
   // the borough-extra.json shape again, on an image. Left to the browser,
   // the HTTP cache honours the header and CloudFront serves the rest.
   if (url.origin === self.location.origin && url.pathname === '/badge') return;
+
+  // Same-origin /streets/: do not intercept (2026-12-31). The map's street pictures, ~13,000 of them, in a folder named
+  // for their edition and cached for a year by the browser itself: cacheFirst below would keep every square ever looked
+  // at in Cache Storage, which nothing empties until the next version of this file.
+  if (url.origin === self.location.origin && url.pathname.startsWith('/streets/')) return;
 
   // Same-origin static assets: cache-first.
   if (url.origin === self.location.origin) {

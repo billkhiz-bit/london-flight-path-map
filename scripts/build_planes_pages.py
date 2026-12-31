@@ -407,6 +407,41 @@ def day_html(label: str, share: int, day: Day) -> str:
             + band_bar(bands) + f'<dl class="counts">{key}</dl></li>')
 
 
+def lead_html(tables: list[dict]) -> str:
+    """THE ANSWER FIRST (Bill's yes, 2026-12-31, claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh): the busiest airport's kinds of
+    day straight under the heading, the busiest one large. Until then a phone's first figure sat 726 px down, past the
+    postcode box and the news line. The sections below split each figure by postcode and sector. A second airport is named
+    with its own figure and a link to its section, and never added to the first: each airport's days are its own."""
+    def way(label: str) -> str:
+        return label.lower().removeprefix('flying ')
+
+    def reach(day: tuple) -> int:
+        return -1 if day[2].busiest is None else day[2].busiest
+
+    first = max(tables[0]['days'], key=reach)
+    rest = ''.join(f'<li><b>{e(day_headline(day))}</b> {e(label.lower())}, {share}% of days</li>'
+                   for label, share, day in tables[0]['days'] if label != first[0])
+    more = '; '.join(f'<a href="#{e(t["code"].lower())}">{e(t["name"])}</a>, {e(day_headline(top[2])).lower()} a day '
+                     f'when it flies {e(way(top[0]))}'
+                     for t in tables[1:] for top in [max(t['days'], key=reach)])
+    return (f'<div class="lead">\n<p class="lead-fig"><b>{e(day_headline(first[2]))}</b> planes a day from '
+            f'{e(tables[0]["name"])} when it flies {e(way(first[0]))}, {first[1]}% of days</p>\n<ul>{rest}</ul>\n'
+            + (f'<p class="lead-more">Also over here: {more}.</p>\n' if more else '') + '</div>\n')
+
+
+# District pages only (PAGE's extra_style), like .respond: a rule in STYLE would re-date the index and the pack too. The
+# sections' own figures step down, so the lead stays the largest on the page.
+LEAD_STYLE = """
+  .lead { margin:14px 0 22px; max-width:640px; }
+  .lead-fig { margin:0; font-size:16px; line-height:1.45; }
+  .lead-fig b { display:block; font-family:var(--font-display); font-size:clamp(40px, 6vw, 60px); font-weight:700; line-height:1.05; letter-spacing:-0.03em; margin-bottom:4px; }
+  .lead ul { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 20px; list-style:none; margin:14px 0 0; padding:12px 0 0; border-top:1px solid var(--line); }
+  .lead li { font-size:14px; line-height:1.4; color:var(--mid); }
+  .lead li b { display:block; font-family:var(--font-display); font-size:22px; font-weight:600; line-height:1.2; letter-spacing:-0.01em; color:var(--dark); }
+  .lead-more { margin:12px 0 0; font-size:15px; }
+  ul.overall .big { font-size:26px; }"""
+
+
 def day_lines(day: Day) -> list[str]:
     """A whole district on one kind of day as table lines (the consultation pack, 2026-11-01), one line each, so a phone's
     narrow column never breaks a band: ['up to 317 a day', '137 at 100+', ...]."""
@@ -680,7 +715,8 @@ def render(m: dict, packs: list[tuple[str, str]] = (), until: str = '') -> str:
     # Only on the pages that carry it, like .respond: a rule in STYLE would change, and re-date, every page.
     warn = ''.join(f'<p class="warn"><strong>{e(line)}</strong></p>\n' for line in m.get('uncounted', ()))
     return PAGE.format(
-        extra_style=('\n  .respond { font-weight:600; }' if respond else '')
+        lead=lead_html(m['tables']),
+        extra_style=LEAD_STYLE + ('\n  .respond { font-weight:600; }' if respond else '')
         + ('\n  .warn { max-width:66ch; margin:0 0 20px; padding:10px 14px; background:var(--paper);'
            ' border-left:4px solid var(--orange); }' if warn else ''),
         respond=respond, warn=warn,
@@ -878,8 +914,8 @@ PAGE = HEAD + """<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Underfl
 {crumbs_ld}
 <main data-district="{district}">
 <h1>Planes overhead in {district}</h1>
-<p class="sub">{where}, {city_label}. {measured}, {period}.</p>
-{warn}{respond}
+{warn}{lead}<p class="sub">{where}, {city_label}. {measured}, {period}.</p>
+{respond}
 <form class="check" action="/" method="get">
 <label for="postcode">See the figures for one postcode in {district}</label>
 <div class="row"><input id="postcode" name="postcode" type="text" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" maxlength="8" required placeholder="{example}" /><button type="submit">Check</button></div>

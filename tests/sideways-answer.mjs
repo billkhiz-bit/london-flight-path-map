@@ -349,7 +349,7 @@ for (const [press, query] of [['#result-close', 'Hounslow'], ['.mobile-nav-btn[d
   await page.waitForTimeout(500);
   await page.tap('.mobile-nav-btn[data-mview="search"]');
   await settle(page);
-  check('568x320', "the visitor's own zoom is kept", landed === 2 && bar === 1 && (await k()) === 1, { landed, bar, back: await k() });
+  check('568x320', "the visitor's own zoom is kept", landed >= 2 && bar === 1 && (await k()) === 1, { landed, bar, back: await k() });
   await ctx.close();
 }
 

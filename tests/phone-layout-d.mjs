@@ -30,6 +30,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, dirname, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toCity } from './to-city.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // RED-PROOF: SKY_INDEX serves another copy of the map (e.g. master's, from `git show master:index.html`).
@@ -526,7 +527,9 @@ const textSpacing = '* { line-height: 1.5 !important; letter-spacing: 0.12em !im
     });
     await search(page, 'SW11 1AA');
     const zooms = await page.evaluate(() => [...new Set(window.__zooms)]);
-    check(at, 'the map moves to the answer in jumps, never a flight', zooms.length >= 2 && zooms.length <= 4 && /scale\(2\)$/.test(zooms.at(-1)), zooms);
+    // 2 times where /streets/ has not been built (a fresh clone), closer where it has.
+    const last = Number(zooms.at(-1).match(/scale\((.+)\)$/)?.[1]);
+    check(at, 'the map moves to the answer in jumps, never a flight', zooms.length >= 2 && zooms.length <= 4 && last >= 2, zooms);
     check(at, 'no page errors', page.errors.length === 0, page.errors);
   } catch (e) {
     check(at, 'every step could be taken', false, e.message.split('\n')[0]);
@@ -544,7 +547,7 @@ for (const [w, h] of [[320, 568], [390, 844]]) {
     const ids = await page.evaluate(() => Object.keys(CITY_DATA));
     const seen = [];
     for (const id of ids) {
-      await page.evaluate((c) => switchCity(c), id);
+      await toCity(page, id);
       await page.waitForFunction((c) => document.getElementById('city-pick-name')?.textContent === CITY_DATA[c].label, id);
       await page.waitForTimeout(250);
       seen.push(await page.evaluate(() => {

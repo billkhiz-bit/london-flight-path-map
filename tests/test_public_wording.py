@@ -320,7 +320,9 @@ def everything():
 
 
 def allowed_for(path, allowed):
-    return [phrase for where, phrase, _why in allowed if where in ('*', path)]
+    """A phrase is allowed everywhere ('*'), on one page, or in one folder of built pages (a name ending in '/')."""
+    return [phrase for where, phrase, _why in allowed
+            if where in ('*', path) or (where.endswith('/') and path.startswith(where))]
 
 
 def matches(pattern, path, flags=0, allowed=()):
@@ -423,6 +425,13 @@ FREQUENCY = [
     (r'\b\d+(?:\.\d+)?\s+(?:planes|flights|aircraft|movements|overflights|arrivals|departures)'
      r'\s+(?:a|per|an|each)\s+(?:day|hour|week|month|year)\b'),
     r'\b(?:planes?|flights?|aircraft|jets?)\b[^.<]{0,30}?\bevery\s+\d+\s*(?:seconds?|secs?|minutes?|mins?|hours?)\b',
+]
+# The district pages' answer (Bill's yes, 2026-12-31): the second writer above now leads with its figure in words, the one
+# sentence lead_html() writes, whole: "Up to", the airport, the way it flies and that day's share. Any other "N planes a
+# day", there or on another page, stays a defect.
+FREQUENCY_ALLOWED = [
+    ('planes-overhead/', r'\bUp to \d+ planes a day from [A-Z][A-Za-z ]+ when it flies (?:west|east|both ways), \d+% of days\b',
+     'build_planes_pages.py writes it from data/planes/ and its --check holds every page byte for byte'),
 ]
 
 EVERY_COUNCIL = r"\b(?:every|all)\s+(?:of\s+)?(?:the\s+)?UK(?:['\u2019]s)?\s+council(?:s\b|\s+areas?\b|\b(?!\s+areas?\b))(?!\s+we\s+cover)"
@@ -620,7 +629,7 @@ class WordingTests(unittest.TestCase):
     def test_no_page_says_how_often_planes_pass(self):
         found = {}
         for pattern in FREQUENCY:
-            for path, snippets in hits(pattern, everything(), re.I).items():
+            for path, snippets in hits(pattern, everything(), re.I, allowed=FREQUENCY_ALLOWED).items():
                 found.setdefault(path, []).extend(snippets)
         self.assertEqual(found, {}, 'how often planes pass, which only coverage_verdict() airports may say:\n'
                          + fmt(found))
@@ -737,6 +746,29 @@ class RulesCatchTheirDefectsTests(unittest.TestCase):
         (StoreListingTests, 'test_the_description_says_the_sites_coverage_sentence', STORE_DESCRIPTION,
          'Covers 33 London boroughs and New York.'),
     ]
+
+    def test_only_the_built_lead_may_say_planes_a_day(self):
+        # The planes pages are gitignored, so CI has none: these sources are read as if they stood at each path.
+        lead = '<p class="lead-fig"><b>Up to 320</b> planes a day from Heathrow when it flies west, 61% of days</p>'
+        page = 'planes-overhead/zz1/index.html'
+        for path, source, refused in [
+            (page, lead, False),
+            (page, '<p>About 120 planes a day pass over.</p>', True),
+            (page, '<p>320 planes a day from Heathrow when it flies west, 61% of days</p>', True),  # no "Up to"
+            (page, '<p>Up to 320 planes a day from Heathrow.</p>', True),  # no kind of day
+            ('about/index.html', lead, True),
+            ('planes-overhead.html', lead, True),
+        ]:
+            with self.subTest(path=path, source=source):
+                held = _SHOWN.get(path)
+                _SHOWN[path] = shown_from_source(path, source)
+                try:
+                    found = [h for p in FREQUENCY for h in matches(p, path, re.I, FREQUENCY_ALLOWED)]
+                finally:
+                    _SHOWN.pop(path)
+                    if held is not None:
+                        _SHOWN[path] = held
+                self.assertEqual(bool(found), refused)
 
     def test_each_rule_fails_on_its_defect(self):
         for cls, name, path, source in self.DEFECTS:
