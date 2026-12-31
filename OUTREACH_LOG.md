@@ -32,7 +32,7 @@ Landmark director / Bold Legal route did.
 
 One deal puts Sky Score into thousands of conveyancing searches. Long sales cycles (3-9 months). Approach: LinkedIn → cold email; reference Riskview / Plansearch noise gap.
 
-**Target priority (by fit, 2026-05-21):** 1) Landmark, 2) Groundsure, 3) Dye & Durham/FCI/SearchFlow, 4) TM Group — all "license Sky Score as a wholesale layer they resell into searches". Climate X = complementary partner, not a sale. Halal home-finance (Tier 2) = uniquely-aligned but a *consume-not-resell* sale (smaller). Sprift/Hometrack = competitor-leaning, deprioritise. See [[project_b2b_outreach_state]].
+**Target priority (by fit, 2026-05-21):** 1) Landmark, 2) Groundsure, 3) Dye & Durham/FCI/SearchFlow, 4) TM Group — all "license Sky Score as a wholesale layer they resell into searches". Climate X = complementary partner, not a sale. Halal home-finance (Tier 2) = uniquely-aligned but a *consume-not-resell* sale (smaller). Sprift/Hometrack = competitor-leaning, deprioritise. See [[project_b2b_outreach_state]]. **Order since 2026-12-29:** Moverly, Groundsure, Landmark, then InfoTrack and TM Group, with why in OUTREACH_TARGETS "The home-buying reform and noise".
 
 | Date | Contact | Company | Role | Channel | Status | Notes / Next action |
 |---|---|---|---|---|---|---|
@@ -41,6 +41,7 @@ One deal puts Sky Score into thousands of conveyancing searches. Long sales cycl
 | 2026-05-21 | TBC (BD / Insight & Data team) | Dye & Durham / FCI / SearchFlow | Data Partnerships | `FCI-Admin@dyedurham.com` (alias) · `dyedurham.co.uk/contact` · LinkedIn | 🟡 To draft | Biggest distribution (SearchFlow = #1 conveyancing search, 1M+/yr). FCI = their env-reports arm. |
 | 2026-05-21 | TBC (Data Partnerships) | TM Group | Data Partnerships | Form (`helpdesk@` weak) · LinkedIn | 🟡 Draft ready | Draft below. Conveyancing search leader. |
 | 2026-05-21 | The CEO and COO (names in Bill's tracker, not here) | Climate X | Founder / Product | `enquiries@climate-x.com` · LinkedIn founder-direct | 🟡 Draft ready | Draft below. **Partner, not sale** — complementary (flood/climate vs noise). |
+| 2026-11-18 | Customer success team | Sprift | Noise and air data for its property reports | Email | 🟠 **SENT 2026-11-18**; automatic receipt the same minute, no person has replied (checked 2026-12-29) | A follow-up drafted 23 Nov is unsent and still says Sky Score: change the name and the link before it goes. Never send Sprift a first email again |
 
 ---
 

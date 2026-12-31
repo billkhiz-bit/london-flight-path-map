@@ -215,6 +215,41 @@ TM Group; todaysconveyancer.co.uk (InfoTrack's acquisition of STL); legalfutures
 (Search Acumen; the PCCB); gov.uk (IPO fees from April 2026); getindemnity.co.uk and
 simplybusiness.co.uk (PI premium ranges).
 
+## The home-buying reform and noise (added 2026-12-29)
+
+The government wants a pack of facts ready before a home is listed. Read for noise and flight paths at source on
+2026-12-29. **The reform does not ask for noise; the industry's own seller form does.** So the pitch is evidence beside the
+seller's yes or no, never "the reform requires it".
+
+| Document | Noise or flight paths in it |
+|---|---|
+| GOV.UK roadmap, 19 June 2026 | None: no mention of noise, aircraft, airports, flight paths or air quality. Its provisional pack list (Annex B) has environmental search results and a property questionnaire |
+| Smart data call for evidence, 8 July to 1 October 2026 (closed) | None |
+| CFIT's industry roadmap, May 2026 | None |
+| BASPI version 5, March 2024 (the trade bodies' seller form) | **Question 11.3, in the part shown to buyers**, asks about recurring excessive noise; 2.1 gives noise as an example of a dispute |
+| Property Data Trust Framework (the shared data format) | **A field, `excessiveNoise`**: yes or no, details, attachments |
+
+**Who to approach, in order.**
+1. **Moverly**: sells sellers' packs to estate agents, says it is built on that data format and already takes in Groundsure's
+   data. Not known: whether its pack asks 11.3 (its page names the Law Society's forms). Its contact page is a form.
+2. **Groundsure**, then 3. **Landmark**: route B above, unchanged. Groundsure's reports also reach InfoTrack, TM Group and Moverly.
+4. **InfoTrack and TM Group**: after a report maker, not before.
+5. **Sprift**: already written to (`OUTREACH_LOG.md`), so a follow-up, never a first email.
+
+**In the way:** coverage (34.6% of 2025 sales, item 4 above), and no date in law. An England-wide noise-only answer from
+DEFRA's maps looks possible and has NOT been sized.
+
+**Next official openings:** the smart data consultation and a voluntary accreditation scheme, both 2027. CFIT's Open Property
+coalition is joined by an email form with no fee shown, but conventional banks are in it: Bill's call. The Open Property Data
+Association is GBP 3,000 a year for the smallest firms: not worth it yet. The listing guidance, the voluntary pack list and
+the agents' code promised for 2026 were not found on GOV.UK on 2026-12-29 (its search is loose, so look again).
+
+**Not checked:** a full Groundsure or Landmark report. The sales pages read for Groundsure cover HS2 and rail, not
+aircraft; landmark.co.uk refuses automated reading. Read a sample before saying what either lacks.
+
+Sources, read 2026-12-29: GOV.UK `home-buying-and-selling-reform-roadmap` and `smart-data-multi-sector-call-for-evidence`;
+conveyancingassociation.org.uk (the BASPI v5 PDF); github.com/Property-Data-Trust-Framework/schemas.
+
 ## Data buyers, channels and comparables (Bill's plan, 2026-10-12)
 
 Bill's own channel plan, filed here. Claims marked *(Bill's notes)* are not checked in
@@ -239,7 +274,8 @@ Islamic lenders, the search and environmental-data firms and the research teams;
 plan adds:
 - environmental and search data: **Future Climate Info** (beside Groundsure, Landmark,
   TM Group in "Search platforms" above);
-- agent and developer platforms: **Sprift, Searchland, LandTech, Nimbus Maps**;
+- agent and developer platforms: **Moverly** (first, see "The home-buying reform and noise" above), **Sprift, Searchland,
+  LandTech, Nimbus Maps**;
 - build-to-rent operators (site selection): **Grainger, Get Living, Greystar, Quintain**;
 - Islamic home finance, the one segment nobody is selling to: **Gatehouse, StrideUp,
   Al Rayan, Offa, Primary Finance**, with the same climate-reporting duties as any UK
@@ -367,6 +403,8 @@ Each is measured and in the repo. Re-check the source before quoting if the date
   an average), and N65 is not published.
 - **Any accuracy figure as national.** The 1.879 error describes postcodes near
   airports, the only places DEFRA published a comparison.
+- **That the home-buying reform requires or covers noise.** The roadmap never mentions it (read
+  2026-12-29); the trade bodies' seller form does ask, at BASPI version 5, question 11.3.
 - **"AI-powered."** The product is data-first; the consumer site uses no AI.
 - **That anyone uses the API.** As of 2026-09-28 no outside developer had.
 - **"11 cities", "14 cities" or "102 boroughs" as the coverage.** Use the one
