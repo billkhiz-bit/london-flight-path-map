@@ -23,6 +23,7 @@ import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { pressCity } from './to-city.mjs';
 
 const ROOT = process.cwd();
 const PORT = 8926;
@@ -106,7 +107,7 @@ const chips = await page.evaluate(() =>
 const failures = [];
 const rows = [];
 for (const city of chips) {
-  await page.locator(`.city-btn[data-city="${city}"]`).click({ force: true });
+  await pressCity(page, city);
   await page.evaluate(() => {
     if (rankingView !== 'borough') toggleRankingView();
   });
@@ -202,7 +203,7 @@ await page.evaluate(() => {
 await page.waitForTimeout(600);
 const ledRows = [];
 for (const city of chips) {
-  await page.locator(`.city-btn[data-city="${city}"]`).click({ force: true });
+  await pressCity(page, city);
   await page.evaluate(() => {
     if (rankingView !== 'neighbourhood') toggleRankingView();
   });

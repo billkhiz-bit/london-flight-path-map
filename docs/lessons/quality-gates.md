@@ -413,3 +413,36 @@ reason other than the one it gave.
 - **What stopped the preflight of 26 December** (23:27, 40 minutes in): six Blender renders another session had started two
   minutes before (17.6 GB) beside a game (5.8 GB). There was room when it began. Free memory at the start is not a promise for
   an hour: ask for renders and games to wait until the run has said its verdict.
+
+**The map cleared (2026-12-31, Bill's pick B, claude.ai/artifact/ERs1Ae64k1yrY5NBtcqfF2).** Once the map had streets, what stood
+over it mattered: a row of countries, ten city buttons, a small England and three lines of links covered 29% of a computer's map.
+One bar, one menu and one line of links cover 14%. What the building of it taught:
+- **A bigger city puts names under buttons.** Fitted to a phone's width, London grew by a third and Merseyside by four fifths,
+  and `tests/map-fit.mjs` went red: Staten Island, Morgan Hill, Coventry and Wirral lay under a button at 320 wide, Gilroy at
+  414 and 430. `phoneFit()` now tries the largest size first, then the same size moved, then a step smaller. Look for what a
+  size change covers, not only for what it cuts off.
+- **The same test called a waypoint a runway.** It asks that each flight path's runway end is on the screen, and one Bay Area
+  arrival is a piece of an FAA route that ends 20 km out at sea. The rule is excused for the Bay Area alone, and only for an
+  arrival that ends over 10 km from every airport; every other city's airports must still be in sight.
+- **`d3` at the top level of the script** (a list built with `d3.cross`) stopped the whole page's script where the library had
+  not loaded. The browser tests all load it. `tests/native-sim-render.mjs`, which opens the page as a file, was the one that saw.
+- **The copy passed and the repo did not.** The new test ran first in a copy with no street pictures. In the repo its own press
+  on the map opened "Not covered yet", which lay over the open More list, as it would for a visitor. The test now puts a card
+  there on purpose.
+- **A weak break is not a proof.** Showing the flight dots early went unseen, because the next line hid them again. The fault
+  itself, dots never hidden, failed at once: 46 of them in the corner. Break the thing the check is about.
+- **A code review found six faults with every test green**, because each test looked at the map once, at rest. A postcode searched
+  while its city's outlines were on their way ended 2.4 km from the strip: the outlines change the fit, and only the window's
+  redraw kept the middle in place. An open legend's button is at the top of its panel, so the map jumped 190 px round it and
+  stayed. Turned from a tablet to a computer, the focus fell out of a chip that is no longer drawn. More stayed open, unseen,
+  and took the next Escape. The bigger fit also ran at widths, and in `?tabbed=0`, where other things cover the map. A thing
+  that measures the page is tried while the page is changing: loading, opened, turned, and put back.
+- **Writing the check for the first of them found a seventh**, older than this work: a redraw in that same wait stopped the
+  search's flight and returned before starting it again, so the map stopped at 1.18 times.
+- **A press gives no focus in Safari.** A test that opened More and turned the tablet passed with the fix taken out, because in
+  Chromium the focus leaving More closed it. It now lets go of the focus first.
+- **The page is read by the backend's tests too.** The footer's links went onto one line, and `test_methodology_version.py` found
+  the version only at a line's end; the root suite passed. After a change to `index.html`, run `backend/tests` as well as `tests`.
+  It reads the link itself now, however the markup is laid out.
+- **Seen on the way, and live until this ships:** "Score where I am" stood on "Flood risk" and "Air quality" on every tablet,
+  because `tests/native-locate-me.mjs` measured phones and a computer only.

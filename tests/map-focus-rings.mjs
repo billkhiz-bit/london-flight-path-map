@@ -71,13 +71,30 @@ console.log('Desktop, 1366');
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   await page.goto(`${BASE}?city=london&borough=Hounslow`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#sidebar-content .fav-btn', { timeout: 30000 }).catch(() => {});
-  for (const [name, sel] of [['a city button', '.city-btn'], ['a footer link', '.site-footer a'], ["the borough card's SAVE", '#sidebar-content .fav-btn']]) {
+  for (const [name, sel] of [['the city picker', '#city-pick'], ['a footer link', '.site-footer a'], ["the footer's More", '.foot-more > summary'], ["the borough card's SAVE", '#sidebar-content .fav-btn']]) {
     const r = await ring(page, sel);
     check(`${name} takes the site's focus ring`, isSiteRing(r), JSON.stringify(r));
+  }
+  for (const [name, open, sel] of [["a city in the picker's menu", '#city-pick', '.city-menu-item'], ['a link under More', '.foot-more > summary', '.foot-links a']]) {
+    await page.click(open);
+    const r = await ring(page, sel);
+    check(`${name} takes the site's focus ring`, isSiteRing(r), JSON.stringify(r));
+    await page.keyboard.press('Escape');
   }
   const named = await page.getByRole('navigation', { name: 'Underflight links' }).count();
   const footers = await page.evaluate(() => document.querySelectorAll('footer[aria-label]').length);
   check('the footer links are a navigation landmark named "Underflight links"', named >= 1 && footers === 0, `navigation ${named}, named footers ${footers}`);
+  await page.close();
+}
+
+console.log('Tablet, 820');
+{
+  const page = await browser.newPage({ viewport: { width: 820, height: 1180 } });
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.city-btn', { timeout: 30000 }).catch(() => {});
+  await page.waitForTimeout(1000);
+  const r = await ring(page, '.city-btn');
+  check("a city button takes the site's focus ring", isSiteRing(r), JSON.stringify(r));
   await page.close();
 }
 

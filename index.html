@@ -255,8 +255,8 @@
         fill: transparent;
         stroke-opacity: 0.45;
       }
-      /* The words that stood on plain ground: the title, the small map's caption and the links get their own. */
-      .has-streets :is(.map-title, .country-selector, .locator, .site-footer)::before {
+      /* The words that stood on plain ground, on a tablet: the title and the countries get their own. */
+      .has-streets :is(.map-title, .country-selector)::before {
         content: '';
         position: absolute;
         inset: -4px -8px;
@@ -557,49 +557,96 @@
         }
       }
 
-      /* Subtle B2B footer, small, unobtrusive, sits below the legend.
-     Stays visible on mobile (compressed) so the dev-link remains
-     reachable; previously hidden < 768 px which broke B2B discovery. */
+      /* The links on a computer: one line at the map's foot, the rest under More (Bill's pick B, 2026-12-31: they ran to
+         three lines across the map). "Contains OS data" is on the line, never under More: the streets are drawn with it.
+         A phone and a tablet have .sheet-footer instead. */
       .site-footer {
         position: absolute;
-        /* Was 8px. The links are now 24px tall for WCAG 2.5.8 and this box is
-           bottom-anchored, so half the extra height lands below the text and
-           lifts it ~6px. Taking 6px off the inset puts the text back exactly
-           where the design had it; only the band's invisible top edge moves.
-           The 901-1366px override further down needs the same 6px. */
-        bottom: 2px;
-        left: 32px;
-        right: 32px;
+        left: 16px;
+        bottom: 12px;
+        /* Clear of the layer buttons at the right; a narrow window wraps the credit, and updateFooterInset() lifts the legend. */
+        max-width: calc(100% - 208px);
         z-index: 10;
         display: flex;
         flex-wrap: wrap;
-        /* Centre rather than the default stretch: the links below are 24px tall
-           for WCAG 2.5.8 while the separators are text-height, and stretched
-           items render their text at the top of the box, so without this the
-           dots sit above the words they divide. */
         align-items: center;
-        /* Row gap is 0 BECAUSE the links are now 24px tall. Targets must not
-           overlap, so the row pitch has to be at least the target height; with
-           the old 8px row gap the footer would have grown 20px instead of 12px
-           for no benefit, since 24px boxes already sit clear of each other.
-           Column gap is unchanged. */
-        gap: 0 14px;
+        /* No row gap: the links are 24px targets, and a wrapped row already sits clear of the one above. */
+        gap: 0 10px;
+        padding: 3px 12px;
+        background: rgba(250, 250, 249, 0.92);
         font-family: var(--font-mono);
-        font-size: 8px;
-        letter-spacing: 1px;
-        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 0.4px;
         color: var(--mid);
-        pointer-events: none;
+      }
+      .site-footer :is(a, summary) {
+        text-transform: uppercase;
+      }
+      .foot-more > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 24px;
+        cursor: pointer;
+        list-style: none;
+      }
+      .foot-more > summary::-webkit-details-marker {
+        display: none;
+      }
+      .foot-more > summary::after {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(-45deg);
+      }
+      .foot-more[open] > summary::after {
+        transform: translateY(1px) rotate(-135deg);
+      }
+      .foot-more > summary:hover {
+        color: var(--dark);
+      }
+      /* Said plainly, as for .sheet-more: a closed one keeps its boxes in Chrome, and a hit-test reads them as covered. */
+      /* Open, it lies over a card on the map (11), as the city menu does. */
+      .site-footer:has(.foot-more[open]) {
+        z-index: 12;
+      }
+      .foot-more:not([open]) > .foot-links {
+        display: none;
+      }
+      .foot-links {
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 6px);
+        width: max-content;
+        max-width: 460px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0 20px;
+        padding: 10px 16px;
+        background: var(--white);
+        border: 1px solid var(--dark);
+        box-shadow: 0 12px 24px rgba(20, 20, 20, 0.16);
+      }
+      .site-footer .foot-links > a {
+        min-height: 30px;
+      }
+      .foot-os {
+        margin-left: 6px;
+      }
+      .foot-links > .foot-sources {
+        grid-column: 1 / -1;
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid var(--light);
       }
       .site-footer a {
         color: var(--mid);
         text-decoration: none;
         pointer-events: auto;
         /* WCAG 2.5.8 (AA) wants 24x24 CSS px of pointer target; these rendered
-           12-14px tall. The target is grown with height rather than by
-           enlarging the 8px type, so the footer reads exactly as designed.
-           The container's `bottom` is reduced by the same 5px the text would
-           otherwise rise, so nothing moves on screen.
+           12-14px tall, so the target is grown with height.
 
            The hover underline had to leave `border-bottom`: a border draws at
            the edge of the padding box, which is now 6px below the text it is
@@ -3443,35 +3490,6 @@
       .city-selector::-webkit-scrollbar {
         display: none;
       }
-      /* DESKTOP WRAPS INSTEAD OF SCROLLING (2026-08-31, audit D4).
-         A horizontal scroll strip works on a phone because you can swipe it.
-         With a mouse there was no way to move it at all: measured
-         `offsetHeight - clientHeight = 0` at every width, so no scrollbar
-         exists, a plain vertical wheel leaves scrollLeft at 0, and there is no
-         drag handler. Only a trackpad's horizontal gesture or focus() moved it.
-         The chip content is 1109px, so at 901px 652px of it - SIX of the ten
-         cities - was unreachable, and one city was still off-strip at 1366x768,
-         the most common laptop resolution in use.
-         Wrapping is the fix rather than arrow buttons because the goal is that
-         every city is VISIBLE, not merely reachable: a control a mouse user
-         cannot see is not discoverable however well it scrolls. Desktop has the
-         vertical room, the strip sits over the map's top-left corner, and
-         `right: 76px` already keeps it clear of the zoom column.
-         Below 901px the scroll strip stays exactly as it is - it was added on
-         2026-08-11 because the wrapped row was 453px wide against a 375px
-         viewport and the map container clipped it, leaving three of eight
-         cities untappable. This does not reopen that. */
-      @media (min-width: 901px) and (min-height: 501px) {
-        .city-selector {
-          flex-wrap: wrap;
-          overflow-x: visible;
-          overflow-y: visible;
-          row-gap: 4px;
-          /* The fade is a scroll affordance and there is nothing to scroll
-             here, so it would be claiming more content off to the right. */
-          mask-image: none;
-        }
-      }
       /* Without this the chips shrink to fit instead of scrolling, and the
          labels truncate rather than the row moving. */
       .city-btn {
@@ -3503,26 +3521,9 @@
         );
       }
 
-      /* Locator inset. Aligned to the city chips above it and kept clear of the
-         legend below. Persistent rather than a separate overview screen: the
-         main map stays the scoring map, and the sidebar never empties. */
+      /* The small map of where the cities are, in the computer's city menu since 2026-12-31 (it stood on the map). */
       .locator {
-        position: absolute;
-        /* MEASURED FROM THE CHIP STRIP, NOT A CONSTANT (2026-08-31, audit D4).
-           138px was right while the strip was always one 24px row. Wrapping it
-           at >=901px so every city is visible makes the strip 52-128px tall
-           depending on width, and a fixed top put the wrapped rows straight
-           over the locator's ten focusable markers - which responsive.mjs
-           caught as six covered controls at 901px.
-           updateLocatorOffset() writes --locator-top from the strip's own
-           height, so this is correct at every width instead of at one. Same
-           reasoning as --footer-inset, which this file already measures for
-           the same class of collision. The fallback keeps the original value
-           if the script never runs. */
-        top: var(--locator-top, 138px);
-        left: 32px;
         width: 112px;
-        z-index: 5;
       }
       .locator svg {
         display: block;
@@ -3565,7 +3566,7 @@
       .locator-region {
         color: var(--dark);
       }
-      /* No room beside the map on phones, and the chips already do the job. */
+      /* No room for it in a phone's menu. */
       @media (max-width: 900px), (max-height: 500px) {
         .locator {
           display: none;
@@ -3600,7 +3601,7 @@
       /* THE SITE'S RING, NOT THE BROWSER'S (audit M-13, 2026-11-23): these had no ring of their own, and Chromium's phone
          ring is amber #E59700, 1.87:1 on the map's grey, under WCAG 1.4.11's 3:1. tests/map-focus-rings.mjs. */
       .city-btn:focus-visible,
-      .site-footer a:focus-visible,
+      .site-footer :is(a, summary):focus-visible,
       .sheet-footer a:focus-visible,
       .sheet-footer summary:focus-visible,
       .sheet-footer .more-close:focus-visible,
@@ -4530,10 +4531,6 @@
            ~32px tap; now 11px / 8-14 / 40px min. The vertical stack
            stays at bottom-right but with more breathing room. */
         .layer-toggles {
-          /* Carries --footer-inset like the base rule; a plain `bottom: 28px`
-             here silently reinstated the collision this band is worst for. */
-          bottom: calc(28px + var(--footer-inset, 0px));
-          right: 28px;
           gap: 5px;
         }
         .layer-toggle {
@@ -4545,8 +4542,6 @@
 
         /* Map controls: between the desktop 32px and mobile 44px size. */
         .map-controls {
-          top: 16px;
-          right: 16px;
           gap: 6px;
         }
         .map-controls button {
@@ -4562,55 +4557,11 @@
           padding: 10px 14px;
         }
 
-        /* Footer kept at bottom with more inset and slightly larger type
-           (9px instead of 8px).
-
-           The clause "to clear the layer-toggle band" was here until
-           2026-08-23 and was not true: measured at 901x800 the footer stood
-           72px tall from `bottom: 6px` while the toggles sat at `bottom: 28px`,
-           so it ran straight through them - "AREAS PRIVACY" drawn across the
-           LABELS toggle, which elementFromPoint confirmed was unclickable. The
-           toggles and the legend now carry --footer-inset instead, which is
-           measured from this footer's actual height. */
-        .site-footer {
-          /* Was 12px; 6px less for the same reason as the base rule, so the
-             24px WCAG targets do not lift the text off its design position. */
-          bottom: 6px;
-          left: 28px;
-          right: 28px;
-          font-size: 9px;
-          letter-spacing: 0.6px;
-        }
-
-        /* Country tier sits where the city row used to, and the chips drop
-           below it. Both shift together: leaving .city-selector at 64px would
-           stack the two rows on top of each other. */
-        .country-selector {
-          top: 58px;
-          left: 28px;
-        }
-        /* City selector: was 9px font / 4-12 padding. Bump for touch. */
-        .city-selector {
-          top: 86px;
-          left: 28px;
-        }
-        .city-btn {
-          font-size: 10px;
-          padding: 8px 14px;
-          min-height: 40px;
-        }
-
         /* Persona, favourite, tab buttons: bump to 40px tap height. */
         .persona-btn,
         .fav-btn,
         .tab {
           min-height: 40px;
-        }
-
-        /* Map title: a touch more breathing room from the top-left edge. */
-        .map-title {
-          top: 20px;
-          left: 28px;
         }
       }
 
@@ -5323,6 +5274,14 @@
           visibility: hidden;
         }
       }
+      /* A tablet's layers are a list, always open: the button stood on Flood risk and Air quality (live from 2026-12-07 until
+         2026-12-31, tests/native-locate-me.mjs). It stands beside the list's foot; the list is 143 px wide, 24 px in. */
+      @media (min-width: 481px) and (max-width: 900px) and (min-height: 501px) {
+        .app[data-mview='search'] .map-controls {
+          right: 171px;
+          bottom: calc(56px + env(safe-area-inset-bottom) + 70px);
+        }
+      }
       /* On a VERY short screen the button stands BESIDE Layers, on its row (2026-12-07): above it there is no room, so
          at 568x320 it sat under the search card (the card ends at y 138, Layers starts at 158). Its usual spot's top is
          the height less 232 px (the 56 px tab bar, 128 px up, 48 px tall), so it clears the card (y 138) from 370 px
@@ -5519,6 +5478,158 @@
       .answer-back {
         display: none;
       }
+      /* The picker's arrow and its menu's rows, on a phone and on a computer. */
+      .city-pick-chev {
+        flex: none;
+        width: 7px;
+        height: 7px;
+        border-right: 1.6px solid currentColor;
+        border-bottom: 1.6px solid currentColor;
+        transform: translateY(-2px) rotate(45deg);
+      }
+      .city-pick[aria-expanded='true'] .city-pick-chev {
+        transform: translateY(2px) rotate(-135deg);
+      }
+      .city-menu-head {
+        margin: 0;
+        padding: 12px 16px 4px;
+        font: 600 11px var(--font-mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--mid);
+      }
+      .city-menu-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 18px 0 16px;
+        border: 0;
+        background: none;
+        font: 500 15px var(--font-sans);
+        color: var(--dark);
+        text-align: left;
+        cursor: pointer;
+      }
+      /* The current city in weight and a tick, never colour alone. */
+      .city-menu-item[aria-pressed='true'] {
+        font-weight: 700;
+      }
+      .city-menu-item[aria-pressed='true']::after {
+        content: '';
+        flex: none;
+        width: 6px;
+        height: 11px;
+        margin-top: -3px;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        transform: rotate(45deg);
+      }
+      .city-menu-item:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -3px;
+      }
+      /* A COMPUTER: THE MAP CLEARED (Bill's pick B, 2026-12-31; claude.ai/artifact/ERs1Ae64k1yrY5NBtcqfF2). Its controls
+         covered 29% of the map. One bar holds the name and the city; the cities open from it, with the small map of where
+         they are; the links are one line at the foot. A tablet and a phone on its side keep the countries and the chips. */
+      @media (min-width: 901px) and (min-height: 501px) {
+        .country-selector,
+        .city-selector {
+          display: none;
+        }
+        .map-title {
+          top: 16px;
+          left: 16px;
+          z-index: 12;
+          display: flex;
+          min-height: 44px;
+          background: var(--white);
+          border: 1px solid var(--dark);
+        }
+        .has-streets .map-title::before {
+          content: none;
+        }
+        .map-title-home {
+          display: flex;
+          align-items: center;
+          padding: 0 16px;
+        }
+        /* Said to a screen reader only: the city is beside the name, and the page says the rest. */
+        .map-title .subtitle {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+        .map-title .city-pick {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 0 16px;
+          border: 0;
+          border-left: 1px solid var(--light);
+          background: none;
+          font: 600 15px var(--font-sans);
+          color: var(--dark);
+          cursor: pointer;
+        }
+        .map-title .city-pick:hover {
+          background: var(--bg);
+        }
+        .map-title .city-pick:focus-visible {
+          outline: 2px solid var(--focus);
+          outline-offset: -4px;
+        }
+        .map-title .city-menu:not([hidden]) {
+          position: absolute;
+          top: calc(100% + 5px);
+          left: -1px;
+          width: max-content;
+          max-height: calc(100dvh - 82px);
+          display: flex;
+          align-items: flex-start;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding-bottom: 8px;
+          background: var(--white);
+          border: 1px solid var(--dark);
+          box-shadow: 0 12px 24px rgba(20, 20, 20, 0.16);
+        }
+        .city-menu-list > div {
+          display: grid;
+          grid-template-columns: repeat(2, 188px);
+        }
+        .city-menu-list .city-menu-head {
+          grid-column: 1 / -1;
+        }
+        .map-title .city-menu-item {
+          min-height: 36px;
+          padding-right: 12px;
+          font-size: 14px;
+        }
+        .city-menu-item:hover {
+          background: var(--bg);
+        }
+        .city-menu .locator {
+          margin: 16px 16px 0 4px;
+        }
+        .map-controls {
+          top: 16px;
+          right: 16px;
+        }
+        .layer-toggles {
+          right: 16px;
+          bottom: 16px;
+        }
+        .map-legend {
+          left: 16px;
+          bottom: calc(12px + var(--footer-inset, 0px));
+        }
+      }
       /* Registered so getComputedStyle() reads it in px (answerStripBand()): an unregistered custom property is read back
          as the words written, "clamp(...)", which is no number. 0px wherever the strip is not in use. */
       @property --strip-h {
@@ -5591,17 +5702,6 @@
           text-align: left;
           text-wrap: balance;
         }
-        .city-pick-chev {
-          flex: none;
-          width: 7px;
-          height: 7px;
-          border-right: 1.6px solid currentColor;
-          border-bottom: 1.6px solid currentColor;
-          transform: translateY(-2px) rotate(45deg);
-        }
-        .city-pick[aria-expanded='true'] .city-pick-chev {
-          transform: translateY(2px) rotate(-135deg);
-        }
         .app[data-mview] .city-pick:focus-visible {
           outline: 2px solid var(--focus);
           outline-offset: -2px;
@@ -5626,47 +5726,6 @@
           border-bottom: 1px solid var(--light);
           box-shadow: 0 12px 24px rgba(20, 20, 20, 0.16);
           z-index: 5;
-        }
-        .city-menu-head {
-          margin: 0;
-          padding: 12px 16px 4px;
-          font: 600 11px var(--font-mono);
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--mid);
-        }
-        .city-menu-item {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          width: 100%;
-          min-height: 44px;
-          padding: 0 18px 0 16px;
-          border: 0;
-          background: none;
-          font: 500 15px var(--font-sans);
-          color: var(--dark);
-          text-align: left;
-          cursor: pointer;
-        }
-        /* The current city in weight and a tick, never colour alone. */
-        .city-menu-item[aria-pressed='true'] {
-          font-weight: 700;
-        }
-        .city-menu-item[aria-pressed='true']::after {
-          content: '';
-          flex: none;
-          width: 6px;
-          height: 11px;
-          margin-top: -3px;
-          border-right: 2px solid currentColor;
-          border-bottom: 2px solid currentColor;
-          transform: rotate(45deg);
-        }
-        .city-menu-item:focus-visible {
-          outline: 2px solid var(--focus);
-          outline-offset: -3px;
         }
 
         /* WITH AN ANSWER OPEN (a postcode's or a borough's card, or a San Francisco neighbourhood's facts). Messages keep
@@ -5990,34 +6049,6 @@
         <div class="country-selector" id="country-selector" role="group" aria-label="Select country"></div>
         <div class="city-selector" id="city-selector" role="group" aria-label="Select city"></div>
 
-        <!-- Locator inset: where the current city sits nationally, and which
-             other cities exist. Persistent rather than a separate overview
-             screen - the main map stays the scoring map and the sidebar never
-             goes empty. Hidden outside the UK, since an England & Wales
-             silhouette says nothing useful on a New York view. -->
-        <div class="locator" id="locator" hidden>
-          <!-- role="img" since 2026-09-08. The reasoning that made this
-               role="group" has EXPIRED rather than been overruled, which is
-               worth stating because the old comment reads as a standing
-               prohibition on role="img". It was correct while the ten markers
-               carried tabindex="0" and role="button": an img role is a LEAF,
-               so AT announces the label and stops descending, which would have
-               left interactive children reachable by keyboard and invisible to
-               a screen reader - axe's `nested-interactive`, serious.
-               The markers are no longer interactive to AT (see loadLocator),
-               so the leaf is now the honest description: this is a PICTURE of
-               national coverage. Nothing is lost by not descending - the
-               region name and the covered-city count are real text in
-               .locator-cap, outside the SVG, and are still announced. -->
-          <svg id="locator-svg" viewBox="0 0 130 148" role="img" aria-label="Coverage across England and Wales">
-            <path id="locator-land" d="" />
-            <g id="locator-cities"></g>
-          </svg>
-          <div class="locator-cap">
-            <span class="locator-region" id="locator-region"></span>
-            <span class="locator-count" id="locator-count"></span>
-          </div>
-        </div>
         <div class="map-controls">
           <button type="button" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
           <button type="button" id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
@@ -6425,69 +6456,37 @@
         <!-- A <nav>, not a <footer> (audit M-16, 2026-11-23): a footer inside <main> or <aside> is no landmark, and
              naming one is not allowed, so its "Underflight links" was dropped. Classes and contents are unchanged. -->
         <nav class="site-footer" aria-label="Underflight links">
-          <!-- The way back (audit 2026-10-06, I1): every "Full map" link and the installed app land
-               here, and the footer reached neither the front page nor reports nor open data. -->
-          <a href="/">Front page</a>
-          <span class="sep">·</span>
-          <a href="/reports/">Reports</a>
-          <span class="sep">·</span>
-          <a href="/open-data/">Open data</a>
-          <span class="sep">·</span>
-          <a class="for-devs" href="/api/" title="The Underflight API: what it is, and how to start">For developers</a>
-          <span class="sep">·</span>
-          <a href="/pricing" data-event="pricing-footer-click" title="Underflight B2B pricing and paid pilot">Pricing</a>
-          <span class="sep">·</span>
-          <a href="/changes" data-event="changes-footer-click" title="Quarter-on-quarter borough score movement">
-            What changed
-          </a>
-          <span class="sep">·</span>
-          <a href="/how-it-works/" data-event="how-it-works-footer-click" title="How each score is worked out, in plain English">How it works</a>
-          <span class="sep">·</span>
-          <a href="/about/" data-event="about-footer-click">About</a>
-          <span class="sep">·</span>
-          <a
-            href="https://github.com/billkhiz-bit/london-flight-path-map/blob/master/METHODOLOGY.md"
-            target="_blank"
-            rel="noopener"
-          >
-            Methodology v5.7
-          </a>
-          <span class="sep">·</span>
-          <a href="/score-demo/api-docs.html" target="_blank" rel="noopener">API Reference</a>
-          <span class="sep">·</span>
-          <a href="/score-demo/status.html" target="_blank" rel="noopener">Status</a>
-          <span class="sep">·</span>
-          <a
-            href="https://apps.apple.com/gb/app/sky-score/id6768118116"
-            data-event="appstore-footer-click"
-            target="_blank"
-            rel="noopener"
-            title="Underflight on the App Store (iOS)"
-          >
-            App Store
-          </a>
-          <span class="sep">·</span>
-          <a href="https://www.linkedin.com/company/underflight/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
-          <span class="sep">·</span>
-          <a href="https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ" target="_blank" rel="noopener" title="Underflight on YouTube">YouTube</a>
-          <span class="sep">·</span>
-          <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
-          <span class="sep">·</span>
-          <a href="mailto:support@skyscore.co.uk" data-event="contact-footer-click">Contact</a>
-          <span class="sep">·</span>
-          <a href="/area/">Areas</a>
-          <span class="sep">·</span>
-          <a href="/planes-overhead/">Planes overhead</a>
-          <span class="sep">·</span>
-          <a href="/bay-area/" data-event="bayarea-footer-click" title="Flight paths over 50 San Francisco Bay Area cities">Bay Area</a>
-          <span class="sep">·</span>
           <a href="/privacy">Privacy</a>
           <span class="sep">·</span>
           <a href="/terms">Terms</a>
           <span class="sep">·</span>
-          <span title="UK figures: mostly the Open Government Licence v3.0; UK flight routes: the UK Aeronautical Information Publication (NATS); US routes and noise: the FAA and the US DOT">Sources: OGL v3.0, UK AIP (NATS), FAA</span>
-          <span class="sep">·</span>
-          <span>Contains OS data &copy; Crown copyright and database right 2026</span>
+          <details class="foot-more">
+            <summary>More</summary>
+            <!-- The front page first, the way back (audit 2026-10-06, I1). The same places as .sheet-footer's. -->
+            <div class="foot-links">
+              <a href="/">Front page</a>
+              <a href="/reports/">Reports</a>
+              <a href="/open-data/">Open data</a>
+              <a class="for-devs" href="/api/" title="The Underflight API: what it is, and how to start">For developers</a>
+              <a href="/pricing" data-event="pricing-footer-click" title="Underflight B2B pricing and paid pilot">Pricing</a>
+              <a href="/changes" data-event="changes-footer-click" title="Quarter-on-quarter borough score movement">What changed</a>
+              <a href="/how-it-works/" data-event="how-it-works-footer-click" title="How each score is worked out, in plain English">How it works</a>
+              <a href="/about/" data-event="about-footer-click">About</a>
+              <a href="https://github.com/billkhiz-bit/london-flight-path-map/blob/master/METHODOLOGY.md" target="_blank" rel="noopener">Methodology v5.7</a>
+              <a href="/score-demo/api-docs.html" target="_blank" rel="noopener">API Reference</a>
+              <a href="/score-demo/status.html" target="_blank" rel="noopener">Status</a>
+              <a href="https://apps.apple.com/gb/app/sky-score/id6768118116" data-event="appstore-footer-click" target="_blank" rel="noopener" title="Underflight on the App Store (iOS)">App Store</a>
+              <a href="https://www.linkedin.com/company/underflight/" target="_blank" rel="noopener" title="Underflight on LinkedIn">LinkedIn</a>
+              <a href="https://www.youtube.com/channel/UCla823T7cWE2ilbwU2U_JwQ" target="_blank" rel="noopener" title="Underflight on YouTube">YouTube</a>
+              <a href="https://github.com/billkhiz-bit/london-flight-path-map" target="_blank" rel="noopener">GitHub</a>
+              <a href="mailto:support@skyscore.co.uk" data-event="contact-footer-click">Contact</a>
+              <a href="/area/">Areas</a>
+              <a href="/planes-overhead/">Planes overhead</a>
+              <a href="/bay-area/" data-event="bayarea-footer-click" title="Flight paths over 50 San Francisco Bay Area cities">Bay Area</a>
+              <span class="foot-sources" title="UK figures: mostly the Open Government Licence v3.0; UK flight routes: the UK Aeronautical Information Publication (NATS); US routes and noise: the FAA and the US DOT">Sources: OGL v3.0, UK AIP (NATS), FAA</span>
+            </div>
+          </details>
+          <span class="foot-os">Contains OS data &copy; Crown copyright and database right 2026</span>
         </nav>
       </main>
 
@@ -6507,12 +6506,39 @@
           <h2 id="sidebar-title" tabindex="-1">PROPERTY INTELLIGENCE</h2>
         </div>
         <div class="search-box">
-          <!-- THE CITY PICKER (Bill's pick D, 2026-12-14): on an upright phone the top bar is the city, then the search.
-               Shown there only; renderCityMenu() fills both from CITY_DATA, and a choice calls switchCity() as a chip does. -->
+          <!-- THE CITY PICKER (Bill's pick D, 2026-12-14): on an upright phone the top bar is the city, then the search. On a
+               computer it is in the bar on the map (his pick B, 2026-12-31): placeCityPick() moves it there. renderCityMenu()
+               fills it from CITY_DATA, and a choice calls switchCity() as a chip does. -->
           <button type="button" id="city-pick" class="city-pick" aria-expanded="false" aria-controls="city-menu">
             <span class="sr-only">City: </span><span id="city-pick-name"></span><span class="city-pick-chev" aria-hidden="true"></span>
           </button>
-          <div id="city-menu" class="city-menu" hidden></div>
+          <div id="city-menu" class="city-menu" hidden>
+            <div id="city-menu-list" class="city-menu-list"></div>
+            <!-- Where the cities are, on a computer: a picture, its markers a second way in for a mouse (loadLocator). -->
+            <div class="locator" id="locator" hidden>
+              <!-- role="img" since 2026-09-08. The reasoning that made this
+                   role="group" has EXPIRED rather than been overruled, which is
+                   worth stating because the old comment reads as a standing
+                   prohibition on role="img". It was correct while the ten markers
+                   carried tabindex="0" and role="button": an img role is a LEAF,
+                   so AT announces the label and stops descending, which would have
+                   left interactive children reachable by keyboard and invisible to
+                   a screen reader - axe's `nested-interactive`, serious.
+                   The markers are no longer interactive to AT (see loadLocator),
+                   so the leaf is now the honest description: this is a PICTURE of
+                   national coverage. Nothing is lost by not descending - the
+                   region name and the covered-city count are real text in
+                   .locator-cap, outside the SVG, and are still announced. -->
+              <svg id="locator-svg" viewBox="0 0 130 148" role="img" aria-label="Coverage across England and Wales">
+                <path id="locator-land" d="" />
+                <g id="locator-cities"></g>
+              </svg>
+              <div class="locator-cap">
+                <span class="locator-region" id="locator-region"></span>
+                <span class="locator-count" id="locator-count"></span>
+              </div>
+            </div>
+          </div>
           <div class="search-wrapper">
             <input
               type="text"
@@ -6876,6 +6902,7 @@
       // and (min-height: 501px) states the same line; tests/test_phone_layout_query.py holds the two together.
       const PHONE_LAYOUT = '(max-width: 900px), (max-height: 500px)';
       const isPhoneLayout = () => window.matchMedia(PHONE_LAYOUT).matches;
+      const UPRIGHT_PHONE = '(max-width: 539px)'; // layout D
       function applyTabbedLayout() {
         const root = document.documentElement;
         const native = root.classList.contains('is-native');
@@ -11571,6 +11598,96 @@
         if (!answerBesideMap(container)) return [w / 2, y];
         return [w - (MAP_FIT_REF_W * fittedScale(1, w, fitHeight(container, h))) / 2, y];
       }
+      // A city's outline as drawn at a scale of 1 round its centre, [left, top, right, bottom], and the middle of each of its
+      // councils; null until it is here.
+      const outlines = {};
+      function outlineOf(city) {
+        const features = cityOf(city).features() || [];
+        if (!outlines[city] && features.length) {
+          const flat = d3.geoPath(d3.geoMercator().center(cityOf(city).center).scale(1000).translate([0, 0]));
+          outlines[city] = {
+            edges: flat.bounds({ type: 'FeatureCollection', features }).flat().map((v) => v / 1000),
+            middles: features.map((f) => flat.bounds(f)).map(([a, b]) => [(a[0] + b[0]) / 2000, (a[1] + b[1]) / 2000]),
+          };
+        }
+        return outlines[city] || null;
+      }
+      // Where a city stands on an upright phone, [scale, x, y]: as large as 90% of the width (or the height in sight) allows,
+      // in the middle, then moved a little or made smaller, a step at a time, until no council has its middle under a button
+      // (tests/map-fit.mjs: Staten Island, Coventry, Wirral and Gilroy had at 320 or 414 wide).
+      // The buttons as they stand at rest, each from the bottom corner of the map it is fixed to, as last seen there: an open
+      // legend's button is at the top of its panel, and the location button hides while Layers is open. Read as they stood,
+      // they moved the map under the visitor's hand, and it stayed there once they closed (review, 2026-12-31).
+      const restBoxes = {};
+      function buttonsAtRest(map) {
+        const legendOpen = document.getElementById('legend-toggle').getAttribute('aria-expanded') === 'true';
+        const side = { 'locate-me': map.right, 'layers-trigger': map.right, 'map-legend': map.left };
+        for (const [id, x] of Object.entries(side)) {
+          const b = document.getElementById(id).getBoundingClientRect();
+          if (b.width > 0 && !(id === 'map-legend' && legendOpen)) restBoxes[id] = [b.left - x, b.top - map.bottom, b.right - x, b.bottom - map.bottom];
+        }
+        return Object.entries(restBoxes).map(([id, [l, t, r, b]]) => ({ left: side[id] + l, top: map.bottom + t, right: side[id] + r, bottom: map.bottom + b }));
+      }
+      // Up to the width where the layers fold behind their button. Wider, they and the legend are always open over the map.
+      const POCKET = '(max-width: 480px)';
+      const STEPS = [0, -0.5, 0.5, -1, 1];
+      const PHONE_SPOTS = STEPS.flatMap((x) => STEPS.map((y) => [x, y])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+      function phoneFit(container, w, tall, y) {
+        const city = outlineOf(currentCity);
+        if (!city || !(w > 0 && tall > 0)) return null;
+        const [x0, y0, x1, y1] = city.edges;
+        const box = container.getBoundingClientRect();
+        const buttons = buttonsAtRest(box);
+        const under = ([mx, my], [k, tx, ty]) => {
+          const [px, py] = [box.left + tx + mx * k, box.top + ty + my * k];
+          return buttons.some((b) => px > b.left - 2 && px < b.right + 2 && py > b.top - 2 && py < b.bottom + 2);
+        };
+        const most = Math.min((w * 0.9) / (x1 - x0), (tall * 0.95) / (y1 - y0));
+        const at = (k, [sx, sy]) => [
+          k,
+          w / 2 - ((x0 + x1) / 2) * k + (sx * (w * 0.98 - (x1 - x0) * k)) / 2,
+          y - ((y0 + y1) / 2) * k + (sy * (tall * 0.98 - (y1 - y0) * k)) / 2,
+        ];
+        for (const part of [1, 0.96, 0.92, 0.88, 0.84, 0.8]) {
+          const spot = PHONE_SPOTS.map((s) => at(most * part, s)).find((fit) => !city.middles.some((m) => under(m, fit)));
+          if (spot) return spot;
+        }
+        return at(most, [0, 0]);
+      }
+      // THE MAP FITTED TO ITS BOX, the one place that does it. On an upright phone the city on screen fills the width (Bill's
+      // pick B, 2026-12-31): each `scale` is fitted to a computer's box, and carried down in proportion London stood at 68%
+      // of a phone's width and Merseyside at 50%.
+      function fitMap() {
+        const container = document.getElementById('map-container');
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        const { center, scale } = cityOf(currentCity);
+        const tall = fitHeight(container, h);
+        const [x, y] = mapCentre(container, w, h);
+        // Only where the map fills the screen under the search card: `?tabbed=0`'s sheet covers part of the box it is given.
+        const phone = window.matchMedia(POCKET).matches && overlayBand(container, h) ? phoneFit(container, w, tall, y) : null;
+        const [k, tx, ty] = phone || [fittedScale(scale, w, tall), x, y];
+        projection.center(center).scale(k).translate([tx, ty]);
+      }
+      // Fitted again with the ground that was in the middle left there, whatever changed the fit: the answer opening beside the
+      // map or closing, the phone turned, a browser bar, a window dragged, a city's outline landing after a search in it. The
+      // transform is in pixels times the zoom, so left alone a fit 7% smaller moved a street-level view by kilometres (streets
+      // review, 2026-12-31). At no zoom it is the whole city again, fitted to its new box. `move`: the box moved with the fit.
+      function refitMap(move = false) {
+        const view = d3.zoomTransform(svg.node());
+        const fit = projection.scale();
+        const [wasX, wasY] = projection.translate();
+        const middle = projection.invert(view.invert([wasX, wasY]));
+        fitMap();
+        const [cx, cy] = projection.translate();
+        const refitted = projection.scale() !== fit || cx !== wasX || cy !== wasY;
+        if (!(refitted || move) || (view.k === 1 && !view.x && !view.y)) return;
+        // Close up the zoom is a distance on the ground, which is what stays; further out it is so many times the city.
+        const far = CLOSEST_WITHOUT_STREETS;
+        const k = view.k > far ? Math.max(far, (view.k * fit) / projection.scale()) : view.k;
+        const [mx, my] = projection(middle);
+        svg.call(zoom.transform, d3.zoomIdentity.translate(cx - mx * k, cy - my * k).scale(k));
+      }
       let layers = {
         paths: true,
         'defra-aircraft': true,
@@ -14005,6 +14122,7 @@
             const borData = matchBorough(analysis.borough);
             if (borData) {
               selectedBorough = borData.name;
+              aroundPlace = true;
               paintBoroughSelection();
               g.selectAll('.noise-overlay').remove();
               const activeBorFeatures = cityOf(currentCity).features();
@@ -14115,6 +14233,7 @@
 
         if (boroughData) {
           selectedBorough = boroughData.name;
+          aroundPlace = true;
           paintBoroughSelection();
           g.selectAll('.noise-overlay').remove();
           const pcBorFeatures = cityOf(currentCity).features();
@@ -14152,6 +14271,10 @@
         const m = matchBorough(n);
         return (m && m.name === selectedBorough) || n === selectedBorough;
       }
+      // Round a place searched, the council's edge says which council it is in: a light broken line (Bill's pick B, 2026-12-31).
+      // It had been the boldest thing on the map street by street, and the twin of the line round what we cover. A council that
+      // is itself the answer keeps the heavy one.
+      let aroundPlace = false;
       function paintBoroughSelection() {
         g.selectAll('path.borough').attr('fill', BOROUGH_FILL);
         g.selectAll('.layer-selection').remove();
@@ -14165,12 +14288,14 @@
           .attr('class', 'layer-selection')
           .style('pointer-events', 'none');
         picked.each(function () {
-          sg.append('path')
+          const edge = sg
+            .append('path')
             .attr('d', this.getAttribute('d'))
             .attr('fill', 'none')
             .attr('stroke', '#141414')
-            .style('stroke-width', heldWidth(2.5))
+            .style('stroke-width', heldWidth(aroundPlace ? 1.6 : 2.5))
             .attr('stroke-linejoin', 'round');
+          if (aroundPlace) edge.style('stroke-dasharray', `${heldWidth(5)} ${heldWidth(4)}`).attr('stroke-opacity', 0.7);
         });
       }
 
@@ -14204,6 +14329,7 @@
             const n = getName(d);
             const data = matchBorough(n);
             selectedBorough = data ? data.name : n;
+            aroundPlace = false;
             paintBoroughSelection();
             g.selectAll('.noise-overlay').remove();
             if (data) {
@@ -14797,7 +14923,7 @@
             [
               ...g.node().querySelectorAll('.layer-airports :is(circle, text), .layer-labels text, .postcode-pin'),
               ...svg.node().parentElement.querySelectorAll(
-                ':scope > :is(.map-title, .country-selector, .city-selector, .locator, .map-controls, .layer-toggles, .layers-trigger, .map-legend, .site-footer)'
+                ':scope > :is(.map-title, .country-selector, .city-selector, .map-controls, .layer-toggles, .layers-trigger, .map-legend, .site-footer)'
               ),
             ]
               .map((el) => {
@@ -17183,13 +17309,12 @@
         // with no chip marked active anywhere the user can see.
         scrollToActiveCity();
         updateCityStripFade();
-        updateLocatorOffset();
       }
-      // THE CITY PICKER (Bill's pick D, 2026-12-14): the upright phone's chips as a menu at the top bar's left, every city
-      // under its country, from the same registry and in the same order, the current one pressed. Redrawn with the chips,
-      // so the two cannot disagree; shown by the stylesheet below 540 px only. A choice calls switchCity() as a chip does.
+      // THE CITY PICKER (Bill's pick D, 2026-12-14; the computer's too since his pick B, 2026-12-31): the chips as a menu,
+      // every city under its country, from the same registry and in the same order, the current one pressed. Redrawn with the
+      // chips, so the two cannot disagree. A choice calls switchCity() as a chip does.
       function renderCityMenu() {
-        const menu = document.getElementById('city-menu');
+        const menu = document.getElementById('city-menu-list');
         const name = document.getElementById('city-pick-name');
         if (!menu || !name) return;
         name.textContent = CITY_DATA[currentCity]?.label || '';
@@ -17226,10 +17351,17 @@
         if (open) (menu.querySelector('[aria-pressed="true"]') || menu.querySelector('button'))?.focus();
         else if (focusBack) pick.focus();
       }
+      // ONE picker, where the layout has it: in the bar on the map on a computer, else first in the search card.
+      function placeCityPick() {
+        const parts = [document.getElementById('city-pick'), document.getElementById('city-menu')];
+        if (isPhoneLayout()) document.querySelector('.search-box').prepend(...parts);
+        else document.querySelector('.map-title').append(...parts);
+      }
       (function setupCityMenu() {
         const pick = document.getElementById('city-pick');
         const menu = document.getElementById('city-menu');
         if (!pick || !menu) return;
+        placeCityPick();
         pick.addEventListener('click', () => setCityMenu(menu.hidden));
         menu.addEventListener('click', (ev) => {
           const b = ev.target.closest('[data-pick-city]');
@@ -17255,20 +17387,53 @@
         document.addEventListener('focusin', (ev) => {
           if (!menu.hidden && !menu.contains(ev.target) && !pick.contains(ev.target)) setCityMenu(false);
         });
-        // Turning the phone with the menu open (audit M-12, 2026-12-17): the picker is layout D's alone, so sideways the
-        // menu stayed open, hidden, its focus fallen to <body>, and showed again upright. It closes; a focus that was in it
-        // goes to the first of the picker, the active city chip (the holder on every other layout) or the search box that
-        // is on screen.
-        window.matchMedia('(max-width: 539px)').addEventListener('change', () => {
-          if (menu.hidden) return;
-          const hadFocus = menu.contains(document.activeElement) || document.activeElement === document.body;
+        // The layout changing under it (audit M-12, 2026-12-17: turned sideways, the menu stayed open, hidden, its focus fallen
+        // to <body>, and showed again upright). The menu and the computer's More close, the picker goes where this layout has
+        // it, and a focus in a control this layout does not draw goes to the first of the picker, the active city chip or the
+        // search box that is on screen. A browser may let go of the focus before the change is heard, so where it was is kept
+        // until it leaves a control still on screen (review, 2026-12-31: a tablet turned, its city chip hidden, lost it).
+        const shown = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+        let within = null;
+        document.addEventListener('focusin', (ev) => {
+          within = ev.target.closest?.('#city-pick, #city-menu, #city-selector, #country-selector, .foot-more') ? ev.target : null;
+        });
+        document.addEventListener('focusout', (ev) => {
+          if (!ev.relatedTarget && shown(ev.target)) within = null;
+        });
+        const relaid = () => {
+          const held = within;
           setCityMenu(false);
-          if (!hadFocus) return;
-          const shown = (el) => el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+          document.querySelector('.foot-more').open = false;
+          placeCityPick();
+          const now = document.activeElement;
+          if (!held || (now !== document.body && shown(now))) return;
           [pick, document.querySelector('#city-selector .city-btn.active'), document.getElementById('search-input')]
             .find(shown)
             ?.focus({ preventScroll: true });
-        });
+        };
+        for (const query of [UPRIGHT_PHONE, PHONE_LAYOUT]) window.matchMedia(query).addEventListener('change', relaid);
+      })();
+      // The computer's More: open over the map, closed by a press or a Tab stop anywhere else, or by Escape, which does nothing
+      // more (marked used, as the city menu's is).
+      (function setupFootMore() {
+        const more = document.querySelector('.foot-more');
+        if (!more) return;
+        for (const kind of ['pointerdown', 'focusin']) {
+          document.addEventListener(kind, (ev) => {
+            if (more.open && !more.contains(ev.target)) more.open = false;
+          });
+        }
+        document.addEventListener(
+          'keydown',
+          (ev) => {
+            if (ev.key !== 'Escape' || !more.open) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            more.open = false;
+            more.querySelector('summary').focus();
+          },
+          true
+        );
       })();
       // Asked again when the strip narrows beside an answer (2026-12-10): a chip in view in the wide row may not be in the column.
       function scrollToActiveCity() {
@@ -17289,62 +17454,6 @@
        * ten will overflow a viewport that city nine did not, and this needs no
        * edit for that.
        */
-      /**
-       * Push the locator inset below the city chips.
-       *
-       * The strip is `position: absolute`, so a taller strip does not reflow
-       * anything beneath it - the locator has to be told. 18px is the gap the
-       * original constants expressed (strip bottom 120, locator top 138) and
-       * is kept so the desktop spacing is unchanged when the strip is one row.
-       */
-      let legendObserver = null;
-
-      function updateLocatorOffset() {
-        const box = document.getElementById('city-selector');
-        const loc = document.querySelector('.locator');
-        const legend = document.getElementById('map-legend');
-        if (!box) return;
-        const top = box.offsetTop + box.offsetHeight + 18;
-        document.documentElement.style.setProperty('--locator-top', `${Math.round(top)}px`);
-
-        // OBSERVED, NOT HOOKED. Wiring this to updateLegendFade() covered the
-        // landing state and missed the legend-OPEN one, because the legend
-        // grows through several paths - a layer toggled, a disclosure opened,
-        // a repaint adding band rows - and any list of call sites is a list
-        // that can be short by one. A ResizeObserver fires on the thing that
-        // actually changed, whatever moved it.
-        if (loc && legendObserver === null && typeof ResizeObserver === 'function') {
-          const lg = document.getElementById('map-legend');
-          if (lg) {
-            legendObserver = new ResizeObserver(() => updateLocatorOffset());
-            legendObserver.observe(lg);
-          }
-        }
-
-        // AND YIELD ENTIRELY WHEN THERE IS NO ROOM.
-        //
-        // At 901px the desktop grid leaves the map column about 457px, so the
-        // ten chips need three rows and the locator's new top lands on the
-        // bottom-anchored legend - measured as seven covered controls. Both
-        // cannot have that space, and the chips are the primary navigation
-        // while the locator is an orientation aid, so the locator gives way.
-        //
-        // Hidden rather than squeezed: a 145px inset overlapping the legend is
-        // two controls in one place, which is the defect this is resolving,
-        // not a smaller version of it. `hidden` also takes its ten markers out
-        // of the tab order, which a visual-only hide would not.
-        if (!loc) return;
-        const mapBox = document.getElementById('map-container');
-        if (!legend || !mapBox) return;
-        const legendTop = legend.getBoundingClientRect().top - mapBox.getBoundingClientRect().top;
-        const needed = top + loc.offsetHeight;
-        // 8px of breathing room, so "just touching" is not treated as fitting.
-        // Hidden when it would sit on the legend, AND whenever the box holds no
-        // silhouette for the city on screen: this function is not the one that
-        // decides whether a city HAS an inset, renderLocator() is.
-        loc.hidden = loc.dataset.drawnFor !== currentCity || (legendTop > 0 && needed + 8 > legendTop);
-      }
-
       function updateCityStripFade() {
         const box = document.getElementById('city-selector');
         if (!box) return;
@@ -17420,13 +17529,6 @@
       function updateLegendFade() {
         const box = document.getElementById('map-legend');
         if (!box) return;
-        // The legend is bottom-anchored and grows UPWARDS, so opening it moves
-        // the ceiling the locator has to fit under. Re-measured here as well as
-        // on resize because a disclosure changes the geometry with no resize
-        // event - which is exactly how the collision survived the first fix:
-        // the landing state had 93px of clearance and the legend-open state at
-        // 901x800 had none.
-        updateLocatorOffset();
         const overflow = box.scrollHeight - box.clientHeight;
         if (overflow <= 1) {
           box.removeAttribute('data-scroll');
@@ -17490,15 +17592,9 @@
         // `country !== 'United Kingdom'`, which hid the inset from New York
         // altogether rather than drawing New York's own map.
         const url = cityOf(city).locator;
-        // `drawnFor` records which city's silhouette the box holds, and is what
-        // updateLocatorOffset() reads: that function decides by SPACE alone and
-        // used to un-hide the box whenever the legend fitted, so a city with no
-        // inset got an empty one (the Bay Area, 2026-10-05).
-        if (!url) {
-          box.dataset.drawnFor = '';
-          box.hidden = true;
-          return;
-        }
+        // Hidden until this city's own is drawn: the Bay Area has none, and never shows another's (2026-10-05).
+        box.hidden = true;
+        if (!url) return;
         const data = await loadLocator(url);
         // The city may have changed while the silhouette was fetched. A
         // ?city=bayarea link starts drawing London's inset, switches, hides
@@ -17506,12 +17602,7 @@
         // landed and un-hid it with England on it - live, 2026-10-05. A late
         // silhouette is for a map no longer on screen: drop it.
         if (city !== currentCity) return;
-        if (!data) {
-          box.dataset.drawnFor = '';
-          box.hidden = true;
-          return;
-        }
-        box.dataset.drawnFor = city;
+        if (!data) return;
         box.hidden = false;
         // The viewBox is per silhouette, not a constant: England & Wales is
         // portrait at 130x148 and the contiguous US is landscape at 170x107.
@@ -17555,7 +17646,10 @@
             // of a count, and it makes no ARIA promise about something the
             // keyboard deliberately cannot reach.
             node.dataset.city = target;
-            node.addEventListener('click', () => switchCity(target));
+            node.addEventListener('click', () => {
+              if (!document.getElementById('city-menu').hidden) setCityMenu(false, { focusBack: true });
+              switchCity(target);
+            });
           }
           if (active) {
             const ring = document.createElementNS(NS, 'circle');
@@ -17811,17 +17905,10 @@
         applyCityChrome(city);
 
         // Re-render map with new city data
-        const container = document.getElementById('map-container');
-        const w = container.clientWidth,
-          h = container.clientHeight;
         // A view belongs to the city it was opened on, so the next one starts whole. Until 2026-12-31 the zoom and the offset
         // stayed: with a London postcode open on a phone, Leicester opened under the top bar.
         svg.interrupt().call(zoom.transform, d3.zoomIdentity);
-        const cityData = cityOf(city);
-        projection
-          .center(cityData.center)
-          .scale(fittedScale(cityData.scale, w, fitHeight(container, h)))
-          .translate(mapCentre(container, w, h));
+        fitMap();
         // interrupt() before remove(): d3 transitions outlive detachment, and
         // remove() alone leaves the flight-path dot loops running. The
         // flightAnimGen check in animateDot() is what actually ends them; this
@@ -17831,6 +17918,7 @@
         selectedBorough = null;
         tierOutlineFeature = null; // the outline was the previous city's
 
+        let aim = null;
         if (city === 'london') {
           // London alone keeps its own path: loadGeoJson() fetched it at init,
           // and its remote fallback needs a borough-name filter no other city
@@ -17844,6 +17932,10 @@
           // layering this city's outlines over the one now selected.
           if (feats === null || token !== citySeq) return;
           if (feats.length) {
+            // A phone fits the outline itself, which is only here now. A search made while it was on its way is on the map
+            // already: its place stays put, and its flight is flown again on the new fit (review, 2026-12-31: 2.4 km off).
+            aim = flyingTo;
+            refitMap();
             renderNycBoroughs(feats);
           } else {
             // Say what is missing rather than presenting the view as broken:
@@ -17860,6 +17952,10 @@
         renderCityAirports();
         renderLabels();
         renderBoroughRanking();
+        if (panelSubject.kind === 'postcode' && searchSeq !== searchAtStart) {
+          renderPostcodePin(panelSubject.analysis.lat, panelSubject.analysis.lon);
+        }
+        if (aim) flyToSearchResult(aim, true);
 
         // Reset sidebar - unless a search has started since this switch began
         // (handleUsZipSearch kicks one off mid-switch), in which case wiping
@@ -17897,6 +17993,7 @@
             const data = getActiveBoroughData()[n];
             if (!data) return;
             selectedBorough = n;
+            aroundPlace = false;
             paintBoroughSelection();
             updateSidebar({ name: n, ...data });
             rememberPress(e, d);
@@ -17962,6 +18059,9 @@
           // bright DEFRA raster swatches that match path colour family.
           const halo = pg.append('circle').attr('data-r', 5).attr('r', 5).attr('fill', color).attr('opacity', 0.25);
           const dot = pg.append('circle').attr('data-r', 2.5).attr('r', 2.5).attr('fill', color).attr('opacity', 0.9);
+          // Out of sight until it flies: with motion off, every dot stood in the map's top left corner (2026-12-31).
+          const showDot = (on) => [halo, dot].forEach((c) => c.style('display', on ? null : 'none'));
+          showDot(false);
           function animateDot() {
             // Sole exit from the loop. Reached both on the first call after a
             // teardown and via the .on('end') below, so a superseded set of
@@ -17983,9 +18083,11 @@
             ) {
               dot.transition().duration(0);
               halo.transition().duration(0);
+              showDot(false);
               setTimeout(animateDot, 2000);
               return;
             }
+            showDot(true);
             const tmp = pg.append('path').attr('d', line(lineData)).style('display', 'none');
             const node = tmp.node();
             const len = node.getTotalLength();
@@ -18491,6 +18593,7 @@
 
       function selectBoroughByName(name) {
         selectedBorough = name;
+        aroundPlace = false;
         const activeBD = getActiveBoroughData();
         const data = activeBD[name];
         if (!data) return;
@@ -18924,6 +19027,7 @@
         if (!f) return false;
         if (currentCity !== 'bayarea') await switchCity('bayarea');
         selectedBorough = 'San Francisco';
+        aroundPlace = false;
         paintBoroughSelection();
         renderPlaceFacts(f.properties, { tier: 'neighbourhood' });
         showTierOutline(f);
@@ -19077,6 +19181,7 @@
         }
         if (data) {
           selectedBorough = z.place;
+          aroundPlace = false;
           paintBoroughSelection();
           renderPlaceFacts(data, { zip, zipArea: zipArea ? zipArea.properties : null });
           showTierOutline(zipArea);
@@ -19249,12 +19354,9 @@
         const w = container.clientWidth;
         const h = container.clientHeight;
 
-        const cityData = cityOf(currentCity);
-        projection = d3
-          .geoMercator()
-          .center(cityData.center)
-          .scale(fittedScale(cityData.scale, w, fitHeight(container, h)))
-          .translate(mapCentre(container, w, h));
+        if (features) boroughFeatures = features;
+        projection = d3.geoMercator();
+        fitMap();
         pathGenerator = d3.geoPath().projection(projection);
 
         let zoomTileTimer = null;
@@ -19309,10 +19411,7 @@
         glow.append('feGaussianBlur').attr('stdDeviation', '12').attr('result', 'blur');
         glow.append('feComposite').attr('in', 'SourceGraphic').attr('in2', 'blur').attr('operator', 'over');
 
-        if (features) {
-          boroughFeatures = features;
-          renderBoroughs();
-        }
+        if (features) renderBoroughs();
         renderDefraTiles();
         renderCityFlightPaths();
         renderCityAirports();
@@ -19723,33 +19822,18 @@
         let drawnBeside = answerBesideMap(container);
         let shownSubject = '';
         function redrawForViewport() {
-          const nw = container.clientWidth;
-          const nh = container.clientHeight;
-          const baseScale = cityOf(currentCity).scale;
-          // What was in the middle of the map stays in the middle, whatever changed the box: the answer opening beside the
-          // map or closing, the phone turned, a browser bar, a window dragged. The transform is in pixels times the zoom, so
-          // left alone a fit 7% smaller moved a street-level view by kilometres (streets review, 2026-12-31). (At no zoom
-          // it is the whole city again, fitted to its new box.)
           const turned = answerBesideMap(container) !== drawnBeside;
           const aim = flyingTo; // read before the interrupt, which clears it
           if (turned) svg.interrupt();
-          const view = d3.zoomTransform(svg.node());
-          const fit = projection.scale();
-          const [wasX, wasY] = projection.translate();
-          const middle = projection.invert(view.invert([wasX, wasY]));
           drawnBeside = answerBesideMap(container);
-          projection.scale(fittedScale(baseScale, nw, fitHeight(container, nh))).translate(mapCentre(container, nw, nh));
-          const [cx, cy] = projection.translate();
-          const refitted = projection.scale() !== fit || cx !== wasX || cy !== wasY;
-          if ((refitted || turned) && !(view.k === 1 && !view.x && !view.y)) {
-            // Close up the zoom is a distance on the ground, which is what stays; further out it is so many times the city.
-            const far = CLOSEST_WITHOUT_STREETS;
-            const k = view.k > far ? Math.max(far, (view.k * fit) / projection.scale()) : view.k;
-            const [mx, my] = projection(middle);
-            svg.call(zoom.transform, d3.zoomIdentity.translate(cx - mx * k, cy - my * k).scale(k));
+          refitMap(turned);
+          // A city on its way is fitted to the box here and drawn once, by switchCity(). A search already made in it keeps its
+          // pin, and its flight, which the new fit has just stopped (2026-12-31: the map stopped a sixth of the way in).
+          if (outlinesComing && outlinesComing === citySeq) {
+            if (panelSubject.kind === 'postcode') renderPostcodePin(panelSubject.analysis.lat, panelSubject.analysis.lon);
+            if (aim) flyToSearchResult(aim, true);
+            return;
           }
-          // A city on its way is fitted to the box here and drawn once, by switchCity().
-          if (outlinesComing && outlinesComing === citySeq) return;
           // interrupt() before remove() - see the matching call in switchCity.
           g.selectAll('*').interrupt().remove();
           // Projection translate has changed → previously cached g-coords for
@@ -19817,7 +19901,6 @@
           // the strip overflowing entirely, and a fade left behind on a row
           // that now fits points at nothing.
           updateCityStripFade();
-          updateLocatorOffset();
           // The footer rewraps at a new width, so its height changes and the
           // chrome above it has to move with it. Before updateLegendFade(),
           // because the legend's available height depends on this inset.

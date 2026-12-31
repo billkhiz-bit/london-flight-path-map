@@ -641,10 +641,14 @@ for (const [w, h, heading] of NOT_D) {
   console.log(`\n${at}, not D`);
   const { ctx, page } = await open(w, h);
   try {
-  check(at, 'no picker, no strip, no way back: D is upright phones only', !(await box(page, '#city-pick')) && !(await box(page, '#map-strip')) && !(await box(page, '#answer-back')));
-  check(at, 'the city chips are kept', !!(await box(page, '.city-selector')));
+  // A computer has the picker too since 2026-12-31, in the map's own bar (tests/clear-map.mjs); a tablet and a phone on its
+  // side keep the city buttons.
+  const computer = w > 900 && h > 500;
+  const picker = async () => !!(await box(page, computer ? '.search-box #city-pick' : '#city-pick'));
+  check(at, "no picker by the search, no strip, no way back: D is upright phones only", !(await picker()) && !(await box(page, '#map-strip')) && !(await box(page, '#answer-back')));
+  check(at, computer ? 'its cities are in the bar over the map' : 'the city chips are kept', !!(await box(page, computer ? '.map-title #city-pick' : '.city-selector')));
   await search(page, 'SW11 1AA');
-  check(at, 'with an answer: still no strip and no way back', !(await box(page, '#map-strip')) && !(await box(page, '#answer-back')) && !(await box(page, '#city-pick')));
+  check(at, 'with an answer: still no strip and no way back', !(await box(page, '#map-strip')) && !(await box(page, '#answer-back')) && !(await picker()));
   check(at, heading ? "the panel's heading still drawn" : "the panel's heading hidden, as on its side before", ((await box(page, '.sidebar-header'))?.height || 0) > 1 === heading, await box(page, '.sidebar-header'));
   check(at, 'no page errors', page.errors.length === 0, page.errors);
   } catch (e) {

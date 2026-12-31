@@ -69,6 +69,7 @@ const pack = (ring) => {
 };
 const INSIDE = [-0.12, 51.45];
 const OUTSIDE = [-0.62, 51.4];
+const OUTSIDE_NORTH = [-0.1, 51.73]; // on an upright phone London fills the width, so the west of it is off the screen
 const NEAR = [['Kew Gardens station', -0.2851, 51.4745, 13, 4]];
 /** postcodes.io's own shape, trimmed to what the page reads: two postcodes 400 m apart, their district, one in Manchester. */
 const place = (postcode, latitude, longitude, admin_district, admin_ward, code) => ({
@@ -210,7 +211,7 @@ const misplaced = (page) =>
 const crowded = (page) =>
   page.evaluate(() => {
     const names = [...document.querySelectorAll('.layer-street-names text')].map((t) => ({ what: t.textContent, b: t.getBoundingClientRect() }));
-    const others = [...document.querySelectorAll('.map-title, .country-selector, .city-selector, .locator, .map-controls, .layer-toggles, .layers-trigger, .map-legend, .site-footer, .layer-labels text, .postcode-pin')]
+    const others = [...document.querySelectorAll('.map-title, .country-selector, .city-selector, .map-controls, .layer-toggles, .layers-trigger, .map-legend, .site-footer, .layer-labels text, .postcode-pin')]
       .map((e) => ({ what: e.id || e.getAttribute('class') || e.textContent, b: e.getBoundingClientRect() }))
       .filter((o) => o.b.width);
     const hit = (p, q) => p.left < q.right && p.right > q.left && p.top + 2 < q.bottom && p.bottom - 3 > q.top;
@@ -532,6 +533,22 @@ async function searched() {
   ok(Math.abs(s.x - box[0] / 2) < 3 && Math.abs(s.y - box[1] / 2) < 3, 'with the postcode in the middle', JSON.stringify(s));
   const glow = await page.evaluate(() => [...document.querySelectorAll('.noise-overlay')].map((e) => getComputedStyle(e).display).join());
   ok(glow === 'none', "and the council's glow does not lie over the noise colours there", glow);
+  // The council's edge: round a place searched, light and broken; the answer itself, heavy and whole (2026-12-31).
+  const councilEdge = () =>
+    page.evaluate(() => {
+      const paths = [...document.querySelectorAll('.layer-selection path')];
+      const style = getComputedStyle(paths[0]);
+      return { n: paths.length, broken: style.strokeDasharray !== 'none', wide: parseFloat(style.strokeWidth) * d3.zoomTransform(document.getElementById('map-svg')).k };
+    });
+  let rim = await councilEdge();
+  const line = (await edge(page)).width;
+  ok(rim.n === 1 && rim.broken && rim.wide < line * 0.95, "the edge of its council is broken, and lighter than the line round what we cover", JSON.stringify({ ...rim, line }));
+  await page.setViewportSize({ width: 1300, height: 860 });
+  await redrawn(page);
+  rim = await councilEdge();
+  ok(rim.n === 1 && rim.broken, 'and stays so when the map is drawn again', JSON.stringify(rim));
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await redrawn(page);
 
   let was = await view(page);
   await search(page, 'TW9 3AB');
@@ -548,6 +565,20 @@ async function searched() {
   await redrawn(page);
   const c = await councilSeen(page, 'Barnet');
   ok(c.whole && c.takes > 0.5, 'a council chosen by name after it: the whole of it', JSON.stringify(c));
+  rim = await councilEdge();
+  ok(rim.n === 1 && !rim.broken && rim.wide > 2.2, 'its edge heavy and whole: it is the answer', JSON.stringify(rim));
+  // And pressed on the map after a search: London's councils and every other city's each have their own press.
+  const pressedAfter = async (postcode, city) => {
+    await search(page, postcode);
+    await page.waitForFunction((c) => currentCity === c, city, { timeout: 15000 }).catch(() => {});
+    await redrawn(page);
+    const before = await councilEdge();
+    const [lon, lat] = at(`/postcodes/${postcode.replace(' ', '')}`);
+    await press(page, [lon + 0.004, lat]);
+    const after = await councilEdge();
+    ok(before.broken && after.n === 1 && !after.broken, `${city}: broken round a postcode, whole once its council is pressed`, JSON.stringify({ before, after }));
+  };
+  await pressedAfter('TW9 3PZ', 'london');
   await goTo(page, ...KEW, 6);
   await page.evaluate(() => selectBoroughByName('Croydon'));
   await redrawn(page);
@@ -559,6 +590,7 @@ async function searched() {
   await redrawn(page);
   s = await spot(page, ...at('/postcodes/M202RN'));
   ok(s.metres > 5 && s.metres < 7.5 && Math.abs(s.x - box[0] / 2) < 3, 'a postcode in another city: that city, and its streets', JSON.stringify(s));
+  await pressedAfter('M20 2RN', 'manchester');
   await page.evaluate(() => switchCity('leicester'));
   await redrawn(page);
   was = await view(page);
@@ -751,6 +783,40 @@ async function streetsComeLate() {
   }
 }
 
+/**
+ * A postcode searched in a city whose outlines are still on their way, on a phone: they change the fit when they land, and
+ * the place had moved 2.4 km from the strip (review, 2026-12-31). Landing after the flight, and in the middle of it.
+ */
+async function searchBeforeOutlines() {
+  for (const when of ['after the flight', 'during it']) {
+    const page = await open({ width: 390, height: 844, phone: true, motion: true });
+    await settled(page);
+    let land;
+    page.held2 = new Promise((r) => (land = r));
+    page.hold2 = /manchester-boroughs/;
+    await page.evaluate(() => void switchCity('manchester'));
+    await page.fill('#search-input', 'M20 2RN');
+    await page.press('#search-input', 'Enter');
+    await page.waitForFunction(() => panelSubject.kind === 'postcode' && document.querySelector('.answer-card'), null, { timeout: 15000 });
+    await page.waitForTimeout(when === 'during it' ? 250 : 2500);
+    const waiting = await page.evaluate(() => document.querySelectorAll('.borough').length);
+    land();
+    await page.waitForFunction(() => document.querySelectorAll('.borough').length === 10, null, { timeout: 15000 });
+    await page.waitForTimeout(2500);
+    const s = await spot(page, ...at('/postcodes/M202RN'));
+    const drawn = await page.evaluate(() => {
+      const map = document.getElementById('map-svg').getBoundingClientRect();
+      const pin = [...document.querySelectorAll('.postcode-pin')].map((p) => p.getBoundingClientRect()).map((b) => [b.x + b.width / 2 - map.x, b.y + b.height / 2 - map.y]);
+      return { strip: answerStripBand(document.getElementById('map-container')), pin, edge: document.querySelectorAll('.layer-selection path').length };
+    });
+    const [top, bottom] = drawn.strip || [0, 0];
+    const said = `outlines landing ${when}`;
+    ok(waiting === 0 && s.metres < 7.5 && Math.abs(s.x - 195) < 6 && Math.abs(s.y - (top + bottom) / 2) < 15, `${said}: the postcode searched is still in the strip, close in`, JSON.stringify({ waiting, ...s, ...drawn }));
+    ok(drawn.pin.length === 1 && Math.hypot(drawn.pin[0][0] - s.x, drawn.pin[0][1] - s.y) < 6 && drawn.edge === 1, `${said}: with its pin on it and its council's edge`, JSON.stringify({ ...s, ...drawn }));
+    await page.context().close();
+  }
+}
+
 /** A city chosen while the last one's files are on their way: the map is empty when they land (found by borough-score-parity). */
 async function leftMidway() {
   let release;
@@ -844,7 +910,7 @@ async function edgeMissing() {
 async function edgeOnAPhone() {
   const page = await open({ width: 390, height: 844, phone: true });
   await settled(page);
-  await press(page, OUTSIDE);
+  await press(page, OUTSIDE_NORTH);
   const card = await page.evaluate(() => {
     const c = document.getElementById('outside-card').getBoundingClientRect();
     const x = document.querySelector('#outside-card .pc-close').getBoundingClientRect();
@@ -951,6 +1017,7 @@ try {
     searchedOnAPhone(),
     streetsComeLate(),
     leftMidway(),
+    searchBeforeOutlines(),
     onItsWay(),
     covered(),
     edgeMissing(),

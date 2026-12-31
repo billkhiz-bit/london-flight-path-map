@@ -1,8 +1,9 @@
-/** Checks the locator inset: visible for UK cities, hidden for US, correct highlight. */
+/** Checks the small map in a computer's city menu: each country's own, every city on it, the right one ringed. */
 import { chromium } from '@playwright/test';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { pressCity } from './to-city.mjs';
 
 const ROOT = process.cwd();
 const PORT = 8921;
@@ -34,7 +35,7 @@ const read = () => page.evaluate(() => {
   const box = document.getElementById('locator');
   const rings = [...document.querySelectorAll('#locator-cities circle[stroke="var(--orange)"]')];
   return {
-    hidden: box.hasAttribute('hidden'),
+    hidden: !(box.getBoundingClientRect().width > 0),
     markers: document.querySelectorAll('#locator-cities .cty').length,
     // Keyed on [data-city], which replaced role="button" on 2026-09-08 when the
     // markers left the tab order. The attribute is the better hook anyway: it
@@ -103,20 +104,11 @@ const expect = {
 };
 for (const city of ['london', 'nyc', 'manchester']) {
   if (city !== 'london') {
-    // window.cityOf, not window.CITY_DATA: `const` at script top level is not
-    // a window property, but function declarations are. Renamed from the
-    // spike branch's cityCfg when the registry landed on master.
-    const want = await page.evaluate((c) => window.cityOf(c).country, city);
-    const have = await page.evaluate(
-      () => document.querySelector('.country-btn.active')?.dataset.country
-    );
-    if (want !== have) {
-      await page.click(`.country-btn[data-country="${want}"]`);
-      await page.waitForTimeout(1400);
-    }
-    await page.click(`.city-btn[data-city="${city}"]`);
+    await pressCity(page, city);
     await page.waitForTimeout(1400);
   }
+  // It is in the city menu since 2026-12-31: open it, as a visitor who wants to see where a city is does.
+  await page.click('#city-pick');
   const r = await read();
   const want = expect[city];
   const ok =
@@ -130,13 +122,13 @@ for (const city of ['london', 'nyc', 'manchester']) {
         r.highlighted === want.highlighted &&
         r.clickable === want.clickable &&
         r.landLength > 1000));
+  await page.keyboard.press('Escape');
   if (!ok) fail++;
   console.log(`${city.padEnd(11)} ${ok ? 'OK  ' : 'FAIL'} hidden=${r.hidden} markers=${r.markers} clickable=${r.clickable} highlighted=${r.highlighted} focusable=${r.focusable} ariaInteractive=${r.ariaInteractive} land=${r.landLength} "${r.caption}"`);
 }
 
 // The inset must be able to drive a switch, not just report one.
-await page.click('.city-btn[data-city="manchester"]');
-await page.waitForTimeout(1200);
+await page.click('#city-pick'); // still on Greater Manchester, the last city above
 await page.evaluate(() => {
   // Addressed by data-city rather than found by scanning aria-labels for
   // "London" - the labels went with the role on 2026-09-08, and a substring
@@ -150,8 +142,9 @@ await page.waitForTimeout(1600);
 const after = await page.evaluate(() => ({
   boroughs: document.querySelectorAll('path.borough').length,
   active: document.querySelector('.city-btn[aria-pressed="true"]')?.dataset.city,
+  menu: document.getElementById('city-menu').hidden ? 'closed' : 'open',
 }));
-const navOk = after.active === 'london' && after.boroughs === 33;
+const navOk = after.active === 'london' && after.boroughs === 33 && after.menu === 'closed';
 if (!navOk) fail++;
 console.log(`\nclick London in inset -> ${navOk ? 'OK' : 'FAIL'} (active=${after.active}, boroughs=${after.boroughs})`);
 

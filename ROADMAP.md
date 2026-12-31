@@ -39,6 +39,10 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > this map data is drawn for 1:10,000 at the most; closer needs OS OpenMap - Local and ~34,000 more pictures.
 > 4) A postcode search brings the map in to its streets, about 6 m a pixel, where it stopped at 2 times until now (Bill: "can we
 > focus on the map when someone types in a postcode"; `product-rules.md` "A search comes in to the streets").
+> 5) The map's controls out of its way (his "Yes" to B of claude.ai/artifact/ERs1Ae64k1yrY5NBtcqfF2): on a computer one bar with
+> a city menu and one line of links, 29% of the map covered down to 14%; on a phone every city fills the width, London a third
+> bigger; a thin dashed edge round a searched postcode's council; no stray dots with animations off; "Score where I am" off the
+> tablet's layer list, where it is still live (`quality-gates.md` "The map cleared"). Not tried on a real iPhone.
 > **After his yes**, in this order: merge; `streets-deploy` (~13,000 files, 110 MB, once); `planes-pages-deploy`; `web-deploy`;
 > `pwa-deploy` (sw.js v1.0.39); `meta-deploy`; the drift check. The app keeps its outlines: its bundle holds no pictures.
 > **Seen on the way, not done:** our council outlines are simplified, and beside real streets it shows (they cut across bends of

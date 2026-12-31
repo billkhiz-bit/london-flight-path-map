@@ -73,6 +73,8 @@ const VIEWPORTS = [
 // The geography must fill at least this share of the axis that binds. Without
 // it, "nothing is clipped" is satisfiable by drawing nothing.
 const MIN_FILL = 0.4;
+// A phone up to 480 wide fits the city's own outline to its width (2026-12-31); tests/clear-map.mjs holds that more finely.
+const MIN_FILL_UPRIGHT = 0.71;
 
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
@@ -111,7 +113,11 @@ function measure() {
     const len = p.getTotalLength();
     const a = p.getPointAtLength(0);
     const z = p.getPointAtLength(len);
-    return { type: p.getAttribute('data-flight'), start: [a.x, a.y], end: [z.x, z.y], len };
+    // How far its end is from the city's nearest airport: some Bay Area arrivals are pieces of an FAA route that end at a
+    // waypoint, one of them 20 km out at sea.
+    const end = projection.invert([z.x, z.y]);
+    const km = Math.min(...cityOf(currentCity).airports().map((x) => d3.geoDistance(end, x.coords) * 6371));
+    return { type: p.getAttribute('data-flight'), start: [a.x, a.y], end: [z.x, z.y], len, km };
   });
   // Nor is what we cover (2026-12-31): a line round all 13 of our UK city regions on every city's map, and a fade over
   // everything outside it, drawn past every edge on purpose. By name, so any other new path still counts.
@@ -182,8 +188,12 @@ function measure() {
 // slipping through. The margin is the widest stroke (2.25 px) rounded up, so a
 // threshold drawn on the edge is not a failure. This is a floor, not full
 // visibility: on phones the SVG is also clipped to --map-band-top/bottom.
+//
+// THE ONE EXCEPTION (2026-12-31): a Bay Area arrival that ends over 10 km from every airport ends at a waypoint, not a
+// runway, so it is a tail like any other. By city, so no other city's far airport slips through as one.
 const CORRIDOR_EDGE_PX = 3;
-function corridorProblem(c, boxW, boxH) {
+function corridorProblem(c, boxW, boxH, city) {
+  if (city === 'bayarea' && c.type === 'arrival' && c.km > 10) return null;
   const [x, y] = c.type === 'arrival' ? c.end : c.start;
   const m = CORRIDOR_EDGE_PX;
   if (x >= -m && y >= -m && x <= boxW + m && y <= boxH + m) return null;
@@ -267,7 +277,7 @@ for (const [w, h, label] of VIEWPORTS) {
     }
     for (const c of m.corridors) {
       corridorsChecked++;
-      const why = corridorProblem(c, m.boxW, m.boxH);
+      const why = corridorProblem(c, m.boxW, m.boxH, city.id);
       if (why) {
         failures.push(`${w}x${h} ${city.label}: ${c.type} corridor ${why}`);
         console.log(`  FAIL  ${city.label.padEnd(20)} ${c.type} corridor ${why}`);
@@ -289,9 +299,9 @@ for (const [w, h, label] of VIEWPORTS) {
         `${w}x${h} ${city.label}: ${spill}px outside the map box (${pct}% of width off-screen)`
       );
       console.log(`  FAIL  ${line}  SPILL ${spill}px`);
-    } else if (fill < MIN_FILL) {
+    } else if (fill < (w <= 480 ? MIN_FILL_UPRIGHT : MIN_FILL)) {
       failures.push(
-        `${w}x${h} ${city.label}: fills only ${(fill * 100).toFixed(0)}% of the box, floor is ${MIN_FILL * 100}%`
+        `${w}x${h} ${city.label}: fills only ${(fill * 100).toFixed(0)}% of the box, floor is ${(w <= 480 ? MIN_FILL_UPRIGHT : MIN_FILL) * 100}%`
       );
       console.log(`  FAIL  ${line}  TOO SMALL`);
     } else {

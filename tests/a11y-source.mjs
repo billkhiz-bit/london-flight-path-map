@@ -674,6 +674,39 @@ for (const viewport of VIEWPORTS) {
     failed++;
   }
 
+  // THE OPEN MENUS (2026-12-31): the city menu, on every layout that has the picker, and the computer's More. A closed one
+  // is out of axe's sight, so its rows were never read.
+  for (const [state, press, inside] of [['city menu open', '#city-pick', '.city-menu-item'], ['More open', '.foot-more > summary', '.foot-links a']]) {
+    const label = `/ (${state})`.padEnd(28);
+    try {
+      await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: 'domcontentloaded' });
+      await page.waitForSelector('#app', { state: 'visible', timeout: 30000 });
+      await page.waitForFunction(() => document.querySelectorAll('.city-menu-item').length > 0, null, { timeout: 20000 });
+      const has = await page.locator(press).isVisible();
+      const wide = viewport.width > 900 && viewport.height > 500;
+      if (!has) {
+        // A computer has both; the picker is an upright phone's too. Not there where it should be is a failure.
+        const missing = wide || (state === 'city menu open' && viewport.width < 540);
+        if (missing) failed++;
+        console.log(`${label} ${missing ? 'FAIL the control is not on screen' : 'OK   not on this layout'}`);
+        continue;
+      }
+      await page.click(press);
+      await page.waitForSelector(inside, { state: 'visible', timeout: 5000 });
+      await settleAnimations(page);
+      const v = failing(await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze());
+      if (v.length) failed++;
+      console.log(`${label} ${v.length ? `FAIL ${v.length} blocking` : 'OK   its rows'}`);
+      for (const item of v) {
+        console.log(`    [${item.impact.toUpperCase()}] ${item.id}: ${item.help}`);
+        for (const node of item.nodes.slice(0, 3)) console.log(`      - ${node.target.join(' > ')}`);
+      }
+    } catch (e) {
+      console.log(`${label} ERROR ${e.message.split('\n')[0]}`);
+      failed++;
+    }
+  }
+
   await context.close();
 }
 

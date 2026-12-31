@@ -63,7 +63,7 @@ SURFACES = (
     ),
     (
         'index.html',
-        r'Methodology v(\d+\.\d+)\s*$',
+        r'/METHODOLOGY\.md"[^>]*>\s*Methodology v(\d+\.\d+)\s*</a>',
         'the consumer site footer link, which points AT METHODOLOGY.md',
     ),
 )

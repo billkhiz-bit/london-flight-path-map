@@ -6,6 +6,7 @@
 //      SHELL_ASSET silently prevents the SW installing at all)
 import { chromium } from '@playwright/test';
 import { keepPanelOpen } from './panel-fold.mjs';
+import { pressCity } from './to-city.mjs';
 
 const BASE = process.env.SMOKE_BASE || 'https://d1oe4ftwutjpf.cloudfront.net';
 const results = [];
@@ -155,10 +156,8 @@ record('offline reload still paints the map', offlineOk, `borough paths=${offlin
 // absent from SHELL_ASSETS (verified: it lands in RUNTIME_CACHE instead).
 // 'nyc geojson is precached' above is the assertion that actually goes red
 // locally. Run this against CloudFront to exercise the offline path for real.
-// TWO TIERS since 2026-08-11: the chip row renders only the ACTIVE country's
-// cities, so `.city-btn[data-city="nyc"]` does not exist in the DOM until the
-// USA tab is selected. This check predated that change and had been clicking a
-// selector matching nothing - and the bare `catch` then reported London's 33
+// Chosen as a visitor does, by whichever control is on screen (pressCity). In August this check
+// clicked a city button that was no longer drawn - and the bare `catch` then reported London's 33
 // boroughs, which reads as "the switch was attempted and painted the wrong
 // city". A MISSING CONTROL was being rendered as a MEASUREMENT of broken
 // offline behaviour, and it was neither: verified by hand 2026-08-27 against
@@ -170,10 +169,8 @@ record('offline reload still paints the map', offlineOk, `borough paths=${offlin
 let offlineNyc = 0;
 let nycStep = '';
 try {
-  nycStep = 'country tab';
-  await page2.click('.country-btn[data-country="United States"]', { timeout: 10000 });
-  nycStep = 'city chip';
-  await page2.click('.city-btn[data-city="nyc"]', { timeout: 10000 });
+  nycStep = 'choosing the city';
+  await pressCity(page2, 'nyc', { timeout: 10000 });
   nycStep = 'paint';
   await page2.waitForFunction(() => document.querySelectorAll('path.borough').length === 5, {
     timeout: 20000,

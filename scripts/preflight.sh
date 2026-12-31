@@ -682,6 +682,9 @@ check "degraded + offline fallbacks"  env "SMOKE_BASE=http://127.0.0.1:$smoke_po
 # London and Manchester report markers=0 land=0.
 check "locator inset"                 node tests/locator-verify.mjs
 check "selector tiers do not overlap" node tests/selector-widths.mjs
+# A computer's one bar, city menu and line of links (they covered 29% of the map), a phone's city filling its width, and no
+# flight dot in the corner with motion off.
+check "map controls out of the way"   node tests/clear-map.mjs
 # Clicks EVERY chip in CITY_DATA and asserts the city renders the number of
 # outlines its own boundary file declares, with no page error. Added
 # 2026-08-11: nothing in the suite had ever clicked a city chip, and two

@@ -2,6 +2,7 @@
 // Verifies the app still paints when d3 and the borough boundaries come from
 // our own origin, and that no CSP rule blocks them.
 import { chromium } from '@playwright/test';
+import { pressCity } from './to-city.mjs';
 
 // Defaults to a static server on 8123 in the repo root — `python -m
 // http.server 8123`, or `npx serve -l 8123` on a machine without Python. Point
@@ -75,23 +76,8 @@ const renderedNames = await page.evaluate(() => {
 // cross-origin fetch for another wave precisely because nothing exercised the
 // city switch. Everything above this line is London; everything after the
 // click is NYC.
-// Select a city through BOTH tiers. The chip row shows only the active
-// country's cities, so clicking `.city-btn[data-city="nyc"]` while the UK tab
-// is active waits 30s for an element that does not exist - which is exactly
-// how this test failed when the country tier landed. Country first, then chip.
-async function selectCity(id) {
-  const want = await page.evaluate((c) => window.cityOf(c).country, id);
-  const have = await page.evaluate(
-    () => document.querySelector('.country-btn.active')?.dataset.country
-  );
-  if (want !== have) {
-    await page.click(`.country-btn[data-country="${want}"]`);
-    // switchCountry() routes through switchCity(), which awaits a boundary
-    // fetch, so the chip row is rebuilt asynchronously.
-    await page.waitForSelector(`.city-btn[data-city="${id}"]`, { timeout: 20000 });
-  }
-  await page.click(`.city-btn[data-city="${id}"]`);
-}
+// As a visitor does, with whichever control the layout shows (tests/to-city.mjs).
+const selectCity = (id) => pressCity(page, id);
 
 const londonRequestCount = requests.length;
 await selectCity('nyc');

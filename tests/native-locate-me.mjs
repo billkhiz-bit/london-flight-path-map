@@ -221,6 +221,9 @@ for (const [label, context] of [
   ['phone 568x320', { ...iPhone, viewport: { width: 568, height: 320 } }],
   // Taller on its side: its usual spot is clear here, so it stays (beside Layers it covered a result message's line).
   ['phone 844x390', { ...iPhone, viewport: { width: 844, height: 390 } }],
+  // The layers are a list there, always open: the button stood on two of them until 2026-12-31.
+  ['tablet 820x1180', { ...iPhone, viewport: { width: 820, height: 1180 } }],
+  ['tablet 600x960', { ...iPhone, viewport: { width: 600, height: 960 } }],
   ['desktop 1366', { viewport: { width: 1366, height: 860 } }],
 ]) {
   const browser = await chromium.launch();
@@ -246,7 +249,8 @@ for (const [label, context] of [
       me: box(document.getElementById('locate-me')),
       others: {
         layers: box(document.getElementById('layers-trigger')),
-        legend: box(document.querySelector('.map-legend .legend-toggle')),
+        legend: box(document.querySelector('.map-legend .legend-toggle')) || box(document.querySelector('.map-legend')),
+        'the list of layers': box(document.querySelector('.layer-toggles')),
         search: box(document.querySelector('.search-box')),
       },
       reset: box(document.getElementById('zoom-reset')),
@@ -262,6 +266,8 @@ for (const [label, context] of [
   if (label.startsWith('desktop')) {
     expect(m.reset && Math.abs(m.reset.l - me.l) <= 2 && me.t >= m.reset.b,
       `web ${label}: the button sits under the zoom buttons`);
+  } else if (label.startsWith('tablet')) {
+    expect(!!m.others['the list of layers'] && !m.others.layers, `web ${label}: the layers are a list here`);
   } else {
     // It leaves its usual spot above Layers only where that spot would meet the search card (under 374 px tall):
     // moved on every short screen, it sat over a result message's first line at 844x390.

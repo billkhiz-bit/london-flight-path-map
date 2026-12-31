@@ -4,6 +4,10 @@
  * between 901px and 1366px the chips rendered on top of the tabs — visible in no
  * screenshot taken at 1440px.
  *
+ * On a computer both are a menu since 2026-12-31 (tests/clear-map.mjs), so the
+ * widths here are a tablet's and a phone's on its side, and one computer's to
+ * hold that neither row is drawn there.
+ *
  * Asserts they never overlap at any width, and that the tier is the topmost
  * element at its own coordinates.
  *
@@ -34,8 +38,8 @@ await new Promise((r) => server.listen(PORT, '127.0.0.1', r));
 const browser = await chromium.launch();
 let fail = 0;
 // Widths chosen to straddle every breakpoint boundary in the file.
-for (const w of [1680, 1440, 1367, 1366, 1200, 1024, 901, 900, 768]) {
-  const page = await browser.newPage({ viewport: { width: w, height: 800 } });
+for (const [w, h] of [[901, 800], [900, 800], [768, 1024], [640, 960], [540, 900], [915, 412], [844, 390], [568, 320]]) {
+  const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.goto(`http://127.0.0.1:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(700);
   const r = await page.evaluate(() => {
@@ -44,43 +48,22 @@ for (const w of [1680, 1440, 1367, 1366, 1200, 1024, 901, 900, 768]) {
     const cb = c.getBoundingClientRect();
     const sb = s.getBoundingClientRect();
     const hit = document.elementFromPoint(cb.x + 6, cb.y + cb.height / 2);
-    // EVERY CITY CHIP MUST BE INSIDE THE STRIP AT DESKTOP WIDTHS (2026-08-31,
-    // audit D4).
-    //
-    // The strip is `overflow-x: auto`, so a chip scrolled past its edge is a
-    // SCROLL case, and responsive.mjs correctly exempts it - the same
-    // exemption that stops it failing on the mobile scroll strip. That is why
-    // that gate could not see this: with a mouse there was no way to scroll at
-    // all. Measured `offsetHeight - clientHeight = 0` at every width, so no
-    // scrollbar exists; a plain vertical wheel left scrollLeft at 0; there is
-    // no drag handler. Content is 1109px, so 652px of it - SIX of the ten
-    // cities - was unreachable at 901px, and Greater Manchester was still off
-    // the strip at 1366x768, the most common laptop resolution.
-    //
-    // Asserted only at >=901: below that the scroll strip is deliberate and
-    // swipeable, and was itself the 2026-08-11 fix for chips the map container
-    // clipped.
     const chips = [...s.querySelectorAll('.city-btn')];
-    const outside = chips
-      .filter((el) => {
-        const q = el.getBoundingClientRect();
-        return q.left < sb.left - 1 || q.right > sb.right + 1 || q.bottom > sb.bottom + 1;
-      })
-      .map((el) => el.textContent.trim());
     return {
       cy: Math.round(cb.y), sy: Math.round(sb.y),
       overlap: !(cb.bottom <= sb.top || sb.bottom <= cb.top),
       covered: !(hit && (hit.closest('#country-selector') !== null)),
       chips: chips.length,
-      outside,
+      drawn: cb.width > 0 || sb.width > 0,
     };
   });
-  const chipsEscaped = w >= 901 && r.outside.length > 0;
-  const ok = !r.overlap && !r.covered && !chipsEscaped && r.chips >= 10;
+  const computer = w > 900 && h > 500;
+  const ok = computer ? !r.drawn : !r.overlap && !r.covered && r.chips >= 10;
   if (!ok) fail++;
   console.log(
-    `${String(w).padStart(5)}px  country=${String(r.cy).padStart(3)} chips=${String(r.sy).padStart(3)} ` +
-      `n=${r.chips}  ${ok ? 'OK' : 'FAIL' + (r.overlap ? ' overlap' : '') + (r.covered ? ' covered' : '') + (chipsEscaped ? ` outside-strip: ${r.outside.join(', ')}` : '') + (r.chips < 10 ? ` only ${r.chips} chips` : '')}`
+    `${`${w}x${h}`.padStart(9)}  ` +
+      (computer ? `neither row drawn: ${!r.drawn}` : `country=${String(r.cy).padStart(3)} chips=${String(r.sy).padStart(3)} n=${r.chips}`) +
+      `  ${ok ? 'OK' : 'FAIL' + (r.overlap ? ' overlap' : '') + (r.covered ? ' covered' : '')}`
   );
   await page.close();
 }

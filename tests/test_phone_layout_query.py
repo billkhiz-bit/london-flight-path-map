@@ -23,6 +23,8 @@ ALLOWED = {
     '(min-width: 901px) and (min-height: 501px)',
     '(min-width: 901px) and (max-width: 1366px) and (min-height: 501px)',
     '(min-width: 640px) and (max-width: 900px)',  # a tablet held upright: tall, so never short
+    # A tablet, whose layers are a list: "Score where I am" beside it, not on it (2026-12-31).
+    '(min-width: 481px) and (max-width: 900px) and (min-height: 501px)',
 }
 RULE = re.compile(r'^\s*@media ([^{\n]+?)\s*\{\s*$', re.M)
 LINE = re.compile(r'\b(900|901|500|501)px')

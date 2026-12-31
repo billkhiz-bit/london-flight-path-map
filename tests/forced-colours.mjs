@@ -118,13 +118,36 @@ async function readBoth(path, ready, probe, { width = 1366, height = 900, setup 
   return { normal, themes };
 }
 
+console.log("The full map's cities: a tablet's buttons, a computer's menu");
+{
+  const { themes } = await readBoth('/map/', () => document.querySelector('.city-btn.active')?.offsetParent, () => {
+    const active = document.querySelector('.city-btn.active');
+    const other = [...document.querySelectorAll('.city-btn')].find((b) => b !== active && b.offsetParent);
+    const bg = (el) => (el ? window.__painted(getComputedStyle(el).backgroundColor) : null);
+    return { activeBg: bg(active), otherBg: bg(other) };
+  }, { width: 820, height: 1180 });
+  const { themes: menu } = await readBoth('/map/', () => document.querySelectorAll('.city-menu-item').length > 10, () => {
+    const tick = (el) => (el ? getComputedStyle(el, '::after') : null);
+    const on = document.querySelector('.city-menu-item[aria-pressed="true"]');
+    const off = document.querySelector('.city-menu-item[aria-pressed="false"]');
+    return {
+      drawn: on?.offsetParent !== null && tick(on)?.content !== 'none' && tick(off)?.content === 'none',
+      tick: window.__painted(tick(on)?.borderRightColor), ground: window.__painted(getComputedStyle(on).backgroundColor),
+    };
+  }, { setup: (page) => page.evaluate(() => setCityMenu(true)) });
+  for (const [theme, forced] of Object.entries(themes)) {
+    check(`(${theme} theme) the active city stands 3:1 apart from the others`, apart(forced.activeBg, forced.otherBg),
+      `active ${forced.activeBg}, other ${forced.otherBg}, ${contrast(forced.activeBg, forced.otherBg).toFixed(2)}:1`);
+    const m = menu[theme];
+    check(`(${theme} theme) the menu's current city has a tick, 3:1 from its row`, m.drawn && apart(m.tick, m.ground), JSON.stringify(m));
+  }
+}
+
 console.log('The full map');
 {
   const { normal, themes } = await readBoth('/map/', () => document.querySelectorAll('.noise-scale-bar > span').length > 0
-    && document.querySelector('.city-btn.active') && document.querySelector('#persona-bar .persona-btn.active'), () => {
+    && document.querySelector('#persona-bar .persona-btn.active'), () => {
     const cs = (el, p) => (el ? getComputedStyle(el)[p] : null);
-    const active = document.querySelector('.city-btn.active');
-    const other = [...document.querySelectorAll('.city-btn')].find((b) => b !== active && b.offsetParent);
     const bg = (el) => window.__painted(cs(el, 'backgroundColor'));
     const onOff = (sel, on) => {
       const all = [...document.querySelectorAll(sel)];
@@ -137,7 +160,6 @@ console.log('The full map');
       heli: cs(document.querySelector('#legend-heli-row .legend-dot'), 'backgroundColor'),
       scale: [...document.querySelectorAll('.noise-scale-bar > span')].map((s) => cs(s, 'backgroundColor')),
       steps: [...document.querySelectorAll('#legend-planes-group .legend-swatch[style*="background"]')].map((s) => cs(s, 'backgroundColor')),
-      activeBg: bg(active), otherBg: bg(other),
       persona: onOff('#persona-bar .persona-btn', 'active'),
       card: onOff('#fc-probe-card .ac-prof', 'on'),
       tiles: (() => {
@@ -180,8 +202,6 @@ console.log('The full map');
       `${normal.scale.length} blocks; first ${normal.scale[0]} -> ${forced.scale[0]}`);
     check(`${t} the planes steps keep their colours`, normal.steps.length === 4 && JSON.stringify(forced.steps) === JSON.stringify(normal.steps),
       JSON.stringify(forced.steps));
-    check(`${t} the active city stands 3:1 apart from the others`, apart(forced.activeBg, forced.otherBg),
-      `active ${forced.activeBg}, other ${forced.otherBg}, ${contrast(forced.activeBg, forced.otherBg).toFixed(2)}:1`);
     for (const [name, p] of [["Rankings' chosen profile", forced.persona], ["the answer card's chosen profile", forced.card]]) {
       check(`${t} ${name} stands 3:1 apart from the others`, p.found && apart(p.on, p.off), `${JSON.stringify(p)} ${contrast(p.on, p.off).toFixed(2)}:1`);
     }

@@ -634,6 +634,18 @@ Or just describe what you need, I have full context of this project.
   left as RFC 2047 encoded words (no one-click), which a parser decodes back before a test sees it; the message is written at
   RFC 5322's 998. The month is an `h1`, each change's title an `h2` (I-3), `lang="en-GB"` on the outer table (Gmail strips
   `<html>`), and nothing goes out unless `CONFIRM_URL_BASE` is a full https:// site (M-2: empty made every link relative).
+- **On a computer the map's controls keep out of its way** (Bill's pick B, 2026-12-31, claude.ai/artifact/ERs1Ae64k1yrY5NBtcqfF2:
+  they covered 29% of it, now 14%). One bar holds the name and the city picker: there is ONE `#city-pick` and `#city-menu`,
+  moved between the bar and an upright phone's search card by `placeCityPick()`, and the small map (`#locator`) is inside the
+  menu; the country and city chips are drawn on tablets and phones on their side only. The links are one line, "Contains OS
+  data" always on it, the rest under `.foot-more`. An open menu lies over a card (12 over 11). `tests/clear-map.mjs`.
+- **`fitMap()` is the one place that sets the map's projection**, and once anything is on the map it is called through
+  `refitMap()`, which keeps the ground in the middle there; a flight on its way is then flown again (`flyingTo`). On a phone up
+  to 480 wide it fits the city's OWN outline (`phoneFit()`), a step down or aside where a council's middle would lie under a
+  button, the buttons read as they stand at rest (`buttonsAtRest()`), never as they stand open. Nothing at the top level of that
+  script calls `d3`: if the library does not load, the page around the map must still work (`native-sim-render.mjs` sees it).
+- **A council's edge says which kind of answer it is** (2026-12-31): thin and dashed round a postcode or area searched
+  (`aroundPlace`), heavy and whole when the council itself is the answer (`tests/streets.mjs`).
 - **The phone footer links the same places as the desktop footer**: add a link to both or neither.
 - **The app AND the website's full map read location** (`#locate-me`, ONE handler `setupLocateMe()`): the app since May (App
   Privacy declares Precise Location), the web since 2026-12-07 (Bill's pick A, `navigator.geolocation`, shown only where the
@@ -642,7 +654,8 @@ Or just describe what you need, I have full context of this project.
   postcode, failed) in `#search-hint` and `#result-status`; busy is `aria-disabled` (2026-11-26; the web's endings, the browser's
   own API given and refused, and the button's place at 390, 320x568, 568x320, 844x390 and 1366: `tests/native-locate-me.mjs`,
   proven red on master). On a phone it stands above Layers, BESIDE it only under 374 px tall (there the spot above meets the
-  search card; moving it on every short screen put it over a result's first line), and hides while Layers is open. **The iOS review notes may claim only what is app-only**: "shown only in the app" and "tabs ... only in the native
+  search card; moving it on every short screen put it over a result's first line), and hides while Layers is open. On a tablet
+  the layers are a list, always open, and it stands beside its foot (it stood ON two layers until 2026-12-31). **The iOS review notes may claim only what is app-only**: "shown only in the app" and "tabs ... only in the native
   app" both went 2026-12-07 (the tabs are `.is-tabbed`, the web's too since 27 Aug). Story: `docs/lessons/submissions-and-store.md`.
 - **The app's bundle holds every file its page starts with** (2026-12-14): Capacitor serves `mobile/www` as the app's
   whole origin, so a file `copy-web.mjs` leaves out is a 404 with nothing behind it (the site's fonts, moved in-house
@@ -839,6 +852,7 @@ Or just describe what you need, I have full context of this project.
 - **A test switches city with `toCity()`** (`tests/to-city.mjs`, 2026-12-31), never by returning `switchCity()`'s promise from
   `page.evaluate`: the browser now and then loses that reply, and Playwright calls it "Execution context was destroyed, most
   likely because of a navigation". Before believing that sentence, read `DEBUG=pw:protocol` (`docs/lessons/quality-gates.md`).
+  A test that must press the control uses `pressCity()` (same file): the menu or the chips, whichever is drawn.
 - **A test needing a package CI lacks imports it INSIDE the test, behind a skip that names it, and the package goes pinned
   into ci.yml's pip line** (fonttools + brotli for `test_fonts_licence.py`, 2026-11-28).
 - **A test reads gitignored data (`data/planes/`, `data/adsb/`, `data/caa/` ...) only behind a skip that names it, never at
