@@ -826,6 +826,10 @@ check "news by email strip"             node tests/news-signup.mjs
 # measured", and since 2026-11-02 its links only to pages the index lists) but NO gate ran it: found when its links
 # were added. tests/find-words.mjs holds "Describe what you want" (words read into Find areas' choices in the browser).
 check "planes answer: model + links"      node tests/planes-model.mjs
+# The viewing-time picker (Bill's yes, 2026-12-31): its words and bars from made-up rows, then on both pages in a browser:
+# a pick changes them together, asks nothing, stores nothing and is counted once, never the hour. Answers its own files.
+check "planes by the hour: words + bars"  node tests/planes-hours.mjs
+check "planes by the hour: on both pages" node tests/planes-hours-page.mjs
 check "Find areas: words read into choices" node tests/find-words.mjs
 # The sections below the map (2026-11-03): what they say of the example's noise and air, from its answer.
 check "front page: what each layer says"  node tests/home-sections.mjs
@@ -866,6 +870,9 @@ check "area builder == its outputs"   python scripts/build_area_pages.py --check
 # from those files, so a figure typed into one goes red. Its inputs are gitignored, so a clone without the
 # tracks prints INCONCLUSIVE, never PASS. Offline, ~8 s (it reads NSPL).
 check "planes pages == their builder" python scripts/build_planes_pages.py --check
+# When in the day they pass (2026-12-31): the files on disk are what the hourly counts build, and those add up to the
+# averages the day figures come from, at every postcode. INCONCLUSIVE without the gitignored counts. Offline, ~1 min.
+check "planes by the hour == counts" python scripts/build_planes_hours.py --check
 # The full map's planes overhead layer (2026-11-02, Bill's pick B2): every picture shows what a fresh draw from
 # the planes files would, and the tracked manifest describes the files on disk (the drift check compares the live
 # ones with it). Offline, ~20 s.

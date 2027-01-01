@@ -75,6 +75,7 @@
     <link rel="modulepreload" href="/js/find-words.mjs" />
     <link rel="modulepreload" href="/js/news-signup.mjs" />
     <link rel="modulepreload" href="/js/planes.mjs" />
+    <link rel="modulepreload" href="/js/planes-hours.mjs" />
     <link rel="modulepreload" href="/js/flight_geometry.mjs" />
     <link rel="modulepreload" href="/js/street_report.mjs" />
     <link rel="modulepreload" href="/js/panel-findings.mjs" />
@@ -467,6 +468,22 @@
       .answer .planes { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
       .answer .planes h3 { margin: 0; font: 600 16px/1.3 var(--font-display); letter-spacing: -0.01em; }
       .answer .planes h4 { margin: 12px 0 6px; font: 600 13px var(--font-body); }
+      /* The hour of a viewing (2026-12-31; js/planes-hours.mjs): the shape of the day, a real select, one sentence, bars.
+         16px on the select, or an iPhone zooms the page when it is pressed. */
+      .answer .planes .hours { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+      .answer .planes .hours .hours-h { margin: 0; font-size: 14px; font-weight: 600; color: var(--dark); }
+      .hours-pick { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font-size: 14px; }
+      .hours-pick select { font: 600 16px var(--font-body); min-height: 44px; padding: 6px 12px; border: 1.5px solid var(--dark); border-radius: 10px; background: #fff; color: var(--dark); }
+      .answer .planes .hours .hours-say { font-size: 14px; color: var(--dark); }
+      .hours-chart { max-width: 440px; margin: 10px 0 0; }
+      .hours-chart svg { display: block; height: auto; }
+      .hours-chart svg text { font-family: var(--font-body); }
+      .answer .planes .hours .hours-note { margin: 6px 0 0; font-size: 12.5px; color: var(--mid); }
+      /* Measured on real answers, 320 to 1,366 wide: one airport takes 345 to 455 px, two take 653 to 713. */
+      .planes-hours.is-coming { min-height: calc(90px + var(--due, 1) * 310px); }
+      /* Contrast themes: the picked bar solid, the rest outlined (the theme's text and highlight colours sit 1.4:1 apart). Every
+         chart's words and lines take their ink from these two, and a dark theme left them near-black on black. */
+      @media (forced-colors: active) { :root { --air-ink: CanvasText; --air-ink-3: CanvasText; } .hours-chart rect { fill: Canvas; stroke: CanvasText; } .hours-chart rect.is-pick { fill: Highlight; stroke: Highlight; } }
       .answer .planes p { margin: 8px 0 0; font-size: 13px; }
       .answer .planes .planes-sub { margin: 2px 0 10px; color: var(--mid); }
       /* the figure's column sizes to its text and the bar takes the rest: a range ("1 to 316 a day") was cut to

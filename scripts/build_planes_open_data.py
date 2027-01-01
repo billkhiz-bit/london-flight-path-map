@@ -6,12 +6,14 @@ Derivative Database, which the ODbL says must be offered under the same licence.
 2026-10-27. It had not been built by 2026-11-25, when it was found while listing the site's open work: nothing held the
 promise. tests/test_planes_open_data.py now does.
 
-WHAT: open-data/underflight-planes-overhead.zip holds two files. (It was sky-score-planes-overhead.zip until the rename;
+WHAT: open-data/underflight-planes-overhead.zip holds three files. (It was sky-score-planes-overhead.zip until the rename;
 the Makefile uploads a copy under that name until the old address stops forwarding: tests/test_rename_transition.py.)
   planes-overhead.csv  one row per postcode and airport listed in data/planes/, and one row per postcode no published
                        airport reaches (airport blank, none_listed 1). For each kind of day (CLASSES' order) a low and a
                        high column: equal for one figure, a range where the postcode sits on the edge of the overhead
                        cone, both blank where the airport had no day of that kind (not measured, never 0).
+  planes-by-hour.csv   one row per postcode, airport, way of flying and pattern in data/planes-hours/ (2026-12-31): the
+                       days it covers, an average for each hour from 6am to 10pm and one for the night.
   README.txt           what the figures mean, every sentence READ from data/planes/airports.json (the definition, the
                        direction rule, the postcodes rule, the months and days, the credits, the licence), never typed.
 
@@ -33,8 +35,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PLANES = REPO / 'data' / 'planes'
+HOURS = REPO / 'data' / 'planes-hours'
 OUT = REPO / 'open-data' / 'underflight-planes-overhead.zip'
 CSV_NAME = 'planes-overhead.csv'
+HOURS_NAME = 'planes-by-hour.csv'
 README_NAME = 'README.txt'
 FIXED_TIME = (1980, 1, 1, 0, 0, 0)  # the earliest a zip can hold: no build date, so a rebuild is byte-identical
 ODBL_URL = 'https://opendatacommons.org/licenses/odbl/1-0/'
@@ -50,6 +54,29 @@ def load():
     for district in meta['districts']:
         files[district] = json.loads((PLANES / f'{district}.json').read_text(encoding='utf-8'))
     return meta, files
+
+
+def load_hours():
+    index = json.loads((HOURS / 'index.json').read_text(encoding='utf-8'))
+    return index, {d: json.loads((HOURS / f'{d}.json').read_text(encoding='utf-8')) for d in index['districts']}
+
+
+def hour_columns(index):
+    return ['postcode', 'district', 'airport', 'flying', 'days', 'side', 'up_to',
+            *[f'h{h:02}' for h in range(index['first'], index['last'] + 1)], 'night']
+
+
+def hour_rows(index, files):
+    """Each pattern of each postcode, as data/planes-hours/ holds it: never two patterns averaged into one."""
+    out = []
+    for district in sorted(files):
+        for code, held in files[district]['airports'].items():
+            for pc, n in held['postcodes'].items():
+                cell = held['cells'][n]
+                out += [[pc, district, code, way, days, side, int(way in cell.get('edge', [])), *hours, night]
+                        for way in index['classes'] for days, hours, night, side in cell.get(way, [])]
+    out.sort(key=lambda r: (r[0], r[2], r[3], r[5]))
+    return out
 
 
 def low_high(fig):
@@ -86,15 +113,15 @@ def rows(meta, files):
     return out
 
 
-def csv_text(meta, table):
+def csv_text(header, table):
     buf = io.StringIO()
     w = csv.writer(buf, lineterminator='\n')
-    w.writerow(columns(meta['classes']))
+    w.writerow(header)
     w.writerows(table)
     return buf.getvalue()
 
 
-def readme(meta, table, names):
+def readme(meta, table, names, index, by_hour):
     classes = meta['classes']
     lines = [
         'Underflight: planes overhead, by postcode',
@@ -130,6 +157,16 @@ def readme(meta, table, names):
         '- other_traffic: 1 when other aircraft pass too: helicopters, and planes from airfields and airports we cannot '
         'check against official counts. So a low count from the airports we count does not mean a quiet sky there.',
         '',
+        f'BY THE HOUR ({HOURS_NAME})',
+        f'Where an airport sends {index["busy_from"]} planes a day or more over a postcode on some kind of day, the average number in each '
+        'hour, by the clock in Britain, over the days its row covers. Days that flew both ways are not in it.',
+        '- flying: westerly or easterly. days: how many days the row is the average of.',
+        f'- side: before or after, where most planes come before {index["switch"]}:00 on some days and after it on others, so that the two are '
+        'never averaged together; blank for one pattern, or for the few days on neither side.',
+        '- up_to: 1 when the postcode sits on the edge of the overhead cone that way, so its figures are those of the busiest place within '
+        '100 m: the most, not the average, for the postcode.',
+        f'- h{index["first"]:02} to h{index["last"]}: the hour that begins at that time. night: all the other hours together.',
+        '',
         'AIRPORTS (months counted; days of each kind)',
     ]
     for code in sorted(meta['airports']):
@@ -137,7 +174,8 @@ def readme(meta, table, names):
         months = f'{a["months"][0][:4]}-{a["months"][0][4:]} to {a["months"][-1][:4]}-{a["months"][-1][4:]}'
         days = ', '.join(f'{c} {a["days"][c]}' for c in classes)
         lines.append(f'- {code} {names.get(code, code)}: {months}; {days}')
-    lines += ['', f'{len(table):,} rows; {len({r[0] for r in table}):,} postcodes.', '']
+    lines += ['', f'{CSV_NAME}: {len(table):,} rows; {len({r[0] for r in table}):,} postcodes.',
+              f'{HOURS_NAME}: {len(by_hour):,} rows; {len({r[0] for r in by_hour}):,} postcodes.', '']
     return '\n'.join(lines)
 
 
@@ -145,9 +183,13 @@ def build() -> bytes:
     meta, files = load()
     table = rows(meta, files)
     names = airport_names()
+    index, hour_files = load_hours()
+    by_hour = hour_rows(index, hour_files)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w') as z:
-        for name, text in ((CSV_NAME, csv_text(meta, table)), (README_NAME, readme(meta, table, names))):
+        for name, text in ((CSV_NAME, csv_text(columns(meta['classes']), table)),
+                           (HOURS_NAME, csv_text(hour_columns(index), by_hour)),
+                           (README_NAME, readme(meta, table, names, index, by_hour))):
             info = zipfile.ZipInfo(name, date_time=FIXED_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
@@ -161,6 +203,7 @@ def round_trip(blob: bytes) -> list[str]:
     classes = meta['classes']
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         got = list(csv.reader(io.StringIO(z.read(CSV_NAME).decode('utf-8'))))
+        hours = list(csv.reader(io.StringIO(z.read(HOURS_NAME).decode('utf-8'))))
     header, body = got[0], got[1:]
     problems = [] if header == columns(classes) else [f'header {header}']
     seen = {}
@@ -181,6 +224,23 @@ def round_trip(blob: bytes) -> list[str]:
                 problems.append(f'{pc}: none_listed row missing')
     if want != len(body):
         problems.append(f'{len(body)} rows for {want} expected')
+    # The hours, read back from the file's side: each row's figures are those of its postcode's own cell, and none is missing.
+    index, hour_files = load_hours()
+    if hours[0] != hour_columns(index):
+        problems.append(f'hours header {hours[0]}')
+    left = {}
+    for r in hours[1:]:
+        left.setdefault((r[0], r[2], r[3]), []).append(r[4:])
+    for f in hour_files.values():
+        for code, held in f['airports'].items():
+            for pc, n in held['postcodes'].items():
+                cell = held['cells'][n]
+                for way in index['classes']:
+                    here = sorted([str(v) for v in (days, side, int(way in cell.get('edge', [])), *hrs, night)] for days, hrs, night, side in cell.get(way, []))
+                    if here != sorted(left.pop((pc, code, way), [])):
+                        problems.append(f'{pc} {code} {way}: its hours differ')
+    if left:
+        problems.append(f'{len(left)} rows of hours no file holds')
     return problems
 
 
@@ -203,7 +263,7 @@ def main() -> int:
         if OUT.exists() and OUT.read_bytes() != blob:
             print(f'FAIL: {OUT.relative_to(REPO)} differs from a fresh build: run --write')
             return 1
-        print(f'ok: {len(blob):,} bytes, deterministic, every figure in data/planes/ read back once')
+        print(f'ok: {len(blob):,} bytes, deterministic, every figure in data/planes/ and data/planes-hours/ read back once')
     if args.write:
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_bytes(blob)

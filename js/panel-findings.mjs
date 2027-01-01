@@ -14,6 +14,7 @@
  */
 
 import { overheadConeSvg, planesChart, shortFigure, stepColour } from './planes.mjs';
+import { clock, hoursHtml, partedWay } from './planes-hours.mjs';
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
@@ -135,7 +136,7 @@ export function aircraftFinding({ score, word, modelled = false, source } = {}) 
 }
 
 /** Planes overhead, only ever from planesModel() (js/planes.mjs): the wording rule allows no other route. */
-export function planesFindings(model, { steps = [] } = {}) {
+export function planesFindings(model, { steps = [], hours = null } = {}) {
   if (!model) return [];
   // A caveat that changes what a figure means stays with the figure, never in the fold (a nearest airport we do not count,
   // first: Bill's pick C, 2026-11-17; a range, a place that is only approximate, other flying over a quiet count).
@@ -163,6 +164,9 @@ export function planesFindings(model, { steps = [] } = {}) {
     const lead = a.rows.filter((r) => r.kind !== 'mixed').sort((x, y) => (y.sharePct ?? 0) - (x.sharePct ?? 0))[0];
     const fig = lead && lead.value !== null && lead.value !== undefined ? shortFigure(lead.value) : null;
     const top = lead ? most(lead.value) : null;
+    // The hour of a viewing (Bill's yes, 2026-12-31): this airport's own, where js/planes-hours.mjs holds it.
+    const byHour = hours?.airports.find((h) => h.code === a.code);
+    const parted = byHour && lead && partedWay(byHour) === lead.kind ? `, mostly one side of ${clock(hours.switchAt)}` : '';
     return {
       key: 'planes',
       head: `${a.name} planes overhead`,
@@ -171,13 +175,13 @@ export function planesFindings(model, { steps = [] } = {}) {
       tile: {
         name: `${a.name} planes overhead`,
         level: !fig || fig === 'not measured' ? 'Not measured' : fig === 'none' ? 'None' : `${fig} a day`,
-        sub: lead && fig ? lead.label.toLowerCase() : null,
+        sub: lead && fig ? `${lead.label.toLowerCase()}${parted}` : null,
         shared: false,
         tone: null,
         stand: isNum(watchFrom) && isNum(top) && top >= watchFrom ? 'watch' : null,
         pill: `${a.name} planes`,
         // The front page's chart (Bill's pick, 2026-11-10: the air chart's twin), so planes and air read alike on both pages.
-        visual: [{ kind: 'chart', svg: planesChart(a, steps) }],
+        visual: [{ kind: 'chart', svg: planesChart(a, steps) }, byHour ? { kind: 'hours', html: hoursHtml(byHour, hours) } : null],
         say: [a.windShort],
         source: main ? `${main}${a.period ? `, ${a.period}` : ''}${more}` : null,
       },
@@ -576,7 +580,9 @@ export function pictureHtml(v, opts = {}) {
   return v.kind === 'strip' ? stripHtml(v) : v.kind === 'share' ? shareHtml(v)
     : v.kind === 'bars' ? barsHtml(v) : v.kind === 'ruler' ? rulerHtml(v) : v.kind === 'score' ? scoreHtml(v, opts.scoreColour)
     // A chart is SVG text from a pure builder that escapes every name (planesChart): set as it comes, never from free text.
-    : v.kind === 'chart' && typeof v.svg === 'string' && v.svg.startsWith('<svg') ? `<div class="t-chart">${v.svg}</div>` : '';
+    : v.kind === 'chart' && typeof v.svg === 'string' && v.svg.startsWith('<svg') ? `<div class="t-chart">${v.svg}</div>`
+    // The viewing-time picker: hoursHtml()'s own markup, every name escaped and every figure a checked count.
+    : v.kind === 'hours' && typeof v.html === 'string' && v.html.startsWith('<div class="hours"') ? v.html : '';
 }
 export function tileHtml(f, opts = {}) {
   const t = f && f.tile;

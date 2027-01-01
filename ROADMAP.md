@@ -50,6 +50,14 @@ flood fetch blocked; earlier the same day - Bay Area release 2's crime and road 
 > 592,067 live postcodes lie over their own council's line, three by more than 50 m. **Mended on the branch, still live today:**
 > with a London postcode open on a phone, choosing Leicester kept the zoom and the offset, so Leicester opened under the top bar.
 >
+> **On branch `planes-by-hour`, stacked on that one** (his "Yes" to the viewing-time picker, 31 Dec; nothing live): "Viewing at
+> 11am" on the front page's answer and the full map's planes tile, answered for that hour from every day's flights counted again
+> by the hour (`docs/lessons/in-progress-measurements.md` "When in the day the planes pass"). **After his yes**, the other
+> branch's order with `planes-hours-deploy` before `web-deploy`, `home-deploy` after it, then `open-data-deploy` (the download
+> offers the hours too), and a CHANGELOG entry. **Mended on the branch, still live today:** in a dark Windows contrast theme
+> the words of the planes and air charts are near-black on black. **Could come next:** Heathrow publishes its runway alternation programme ahead,
+> so a viewing's DATE could say which side of 3pm its planes come (read the programme and its terms first).
+>
 > ## START HERE (2026-12-29)
 >
 > **The home-buying reform, read for noise** (research only; no code, data or page changed). The government's roadmap never

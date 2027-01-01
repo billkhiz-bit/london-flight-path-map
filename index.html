@@ -3060,6 +3060,68 @@
       .t-chart svg text {
         font-family: var(--font-sans);
       }
+      /* The hour of a viewing (2026-12-31; js/planes-hours.mjs), as on the front page. 16px on the select, or an iPhone
+         zooms the page when it is pressed. */
+      .hours {
+        padding-top: 10px;
+        border-top: 1px solid var(--bg);
+      }
+      .hours p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--dark);
+      }
+      .hours .hours-h {
+        font-weight: 600;
+      }
+      .hours-pick {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 8px 0;
+        font-size: 14px;
+      }
+      .hours-pick select {
+        min-height: 44px;
+        padding: 6px 12px;
+        font: 600 16px var(--font-sans);
+        color: var(--dark);
+        background: #fff;
+        border: 1.5px solid var(--dark);
+        border-radius: 8px;
+      }
+      .hours-chart {
+        margin-top: 10px;
+      }
+      .hours-chart svg {
+        display: block;
+        height: auto;
+      }
+      .hours-chart svg text {
+        font-family: var(--font-sans);
+      }
+      .hours .hours-note {
+        margin-top: 6px;
+        font-size: 12.5px;
+        color: #555;
+      }
+      /* Every chart's words and lines take their ink from these two: a dark contrast theme left them near-black on black. */
+      @media (forced-colors: active) {
+        :root,
+        #postcode-air-section {
+          --air-ink: CanvasText;
+          --air-ink-3: CanvasText;
+        }
+        .hours-chart rect {
+          fill: Canvas;
+          stroke: CanvasText;
+        }
+        .hours-chart rect.is-pick {
+          fill: Highlight;
+          stroke: Highlight;
+        }
+      }
       .planes-over {
         display: grid;
         grid-template-columns: 96px minmax(0, 1fr);
@@ -15991,11 +16053,12 @@
           }
         } else if (f && !lost) _keep.focus = null;
       }
+      const findingsHtml = (m, findings) => [].concat(findings).map((f) => m.tileHtml(f, { scoreColour: scoreColor })).join('');
       function placeFinding(m, slot, findings) {
         const el = document.querySelector(`#sidebar-content [data-find="${slot}"]`);
         if (!el) return null;
         el.classList.remove('is-waiting');
-        const html = [].concat(findings).map((f) => m.tileHtml(f, { scoreColour: scoreColor })).join('');
+        const html = findingsHtml(m, findings);
         if (_slotHtml.get(el) !== html) {
           const before = tilesByKey(el);
           const open = new Set(before.filter(([, t]) => t.open).map(([k]) => k));
@@ -16353,13 +16416,56 @@
           ),
         );
         if (fullUkPostcode) {
-          Promise.all([planes, steps]).then(([model, layer]) =>
+          // The hour of a viewing (Bill's yes, 2026-12-31): drawn with the tile where its file is in, and added to it where
+          // that comes later: the day's figures never wait on it.
+          // `got` is undefined while the file is on its way, null where there is none.
+          const hours = answerOnce(req, analysis, 'planes-hours', () => {
+            const ask = { got: undefined, drawn: false };
+            ask.coming = Promise.all([planes, import('/js/planes-hours.mjs')])
+              .then(async ([model, h]) => {
+                const held = model && h.hoursModel(...(await h.loadHours(analysis.postcode)), model);
+                return held ? { h, held } : null;
+              })
+              .catch(() => null)
+              .then((got) => (ask.got = got));
+            return ask;
+          });
+          const pickedHour = () => countCard('panel-planes-hour');
+          const joinHours = (m, findings, { h, held }) => {
+            const el = document.querySelector('#sidebar-content [data-find="planes"]');
+            const tiles = el ? [...el.querySelectorAll('details.tile')] : [];
+            const html = findingsHtml(m, findings);
+            const fresh = document.createElement('template');
+            fresh.innerHTML = html;
+            const now = [...fresh.content.querySelectorAll('details.tile')];
+            // Joined already, or a slot not holding the tiles these belong to: a draw on its way brings them itself.
+            if (!tiles.length || tiles.length !== now.length || el.querySelector('.hours')) return;
+            tiles.forEach((tile, i) => {
+              tile.querySelector('summary').replaceChildren(...now[i].querySelector('summary').childNodes);
+              const block = now[i].querySelector('.hours');
+              if (block) tile.querySelector('.t-chart').after(block);
+            });
+            _slotHtml.set(el, html); // the next draw of the same words leaves it alone
+            h.bindHours(el, held, pickedHour);
+            tidyCard(m);
+          };
+          const draw = (model, layer, byHour) =>
             withFindings(req, (m) => {
-              const el = placeFinding(m, 'planes', m.planesFindings(model, { steps: layer }));
+              const el = placeFinding(m, 'planes', m.planesFindings(model, { steps: layer, hours: byHour && byHour.held }));
+              if (el && byHour) byHour.h.bindHours(el, byHour.held, pickedHour);
               const body = el && el.querySelector('details.tile:last-of-type .t-body');
-              if (body && model) body.insertAdjacentHTML('beforeend', m.planesNotesHtml(model));
-            }),
-          );
+              if (body && model && !body.querySelector('.air-about')) body.insertAdjacentHTML('beforeend', m.planesNotesHtml(model));
+            });
+          Promise.all([planes, steps]).then(async ([model, layer]) => {
+            // The first draw gives the file a quarter of a second, so the tile is mostly drawn once. A REDRAW waits for
+            // nothing: its tile must be back in the same task, or keepPlace() lets go of what was open and focused in it.
+            if (hours.got === undefined && !hours.drawn) await Promise.race([hours.coming, new Promise((r) => setTimeout(r, 250))]);
+            hours.drawn = true;
+            draw(model, layer, hours.got);
+            // Later than that, they join the tile on screen, which stays: what is open or focused in it is not touched.
+            if (hours.got === undefined)
+              hours.coming.then((got) => got && withFindings(req, (m) => joinHours(m, m.planesFindings(model, { steps: layer, hours: got.held }), got)));
+          });
         }
         // THE HEADLINE (Bill, 2026-11-08): the front page's own sentence for this place (js/answer-lead.mjs), so the site
         // never words one place two ways. Its environment figures only where the answer is for THIS postcode (as

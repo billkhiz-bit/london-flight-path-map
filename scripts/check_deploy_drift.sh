@@ -332,33 +332,38 @@ import json
 m = json.load(open('data/planes-manifest.json', encoding='utf-8'))
 names = sorted(n for n in m if n != 'airports.json')
 for n in ['airports.json'] + names[::max(1, len(names) // 24)][:24]:
-    print(n, m[n]['md5'])
+    print('planes/' + n, m[n]['md5'])
+# When in the day they pass (2026-12-31), the same way: its index and 12 districts.
+m = json.load(open('data/planes-hours-manifest.json', encoding='utf-8'))
+names = sorted(n for n in m if n != 'index.json')
+for n in ['index.json'] + names[::max(1, len(names) // 12)][:12]:
+    print('planes-hours/' + n, m[n]['md5'])
 EOF
 PLANES_CHECKED=0
 PLANES_DRIFTED=0
 while read -r name want; do
   [ -z "$name" ] && continue
-  if ! curl -fsS "$BASE/data/planes/$name" -o "$PLANES_BODY" 2>/dev/null; then
-    printf '  UNREACHABLE      data/planes/%s\n' "$name"
+  if ! curl -fsS "$BASE/data/$name" -o "$PLANES_BODY" 2>/dev/null; then
+    printf '  UNREACHABLE      data/%s\n' "$name"
     PLANES_DRIFTED=$((PLANES_DRIFTED + 1))
     continue
   fi
   PLANES_CHECKED=$((PLANES_CHECKED + 1))
   got=$(md5sum < "$PLANES_BODY" | cut -d' ' -f1)
   if [ "$got" != "$want" ]; then
-    printf '  DRIFT            data/planes/%s\n' "$name"
+    printf '  DRIFT            data/%s\n' "$name"
     PLANES_DRIFTED=$((PLANES_DRIFTED + 1))
   fi
 done < "$PLANES_LIST"
 PLANES_LISTED=$(grep -c . "$PLANES_LIST" 2>/dev/null || true)
 rm -f "$PLANES_LIST" "$PLANES_BODY"
 # A floor, as everywhere here: an unreadable manifest must not pass as agreement.
-if [ "${PLANES_LISTED:-0}" -lt 25 ]; then
-  printf 'FAIL: listed only %s planes files from data/planes-manifest.json, expected 25\n' "${PLANES_LISTED:-0}"
-  printf '  (airports.json and 24 districts). The manifest is missing or unreadable.\n'
+if [ "${PLANES_LISTED:-0}" -lt 38 ]; then
+  printf 'FAIL: listed only %s planes files from data/planes-manifest.json and data/planes-hours-manifest.json, expected 38\n' "${PLANES_LISTED:-0}"
+  printf '  (airports.json and 24 districts; index.json and 12). A manifest is missing or unreadable.\n'
   exit 1
 fi
-printf '  planes: %d of %d sampled files match data/planes-manifest.json at the live origin\n' \
+printf '  planes: %d of %d sampled files match data/planes-manifest.json and data/planes-hours-manifest.json at the live origin\n' \
   "$((PLANES_LISTED - PLANES_DRIFTED))" "$PLANES_LISTED"
 
 # PLANES OVERHEAD BY DISTRICT (2026-10-28). planes-overhead/ is gitignored too
@@ -506,8 +511,8 @@ if [ "$DATA_DRIFTED" -gt 0 ] || [ "$AREA_DRIFTED" -gt 0 ]; then
   DATA_FAILED=1
 fi
 if [ "$PLANES_DRIFTED" -gt 0 ]; then
-  printf '  %d planes file(s) differ from data/planes-manifest.json. Run\n' "$PLANES_DRIFTED"
-  printf '  `python scripts/make.py planes-deploy` (it refuses unless --check passes).\n'
+  printf '  %d planes file(s) differ from their manifest. Run `python scripts/make.py planes-deploy` for data/planes/,\n' "$PLANES_DRIFTED"
+  printf '  `python scripts/make.py planes-hours-deploy` for data/planes-hours/ (each refuses unless --check passes).\n'
   DATA_FAILED=1
 fi
 if [ "$PAGES_DRIFTED" -gt 0 ]; then

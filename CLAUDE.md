@@ -474,6 +474,16 @@ Or just describe what you need, I have full context of this project.
   `planes-districts-by-council.json` lists the district (never a guessed link), beside the tap, never a figure.
   **A builder's new KIND of output needs its own deploy line**: `planes-layer-deploy` syncs named file types, so the
   first grids never shipped and the card stayed silent (2026-11-03); nothing fails, only the drift check can see it.
+- **The hour of a viewing** (Bill's yes, 2026-12-31, pick B of claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh): the front page's answer and
+  the map's planes tile ask "Viewing at" and answer for that hour, both through `js/planes-hours.mjs`, from `data/planes-hours/`
+  (`adsb_hours.py` counts, `build_planes_hours.py` builds; `docs/lessons/in-progress-measurements.md` "When in the day").
+  **Never average an hour over days that part**: Heathrow swaps its landing runway at 3pm, so Kew's mean for 11am happens on no
+  day; the rule reads the counts and names no airport. Days that flew both ways are left out, and the page says so. A day's
+  hours add up EXACTLY to its day figure, held when counted and when built, so both come from the same averages. All of a
+  way's rows are shown or none. On a cone's edge each WAY of flying reads its own busiest square, never one square for both
+  (TW4 6BW's 320 a day read "almost none"). Hours that land late join what is on screen and move nobody (`joinHours`,
+  `hoursDue()`; `tests/planes-hours-page.mjs`). The hour picked is never sent, stored or counted (`planes-hour` and `panel-planes-hour` say
+  only that one was); no file, no picker.
 - **`/epc` takes full UK postcodes only** (2026-11-03): a ZIP or a bare district is the caller's 400 and never reaches
   MHCLG (it answered 400, which the Lambda reported as its own 502: 134 of the API's 146 5xx in a day); the map's
   `fetchEpcData` asks only with a full postcode. An upstream 400 for a valid postcode stays a 502: their change, loud.
@@ -922,7 +932,8 @@ Or just describe what you need, I have full context of this project.
   plus standalone `talks-deploy` and `deeplinks-deploy` (refuses placeholders), and `planes-pages-deploy` (after
   `planes-deploy`, before `meta-deploy`; refuses unless `build_planes_pages.py --check --strict` passes), and
   `planes-layer-deploy` (the full map's planes pictures: after `planes-deploy`, BEFORE the `web-deploy` that ships a
-  map reading them; refuses unless `build_planes_layer.py --check --strict` passes), and `streets-deploy` (the full
+  map reading them; refuses unless `build_planes_layer.py --check --strict` passes), and `planes-hours-deploy` (the hour
+  of a viewing: after `planes-deploy`, then `open-data-deploy`, as the download offers the hours too), and `streets-deploy` (the full
   map's street pictures, ~13,000 files; BEFORE the `web-deploy` too; refuses unless `build_streets.py --check --strict` passes).
 - **`web-deploy-all` order is load-bearing**: fonts, then data, then web, then home, then pwa. Data before the
   page; web before home; fonts before `sw.js`.

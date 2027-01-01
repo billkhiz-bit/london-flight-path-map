@@ -476,6 +476,57 @@ says "(330 PO boxes and other large-user postcodes left out)". Seven pages went 
 W1J, W1T, W1W, WC1A): nothing linked them. NOT done: the other postcode shares (road, flood, air, transport within 800 m)
 still count large users, and they feed the scores; measure per borough before proposing a methodology change.
 
+## When in the day the planes pass (2026-12-31, Bill's yes; built 2027-01-01)
+
+Mock-up claude.ai/artifact/J6y9VqTx3QEkGztYdmqmRh, pick B. Somebody viewing a home at 11am is not helped by a day's figure:
+at Kew (TW9 3PZ) a west-flying day brings about 38 planes in that hour or almost none, because Heathrow swaps its landing
+runway at 3pm. So every day of 2026 to 31 October was counted again by the hour (302 day files, 283 of them used), and the
+front page's answer and the full map's planes tile ask "Viewing at" and answer for that hour: 136,868 postcodes in 351
+districts, each under an airport of 20 planes a day or more.
+
+**An average hour is true on no day.** The mean over all of Kew's west-flying days reads about 20 at 11am, which never
+happens. `build_planes_hours.py` parts a place's days first, from the counts at the place itself (`halves()`): 80% of the
+days with planes at least 3 to 1 on one side of 3pm, and each side at least 15% of the days. No airport is named in the
+rule. Over the places with 10 planes a day or more it fires at 3,265 of 34,436 under Heathrow flying west, and for no other
+airport or way; the rarer side is never under 52 days there. Near misses (65% to 80% one-sided, so drawn as one average
+row): 206 places under Heathrow flying west, 42 Manchester west, 37 Bristol east. No place of that size has a rarer side
+under 15% that the rule averages in (a reviewer's worry, measured). Days that flew BOTH ways are left out: a change of wind
+at midday looks exactly like a runway swap (on the first 102 days it "parted" 43% of Birmingham's busy squares), so the page
+says "expect some of each".
+
+**The words are "most planes ... on some days", never "rarely both".** A day counts as one-sided from 3 to 1, so on a "before"
+day about a fifth can still come after 3pm (21% at the worst place). Under ten days on neither side are in the download and not drawn.
+
+**On a cone's edge each way reads its OWN busiest square** (found by an independent review, before any of it was live). The
+first builder chose one neighbour of the nine, the busiest on any kind of day, for both ways. The busiest square flying
+west and the busiest flying east can lie on opposite sides of a postcode: TW4 6BW's 320 a day flying west came out as
+"almost none". Now the edge is judged and read per way (`"edge": ["westerly"]`), and the chosen square must hold the figure
+`data/planes/` prints for that way, or nothing is written. Every green test had missed it, and so did my first new one: with
+one way on an edge, the busiest square overall is the right square by luck. The test that counts has both ways on an edge.
+
+**The hours check themselves.** `adsb_hours.py` re-walks each day with the day counter's own functions and counts a plane
+once, in the hour it reached a square: what it had covered by the end of the hour, less what it had covered before it. So a
+square's 24 hours add up to its day file's figure EXACTLY, every file is compared with its day file over the whole grid
+before it is written, and the builder checks the year's totals at every postcode against `postcode-averages.npz`. A first
+count that let a plane belong to two hours was out by 1 at Kew, 330 against 329.
+
+**A late file must not move the visitor.** Front page: room is kept (`hoursDue()` from the day's figures), or what was being
+read jumped 453 px. Full map: late hours are put INTO the tile on screen (`joinHours`), never drawn over it, and a redraw
+waits for nothing, or the 250 ms the first draw allows outlives `keepPlace()` and the tile shuts under the visitor.
+
+**Traps on the way.** (1) `ProcessPoolExecutor(max_tasks_per_child=8)` on Python 3.11: after sixteen days the retired workers
+were not replaced and the run hung with no error; the log's last line looked like slow work. (2) The hours are UTC days: in
+summer the clock's midnight hour belongs to the day before, so it is in the night's figure and never offered. (3) In a
+contrast theme the picked bar and the others were 1.4:1 apart, so there the others are outlines; and every chart's words,
+the older planes and air charts' too, were near-black on black in a DARK one until `--air-ink` became `CanvasText` there.
+(4) The site's service worker fetches past Playwright's `page.route()`: the full map's test read the real files until its
+context blocked service workers. (5) A test that waits for "the new answer" must wait for something the old one lacks.
+
+**A planes roll now also runs** `adsb_hours.py --jobs 3` (new days only; a worker peaks at 3.3 GB, so read free memory first),
+`build_planes_hours.py --write` after the averages (about a minute), then `planes-hours-deploy` after `planes-deploy` and
+`open-data-deploy` after that: the hours derive from adsb.lol's ODbL tracks, so the download offers them too
+(`planes-by-hour.csv`).
+
 ## The October 2026 roll, with November's NSPL: the first joint roll (2026-12-28)
 
 The September roll's steps below, on November's NSPL positions, with every other reader of `nspl.csv` in the same change

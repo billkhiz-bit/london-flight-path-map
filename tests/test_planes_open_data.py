@@ -27,8 +27,8 @@ spec.loader.exec_module(builder)
 # cdf70f9f (26 Nov) until this guard (27 Nov), the third such outage (ci.yml records 31 Aug and 3-19 Nov). The checks
 # that need the files skip without them, saying why; the page, Makefile and git checks below run everywhere.
 AIRPORTS = REPO / 'data' / 'planes' / 'airports.json'
-HAVE_PLANES = AIRPORTS.exists()
-NO_PLANES = 'data/planes/ is gitignored and absent here (a fresh checkout, as in CI): these run in local preflight'
+HAVE_PLANES = AIRPORTS.exists() and (REPO / 'data' / 'planes-hours' / 'index.json').exists()
+NO_PLANES = 'data/planes/ or data/planes-hours/ is gitignored and absent here (a fresh checkout, as in CI): these run in local preflight'
 META = json.loads(AIRPORTS.read_text(encoding='utf-8')) if HAVE_PLANES else None
 PAGE = (REPO / 'open-data' / 'index.html').read_text(encoding='utf-8')
 ZIP = builder.OUT.name
@@ -80,6 +80,13 @@ class ZipTests(unittest.TestCase):
 
     def test_reads_back_as_data_planes(self):
         self.assertEqual(builder.round_trip(self.blob), [])
+
+    def test_the_hours_the_picker_shows_are_offered_too(self):
+        # js/planes-hours.mjs shows them, and they derive from the same ODbL tracks (2026-12-31).
+        with zipfile.ZipFile(io.BytesIO(self.blob)) as z:
+            header, first = z.read(builder.HOURS_NAME).decode('utf-8').split('\n', 2)[:2]
+        self.assertTrue(header.startswith('postcode,district,airport,flying,days,side,up_to,h06,') and header.endswith('h22,night'), header)
+        self.assertEqual(len(first.split(',')), len(header.split(',')))
 
     def test_readme_says_what_the_source_says(self):
         readme = zipfile.ZipFile(io.BytesIO(self.blob)).read(builder.README_NAME).decode('utf-8')

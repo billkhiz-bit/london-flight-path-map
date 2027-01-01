@@ -70,6 +70,7 @@ help:
 	@echo "    talks-deploy        Sync talks/ PDFs + index.html (the write-ups; standalone, not in web-deploy-all)"
 	@echo "    open-data-deploy    Upload open-data/ (borough CSV + its page; rebuild with the area pages)"
 	@echo "    planes-deploy       Sync data/planes/ (planes overhead per district; --check first, gitignored build)"
+	@echo "    planes-hours-deploy Sync data/planes-hours/ (when in the day they pass; --check --strict first)"
 	@echo "    planes-layer-deploy Sync data/planes-layer/ (the full map's planes overhead pictures; --check --strict first)"
 	@echo "    streets-deploy      Sync streets/ (the full map's street pictures from OS open data; --check --strict first)"
 	@echo "    bay-area-deploy     Upload bay-area/ (the Bay Area flight-path page + its noise picture)"
@@ -745,6 +746,22 @@ planes-deploy:
 	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
 		--distribution-id $(CF_DISTRIBUTION) \
 		--paths '/data/planes/*'
+
+# When in the day the planes pass (2026-12-31): one file per busy district plus index.json, read by the viewing-time
+# picker (js/planes-hours.mjs) on the front page and the full map. Built by scripts/build_planes_hours.py --write from the
+# hourly counts (scripts/adsb_hours.py); GITIGNORED, its manifest tracked, so this refuses to upload anything --check
+# does not pass. Run it AFTER planes-deploy, from the same averages, or a day's hours would not add up to its figure, and
+# open-data-deploy after it (the ODbL offer carries these figures too). With no file a page shows no picker.
+.PHONY: planes-hours-deploy
+planes-hours-deploy:
+	python scripts/build_planes_hours.py --check --strict
+	AWS_PROFILE=$(AWS_PROFILE_NAME) aws s3 sync data/planes-hours/ \
+		s3://$(S3_BUCKET)/data/planes-hours/ \
+		--content-type "application/json" --cache-control "no-cache" \
+		--delete --region $(AWS_REGION)
+	MSYS_NO_PATHCONV=1 AWS_PROFILE=$(AWS_PROFILE_NAME) aws cloudfront create-invalidation \
+		--distribution-id $(CF_DISTRIBUTION) \
+		--paths '/data/planes-hours/*'
 
 # The full map's streets (2026-12-31): ~13,000 small pictures, the place names and the line round what we cover, which
 # scripts/build_streets.py draws from Ordnance Survey's open data (OGL v3.0) and our councils' outlines. GITIGNORED, with a

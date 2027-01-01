@@ -171,6 +171,8 @@ console.log('The full map');
           squareOn: bg(q('.t-squares i.on')), squareOff: bg(q('.t-squares i:not(.on)')),
           here: bg(q('.t-bars i.here')), yard: bg(q('.t-bars i.yard')), track: bg(q('.t-bars .t-track')),
           score: bg(score?.querySelector('.t-track i')), scoreTrack: bg(score?.querySelector('.t-track')),
+          hourOn: window.__painted(cs(q('.hours-chart rect.is-pick'), 'fill')), hourOff: window.__painted(cs(q('.hours-chart rect:not(.is-pick)'), 'fill')),
+          hourEdge: window.__painted(cs(q('.hours-chart rect:not(.is-pick)'), 'stroke')),
         };
       })(),
     };
@@ -185,10 +187,16 @@ console.log('The full map');
         + '<button type="button" class="ac-prof on" aria-pressed="true">Family</button>'
         + '<button type="button" class="ac-prof" aria-pressed="false">Commuter</button></div></div>');
       const { pictureHtml } = await import('/js/panel-findings.mjs');
+      const { hoursHtml } = await import('/js/planes-hours.mjs');
+      // The viewing-time bars (2026-12-31), drawn by their own builder; before the score, which the probe reads as the last.
+      const day = { code: 'LHR', name: 'Heathrow', edge: false, sharePct: { westerly: 60 }, rows: [
+        { kind: 'westerly', label: 'Flying west', words: 'flying west', days: 9, of: 9, by: Array(17).fill(20), night: 3, side: '' }] };
+      const hours = { postcode: 'TW9 3PZ', hours: Array.from({ length: 17 }, (_, i) => 6 + i), switchAt: 15, airports: [day] };
       const tiles = [
         pictureHtml({ kind: 'strip', scale: 'road', current: 'high', tone: 'bad' }),
         pictureHtml({ kind: 'share', pct: 40, of: 'postcodes in this district' }),
         pictureHtml({ kind: 'bars', rows: [{ label: 'This postcode', value: 58, text: '58 dB', here: true }, { label: 'WHO guideline', value: 53, text: '53 dB' }] }),
+        pictureHtml({ kind: 'hours', html: hoursHtml(day, hours, { id: 'fc-hours', hour: 11 }) }),
         pictureHtml({ kind: 'score', name: 'Quiet Skies', value: 6.4 }, { scoreColour: scoreColor }),
       ].join('');
       document.getElementById('sidebar-content')?.insertAdjacentHTML('beforeend', `<div id="fc-probe-tiles">${tiles}</div>`);
@@ -214,6 +222,8 @@ console.log('The full map');
       ["a tile's bar for this postcode against its track", k.here, k.track],
       ["a tile's yardstick bar against its track", k.yard, k.track],
       ["a tile's score bar against its track", k.score, k.scoreTrack],
+      ["the viewing hour's bar against the other hours", k.hourOn, k.hourOff],
+      ["another hour's outline against its own inside", k.hourEdge, k.hourOff],
     ]) {
       check(`${t} ${name} stands 3:1 apart`, !!a && !!b && apart(a, b), `${a} on ${b}, ${contrast(a, b).toFixed(2)}:1`);
     }

@@ -16,6 +16,7 @@
    holder the two report generators use. */
 import { AIRPORT_NAME, closest, compass, finalOverhead, plane, reciprocal, roundFt, routesNear, towards, unglidedOverhead } from '/js/flight_geometry.mjs';
 import { districtOf, planesLinks, planesModel, planesNearest, planesNodes, planesNotes, planesWalk } from '/js/planes.mjs';
+import { bindHours, hoursDue, hoursHtml, hoursModel, loadHours } from '/js/planes-hours.mjs';
 import { EXAMPLE, bindPlaceBox, noPointSaid, postcodeCompletions } from '/js/place-box.mjs';
 import { airFigure, airPanel, answerLead, exampleFigures, layerSteps } from '/js/home-sections.mjs';
 import { readWords } from '/js/find-words.mjs';
@@ -1838,6 +1839,7 @@ function render(postcode, district, city, e, lat, lon, prov = {}, { example = fa
     // The nearest airport by planesNearest(), the one rule every surface names (audit 2026-11-19 I-2), so the block can
     // say when it is one we do not count (Bill's pick C, 2026-11-17); routesText()'s Nearby line reads the same scope.
     const nearest = planesNearest(state.proc, lat, lon);
+    const hours = loadHours(postcode);
     // The layer's steps (option C's heading) never fail: without them it is [] and the planes do not lead.
     Promise.all([loadPlanes(postcode), loadPlanesIndex(), layerSteps()]).then(([[file, info], index, steps]) => {
       if (seq !== planesSeq) return;
@@ -1846,6 +1848,21 @@ function render(postcode, district, city, e, lat, lon, prov = {}, { example = fa
       if (!model) return;
       planes.append(...planesNodes(model, document, planesLinks(index, postcode, model)));
       planes.hidden = false;
+      // The hour somebody is viewing at (Bill's yes, 2026-12-31): above the links, once its file is in. The day's figures
+      // never wait for it: room is kept for it instead, or its arrival pushed down what was being read (layout shift 0.21
+      // on a phone). With no file, or none for this postcode, nothing is added.
+      const due = hoursDue(model);
+      const block = document.createElement('div');
+      block.className = 'planes-hours is-coming';
+      block.style.setProperty('--due', String(due));
+      if (due) planes.insertBefore(block, planes.querySelector('.planes-more'));
+      hours.then(([hoursFile, hoursIndex]) => {
+        const m = due && seq === planesSeq ? hoursModel(hoursFile, hoursIndex, model) : null;
+        if (!m) return block.remove();
+        block.classList.remove('is-coming');
+        block.innerHTML = m.airports.map((a) => hoursHtml(a, m, { named: m.airports.length > 1 })).join('');
+        bindHours(block, m, () => engaged('planes-hour'));
+      });
       const notes = byId('ans-planes-notes');
       if (notes) {
         notes.replaceChildren(...planesNotes(model, document, steps));
